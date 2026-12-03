@@ -56,17 +56,54 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       .oe-nida-api-status.wait{color:#1d4ed8}
       .oe-nida-api-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:oeNidaSpin .7s linear infinite}
       @keyframes oeNidaSpin{to{transform:rotate(360deg)}}
+
+      /* Picha kutoka API: isiguse, isinakiliwe, isiburuzwe */
+      html.oe-api-photo-locked img,
+      html.oe-api-photo-locked canvas,
+      html.oe-api-photo-locked .oe-photo,
+      html.oe-api-photo-locked [class*="photo"] img,
+      html.oe-api-photo-locked [class*="Photo"] img{
+        -webkit-user-select:none!important;
+        user-select:none!important;
+        -webkit-user-drag:none!important;
+        user-drag:none!important;
+        pointer-events:none!important;
+      }
+      html.oe-api-photo-locked body{
+        -webkit-user-select:none;
+      }
+      html.oe-api-photo-locked button.oe-upload{
+        opacity:.55;
+        pointer-events:none!important;
+        cursor:not-allowed!important;
+        filter:grayscale(.15);
+      }
+      html.oe-api-photo-locked input[type="file"]{
+        pointer-events:none!important;
+      }
+      .oe-api-lock-badge{
+        display:none;
+        margin-top:8px;
+        font-size:11px;
+        font-weight:700;
+        color:#0f766e;
+        background:#ecfdf5;
+        border:1px solid #a7f3d0;
+        border-radius:8px;
+        padding:6px 10px;
+      }
+      html.oe-api-photo-locked .oe-api-lock-badge{display:block}
     </style>
     <script>
 (function () {
-  // Integrates NIDA Photo API without touching the React bundle.
-  // - Button "Pata Picha kutoka NIDA"
-  // - Auto-fetch when NIDA number reaches 20 digits (once per number)
+  // NIDA Photo API + ulinzi wa picha (isiweze kunakiliwa / kuguswa baada ya kupatikana)
   var AUTO_FETCH = true;
   var lastAutoNida = '';
   var inFlight = false;
   var installed = false;
+  var photoLocked = false;
   var debounceTimer = null;
+  var protectBound = false;
 
   function digitsOnly(s) {
     return String(s || '').replace(/\D/g, '');
@@ -81,16 +118,12 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
   function normalizeBase64(raw) {
     if (raw == null) return '';
     var s = String(raw).trim();
-    // Ondoa data-URL prefix ikiwa ipo
     var comma = s.indexOf(',');
     if (s.slice(0, 5).toLowerCase() === 'data:' && comma !== -1) {
       s = s.slice(comma + 1);
     }
-    // Ondoa nafasi / newlines
     s = s.replace(/\s+/g, '');
-    // Badilisha URL-safe base64 kuwa standard
     s = s.replace(/-/g, '+').replace(/_/g, '/');
-    // Padding
     var pad = s.length % 4;
     if (pad) s += Array(5 - pad).join('=');
     return s;
@@ -109,7 +142,6 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
     if (len < 32) throw new Error('Picha iliyopatikana ni fupi mno / si sahihi.');
     var bytes = new Uint8Array(len);
     for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-    // Gundua aina: PNG vs JPEG
     var isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
     var isJpg = bytes[0] === 0xFF && bytes[1] === 0xD8;
     var type = isPng ? 'image/png' : (isJpg ? 'image/jpeg' : 'image/png');
@@ -126,23 +158,118 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
   function assignFileToInput(file) {
     var input = findFileInput();
     if (!input) throw new Error('Sehemu ya kupakia picha haijaonekana bado.');
+    // unlock briefly so React can process change
+    input.style.pointerEvents = '';
     var dt = new DataTransfer();
     dt.items.add(file);
     input.files = dt.files;
-    // React listens to change on this hidden input
     input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function applyPhotoLock() {
+    photoLocked = true;
+    document.documentElement.classList.add('oe-api-photo-locked');
+    var input = findFileInput();
+    if (input) {
+      try { input.value = ''; } catch (e) {}
+      input.setAttribute('disabled', 'disabled');
+    }
+    document.querySelectorAll('button.oe-upload').forEach(function (b) {
+      b.setAttribute('disabled', 'disabled');
+      b.setAttribute('aria-disabled', 'true');
+      b.title = 'Picha imefungwa kutoka NIDA API — haiwezi kubadilishwa hapa';
+    });
+    bindProtectHandlers();
+  }
+
+  function clearPhotoLock() {
+    photoLocked = false;
+    document.documentElement.classList.remove('oe-api-photo-locked');
+    var input = findFileInput();
+    if (input) {
+      input.removeAttribute('disabled');
+    }
+    document.querySelectorAll('button.oe-upload').forEach(function (b) {
+      b.removeAttribute('disabled');
+      b.removeAttribute('aria-disabled');
+      b.removeAttribute('title');
+    });
+  }
+
+  function bindProtectHandlers() {
+    if (protectBound) return;
+    protectBound = true;
+
+    function blockIfLocked(e) {
+      if (!photoLocked) return;
+      var t = e.target;
+      if (!t) return;
+      var tag = (t.tagName || '').toUpperCase();
+      if (tag === 'IMG' || tag === 'CANVAS' || (t.closest && (t.closest('img') || t.closest('canvas') || t.closest('.oe-photo')))) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }
+
+    document.addEventListener('contextmenu', blockIfLocked, true);
+    document.addEventListener('dragstart', blockIfLocked, true);
+    document.addEventListener('copy', function (e) {
+      if (!photoLocked) return;
+      // zuia kunakili picha / selection inayohusiana
+      try {
+        var sel = window.getSelection && window.getSelection();
+        if (sel && sel.toString()) {
+          // ruhusu maandishi ya form; zuia kama selection ina image
+        }
+      } catch (err) {}
+      var t = e.target;
+      if (t && ((t.tagName || '').toUpperCase() === 'IMG' || (t.tagName || '').toUpperCase() === 'CANVAS')) {
+        e.preventDefault();
+      }
+    }, true);
+
+    // Mobile long-press save
+    document.addEventListener('touchstart', function (e) {
+      if (!photoLocked) return;
+      var t = e.target;
+      if (t && ((t.tagName || '').toUpperCase() === 'IMG' || (t.tagName || '').toUpperCase() === 'CANVAS')) {
+        // usizuie scroll, zuia menu baadaye kwa contextmenu
+      }
+    }, { passive: true, capture: true });
+
+    // Zuia file dialog ikiwa imefungwa
+    document.addEventListener('click', function (e) {
+      if (!photoLocked) return;
+      var t = e.target;
+      if (!t) return;
+      if (t.closest && t.closest('button.oe-upload')) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+      if ((t.tagName || '').toUpperCase() === 'INPUT' && t.type === 'file') {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }, true);
   }
 
   function authHeaders() {
     var h = { 'Content-Type': 'application/json' };
     try {
-      // Parent page may hold Bearer token
       if (window.parent && window.parent !== window) {
         var t = window.parent.authToken;
         if (t) h['Authorization'] = 'Bearer ' + t;
       }
     } catch (e) {}
     return h;
+  }
+
+  function errorUploadHint(msg) {
+    var base = msg || 'Imeshindikana kupata picha.';
+    return base + ' Tafadhali pakia picha mwenyewe kwa kitufe "Pakia picha ya uso".';
   }
 
   async function fetchPhoto(nidaDigits, statusEl, btn) {
@@ -152,6 +279,10 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       return;
     }
     inFlight = true;
+    // unlock while fetching new one for a different number
+    if (photoLocked && nidaDigits !== lastAutoNida) {
+      clearPhotoLock();
+    }
     if (btn) {
       btn.disabled = true;
       btn.innerHTML = '<span class="oe-nida-api-spin"></span> Inatafuta picha...';
@@ -176,6 +307,7 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       if (!res.ok || !data.ok) {
         var msg = (data && data.error) || ('Hitilafu ' + res.status);
         if (res.status === 401) msg = 'Ingia kwenye akaunti yako kwanza ili kupata picha.';
+        if (res.status === 422) msg = 'Hakuna picha kwa namba hiyo ya NIDA.';
         throw new Error(msg);
       }
       var photo = data.photo || {};
@@ -184,12 +316,18 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       var file = base64ToFile(b64, photo.filename || (nidaDigits + '.png'));
       assignFileToInput(file);
       lastAutoNida = nidaDigits;
-      setStatus(statusEl, 'ok', 'Picha imepatikana na kuwekwa. Subiri background iondolewe ikiwa inahitajika.');
+
+      // Lock baada ya React kupata muda wa kusoma file
+      setTimeout(function () { applyPhotoLock(); }, 400);
+      setTimeout(function () { applyPhotoLock(); }, 1200);
+
+      setStatus(statusEl, 'ok', 'Picha imepatikana na imefungwa. Haiwezi kunakiliwa wala kubadilishwa hapa.');
     } catch (err) {
+      clearPhotoLock();
       var m = (err && err.name === 'AbortError')
-        ? 'Muda umeisha. Jaribu tena.'
+        ? 'Muda umeisha.'
         : ((err && err.message) || 'Imeshindikana kupata picha.');
-      setStatus(statusEl, 'err', m);
+      setStatus(statusEl, 'err', errorUploadHint(m));
     } finally {
       inFlight = false;
       if (btn) {
@@ -203,12 +341,11 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
   }
 
   function installUI() {
-    if (installed) return true;
+    if (installed && document.getElementById('oeNidaApiBox')) return true;
     var nidaInput = document.getElementById('nida_number');
     var uploadBtn = document.querySelector('button.oe-upload');
     if (!nidaInput || !uploadBtn) return false;
 
-    // Avoid double insert
     if (document.getElementById('oeNidaApiBox')) {
       installed = true;
       return true;
@@ -221,10 +358,10 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       '<div class="oe-nida-api-row">' +
         '<button type="button" class="oe-nida-api-btn" id="oeNidaApiBtn">Pata Picha kutoka NIDA</button>' +
       '</div>' +
-      '<div class="oe-nida-api-hint">Andika namba ya NIDA (tarakimu 20). Unaweza kubonyeza kitufe, au picha itatafutwa kiotomatiki ukimaliza kuandika.</div>' +
-      '<div class="oe-nida-api-status" id="oeNidaApiStatus"></div>';
+      '<div class="oe-nida-api-hint">Andika namba ya NIDA (tarakimu 20). Picha itatafutwa kiotomatiki au bonyeza kitufe. Picha kutoka API inafungwa ili isinakiliwe.</div>' +
+      '<div class="oe-nida-api-status" id="oeNidaApiStatus"></div>' +
+      '<div class="oe-api-lock-badge" id="oeApiLockBadge">🔒 Picha imefungwa kutoka NIDA — haiwezi kunakiliwa, kuguswa, au kubadilishwa. Pakua hati tu kupitia Generate.</div>';
 
-    // Place just above the upload button's section
     var host = uploadBtn.closest('div') || uploadBtn.parentElement;
     if (host && host.parentElement) {
       host.parentElement.insertBefore(box, host);
@@ -251,12 +388,20 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
 
     nidaInput.addEventListener('input', function () {
       clearTimeout(debounceTimer);
+      // Ikiwa namba imebadilika kutoka ile iliyofungwa, fungua lock
+      var n = digitsOnly(nidaInput.value);
+      if (photoLocked && n !== lastAutoNida) {
+        clearPhotoLock();
+        setStatus(statusEl, '', '');
+      }
       debounceTimer = setTimeout(maybeAuto, 900);
     });
     nidaInput.addEventListener('change', function () {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(maybeAuto, 300);
     });
+
+    if (photoLocked) applyPhotoLock();
 
     installed = true;
     return true;
@@ -268,12 +413,20 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
     if (installUI() || tries > 80) clearInterval(timer);
   }, 400);
 
-  // Also watch DOM in case React re-renders the form
   try {
     new MutationObserver(function () {
       if (!document.getElementById('oeNidaApiBox')) {
         installed = false;
         installUI();
+      }
+      // Re-apply lock after React re-renders photo UI
+      if (photoLocked) {
+        document.documentElement.classList.add('oe-api-photo-locked');
+        document.querySelectorAll('button.oe-upload').forEach(function (b) {
+          b.setAttribute('disabled', 'disabled');
+        });
+        var input = findFileInput();
+        if (input) input.setAttribute('disabled', 'disabled');
       }
     }).observe(document.documentElement, { childList: true, subtree: true });
   } catch (e) {}
