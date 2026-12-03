@@ -1,6 +1,6 @@
-/* Online Enterprises — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
-const VERSION = 'v23';
-const CACHE = 'malimi-shell-' + VERSION;
+/* KarataPro — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
+const VERSION = 'v24-karatapro';
+const CACHE = 'karatapro-shell-' + VERSION;
 const SHELL = [
   '/offline.html',
   '/manifest.webmanifest',
@@ -23,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('malimi-shell-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('karatapro-shell-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -75,7 +75,7 @@ function parsePush(event) {
 
 self.addEventListener('push', (event) => {
   const d = parsePush(event);
-  const title = String(d.title || 'Online Enterprises').slice(0, 80);
+  const title = String(d.title || 'KarataPro').slice(0, 80);
   const options = {
     body: String(d.body || 'Una ujumbe mpya.').slice(0, 300),
     icon: d.icon || DEFAULT_ICON,
