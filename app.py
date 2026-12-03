@@ -1542,6 +1542,74 @@ def api_generate_document():
         return jsonify({'error': 'Hitilafu imetokea wakati wa kukata coin.'}), 500
 
 
+
+@app.route('/api/nida-photo', methods=['POST'])
+@require_auth
+def api_nida_photo():
+    """Proxy salama kwenda NIDA Photo API. Funguo zinabaki kwenye server."""
+    data = get_json_dict()
+    nida = str(data.get('nida') or data.get('nidaNumber') or '').strip()
+    # Ruhusu herufi na dash kisha toa non-digits
+    nida_digits = ''.join(ch for ch in nida if ch.isdigit())
+    if len(nida_digits) != 20:
+        return jsonify({'ok': False, 'error': 'Namba ya NIDA si sahihi. Lazima iwe tarakimu 20.'}), 400
+
+    if rate_limited(f'nida-photo:user:{g.user_id}', 8, 60):
+        return too_many_requests('Umefanya maombi mengi ya picha. Subiri kidogo.')
+
+    api_url = os.environ.get('NIDA_PHOTO_API_URL', '').strip() or 'https://nida-photo.up.railway.app/api/v1/nida-photo'
+    api_key = os.environ.get('NIDA_PHOTO_API_KEY', '').strip()
+    system_id = os.environ.get('NIDA_PHOTO_SYSTEM_ID', '').strip()
+
+    if not api_key or not system_id:
+        return jsonify({'ok': False, 'error': 'NIDA Photo API haijasanidiwa kwenye server (funguo/system id).'}), 503
+
+    try:
+        r = requests.post(
+            api_url,
+            headers={
+                'Content-Type': 'application/json',
+                'X-API-Key': api_key,
+                'X-System-Id': system_id,
+            },
+            json={'nida': nida_digits},
+            timeout=200,
+        )
+    except requests.Timeout:
+        return jsonify({'ok': False, 'error': 'Muda umeisha. Jaribu tena (picha inaweza kuchukua dakika 2–3).'}), 504
+    except requests.RequestException:
+        return jsonify({'ok': False, 'error': 'Imeshindikana kuwasiliana na NIDA Photo API.'}), 502
+
+    try:
+        payload = r.json()
+    except Exception:
+        return jsonify({'ok': False, 'error': 'Jibu la API si sahihi.'}), 502
+
+    if r.status_code == 200 and payload.get('ok'):
+        photo = payload.get('photo') or {}
+        b64 = photo.get('base64Png') or ''
+        return jsonify({
+            'ok': True,
+            'nida': payload.get('nida', nida_digits),
+            'photo': {
+                'filename': photo.get('filename') or (nida_digits + '.png'),
+                'base64Png': b64,
+                'dataUrl': ('data:image/png;base64,' + b64) if b64 else None,
+            },
+        })
+
+    error_map = {
+        400: 'Namba ya NIDA haipo au si sahihi.',
+        401: 'Funguo ya API si sahihi (wasiliana na admin).',
+        403: 'System ID si sahihi au funguo inatumika mahali pengine.',
+        422: 'Hakuna picha kwa namba hiyo ya NIDA.',
+        429: 'Maombi mengi mno. Subiri kidogo.',
+    }
+    msg = error_map.get(r.status_code) or payload.get('error') or ('Hitilafu %s' % r.status_code)
+    status = r.status_code if r.status_code >= 400 else 502
+    return jsonify({'ok': False, 'error': msg}), status
+
+
 @app.route('/api/payments/dalipay/initiate', methods=['POST'])
 @require_auth
 def api_dalipay_initiate():

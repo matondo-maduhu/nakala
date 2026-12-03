@@ -42,5 +42,211 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
   </head>
   <body class="bg-[#f4f6fb] text-[#0b1020] antialiased">
     <div id="root"></div>
+  
+    <style>
+      .oe-nida-api-box{margin:10px 0 12px;padding:10px 12px;border:1px solid #dbe6fd;border-radius:12px;background:linear-gradient(180deg,#f8fbff,#eef4ff);}
+      .oe-nida-api-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .oe-nida-api-btn{appearance:none;border:0;border-radius:10px;background:#1d4ed8;color:#fff;font-weight:700;font-size:13px;padding:10px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 2px rgba(29,78,216,.25)}
+      .oe-nida-api-btn:hover{background:#1e40af}
+      .oe-nida-api-btn:disabled{opacity:.6;cursor:not-allowed}
+      .oe-nida-api-hint{font-size:12px;color:#475569;line-height:1.35;margin-top:6px}
+      .oe-nida-api-status{font-size:12px;font-weight:600;margin-top:6px;min-height:1.2em}
+      .oe-nida-api-status.ok{color:#047857}
+      .oe-nida-api-status.err{color:#b91c1c}
+      .oe-nida-api-status.wait{color:#1d4ed8}
+      .oe-nida-api-spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;display:inline-block;animation:oeNidaSpin .7s linear infinite}
+      @keyframes oeNidaSpin{to{transform:rotate(360deg)}}
+    </style>
+    <script>
+(function () {
+  // Integrates NIDA Photo API without touching the React bundle.
+  // - Button "Pata Picha kutoka NIDA"
+  // - Auto-fetch when NIDA number reaches 20 digits (once per number)
+  var AUTO_FETCH = true;
+  var lastAutoNida = '';
+  var inFlight = false;
+  var installed = false;
+  var debounceTimer = null;
+
+  function digitsOnly(s) {
+    return String(s || '').replace(/\D/g, '');
+  }
+
+  function setStatus(el, kind, text) {
+    if (!el) return;
+    el.className = 'oe-nida-api-status' + (kind ? ' ' + kind : '');
+    el.textContent = text || '';
+  }
+
+  function base64ToFile(b64, filename) {
+    var bin = atob(b64);
+    var len = bin.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], filename || 'nida-photo.png', { type: 'image/png' });
+  }
+
+  function findFileInput() {
+    return document.querySelector('input[type="file"][accept="image/*"]') ||
+           document.querySelector('input[type="file"].hidden') ||
+           document.querySelector('input[type="file"]');
+  }
+
+  function assignFileToInput(file) {
+    var input = findFileInput();
+    if (!input) throw new Error('Sehemu ya kupakia picha haijaonekana bado.');
+    var dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    // React listens to change on this hidden input
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function authHeaders() {
+    var h = { 'Content-Type': 'application/json' };
+    try {
+      // Parent page may hold Bearer token
+      if (window.parent && window.parent !== window) {
+        var t = window.parent.authToken;
+        if (t) h['Authorization'] = 'Bearer ' + t;
+      }
+    } catch (e) {}
+    return h;
+  }
+
+  async function fetchPhoto(nidaDigits, statusEl, btn) {
+    if (inFlight) return;
+    if (nidaDigits.length !== 20) {
+      setStatus(statusEl, 'err', 'Weka namba ya NIDA yenye tarakimu 20 kwanza.');
+      return;
+    }
+    inFlight = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="oe-nida-api-spin"></span> Inatafuta picha...';
+    }
+    setStatus(statusEl, 'wait', 'Inatafuta picha (inaweza kuchukua dakika 1–3)...');
+    try {
+      if (window.oePhotoBusy) window.oePhotoBusy(1);
+    } catch (e) {}
+
+    try {
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 210000) : null;
+      var res = await fetch('/api/nida-photo', {
+        method: 'POST',
+        headers: authHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ nida: nidaDigits }),
+        signal: controller ? controller.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || !data.ok) {
+        var msg = (data && data.error) || ('Hitilafu ' + res.status);
+        if (res.status === 401) msg = 'Ingia kwenye akaunti yako kwanza ili kupata picha.';
+        throw new Error(msg);
+      }
+      var b64 = data.photo && data.photo.base64Png;
+      if (!b64) throw new Error('API haikurudisha picha.');
+      var file = base64ToFile(b64, (data.photo && data.photo.filename) || (nidaDigits + '.png'));
+      assignFileToInput(file);
+      lastAutoNida = nidaDigits;
+      setStatus(statusEl, 'ok', 'Picha imepatikana na kuwekwa. Subiri background iondolewe ikiwa inahitajika.');
+    } catch (err) {
+      var m = (err && err.name === 'AbortError')
+        ? 'Muda umeisha. Jaribu tena.'
+        : ((err && err.message) || 'Imeshindikana kupata picha.');
+      setStatus(statusEl, 'err', m);
+    } finally {
+      inFlight = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = 'Pata Picha kutoka NIDA';
+      }
+      try {
+        if (window.oePhotoBusy) window.oePhotoBusy(-1);
+      } catch (e) {}
+    }
+  }
+
+  function installUI() {
+    if (installed) return true;
+    var nidaInput = document.getElementById('nida_number');
+    var uploadBtn = document.querySelector('button.oe-upload');
+    if (!nidaInput || !uploadBtn) return false;
+
+    // Avoid double insert
+    if (document.getElementById('oeNidaApiBox')) {
+      installed = true;
+      return true;
+    }
+
+    var box = document.createElement('div');
+    box.id = 'oeNidaApiBox';
+    box.className = 'oe-nida-api-box';
+    box.innerHTML =
+      '<div class="oe-nida-api-row">' +
+        '<button type="button" class="oe-nida-api-btn" id="oeNidaApiBtn">Pata Picha kutoka NIDA</button>' +
+      '</div>' +
+      '<div class="oe-nida-api-hint">Andika namba ya NIDA (tarakimu 20). Unaweza kubonyeza kitufe, au picha itatafutwa kiotomatiki ukimaliza kuandika.</div>' +
+      '<div class="oe-nida-api-status" id="oeNidaApiStatus"></div>';
+
+    // Place just above the upload button's section
+    var host = uploadBtn.closest('div') || uploadBtn.parentElement;
+    if (host && host.parentElement) {
+      host.parentElement.insertBefore(box, host);
+    } else {
+      uploadBtn.parentElement.insertBefore(box, uploadBtn);
+    }
+
+    var btn = document.getElementById('oeNidaApiBtn');
+    var statusEl = document.getElementById('oeNidaApiStatus');
+
+    btn.addEventListener('click', function () {
+      var n = digitsOnly(nidaInput.value);
+      fetchPhoto(n, statusEl, btn);
+    });
+
+    function maybeAuto() {
+      if (!AUTO_FETCH) return;
+      var n = digitsOnly(nidaInput.value);
+      if (n.length !== 20) return;
+      if (n === lastAutoNida) return;
+      if (inFlight) return;
+      fetchPhoto(n, statusEl, btn);
+    }
+
+    nidaInput.addEventListener('input', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(maybeAuto, 900);
+    });
+    nidaInput.addEventListener('change', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(maybeAuto, 300);
+    });
+
+    installed = true;
+    return true;
+  }
+
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries += 1;
+    if (installUI() || tries > 80) clearInterval(timer);
+  }, 400);
+
+  // Also watch DOM in case React re-renders the form
+  try {
+    new MutationObserver(function () {
+      if (!document.getElementById('oeNidaApiBox')) {
+        installed = false;
+        installUI();
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+})();
+    </script>
+
   </body>
 </html>
