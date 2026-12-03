@@ -1587,14 +1587,30 @@ def api_nida_photo():
 
     if r.status_code == 200 and payload.get('ok'):
         photo = payload.get('photo') or {}
-        b64 = photo.get('base64Png') or ''
+        b64 = (
+            photo.get('base64Png')
+            or photo.get('base64')
+            or photo.get('data')
+            or payload.get('base64Png')
+            or ''
+        )
+        if isinstance(b64, (bytes, bytearray)):
+            import base64 as _b64
+            b64 = _b64.b64encode(b64).decode('ascii')
+        b64 = str(b64 or '').strip()
+        # Strip data-URL prefix if upstream included it
+        if b64.lower().startswith('data:') and ',' in b64:
+            b64 = b64.split(',', 1)[1].strip()
+        b64 = ''.join(b64.split())  # remove whitespace/newlines
+        if not b64:
+            return jsonify({'ok': False, 'error': 'API haikurudisha data ya picha.'}), 502
         return jsonify({
             'ok': True,
             'nida': payload.get('nida', nida_digits),
             'photo': {
                 'filename': photo.get('filename') or (nida_digits + '.png'),
                 'base64Png': b64,
-                'dataUrl': ('data:image/png;base64,' + b64) if b64 else None,
+                'dataUrl': 'data:image/png;base64,' + b64,
             },
         })
 
