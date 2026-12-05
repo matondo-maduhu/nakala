@@ -569,9 +569,39 @@ def resolve_dalipay_provider(raw_provider: str, normalized_phone: str) -> str:
     return 'Mpesa'
 
 
-def resolve_dalipay_urls():
+DALIPAY_FIELDS = (
+    ('public_key', 'DALIPAY_PUBLIC_KEY'),
+    ('secret_key', 'DALIPAY_SECRET_KEY'),
+    ('callback_secret', 'DALIPAY_CALLBACK_SECRET'),
+    ('base_url', 'DALIPAY_BASE_URL'),
+)
+
+
+def _stored_dalipay():
+    """Keys zilizowekwa kupitia Admin Panel (app_settings.key = 'dalipay'). Hazirushi error."""
+    try:
+        rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.dalipay', 'limit': '1'})
+        v = rows[0].get('value') if rows else {}
+        return v if isinstance(v, dict) else {}
+    except Exception as e:
+        print(f'[Dalipay settings] {e}', flush=True)
+        return {}
+
+
+def get_dalipay_config():
+    """Admin Panel ikiwa na thamani inashinda; vinginevyo inatumia Environment Variable."""
+    stored = _stored_dalipay()
+    cfg = {}
+    for field, env_name in DALIPAY_FIELDS:
+        v = str(stored.get(field) or '').strip()
+        cfg[field] = v or os.environ.get(env_name, '').strip()
+    return cfg
+
+
+def resolve_dalipay_urls(cfg=None):
+    cfg = cfg or get_dalipay_config()
     explicit_api = os.environ.get('DALIPAY_API_URL', '').strip().rstrip('/')
-    raw_base = (os.environ.get('DALIPAY_BASE_URL', '') or 'https://app.dalipay.co.tz').strip().rstrip('/')
+    raw_base = (cfg.get('base_url') or 'https://app.dalipay.co.tz').strip().rstrip('/')
     if not raw_base.startswith(('http://', 'https://')):
         raw_base = f'https://{raw_base}'
     if raw_base.endswith('/api/v1/collections'):
@@ -899,6 +929,63 @@ def admin_offer():
         save_setting('offer', {'title': title, 'description': desc, 'endsAt': now_ms() + mins * 60000,
                                'discountPercent': disc})
         return jsonify({'ok': True})
+    except (ValueError, TypeError):
+        return jsonify({'error': 'Taarifa si sahihi.'}), 400
+    except RuntimeError as e:
+        return service_unavailable(e)
+
+
+def _mask_secret(v):
+    v = str(v or '')
+    if not v:
+        return ''
+    return ('•' * 8 + v[-4:]) if len(v) > 8 else '•' * len(v)
+
+
+def _dalipay_admin_view():
+    stored = _stored_dalipay()
+    out = {}
+    for field, env_name in DALIPAY_FIELDS:
+        sv = str(stored.get(field) or '').strip()
+        ev = os.environ.get(env_name, '').strip()
+        val = sv or ev
+        out[field] = {
+            'set': bool(val),
+            'source': 'admin' if sv else ('env' if ev else 'none'),
+            # base_url si siri; keys zinaonyeshwa kwa mask tu (herufi 4 za mwisho)
+            'preview': val if field == 'base_url' else _mask_secret(val),
+        }
+    return out
+
+
+@app.route('/api/admin/dalipay', methods=['GET', 'PUT', 'DELETE'])
+@require_auth
+@require_admin
+def admin_dalipay():
+    try:
+        if request.method == 'GET':
+            return jsonify({'dalipay': _dalipay_admin_view(),
+                            'webhookPath': '/api/payments/dalipay/webhook'})
+        if request.method == 'DELETE':
+            save_setting('dalipay', {})   # inarudi kutumia Environment Variables
+            return jsonify({'ok': True, 'dalipay': _dalipay_admin_view()})
+        d = get_json_dict()
+        stored = dict(_stored_dalipay())
+        for field, _ in DALIPAY_FIELDS:
+            if field not in d:
+                continue
+            v = str(d.get(field) or '').strip()
+            if len(v) > 500 or any(ord(c) < 32 for c in v):
+                return jsonify({'error': 'Thamani si sahihi.'}), 400
+            if v:
+                stored[field] = v           # tupu = acha ilivyo (usifute)
+        if str(stored.get('base_url') or '') and not str(stored['base_url']).startswith(('http://', 'https://')):
+            return jsonify({'error': 'Base URL ianze na https://'}), 400
+        for field in (d.get('clear') or []):
+            if field in dict(DALIPAY_FIELDS):
+                stored.pop(field, None)
+        save_setting('dalipay', stored)
+        return jsonify({'ok': True, 'dalipay': _dalipay_admin_view()})
     except (ValueError, TypeError):
         return jsonify({'error': 'Taarifa si sahihi.'}), 400
     except RuntimeError as e:
@@ -1269,8 +1356,8 @@ def api_packages():
             'serverNow': now_ms(),
             'contact': get_contact_config(),
             'dalipayConfigured': bool(
-                os.environ.get('DALIPAY_SECRET_KEY', '').strip()
-                and os.environ.get('DALIPAY_PUBLIC_KEY', '').strip()
+                get_dalipay_config()['secret_key']
+                and get_dalipay_config()['public_key']
             ),
             'supabaseConfigured': supabase_ready,
         }
@@ -1647,9 +1734,9 @@ def api_dalipay_initiate():
     unlimited_days = pkg['unlimitedDays']
     package_label = pkg['label']
 
-    public_key = os.environ.get('DALIPAY_PUBLIC_KEY', '').strip()
-    secret_key = os.environ.get('DALIPAY_SECRET_KEY', '').strip()
-    _, collections_url = resolve_dalipay_urls()
+    dp = get_dalipay_config()
+    public_key, secret_key = dp['public_key'], dp['secret_key']
+    _, collections_url = resolve_dalipay_urls(dp)
 
     if not public_key or not secret_key:
         print('[Config] DALIPAY_PUBLIC_KEY / DALIPAY_SECRET_KEY hazijawekwa.', flush=True)
@@ -1786,12 +1873,12 @@ def api_payment_status(reference):
             return jsonify({'error': 'Muamala haupatikani.'}), 404
         payment = payments[0]
 
-        public_key = os.environ.get('DALIPAY_PUBLIC_KEY', '').strip()
-        secret_key = os.environ.get('DALIPAY_SECRET_KEY', '').strip()
+        dp = get_dalipay_config()
+        public_key, secret_key = dp['public_key'], dp['secret_key']
         provider_ref = sanitize_identifier(str(payment.get('provider_ref') or ''))  # goes into a URL path
         if payment.get('status') == 'pending' and provider_ref and public_key and secret_key:
             try:
-                base_url, _ = resolve_dalipay_urls()
+                base_url, _ = resolve_dalipay_urls(dp)
                 st_resp = requests.get(
                     f'{base_url}/api/v1/collections/{provider_ref}/status',
                     headers={
@@ -1837,7 +1924,7 @@ def api_payment_status(reference):
 
 
 def _handle_dalipay_webhook():
-    callback_secret = os.environ.get('DALIPAY_CALLBACK_SECRET', '').strip()
+    callback_secret = get_dalipay_config()['callback_secret']
     if not callback_secret:
         print('[Config] DALIPAY_CALLBACK_SECRET haijawekwa; webhook imekataliwa.', flush=True)
         return jsonify({'error': 'Webhook not available.'}), 503
