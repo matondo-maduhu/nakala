@@ -988,6 +988,55 @@
             .a-chip { font-size: .68rem; padding: 7px 6px; }
         }
 
+
+        /* ===== Admin: mabox ya Muhtasari (muonekano mpya) + Hati + Trash ===== */
+        .a-hero { border-radius: 28px; padding: 22px 20px 18px; min-height: 150px; isolation: isolate;
+            background: radial-gradient(240px 150px at 100% 0, rgba(250, 204, 21, .5), transparent 62%), radial-gradient(200px 140px at 0 110%, rgba(34, 211, 238, .45), transparent 65%), linear-gradient(130deg, #0284c7, #4f46e5 52%, #c026d3);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 26px 40px -24px rgba(79, 70, 229, .95); }
+        .a-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .55; background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 12px); -webkit-mask-image: linear-gradient(120deg, #000 10%, transparent 75%); mask-image: linear-gradient(120deg, #000 10%, transparent 75%); }
+        .a-hero b { font-size: 2.7rem; line-height: 1.05; margin-top: 8px; text-shadow: 0 6px 18px rgba(30, 27, 75, .35); }
+        .a-hero i { right: 10px; bottom: -14px; width: 120px; height: 120px; opacity: .2; transform: rotate(-10deg); }
+        .a-hero .hp { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; padding: 5px 11px 5px 8px; border-radius: 999px; font-size: .68rem; font-weight: 800; background: rgba(255, 255, 255, .2); border: 1px solid rgba(255, 255, 255, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+        .a-hero .hp svg { width: 14px; height: 14px; }
+        .a-grid { gap: 12px; }
+        .a-stat { --sc: rgba(15, 23, 42, .6); min-height: 128px; padding: 14px; border-radius: 26px; justify-content: flex-start; align-items: stretch; text-align: left; font: inherit; width: 100%; isolation: isolate;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -22px 34px -22px rgba(0, 0, 0, .3), 0 20px 28px -18px var(--sc); }
+        .a-stat::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(130px 90px at 0 0, rgba(255, 255, 255, .3), transparent 70%), repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 1px, transparent 1px 10px); }
+        .a-stat::after { right: -30px; top: -34px; width: 96px; height: 96px; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 14px rgba(255, 255, 255, .07); }
+        .a-stat > .si { margin-bottom: 12px; }
+        .a-stat .st-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+        .a-stat .si { width: 40px; height: 40px; border-radius: 14px; margin-bottom: 0; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .32); box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .35); }
+        .a-stat .go { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .22); position: relative; z-index: 1; transition: transform .2s var(--ease); }
+        .a-stat .wm { position: absolute; right: 6px; bottom: 4px; z-index: -1; width: 70px; height: 70px; opacity: .15; transform: rotate(-12deg); pointer-events: none; }
+        .a-stat > span { font-size: .76rem; font-weight: 800; letter-spacing: .01em; line-height: 1.2; }
+        .a-stat > b { font-size: 1.9rem; line-height: 1.05; margin-top: 4px; letter-spacing: -.03em; text-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
+        button.a-stat { border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .18s var(--ease), box-shadow .18s, filter .18s; }
+        button.a-stat:hover { transform: translateY(-3px); filter: brightness(1.05); } button.a-stat:hover .go { transform: translateX(3px); } button.a-stat:active { transform: scale(.965); }
+        .a-stat.wide { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; }
+        .a-stat.wide .st-top { margin: 0; } .a-stat.wide .wm { display: none; }
+        .a-stat.wide .tx { flex: 1; min-width: 0; display: grid; gap: 1px; } .a-stat.wide .tx span { font-size: .8rem; font-weight: 800; } .a-stat.wide .tx small { font-size: .64rem; font-weight: 600; opacity: .8; line-height: 1.3; }
+        .a-stat.wide > b { font-size: 1.5rem; margin: 0; }
+        .g-blue { background: linear-gradient(135deg, #2563eb, #22d3ee); --sc: rgba(37, 99, 235, .75); } .g-red { background: linear-gradient(135deg, #e11d48, #fb923c); --sc: rgba(225, 29, 72, .7); }
+        .g-green { background: linear-gradient(135deg, #059669, #a3e635); --sc: rgba(5, 150, 105, .7); } .g-amber { background: linear-gradient(135deg, #f59e0b, #ef4444); --sc: rgba(245, 158, 11, .7); }
+        .g-pink { background: linear-gradient(135deg, #db2777, #a855f7); --sc: rgba(219, 39, 119, .7); } .g-violet { background: linear-gradient(135deg, #7c3aed, #4338ca); --sc: rgba(109, 40, 217, .75); }
+        .g-slate { background: linear-gradient(135deg, #475569, #0f172a); --sc: rgba(15, 23, 42, .7); }
+        .a-anim .a-stat, .a-anim.a-hero, .a-anim .a-hero { animation: aUp .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms); }
+        @keyframes aUp { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
+        /* kichwa cha ukurasa wa ndani (Hati) */
+        .a-subhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .a-back { width: 42px; height: 42px; flex: none; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: #0f172a; display: grid; place-items: center; cursor: pointer; box-shadow: var(--sh-s); transition: transform .15s; } .a-back:active { transform: scale(.92); }
+        .a-subhead h2 { font-size: 1.02rem; font-weight: 800; color: #0f172a; letter-spacing: -.01em; } .a-subhead p { font-size: .7rem; color: #64748b; font-weight: 600; margin-top: 1px; }
+        .a-ri.t-tin { background: linear-gradient(135deg, #2563eb, #22d3ee); } .a-ri.t-bl { background: linear-gradient(135deg, #7c3aed, #c026d3); }
+        .a-ri.t-sticker { background: linear-gradient(135deg, #f59e0b, #f43f5e); } .a-ri.t-nida { background: linear-gradient(135deg, #059669, #84cc16); }
+        .a-tp { display: inline-block; font-size: .6rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
+        .a-tp.t-tin { background: #dbeafe; color: #1d4ed8; } .a-tp.t-bl { background: #f3e8ff; color: #7e22ce; } .a-tp.t-sticker { background: #ffedd5; color: #c2410c; } .a-tp.t-nida { background: #dcfce7; color: #15803d; }
+        .a-chip.trash { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; }
+        .a-chip.trash.active { background: linear-gradient(135deg, #e11d48, #f97316); }
+        .a-trashbar { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 18px; margin-bottom: 12px; background: #fff1f2; border: 1.5px dashed #fda4af; color: #9f1239; font-size: .72rem; font-weight: 600; line-height: 1.4; }
+        .a-trashbar > span { flex: 1; min-width: 0; }
+        .a-trashbar button { flex: none; border: 0; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: .72rem; font-weight: 800; color: #fff; cursor: pointer; background: linear-gradient(135deg, #e11d48, #f43f5e); display: inline-flex; align-items: center; gap: 5px; }
+        .a-trashbar button:active { transform: scale(.96); }
+
         /* ===== PWA: banner ya kuweka app / kuwasha arifa ===== */
         .pwa-bar { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; z-index: 95; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; color: #e2e8f0; background: linear-gradient(135deg, #0b1324, #0f2f3a); border: 1px solid rgba(94, 234, 212, .22); box-shadow: 0 24px 48px -20px rgba(2, 6, 23, .7); animation: pwaIn .35s var(--ease); }
         .pwa-bar img { width: 44px; height: 44px; border-radius: 12px; flex: none; }
@@ -4094,7 +4143,7 @@ Minimum version required to store current data is: `+i+`.
         function closeOfferModal() { document.getElementById('offerModal').classList.remove('open'); }
         setInterval(() => { if (!document.hidden) loadPackages(); }, 60000);
 
-        let adminReady = false, aPk = [], aCur = '', aCache = {}, aPayF = '', aPays = [], aUsrs = [], aT = null, aEdit = -1;
+        let adminReady = false, aPk = [], aCur = '', aCache = {}, aPayF = '', aPays = [], aUsrs = [], aT = null, aEdit = -1, aDocF = '', aDocs = [], aDocCounts = null, aTrashN = 0;
         const $a = id => document.getElementById(id);
         const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const AI = {
@@ -4113,7 +4162,11 @@ Minimum version required to store current data is: `+i+`.
             bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
             send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
             unlock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
-            power: '<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><line x1="12" y1="2" x2="12" y2="12"/>'
+            power: '<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><line x1="12" y1="2" x2="12" y2="12"/>',
+            back: '<polyline points="15 18 9 12 15 6"/>', next: '<polyline points="9 18 15 12 9 6"/>',
+            brief: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+            tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/>',
+            idc: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 14h3"/>'
         };
         const aIc = (n, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AI[n] + '</svg>';
         const aLoader = () => '<div class="a-loader"><div class="a-spin"></div></div>';
@@ -4194,17 +4247,25 @@ Minimum version required to store current data is: `+i+`.
         function adminShow(tab) {
             aCur = tab;
             try { sessionStorage.setItem('malimi_admin_tab', tab); } catch (e) {}
-            document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
-            ({ stats: aStats, pay: aPay, users: aUsers, prices: aPrices, offer: aOffer, push: aPush, dalipay: aDalipay })[tab]();
+            document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === (tab === 'docs' ? 'stats' : tab)));
+            window.scrollTo(0, 0);
+            ({ stats: aStats, pay: aPay, users: aUsers, prices: aPrices, offer: aOffer, push: aPush, dalipay: aDalipay, docs: aDocsView })[tab]();
         }
 
         /* ---------- Muhtasari ---------- */
         function aStatsDraw(d) {
-            const c = (g, ic, l, v) => '<div class="a-stat ' + g + '"><div class="si">' + aIc(ic, 18) + '</div><span>' + l + '</span><b class="mono">' + v + '</b></div>';
-            $a('adminBody').innerHTML = '<div class="a-hero"><span>Mapato yote (TZS)</span><b class="mono">' + tzs(d.revenue) + '</b><i>' + aIc('cash', 96) + '</i></div><div class="a-grid">'
-                + c('g-blue', 'users', 'Watumiaji', tzs(d.users)) + c('g-red', 'ban', 'Waliozuiwa', tzs(d.blocked))
-                + c('g-green', 'ok', 'Malipo yamekamilika', tzs(d.completed)) + c('g-amber', 'wait', 'Yanasubiri', tzs(d.pending))
-                + c('g-pink', 'fail', 'Yameshindwa', tzs(d.failed)) + c('g-violet', 'doc', 'Hati zilizotengenezwa', tzs(d.documents)) + '</div>';
+            const anim = !aStatsDraw.done; aStatsDraw.done = true;
+            let n = 0;
+            const c = (g, ic, l, v, go) => {
+                const t = go ? 'button' : 'div';
+                return '<' + t + (go ? ' type="button" onclick="' + go + '"' : '') + ' class="a-stat ' + g + '" style="--i:' + (++n) + '"><i class="wm">' + aIc(ic, 70) + '</i><div class="st-top"><div class="si">' + aIc(ic, 20) + '</div>' + (go ? '<em class="go">' + aIc('next', 14) + '</em>' : '') + '</div><span>' + l + '</span><b class="mono">' + v + '</b></' + t + '>';
+            };
+            const pay = f => "aPayF='" + f + "';adminShow('pay')";
+            $a('adminBody').innerHTML = '<div class="a-hero' + (anim ? ' a-anim' : '') + '"><span>Mapato yote (TZS)</span><b class="mono">' + tzs(d.revenue) + '</b><div class="hp">' + aIc('ok', 14) + 'Malipo ' + tzs(d.completed) + ' yamekamilika</div><i>' + aIc('cash', 120) + '</i></div><div class="a-grid' + (anim ? ' a-anim' : '') + '">'
+                + c('g-blue', 'users', 'Watumiaji', tzs(d.users), "adminShow('users')") + c('g-red', 'ban', 'Waliozuiwa', tzs(d.blocked), "adminShow('users')")
+                + c('g-green', 'ok', 'Malipo yamekamilika', tzs(d.completed), pay('completed')) + c('g-amber', 'wait', 'Yanasubiri', tzs(d.pending), pay('pending'))
+                + c('g-pink', 'fail', 'Yameshindwa', tzs(d.failed), pay('failed')) + c('g-violet', 'doc', 'Hati zilizotengenezwa', tzs(d.documents), "adminShow('docs')")
+                + '<button type="button" class="a-stat wide g-slate" style="--i:' + (++n) + '" onclick="' + pay('trash') + '"><div class="st-top"><div class="si">' + aIc('trash', 20) + '</div></div><div class="tx"><span>Trash</span><small>Yanasubiri na yaliyoshindwa baada ya saa 3</small></div><b class="mono">' + tzs(d.trash) + '</b><em class="go">' + aIc('next', 14) + '</em></button></div>';
         }
         async function aStats() {
             if (aCache.stats) aStatsDraw(aCache.stats); else $a('adminBody').innerHTML = aLoader();
@@ -4216,9 +4277,23 @@ Minimum version required to store current data is: `+i+`.
 
         /* ---------- Miamala ---------- */
         function aPay() {
-            const chips = [['', 'Zote'], ['pending', 'Zinasubiri'], ['completed', 'Zimekamilika'], ['failed', 'Zimeshindwa']].map(x => '<button class="a-chip' + (aPayF === x[0] ? ' active' : '') + '" onclick="aPayF=\'' + x[0] + '\';aPay()">' + x[1] + '</button>').join('');
-            $a('adminBody').innerHTML = '<div class="a-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips">' + chips + '</div><div id="aList" class="a-list">' + aSkel(5) + '</div>';
+            const chips = [['', 'Zote'], ['pending', 'Zinasubiri'], ['completed', 'Zimekamilika'], ['failed', 'Zimeshindwa']].map(x => '<button class="a-chip' + (aPayF === x[0] ? ' active' : '') + '" onclick="aPayF=\'' + x[0] + '\';aPay()">' + x[1] + '</button>').join('')
+                + '<button id="aTrashChip" class="a-chip trash' + (aPayF === 'trash' ? ' active' : '') + '" onclick="aPayF=\'trash\';aPay()">' + aIc('trash', 12) + ' Trash' + (aTrashN ? ' (' + aTrashN + ')' : '') + '</button>';
+            const bar = aPayF === 'trash' ? '<div class="a-trashbar" id="aTrashBar"><span>Yanasubiri na yaliyoshindwa huhamia hapa baada ya saa 3. Hukaa hapa milele hadi uyafute mwenyewe.</span></div>' : '';
+            $a('adminBody').innerHTML = '<div class="a-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips">' + chips + '</div>' + bar + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
             aPayLoad();
+        }
+        function aTrashBarDraw() {
+            const b = $a('aTrashBar'); if (!b) return;
+            const old = b.querySelector('button'); if (old) old.remove();
+            if (aPays.length) { const x = document.createElement('button'); x.type = 'button'; x.innerHTML = aIc('trash', 14) + 'Mwaga yote'; x.onclick = aTrashEmpty; b.appendChild(x); }
+        }
+        const TRASH_MS = 3 * 3600 * 1000;
+        function aLeft(p) {
+            const l = Number(p.created_at) + TRASH_MS - Date.now();
+            if (l <= 0) return 'Sasa hivi';
+            const m = Math.ceil(l / 60000), h = Math.floor(m / 60);
+            return 'Baada ya ' + (h ? 'saa ' + h + ' dk ' + (m % 60) : 'dk ' + m);
         }
         function aPayRow(p, i) {
             const st = PAY_STATUS[p.status] || { label: p.status, cls: 'neutral' }, u = p.user || {};
@@ -4228,10 +4303,12 @@ Minimum version required to store current data is: `+i+`.
         async function aPayLoad() {
             await aRun(async () => {
                 if (!$a('aq')) return;
-                const d = await adminApi('/payments?q=' + encodeURIComponent($a('aq').value) + '&status=' + aPayF);
+                const d = await adminApi('/payments?q=' + encodeURIComponent($a('aq').value) + (aPayF === 'trash' ? '&view=trash' : '&status=' + aPayF));
                 if (!$a('aList') || aCur !== 'pay') return;
-                aPays = d.payments;
-                $a('aList').innerHTML = aPays.map(aPayRow).join('') || '<div class="a-empty">Hakuna miamala.</div>';
+                aPays = d.payments; aTrashN = d.trashCount || 0;
+                const tc = $a('aTrashChip'); if (tc) tc.innerHTML = aIc('trash', 12) + ' Trash' + (aTrashN ? ' (' + aTrashN + ')' : '');
+                $a('aList').innerHTML = aPays.map(aPayRow).join('') || '<div class="a-empty">' + (aPayF === 'trash' ? 'Trash ni tupu.' : 'Hakuna miamala.') + '</div>';
+                aTrashBarDraw();
             });
         }
         function aPayOpen(i) {
@@ -4242,13 +4319,69 @@ Minimum version required to store current data is: `+i+`.
                 + dd('Hali', '<span class="badge ' + st.cls + '">' + st.label + '</span>') + dd('Mteja', esc(u.name || '—')) + dd('Simu ya malipo', esc(localPhone(p.phone_number)))
                 + dd('Reference', '<span class="mono" style="font-size:.7rem">' + esc(p.reference) + '</span>') + (p.provider_ref ? dd('Ref ya mtoa huduma', '<span class="mono" style="font-size:.7rem">' + esc(p.provider_ref) + '</span>') : '')
                 + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Coins', '<span class="mcoin"></span>' + tzs(p.coins_awarded || 0)))
-                + dd('Ilianzishwa', esc(fmtDate(p.created_at, true))) + (p.completed_at ? dd('Ilikamilika', esc(fmtDate(p.completed_at, true))) : '') + '</dl>'
-                + '<div class="a-btns">' + (p.status !== 'completed' ? '<button class="a-btn g" onclick="aSettle(' + i + ')">' + aIc('ok', 16) + 'Thibitisha</button>' : '') + '<button class="a-btn s' + (p.status === 'completed' ? ' full' : '') + '" onclick="aClose()">Funga</button></div></div>');
+                + dd('Ilianzishwa', esc(fmtDate(p.created_at, true))) + (p.completed_at ? dd('Ilikamilika', esc(fmtDate(p.completed_at, true))) : '')
+                + (p.status !== 'completed' ? dd('Trash', aPayF === 'trash' ? 'Yupo Trash' : esc(aLeft(p))) : '') + '</dl>'
+                + '<div class="a-btns">' + (p.status !== 'completed' ? '<button class="a-btn g" onclick="aSettle(' + i + ')">' + aIc('ok', 16) + 'Thibitisha</button>' : '')
+                + (aPayF === 'trash' ? '<button class="a-btn r" onclick="aTrashDel(' + i + ')">' + aIc('trash', 16) + 'Futa kabisa</button>' : '')
+                + '<button class="a-btn s full" onclick="aClose()">Funga</button></div></div>');
         }
         async function aSettle(i) {
             const p = aPays[i];
             if (!await aConfirm({ title: 'Thibitisha malipo?', msg: 'Mteja ataongezewa coin/Unlimited kulingana na kifurushi.\n' + p.reference, ok: 'Thibitisha', tone: 'green', icon: 'ok' })) return;
             await aRun(async () => { await adminApi('/payments/' + encodeURIComponent(p.reference) + '/settle', 'POST'); aToast('Malipo yamethibitishwa.'); aClose(); aCache.stats = null; aPayLoad(); });
+        }
+
+        async function aTrashDel(i) {
+            const p = aPays[i];
+            if (!await aConfirm({ title: 'Futa kabisa?', msg: 'Muamala huu utafutwa milele na haiwezi kurudishwa.\n' + p.reference, ok: 'Futa kabisa', tone: 'red', icon: 'trash' })) return;
+            await aRun(async () => { await adminApi('/payments/' + encodeURIComponent(p.reference), 'DELETE'); aCache.stats = null; aToast('Imefutwa.'); aClose(); aPayLoad(); });
+        }
+        async function aTrashEmpty() {
+            if (!await aConfirm({ title: 'Mwaga Trash yote?', msg: 'Miamala yote iliyo Trash itafutwa milele na haiwezi kurudishwa.', ok: 'Mwaga yote', tone: 'red', icon: 'trash' })) return;
+            await aRun(async () => { await adminApi('/trash', 'DELETE'); aCache.stats = null; aToast('Trash imemwagwa.'); aPayLoad(); });
+        }
+
+        /* ---------- Hati zilizotengenezwa (orodha tu — si hati yenyewe) ---------- */
+        const DOC_T = {
+            tin: { l: 'TIN', ic: 'doc' }, bl: { l: 'Leseni', ic: 'brief' }, sticker: { l: 'Sticker', ic: 'tag' }, nida: { l: 'NIDA', ic: 'idc' }
+        };
+        const docT = t => DOC_T[t] || { l: String(t || 'Hati'), ic: 'doc' };
+        function aDocChips() {
+            const c = aDocCounts || {}, tot = aDocCounts ? Object.keys(c).reduce((a, k) => a + c[k], 0) : null;
+            return [['', 'Zote', tot]].concat(Object.keys(DOC_T).map(k => [k, DOC_T[k].l, aDocCounts ? c[k] : null]))
+                .map(x => '<button class="a-chip' + (aDocF === x[0] ? ' active' : '') + '" onclick="aDocF=\'' + x[0] + '\';aDocsView()">' + x[1] + (x[2] != null ? ' (' + tzs(x[2]) + ')' : '') + '</button>').join('');
+        }
+        function aDocsView() {
+            $a('adminBody').innerHTML = '<div class="a-subhead"><button class="a-back" aria-label="Rudi" onclick="adminShow(\'stats\')">' + aIc('back', 20) + '</button><div><h2>Hati zilizotengenezwa</h2><p id="aDocSub">Orodha ya hati zote na aliyezitengeneza</p></div></div>'
+                + '<div class="a-search">' + aIc('search', 18) + '<input id="adq" placeholder="Tafuta jina, simu au maelezo..." oninput="clearTimeout(aT);aT=setTimeout(aDocsLoad,300)"></div><div class="a-chips" id="aDocChips">' + aDocChips() + '</div><div id="aList" class="a-list">' + aSkel(6) + '</div>';
+            aDocsLoad();
+        }
+        function aDocRow(g, i) {
+            const t = docT(g.doc_type), u = g.user || {};
+            return '<button class="a-row" onclick="aDocOpen(' + i + ')"><span class="a-ri t-' + esc(g.doc_type) + '">' + aIc(t.ic, 20) + '</span><span class="a-mid"><div class="a-t">' + esc(g.doc_label || t.l) + '</div><div class="a-s">' + esc(u.name || '—') + ' · ' + esc(fmtDate(g.created_at, true)) + '</div></span><span class="a-end"><span class="a-tp t-' + esc(g.doc_type) + '">' + esc(t.l) + '</span>'
+                + (Number(g.coins_spent) ? '<span class="a-amt mono"><span class="mcoin"></span>' + tzs(g.coins_spent) + '</span>' : '<span class="badge unl">Unlimited</span>') + '</span></button>';
+        }
+        async function aDocsLoad() {
+            await aRun(async () => {
+                if (!$a('adq')) return;
+                const d = await adminApi('/generations?q=' + encodeURIComponent($a('adq').value) + '&type=' + aDocF);
+                if (!$a('aList') || aCur !== 'docs') return;
+                aDocs = d.generations; aDocCounts = d.counts;
+                const ch = $a('aDocChips'); if (ch) ch.innerHTML = aDocChips();
+                const sb = $a('aDocSub'); if (sb) sb.textContent = 'Jumla ' + tzs(d.total) + ' · onyesho la hivi karibuni ' + tzs(aDocs.length);
+                $a('aList').innerHTML = aDocs.map(aDocRow).join('') || '<div class="a-empty">Hakuna hati zilizopatikana.</div>';
+            });
+        }
+        function aDocOpen(i) {
+            const g = aDocs[i], u = g.user || {}, t = docT(g.doc_type);
+            const dd = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
+            aOpen('<div class="a-sh-head"><span class="a-ri t-' + esc(g.doc_type) + '" style="background:rgba(255,255,255,.2)">' + aIc(t.ic, 24) + '</span><div><h3>' + esc(t.l) + '</h3><p>' + esc(g.doc_label || '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body"><dl class="a-dl">'
+                + dd('Aina ya hati', '<span class="a-tp t-' + esc(g.doc_type) + '">' + esc(t.l) + '</span>') + dd('Maelezo', esc(g.doc_label || '—'))
+                + dd('Aliyetengeneza', esc(u.name || '—') + (u.blocked ? ' <span class="badge fail">Amezuiwa</span>' : '')) + dd('Simu', esc(localPhone(u.phone) || '—')) + dd('Barua pepe', esc(u.email || '—'))
+                + dd('Muda', esc(fmtDate(g.created_at, true)))
+                + dd('Coins zilizokatwa', Number(g.coins_spent) ? '<span class="mcoin"></span>' + tzs(g.coins_spent) : '<span class="badge unl">Unlimited (0)</span>')
+                + dd('Namba ya rekodi', '#' + Number(g.id)) + (u.id ? dd('ID ya mtumiaji', '#' + Number(u.id)) : '') + '</dl>'
+                + '<div class="a-btns"><button class="a-btn s full" onclick="aClose()">Funga</button></div></div>');
         }
 
         /* ---------- Watumiaji ---------- */

@@ -736,21 +736,38 @@ def _q(name):
     return re.sub(r'[^A-Za-z0-9_\-+@. ]', '', request.args.get(name, '')).strip()[:40]
 
 
+# Miamala ya "Yanasubiri" na "Yameshindwa" yakifika saa 3 toka yaanzishwe huhamia Trash.
+# Hakuna mabadiliko ya database: Trash ni hesabu tu (status + muda). Yanakaa humo milele hadi admin ayafute.
+TRASH_AFTER_MS = 3 * 60 * 60 * 1000
+
+
+def _trash_cutoff():
+    return now_ms() - TRASH_AFTER_MS
+
+
+def _is_trashed(p, cut=None):
+    cut = _trash_cutoff() if cut is None else cut
+    return p.get('status') in ('pending', 'failed') and int(p.get('created_at') or 0) < cut
+
+
 @app.route('/api/admin/stats', methods=['GET'])
 @require_auth
 @require_admin
 def admin_stats():
     try:
         users = sb_select('users', {'select': 'id,is_blocked', 'limit': '20000'})
-        pays = sb_select('payments', {'select': 'amount_tzs,status', 'limit': '20000'})
+        pays = sb_select('payments', {'select': 'amount_tzs,status,created_at', 'limit': '20000'})
         gens = sb_select('generations', {'select': 'id', 'limit': '20000'})
     except RuntimeError as e:
         return service_unavailable(e)
+    cut = _trash_cutoff()
     done = [x for x in pays if x['status'] == 'completed']
+    trash = [x for x in pays if _is_trashed(x, cut)]
     return jsonify({'users': len(users), 'blocked': sum(1 for u in users if u.get('is_blocked')),
                     'revenue': sum(int(x['amount_tzs']) for x in done), 'completed': len(done),
-                    'pending': sum(1 for x in pays if x['status'] == 'pending'),
-                    'failed': sum(1 for x in pays if x['status'] == 'failed'), 'documents': len(gens)})
+                    'pending': sum(1 for x in pays if x['status'] == 'pending' and not _is_trashed(x, cut)),
+                    'failed': sum(1 for x in pays if x['status'] == 'failed' and not _is_trashed(x, cut)),
+                    'trash': len(trash), 'documents': len(gens)})
 
 
 @app.route('/api/admin/payments', methods=['GET'])
@@ -758,14 +775,27 @@ def admin_stats():
 @require_admin
 def admin_payments():
     q, st = _q('q'), request.args.get('status', '')
+    trash = request.args.get('view', '') == 'trash'
+    cut = _trash_cutoff()
     params = {'select': '*', 'order': 'created_at.desc', 'limit': '100'}
+    parts = []
+    if trash:
+        params['status'] = 'in.(pending,failed)'
+        params['created_at'] = f'lt.{cut}'
+    elif st == 'completed':
+        params['status'] = 'eq.completed'
+    elif st in ('pending', 'failed'):
+        params['status'] = f'eq.{st}'
+        params['created_at'] = f'gte.{cut}'
+    else:
+        parts.append(f'or(status.eq.completed,created_at.gte.{cut})')
     if q:
         conds = [f'reference.ilike.*{q}*', f'provider_ref.ilike.*{q}*', f'phone_number.ilike.*{q}*']
         if q.startswith('0') and q[1:].isdigit():
             conds.append(f'phone_number.ilike.*255{q[1:]}*')
-        params['or'] = '(' + ','.join(conds) + ')'
-    if st in ('pending', 'completed', 'failed'):
-        params['status'] = f'eq.{st}'
+        parts.append('or(' + ','.join(conds) + ')')
+    if parts:
+        params['and'] = '(' + ','.join(parts) + ')'
     try:
         rows = sb_select('payments', params)
         ids = sorted({int(x['user_id']) for x in rows})
@@ -773,12 +803,89 @@ def admin_payments():
         if ids:
             for u in sb_select('users', {'select': 'id,full_name,email,phone', 'id': f'in.({",".join(map(str, ids))})'}):
                 users[int(u['id'])] = u
+        tcount = len(sb_select('payments', {'select': 'id', 'status': 'in.(pending,failed)', 'created_at': f'lt.{cut}', 'limit': '20000'}))
     except RuntimeError as e:
         return service_unavailable(e)
     for x in rows:
         u = users.get(int(x['user_id'])) or {}
         x['user'] = {'name': u.get('full_name', ''), 'email': u.get('email') or '', 'phone': u.get('phone') or ''}
-    return jsonify({'payments': rows})
+    return jsonify({'payments': rows, 'trashCount': tcount})
+
+
+@app.route('/api/admin/payments/<reference>', methods=['DELETE'])
+@require_auth
+@require_admin
+def admin_trash_delete_one(reference):
+    """Futa kabisa muamala mmoja ulio Trash tu (haifuti malipo yaliyokamilika wala yaliyo ndani ya saa 3)."""
+    reference = sanitize_identifier(reference)
+    try:
+        rows = sb_select('payments', {'select': 'reference,status,created_at', 'reference': f'eq.{reference}', 'limit': '1'})
+        if not rows:
+            return jsonify({'error': 'Muamala haupatikani.'}), 404
+        if not _is_trashed(rows[0]):
+            return jsonify({'error': 'Muamala huu haupo Trash.'}), 400
+        sb_delete('payments', {'reference': f'eq.{reference}'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError:
+        return jsonify({'error': 'Imeshindwa kufuta.'}), 500
+    return jsonify({'ok': True})
+
+
+@app.route('/api/admin/trash', methods=['DELETE'])
+@require_auth
+@require_admin
+def admin_trash_empty():
+    """Mwaga Trash yote (ni yale yaliyo Trash tu)."""
+    try:
+        sb_delete('payments', {'status': 'in.(pending,failed)', 'created_at': f'lt.{_trash_cutoff()}'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError:
+        return jsonify({'error': 'Imeshindwa kufuta.'}), 500
+    return jsonify({'ok': True})
+
+
+GEN_TYPES = ('tin', 'bl', 'sticker', 'nida')
+
+
+@app.route('/api/admin/generations', methods=['GET'])
+@require_auth
+@require_admin
+def admin_generations():
+    """Orodha ya hati zilizotengenezwa: aina, nani aliyetengeneza, muda na coin. Hati yenyewe haihifadhiwi wala kuonyeshwa."""
+    q, tp = _q('q'), request.args.get('type', '')
+    params = {'select': '*', 'order': 'created_at.desc', 'limit': '150'}
+    if tp in GEN_TYPES:
+        params['doc_type'] = f'eq.{tp}'
+    try:
+        if q:
+            # tafuta kwa jina/simu/barua pepe ya mtengenezaji au kwa maelezo ya hati
+            uconds = [f'full_name.ilike.*{q}*', f'email.ilike.*{q}*', f'phone.ilike.*{q}*']
+            if q.startswith('0') and q[1:].isdigit():
+                uconds.append(f'phone.ilike.*255{q[1:]}*')
+            uids = [int(u['id']) for u in sb_select('users', {'select': 'id', 'or': '(' + ','.join(uconds) + ')', 'limit': '200'})]
+            gconds = [f'doc_label.ilike.*{q}*']
+            if uids:
+                gconds.append(f'user_id.in.({",".join(map(str, uids))})')
+            params['or'] = '(' + ','.join(gconds) + ')'
+        rows = sb_select('generations', params)
+        ids = sorted({int(x['user_id']) for x in rows})
+        users = {}
+        if ids:
+            for u in sb_select('users', {'select': 'id,full_name,email,phone,is_blocked', 'id': f'in.({",".join(map(str, ids))})'}):
+                users[int(u['id'])] = u
+        counts = {t: 0 for t in GEN_TYPES}
+        for x in sb_select('generations', {'select': 'doc_type', 'limit': '20000'}):
+            if x.get('doc_type') in counts:
+                counts[x['doc_type']] += 1
+    except RuntimeError as e:
+        return service_unavailable(e)
+    for x in rows:
+        u = users.get(int(x['user_id'])) or {}
+        x['user'] = {'id': u.get('id'), 'name': u.get('full_name', ''), 'email': u.get('email') or '',
+                     'phone': u.get('phone') or '', 'blocked': bool(u.get('is_blocked'))}
+    return jsonify({'generations': rows, 'counts': counts, 'total': sum(counts.values())})
 
 
 @app.route('/api/admin/payments/<reference>/settle', methods=['POST'])
