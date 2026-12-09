@@ -1726,6 +1726,32 @@ body:not(.is-admin) #home-panel .oe-svc .oe-go{background:#fde68a!important;colo
 body:not(.is-admin) #home-panel .oe-svc .oe-go svg{color:#1e1b4b;stroke:#1e1b4b}
 body:not(.is-admin) #home-panel .oe-svc:active{transform:scale(.96)}
 </style>
+<style>
+body:not(.is-admin) #profile-panel .pf-hero{padding:20px;border-radius:28px;color:#fff;background:radial-gradient(220px 160px at 100% 0,rgba(251,191,36,.35),transparent),linear-gradient(135deg,#0c1240,#3730a3 60%,#7c3aed);box-shadow:0 22px 34px -20px #312e81}
+body:not(.is-admin) #profile-panel .pf-who{display:flex;align-items:center;gap:14px}
+body:not(.is-admin) #profile-panel .pf-who>div{min-width:0;overflow-wrap:anywhere}
+body:not(.is-admin) #profile-panel .pf-who h2{font-size:1.2rem;font-weight:800;color:#fff}
+body:not(.is-admin) #profile-panel .pf-who p{font-size:.74rem;color:#c7d2fe;margin-top:2px}
+body:not(.is-admin) #profile-panel .pf-av{display:grid;place-items:center;width:60px;height:60px;flex:none;border-radius:50%;font-size:1.5rem;font-weight:800;color:#1e1b4b;background:linear-gradient(145deg,#fde68a,#f59e0b);box-shadow:0 0 0 4px rgba(255,255,255,.2)}
+body:not(.is-admin) #profile-panel .pf-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+body:not(.is-admin) #profile-panel .pf-wallet small{display:block;font-size:.7rem;color:#c7d2fe}
+body:not(.is-admin) #profile-panel .pf-wallet b{display:flex;align-items:center;gap:8px;font-size:1.6rem}
+body:not(.is-admin) #profile-panel .pf-wallet .mcoin{width:26px;height:26px}
+body:not(.is-admin) #profile-panel .pf-wallet button{border:0;border-radius:999px;padding:11px 16px;font:inherit;font-size:.8rem;font-weight:800;color:#1e1b4b;background:#fde68a}
+body:not(.is-admin) #profile-panel #pushCard{margin-top:14px!important;padding:14px!important;border-radius:22px!important}
+body:not(.is-admin) #profile-panel #pushCard h3{font-size:.9rem}body:not(.is-admin) #profile-panel #pushCard p{font-size:.72rem;line-height:1.4}
+body:not(.is-admin) #profile-panel #pushCard .pc-actions{margin-top:10px;justify-content:flex-end}
+body:not(.is-admin) #profile-panel .pf-title{margin:20px 6px 8px;font-size:.88rem;font-weight:800;color:#0c1240}
+body:not(.is-admin) #profile-panel .pf-list{overflow:hidden;border-radius:22px;background:#fff;box-shadow:0 14px 28px -20px rgba(34,41,120,.55)}
+body:not(.is-admin) #profile-panel .pf-row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid #eef0fb;background:none;font:inherit;text-align:left;color:#0c1240}
+body:not(.is-admin) #profile-panel .pf-row:last-child{border-bottom:0}
+body:not(.is-admin) #profile-panel .pf-row i{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;color:#4338ca;background:#eef2ff}
+body:not(.is-admin) #profile-panel .pf-row.out i{color:#b45309;background:#fef3c7}body:not(.is-admin) #profile-panel .pf-row.del i,body:not(.is-admin) #profile-panel .pf-row.del b{color:#b91c1c}body:not(.is-admin) #profile-panel .pf-row.del i{background:#fef2f2}
+body:not(.is-admin) #profile-panel .pf-row span{flex:1}body:not(.is-admin) #profile-panel .pf-row b{display:block;font-size:.84rem}body:not(.is-admin) #profile-panel .pf-row small{font-size:.68rem;color:#64748b}
+body:not(.is-admin) #profile-panel .pf-row em{font-style:normal;font-size:1.4rem;color:#94a3b8}
+body:not(.is-admin) #profile-panel .history-grid{margin-top:0!important;gap:12px}
+body:not(.is-admin) #profile-panel .table-card{border-radius:22px;overflow:hidden}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -2167,17 +2193,16 @@ body:not(.is-admin) #home-panel .oe-svc:active{transform:scale(.96)}
             </div>
 
             <div id="profileAuthed" style="display:none;">
-                <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
-                    <div>
-                        <h2 id="profName" style="font-size:1.1rem;font-weight:700;"></h2>
-                        <p id="profEmail" style="font-size:0.8rem;color:#64748b;margin-top:2px;"></p>
+                <section class="pf-hero">
+                    <div class="pf-who">
+                        <span class="pf-av" id="profAvatar" aria-hidden="true"></span>
+                        <div><h2 id="profName"></h2><p id="profEmail"></p></div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                        <span id="profBalance" class="mono" style="font-weight:700;color:#0f766e;margin-right:6px;"></span>
-                        <button class="btn-sm teal" onclick="switchView('wallet')">Ongeza Coin</button>
-                        <button class="btn-sm" style="background:#fef2f2;color:#b91c1c;" onclick="logoutUser()">Toka</button>
+                    <div class="pf-wallet">
+                        <div><small>Salio lako</small><b><span class="mcoin"></span><span id="profBalance"></span></b></div>
+                        <button type="button" onclick="switchView('wallet')">Ongeza Coin</button>
                     </div>
-                </div>
+                </section>
 
                 <div class="card push-card" id="pushCard" style="margin-top:16px;">
                     <div class="pc-row">
@@ -2193,14 +2218,13 @@ body:not(.is-admin) #home-panel .oe-svc:active{transform:scale(.96)}
                     </div>
                 </div>
 
-                <div class="card" style="margin-top:16px;">
-                    <h3 style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">Usalama wa Akaunti</h3>
-                    <p class="sec-hint" style="margin-bottom:12px;">Ukisahau nenosiri, wasiliana na admin kupitia Group la WhatsApp au namba yake (kitufe cha Contact).</p>
-                    <div class="acct-list">
-                        <button class="btn-sm teal" style="padding:11px 14px;" onclick="openAcctModal('chpw')">Badili Nenosiri</button>
-                        <button class="btn-sm" style="padding:11px 14px;background:#fef2f2;color:#b91c1c;" onclick="openAcctModal('delete')">Futa Akaunti na Data</button>
-                    </div>
+                <h3 class="pf-title">Usalama wa akaunti</h3>
+                <div class="pf-list">
+                    <button type="button" class="pf-row " onclick="openAcctModal('chpw')"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><span><b>Badili Nenosiri</b><small>Linda akaunti yako</small></span><em>›</em></button>
+                    <button type="button" class="pf-row out" onclick="logoutUser()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg></i><span><b>Toka</b><small>Ondoka kwenye akaunti hii</small></span><em>›</em></button>
+                    <button type="button" class="pf-row del" onclick="openAcctModal('delete')"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg></i><span><b>Futa Akaunti na Data</b><small>Hatua hii haiwezi kurudishwa</small></span><em>›</em></button>
                 </div>
+                <h3 class="pf-title">Shughuli zako</h3>
 
                 <div class="history-grid" style="margin-top:18px;">
                     <div class="table-card">
@@ -2919,6 +2943,7 @@ Minimum version required to store current data is: `+i+`.
                 profileGuest.style.display = 'none';
                 profileAuthed.style.display = 'block';
                 document.getElementById('profName').textContent = currentUser.fullName;
+                document.getElementById('profAvatar').textContent = String(currentUser.fullName || '?').trim().charAt(0).toUpperCase();
                 document.getElementById('profEmail').textContent = [currentUser.email, currentUser.phone].filter(Boolean).join(' · ');
                 document.getElementById('profBalance').textContent = balLabel;
                 document.getElementById('tin_gen_btn').textContent = currentUser.isUnlimited ? 'Generate TIN (Unlimited)' : 'Generate TIN (' + kpMinus('tin') + ')';
