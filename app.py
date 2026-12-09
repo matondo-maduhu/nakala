@@ -78,6 +78,7 @@ except ValueError:
     _session_days = 30
 SESSION_MAX_AGE_SEC = 60 * 60 * 24 * _session_days
 GENERATION_COIN_COST = 1
+GENERATION_COSTS = {'bl': 2, 'nida': 3}  # nyingine zote ni GENERATION_COIN_COST
 FREE_SIGNUP_COINS = 0  # hakuna coin za bure wakati wa kujisajili
 
 PACKAGES = {
@@ -1713,7 +1714,7 @@ def api_generate_document():
                 'p_user_id': g.user_id,
                 'p_doc_type': doc_type,
                 'p_doc_label': doc_label,
-                'p_cost': GENERATION_COIN_COST,
+                'p_cost': GENERATION_COSTS.get(doc_type, GENERATION_COIN_COST),
                 'p_now_ms': now_ms(),
             },
         )
