@@ -1277,7 +1277,7 @@
         .oe-avatar { width:44px; height:44px; border-radius:50%; border:0; display:grid; place-items:center; color:#fff; cursor:pointer; background:linear-gradient(135deg,#1e40af,#0b1f4d); box-shadow:0 8px 16px -8px rgba(11,31,77,.9); }
         #notifBell { color:var(--oe-navy); }
         #notifBell .n-badge { top:1px; right:0; min-width:19px; height:19px; font-size:.66rem; box-shadow:0 0 0 2px #eef4ff; }
-        @media (max-width:768px) { #authActionBtn { display:none !important; } #walletChip { padding:6px 11px 6px 8px; font-size:.8rem; white-space:nowrap; } .oe-brand-s { font-size:.64rem; } }
+        @media (max-width:768px) { #walletChip { padding:6px 11px 6px 8px; font-size:.8rem; white-space:nowrap; } .oe-brand-s { font-size:.64rem; } }
         @media (max-width:360px) { .oe-brand-t { font-size:.98rem; } .oe-brand-s { display:none; } }
 
         .container { padding-top:14px; }
@@ -1519,13 +1519,128 @@
   .oe-burger{margin-right:2px!important}
 }
 </style>
+<style id="proMax">
+/* ===================== PRO MAX — muonekano mpya wa app (safu ya mwisho, haibadilishi utendaji) ===================== */
+:root{--pm-ink:#0c1240;--pm-mute:#64748b;--pm-a:#4f46e5;--pm-b:#2563eb;--pm-c:#06b6d4;--pm-gold:#fbbf24;
+  --pm-sh:0 1px 0 rgba(255,255,255,.95) inset,0 22px 44px -28px rgba(34,41,120,.45),0 2px 6px rgba(15,23,42,.04)}
+html body:not(.is-admin){background:radial-gradient(640px 420px at 105% -60px,rgba(99,102,241,.24),transparent 62%),radial-gradient(520px 380px at -12% 14%,rgba(6,182,212,.16),transparent 60%),radial-gradient(560px 460px at 55% 112%,rgba(236,72,153,.10),transparent 62%),#f4f6ff;background-attachment:fixed}
+
+/* ---- Topbar (hakuna burger) ---- */
+.oe-burger{display:none!important}
+body:not(.is-admin) .topbar{background:rgba(255,255,255,.74)!important;-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border-radius:0 0 28px 28px;border-bottom:1px solid rgba(255,255,255,.85)!important;box-shadow:0 14px 34px -22px rgba(34,41,120,.55)!important}
+body:not(.is-admin) .oe-logo{width:46px;height:46px;border-radius:15px;box-shadow:0 0 0 3px #fff,0 12px 22px -10px rgba(79,70,229,.85)}
+body:not(.is-admin) .oe-brand{gap:12px}
+body:not(.is-admin) .oe-brand-t{font-size:1.18rem;font-weight:800;background:linear-gradient(90deg,#0c1240,#4f46e5 65%,#2563eb);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+body:not(.is-admin) .oe-brand-s{font-style:normal;font-weight:700;letter-spacing:.01em;color:#6366f1}
+body:not(.is-admin) .bell-btn{width:44px;height:44px;margin:0;border-radius:15px;background:#fff;border:1px solid rgba(99,102,241,.14);box-shadow:0 10px 20px -12px rgba(34,41,120,.6);color:var(--pm-ink)}
+#authActionBtn{display:inline-flex}
+@media (max-width:768px){#authActionBtn{display:inline-flex!important;align-items:center;padding:10px 14px!important;font-size:.76rem!important;white-space:nowrap}}
+@media (max-width:420px){body:not(.is-admin) .oe-brand-s{display:none}}
+body:not(.is-admin) .btn-primary-sm{border:0;border-radius:999px;font-weight:800;color:#fff;background:linear-gradient(135deg,#6366f1,#2563eb);box-shadow:0 12px 22px -10px rgba(79,70,229,.9),inset 0 1px 0 rgba(255,255,255,.3)}
+body:not(.is-admin) .coin-chip{border-radius:999px;font-weight:800}
+
+/* ---- Hero ---- */
+body:not(.is-admin) .oe-hero{border-radius:32px;padding:22px 22px 38px;background:linear-gradient(125deg,#0c1240 0%,#1e3a8a 36%,#4f46e5 72%,#7c3aed 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 28px 46px -24px rgba(49,46,129,.95)}
+body:not(.is-admin) .oe-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 14px)}
+body:not(.is-admin) .oe-hero h1{font-size:1.7rem;letter-spacing:-.035em}
+body:not(.is-admin) .oe-hero p{color:#dbe4ff;font-size:.9rem}
+body:not(.is-admin) .oe-hero-btn{background:linear-gradient(180deg,#fde68a,#fbbf24);box-shadow:0 14px 24px -12px rgba(251,191,36,.95),inset 0 1px 0 rgba(255,255,255,.7);transition:transform .18s}
+body:not(.is-admin) .oe-hero-btn:active{transform:scale(.96)}
+body:not(.is-admin) .oe-hero-btn i{background:var(--pm-ink)}
+body:not(.is-admin) .oe-dots button.on{background:#fde68a}
+
+/* ---- Kadi za huduma (bila duara) ---- */
+body:not(.is-admin) .oe-svc-grid{gap:14px!important}
+body:not(.is-admin) .oe-svc{--c1:#60a5fa;--c2:#4f46e5;--soft:#e7eeff;--glow:rgba(79,70,229,.55);background:#fff!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:30px!important;min-height:196px!important;box-shadow:0 1px 0 #fff inset,0 26px 44px -28px var(--glow),0 2px 6px rgba(15,23,42,.05)!important;transition:transform .25s var(--ease),box-shadow .25s}
+body:not(.is-admin) .oe-svc::before{right:0;top:0;width:100%;height:100%;border-radius:0;background:linear-gradient(165deg,var(--soft) 0%,rgba(255,255,255,0) 68%)}
+body:not(.is-admin) .oe-svc::after{left:18px;right:auto;top:0;width:40px;height:5px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,var(--c1),var(--c2))}
+body:not(.is-admin) .oe-svc.blue{--c1:#60a5fa;--c2:#4f46e5;--soft:#e4ecff;--glow:rgba(59,91,246,.6)}
+body:not(.is-admin) .oe-svc.green{--c1:#34d399;--c2:#059669;--soft:#d9f7e8;--glow:rgba(5,150,105,.55)}
+body:not(.is-admin) .oe-svc.orange{--c1:#fdba74;--c2:#ea580c;--soft:#ffecd9;--glow:rgba(234,88,12,.5)}
+body:not(.is-admin) .oe-svc.violet{--c1:#c4b5fd;--c2:#7c3aed;--soft:#efe8ff;--glow:rgba(124,58,237,.55)}
+body:not(.is-admin) .oe-svc .oe-ico,body:not(.is-admin) .oe-svc .oe-go{background:linear-gradient(145deg,var(--c1),var(--c2))!important}
+body:not(.is-admin) .oe-svc .oe-ico{width:58px!important;height:58px!important;border-radius:20px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px -8px rgba(0,0,0,.25),0 16px 24px -12px var(--glow)!important}
+body:not(.is-admin) .oe-svc h3{color:var(--pm-ink)!important;font-size:1.04rem!important}
+body:not(.is-admin) .oe-svc p{color:#64748b!important}
+body:not(.is-admin) .oe-go{box-shadow:0 12px 18px -10px var(--glow)!important}
+body:not(.is-admin) .oe-foot em{background:#fff!important;color:var(--pm-ink);box-shadow:0 8px 16px -10px rgba(15,23,42,.45),inset 0 0 0 1px rgba(15,23,42,.05)}
+.panel.active .oe-svc{animation:pmUp .6s var(--ease) both}
+.panel.active .oe-svc:nth-child(2){animation-delay:.07s}.panel.active .oe-svc:nth-child(3){animation-delay:.14s}.panel.active .oe-svc:nth-child(4){animation-delay:.21s}
+@keyframes pmUp{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel.active .oe-svc{animation:none}}
+
+/* ---- Wallet / Coins hero ---- */
+body:not(.is-admin) .oe-wallet,body:not(.is-admin) .ow-hero{border-radius:30px;background:linear-gradient(120deg,#0c1240 0%,#1e3a8a 52%,#4f46e5 100%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 26px 44px -24px rgba(49,46,129,.95)}
+body:not(.is-admin) .oe-wallet::after,body:not(.is-admin) .ow-hero::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 48%,transparent 64%)}
+body:not(.is-admin) .oe-w-btn{background:linear-gradient(180deg,#fde68a,#fbbf24)!important;color:var(--pm-ink)!important;border:0!important;box-shadow:0 12px 20px -10px rgba(251,191,36,.9)}
+body:not(.is-admin) #wallet-panel .coin-card,body:not(.is-admin) #wallet-panel .unlim-card{border-radius:26px;border:1px solid rgba(255,255,255,.95);box-shadow:var(--pm-sh)}
+body:not(.is-admin) #wallet-panel .coin-card.active{border-color:var(--pm-a)!important;box-shadow:0 0 0 4px rgba(79,70,229,.15),0 24px 38px -22px rgba(79,70,229,.7)!important}
+body:not(.is-admin) #wallet-panel .coin-card-price,body:not(.is-admin) #wallet-panel #chkPkgTotal{color:var(--pm-a)!important}
+body:not(.is-admin) #wallet-panel .coin-card.active .coin-card-check{background:var(--pm-a);border-color:var(--pm-a)}
+body:not(.is-admin) .ow-step{background:linear-gradient(135deg,#6366f1,#2563eb)}
+body:not(.is-admin) .ow-rate{background:#eef0ff;color:var(--pm-a)}
+body:not(.is-admin) .ow-back,body:not(.is-admin) .ow-trust span{border:1px solid rgba(99,102,241,.1)}
+body:not(.is-admin) #wallet-panel #dalipayBtn,body:not(.is-admin) .ow-cta{background:linear-gradient(135deg,#6366f1,#2563eb)!important;box-shadow:0 16px 28px -12px rgba(79,70,229,.95)!important;color:#fff!important}
+body:not(.is-admin) .ow-seg .filter-tab.active{color:var(--pm-a)!important}
+
+/* ---- Kadi, fomu, majedwali ---- */
+body:not(.is-admin) .card,body:not(.is-admin) .table-card,body:not(.is-admin) .result-card,body:not(.is-admin) .form-shell,body:not(.is-admin) .oe-list,body:not(.is-admin) .oe-install,body:not(.is-admin) .modal-box,body:not(.is-admin) #wallet-panel .pay-card{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.95);border-radius:28px;box-shadow:var(--pm-sh)}
+body:not(.is-admin) .form-shell-head,body:not(.is-admin) .table-card-head{background:linear-gradient(180deg,#f7f8ff,#fff);border-bottom:1px solid #eceffd}
+body:not(.is-admin) .form-shell-head h2,body:not(.is-admin) .table-card-head h3{color:var(--pm-ink);letter-spacing:-.015em;font-weight:800}
+body:not(.is-admin) .form-shell-foot{background:linear-gradient(180deg,#fff,#f7f8ff);border-top:1px solid #eceffd}
+body:not(.is-admin) table.entry-table th,body:not(.is-admin) table.entry-table td{background:transparent}
+body:not(.is-admin) table.entry-table th{color:#475569;font-weight:700}
+body:not(.is-admin) table.entry-table input,body:not(.is-admin) table.entry-table select{border:1.5px solid #e0e5fb;background:#f7f8ff;border-radius:14px;min-height:46px;transition:border-color .15s,box-shadow .15s,background .15s}
+body:not(.is-admin) table.entry-table input:focus,body:not(.is-admin) table.entry-table select:focus{background:#fff;border-color:var(--pm-a);box-shadow:0 0 0 4px rgba(79,70,229,.14)}
+body:not(.is-admin) .btn{border-radius:18px;font-weight:800}
+body:not(.is-admin) .btn-gen{background:linear-gradient(135deg,#6366f1 0%,#2563eb 100%);color:#fff;box-shadow:0 18px 30px -14px rgba(79,70,229,.95),inset 0 1px 0 rgba(255,255,255,.3)}
+body:not(.is-admin) .btn-gen:hover{background:linear-gradient(135deg,#5b5ef0,#1d4ed8)}
+body:not(.is-admin) .btn-sm{border-radius:14px;font-weight:800}
+body:not(.is-admin) .btn-sm.teal{background:linear-gradient(135deg,#6366f1,#2563eb);color:#fff;box-shadow:0 10px 18px -10px rgba(79,70,229,.9)}
+body:not(.is-admin) .btn-sm.dark{background:linear-gradient(135deg,#0c1240,#312e81)}
+body:not(.is-admin) .btn-sm.slate{background:#eef0ff;color:#312e81}
+body:not(.is-admin) .mini-btn{background:#eef0ff;color:var(--pm-a);box-shadow:inset 0 0 0 1px rgba(79,70,229,.16);font-weight:800}
+body:not(.is-admin) .filter-tab.active{background:linear-gradient(135deg,#6366f1,#2563eb);color:#fff}
+body:not(.is-admin) .back-btn{padding:0 14px 0 10px;min-height:40px;border-radius:999px;background:#fff;color:var(--pm-ink);box-shadow:0 10px 20px -14px rgba(34,41,120,.6),inset 0 0 0 1px rgba(99,102,241,.12)}
+body:not(.is-admin) .preview-box{background:linear-gradient(180deg,#eef0ff,#f7f8ff);border-radius:20px}
+body:not(.is-admin) .notice{border-radius:18px}
+body:not(.is-admin) .oe-sheet{border-radius:32px 32px 0 0}
+body:not(.is-admin) .oe-sheet-bg.center .oe-sheet{border-radius:32px}
+body:not(.is-admin) .oe-inst-ico{background:linear-gradient(145deg,#818cf8,#4f46e5);box-shadow:0 14px 22px -12px rgba(79,70,229,.9)}
+body:not(.is-admin) .oe-inst-btn{background:linear-gradient(135deg,#6366f1,#2563eb)}
+body:not(.is-admin) .oe-inst-link{background:#eef0ff;border-color:#dfe3ff;color:var(--pm-a)}
+
+/* ---- Bottom nav ---- */
+body:not(.is-admin) .bottom-nav.oe-nav{background:rgba(255,255,255,.8)!important;-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid rgba(255,255,255,.95)!important;border-radius:34px!important;box-shadow:0 24px 44px -16px rgba(34,41,120,.55),inset 0 1px 0 #fff!important}
+body:not(.is-admin) .oe-nav .bnav-btn{color:#475569!important}
+body:not(.is-admin) .oe-nav .bnav-btn.active{color:#fff!important;background:linear-gradient(135deg,#6366f1,#2563eb)!important;box-shadow:0 14px 24px -10px rgba(79,70,229,.95)!important}
+body:not(.is-admin) .oe-nav .bnav-create{color:var(--pm-ink)!important}
+body:not(.is-admin) .oe-nav .bnav-create .plus{background:linear-gradient(135deg,#818cf8,#2563eb 60%,#06b6d4);border:4px solid #fff;box-shadow:0 16px 26px -8px rgba(37,99,235,.85),0 0 0 6px rgba(99,102,241,.12)}
+
+/* ---- Auth ---- */
+[data-mode="register"] .auth-banner,[data-mode="login"] .auth-banner{background:linear-gradient(135deg,#0c1240,#312e81 55%,#4f46e5) !important}
+[data-mode="register"] .auth-box>.btn-gen,[data-mode="login"] .auth-box>.btn-gen{background:linear-gradient(135deg,#6366f1,#2563eb) !important;box-shadow:0 16px 28px -12px rgba(79,70,229,.95),inset 0 1px 0 rgba(255,255,255,.3) !important}
+.auth-box .auth-tab.active{background:linear-gradient(135deg,#6366f1,#2563eb)!important;box-shadow:0 10px 18px -10px rgba(79,70,229,.9)!important}
+.auth-box .form-group input:focus{border-color:var(--pm-a)!important;box-shadow:0 0 0 4px rgba(79,70,229,.14)!important}
+
+/* ---- Msaada (nafasi ya Contact baada ya burger kuondolewa) ---- */
+.pm-help{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:14px 16px;border:1px solid rgba(255,255,255,.95);border-radius:26px;background:rgba(255,255,255,.92);box-shadow:var(--pm-sh);font:inherit;text-align:left;cursor:pointer;transition:transform .18s}
+.pm-help:active{transform:scale(.98)}
+.pm-help .hi{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#34d399,#059669);box-shadow:0 14px 22px -12px rgba(5,150,105,.9)}
+.pm-help b{display:block;font-size:.95rem;font-weight:800;color:var(--pm-ink)}
+.pm-help small{display:block;font-size:.74rem;color:var(--pm-mute);margin-top:2px}
+.pm-help>svg{margin-left:auto;color:#94a3b8;flex:none}
+
+/* ---- Admin: hakuna duara za mapambo kwenye mabox ---- */
+.a-stat::after{display:none!important}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
     <header class="topbar">
         <div class="topbar-inner">
             <div class="brand-wrap">
-                <button class="oe-burger" type="button" aria-label="Menyu" onclick="toggleDrawer(true)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="14" y2="17"/></svg></button>
+                
                 <button class="oe-brand" type="button" onclick="switchView('home')" aria-label="KarataPro - Home">
                     <span class="oe-logo" style="background:none;box-shadow:none;padding:0;overflow:hidden"><img src="/icons/icon-192.png" alt="" width="46" height="46" style="width:100%;height:100%;display:block;border-radius:inherit"></span>
                     <span><span class="oe-brand-t">KarataPro</span><span class="oe-brand-s">Hati zako, kwa haraka</span></span>
@@ -1643,6 +1758,7 @@
                     <button type="button" class="oe-inst-link" onclick="pwaInstallHelp()">Jinsi ya kuweka</button>
                 </div>
             </section>
+            <button type="button" class="pm-help" onclick="openContactModal()"><span class="hi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Msaada na Mawasiliano</b><small>Wasiliana nasi kwa WhatsApp au simu</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
             <div id="contactActions" hidden></div>
         </div>
         </div>
@@ -2025,6 +2141,8 @@
                     </div>
                 </div>
             </div>
+            <button type="button" class="pm-help" style="margin-top:16px" onclick="openContactModal()"><span class="hi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Msaada na Mawasiliano</b><small>Wasiliana nasi kwa WhatsApp au simu</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+            
         </div>
     </main>
 
