@@ -668,7 +668,7 @@ def sb_delete(table, params):
 
 def get_settings():
     try:
-        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer)'})
+        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,costs)'})
         return {r_['key']: r_['value'] for r_ in rows}
     except Exception as e:
         print(f'[Settings] {e}', flush=True)
@@ -682,6 +682,31 @@ def save_setting(key, value):
                          json={'key': key, 'value': value, 'updated_at': now_ms()}, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'save setting failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
+
+
+def generation_costs(st):
+    """Bei ya kila huduma (coins): ya admin ikiwepo, la sivyo ya kawaida."""
+    stored = st.get('costs') if isinstance(st.get('costs'), dict) else {}
+    return {k: int(stored.get(k) or GENERATION_COSTS.get(k, GENERATION_COIN_COST)) for k in ('tin', 'bl', 'sticker', 'nida')}
+
+
+@app.route('/api/admin/costs', methods=['GET', 'PUT'])
+@require_auth
+@require_admin
+def admin_costs():
+    try:
+        if request.method == 'GET':
+            return jsonify({'costs': generation_costs(get_settings())})
+        data = get_json_dict()
+        costs = {k: int(data.get(k)) for k in ('tin', 'bl', 'sticker', 'nida')}
+        if not all(1 <= v <= 1000 for v in costs.values()):
+            return jsonify({'error': 'Coins ziwe 1 hadi 1,000.'}), 400
+        save_setting('costs', costs)
+        return jsonify({'ok': True, 'costs': costs})
+    except (ValueError, TypeError):
+        return jsonify({'error': 'Weka namba sahihi kwa kila huduma.'}), 400
+    except RuntimeError as e:
+        return service_unavailable(e)
 
 
 def base_packages(st):
@@ -1458,6 +1483,7 @@ def api_packages():
     return jsonify(
         {
             'generationCost': GENERATION_COIN_COST,
+            'costs': generation_costs(st),
             'freeSignupCoins': FREE_SIGNUP_COINS,
             'packages': eff,
             'offer': public_offer(st),
@@ -1714,7 +1740,7 @@ def api_generate_document():
                 'p_user_id': g.user_id,
                 'p_doc_type': doc_type,
                 'p_doc_label': doc_label,
-                'p_cost': GENERATION_COSTS.get(doc_type, GENERATION_COIN_COST),
+                'p_cost': generation_costs(get_settings())[doc_type],
                 'p_now_ms': now_ms(),
             },
         )
