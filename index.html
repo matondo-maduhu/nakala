@@ -1633,6 +1633,38 @@ body:not(.is-admin) .oe-nav .bnav-create .plus{background:linear-gradient(135deg
 
 /* ---- Admin: hakuna duara za mapambo kwenye mabox ---- */
 .a-stat::after{display:none!important}
+
+/* ---- Ukubwa mdogo, wa kuvutia: kadi za Home na Coins ---- */
+body:not(.is-admin) .oe-svc-grid{gap:10px!important}
+body:not(.is-admin) .oe-svc{min-height:0!important;padding:13px 12px 12px!important;border-radius:22px!important;gap:3px!important}
+body:not(.is-admin) .oe-svc::after{left:14px;width:30px;height:4px}
+body:not(.is-admin) .oe-svc .oe-ico{width:42px!important;height:42px!important;border-radius:14px!important}
+body:not(.is-admin) .oe-svc .oe-ico svg{width:21px;height:21px}
+body:not(.is-admin) .oe-svc h3{font-size:.88rem!important;margin-top:7px!important;line-height:1.2}
+body:not(.is-admin) .oe-svc p{font-size:.66rem!important;line-height:1.3!important;min-height:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body:not(.is-admin) .oe-foot{padding-top:8px}
+body:not(.is-admin) .oe-foot em{font-size:.68rem!important;padding:4px 8px!important;gap:4px}
+body:not(.is-admin) .oe-foot em .mcoin{width:15px!important;height:15px!important}
+body:not(.is-admin) .oe-go{width:28px!important;height:28px!important}
+body:not(.is-admin) .oe-go svg{width:14px;height:14px}
+body:not(.is-admin) .oe-hero{padding:18px 18px 32px}
+body:not(.is-admin) .oe-hero h1{font-size:1.45rem}
+/* Coins */
+body:not(.is-admin) #wallet-panel .coin-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+body:not(.is-admin) #wallet-panel .coin-card{padding:11px 9px 9px;border-radius:18px;min-width:0}
+body:not(.is-admin) #wallet-panel .coin-card-num{font-size:1.08rem}
+body:not(.is-admin) #wallet-panel .coin-card-top{gap:4px}
+body:not(.is-admin) #wallet-panel .coin-card-check{width:18px;height:18px;border-width:2px}
+body:not(.is-admin) #wallet-panel .coin-card-foot{padding-top:7px;margin-top:8px}
+body:not(.is-admin) #wallet-panel .coin-card-docs,body:not(.is-admin) .coin-card-per{font-size:.62rem}
+body:not(.is-admin) #wallet-panel .coin-card-price{font-size:.82rem}
+body:not(.is-admin) .ow-save{font-size:.58rem;padding:2px 6px;margin-top:4px}
+body:not(.is-admin) .ow-ribbon{top:-8px;left:8px;font-size:.55rem;padding:3px 7px}
+body:not(.is-admin) #wallet-panel .unlim-cards{gap:8px}
+body:not(.is-admin) #wallet-panel .unlim-card{padding:11px 12px;gap:10px;border-radius:18px}
+body:not(.is-admin) .unlim-ico{width:36px;height:36px;border-radius:12px}
+body:not(.is-admin) .unlim-ico svg{width:18px;height:18px}
+@media (min-width:900px){body:not(.is-admin) #wallet-panel .coin-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style>
 </head>
 <body>

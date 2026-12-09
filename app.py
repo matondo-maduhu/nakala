@@ -620,7 +620,7 @@ def get_contact_config():
     phone_clean = ''.join(ch for ch in raw_phone if ch.isdigit() or ch == '+')
     phone_href = f'tel:{phone_clean}' if phone_clean else ''
     # Group la WhatsApp linatoka Vercel (CONTACT_WHATSAPP_GROUP). Linakubaliwa tu kama ni link halali ya WhatsApp.
-    raw_group = os.environ.get('CONTACT_WHATSAPP_GROUP', '').strip()
+    raw_group = os.environ.get('CONTACT_WHATSAPP_GROUP', '').strip() or 'https://chat.whatsapp.com/KHQxXKYYv7K9CBm7vYCvqJ?s=cl&p=a&iam=2'
     if raw_group and '://' not in raw_group:
         raw_group = 'https://' + raw_group
     group_ok = raw_group.lower().startswith(('https://chat.whatsapp.com/', 'https://whatsapp.com/channel/', 'https://www.whatsapp.com/channel/'))
