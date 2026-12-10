@@ -1868,6 +1868,25 @@ body.is-admin #adminBody .a-pcard:not(.unl):not(.add) .a-pprice{color:#fde68a;bo
 .ofc footer{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .ofc footer button{min-height:38px;border:0;border-radius:12px;background:#eef2ff;color:#3730a3;font:inherit;font-size:.66rem;font-weight:800}
 </style>
+<style>
+body:not(.is-admin) #wallet-panel .coin-card .of-flag{display:block;margin:6px 0 0;padding:5px 4px;border-radius:10px;background:#fde68a;color:#1e1b4b;font-size:.68rem;font-weight:800;text-align:center;white-space:nowrap}
+body:not(.is-admin) #wallet-panel .coin-card.has-offer s{display:block;color:#fff!important;-webkit-text-fill-color:#fff;opacity:.75;text-align:center}
+body:has(#wallet-panel.active) #offerFab{display:none!important}
+#ofStrip{align-items:center;gap:12px;width:100%;margin-bottom:12px;padding:12px 14px;border:0;border-radius:20px;color:#fff;text-align:left;font-family:inherit;background:linear-gradient(120deg,#be185d,#ea580c);box-shadow:0 16px 26px -18px #be185d}
+#ofStrip i{font-style:normal;font-size:1.6rem}#ofStrip span{flex:1;min-width:0}#ofStrip b{display:block;font-size:.86rem}#ofStrip small{font-size:.66rem}
+#ofStrip em{font-style:normal;font-size:.72rem;font-weight:800;padding:6px 9px;border-radius:10px;background:rgba(0,0,0,.25);white-space:nowrap}
+.ofh{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-bottom:12px;padding:16px;border-radius:26px;color:#fff;text-align:center;background:linear-gradient(135deg,#0c1240,#3730a3 60%,#be185d)}
+.ofh b{display:block;font-size:1.3rem;color:#fde68a}.ofh small{font-size:.64rem}
+.ofadd{margin:0 0 14px}
+.oftabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.oftabs button{flex:none;padding:9px 14px;border:0;border-radius:99px;background:#fff;color:#475569;font:inherit;font-size:.72rem;font-weight:800}
+.oftabs button.sel{background:#312e81;color:#fff}
+.ofn[hidden],.ofc[hidden]{display:none}
+.ofc{--k:#4f46e5;border-left:6px solid var(--k)}
+.ofc.bonus{--k:#d97706}.ofc.special{--k:#0e7490}.ofc.discount{--k:#e11d48}.ofc.newbie{--k:#16a34a}.ofc.happy{--k:#7c3aed}.ofc.gift{--k:#db2777}
+.ofc header i{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#f1f5f9}
+.ofbar{height:6px;margin-bottom:12px;border-radius:9px;background:#e2e8f0;overflow:hidden}.ofbar span{display:block;height:100%;background:var(--k)}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -2193,6 +2212,7 @@ body.is-admin #adminBody .a-pcard:not(.unl):not(.add) .a-pprice{color:#fde68a;bo
 
         
         <div id="wallet-panel" class="panel">
+            <button type="button" id="ofStrip" onclick="openOfferModal()" style="display:none"><i>🎁</i><span><b id="ofStripTitle"></b><small>Gusa kuona maelezo</small></span><em id="ofStripTime"></em></button>
             <div class="ow-top">
                 <button class="ow-back" type="button" aria-label="Rudi" onclick="switchView('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
                 <div class="ow-title"><h1>Nunua Coins</h1><p>Chagua kifurushi, lipa kwa simu, anza kutengeneza hati.</p></div>
@@ -3649,7 +3669,6 @@ Minimum version required to store current data is: `+i+`.
                 pEl.className = 'coin-card-price mono';
                 pEl.textContent = `TZS ${Number(p.amountTzs || 0).toLocaleString()}`;
                 if (p.originalAmountTzs > p.amountTzs) { const o = document.createElement('s'); o.style.cssText = 'color:#94a3b8;font-weight:500;font-size:.68rem;margin-right:5px'; o.textContent = Number(p.originalAmountTzs).toLocaleString(); pEl.prepend(o); }
-                if (p.offerTitle) { const t = document.createElement('small'); t.className = 'of-tag'; t.textContent = ' 🎁 ' + p.offerTitle; pEl.append(t); }
                 foot.append(dEl, pEl);
 
                 const perDoc = docs ? Math.round(Number(p.amountTzs || 0) / docs) : 0;
@@ -3658,6 +3677,11 @@ Minimum version required to store current data is: `+i+`.
                 perEl.textContent = `TZS ${perDoc.toLocaleString()}/coin`;
                 foot.append(perEl);
                 btn.append(top, foot);
+                if (p.offerId) {
+                    const f = document.createElement('span'); f.className = 'of-flag';
+                    f.textContent = p.bonusCoins ? '🎁 +' + p.bonusCoins + ' bure' : p.originalAmountTzs > p.amountTzs ? '🔥 -' + Math.round((1 - p.amountTzs / p.originalAmountTzs) * 100) + '%' : '⭐ Maalum';
+                    btn.insertBefore(f, foot); btn.classList.add('has-offer');
+                }
                 let tag = '';
                 if (owBest && p.id === owBest.id) tag = 'Bei Nafuu';
                 else if (p.id === 'coins_55') tag = 'Maarufu';
@@ -4479,6 +4503,8 @@ Minimum version required to store current data is: `+i+`.
             offerSkew = (serverNow || Date.now()) - Date.now();
             const fab = document.getElementById('offerFab');
             document.getElementById('drawerOfferBtn').style.display = o && o.endsAt ? 'flex' : 'none';
+            document.getElementById('ofStrip').style.display = offerData ? 'flex' : 'none';
+            if (offerData) document.getElementById('ofStripTitle').textContent = offerData.title;
             if (!offerData) { fab.style.display = 'none'; closeOfferModal(); return; }
             fab.style.display = 'flex'; tickOffer(); offerTimer = setInterval(tickOffer, 1000);
         }
@@ -4488,6 +4514,7 @@ Minimum version required to store current data is: `+i+`.
             if (left <= 0) { setupOffer(null); loadPackages(); return; }
             const t = fmtCountdown(left);
             document.getElementById('offerFabTime').textContent = t;
+            document.getElementById('ofStripTime').textContent = t;
             document.getElementById('offerModalTime').textContent = t;
         }
         function openOfferModal() {
@@ -4894,7 +4921,7 @@ Minimum version required to store current data is: `+i+`.
             happy: ['⏰', 'Happy Hour', ['percent', 'fromHour', 'toHour']], service: ['📄', 'Punguzo la huduma', ['docType', 'cost']],
             comeback: ['👋', 'Rudi tena', ['idleDays', 'percent', 'bonus']], gift: ['🎁', 'Zawadi ya bure', ['coins']] };
         const OFL = { bonus: 'Coin za bonus', packageId: 'Kifurushi', coins: 'Coins', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Coins mpya', idleDays: 'Siku bila kununua' };
-        let ofType = 'bonus', ofData = { offers: [], packages: [] };
+        let ofType = 'bonus', ofFilter = 'all', ofData = { offers: [], packages: [] };
         async function aOffer() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
@@ -4904,14 +4931,27 @@ Minimum version required to store current data is: `+i+`.
                 const cards = ofData.offers.map(o => {
                     const s = !o.active ? ['Imesimamishwa', 'off'] : o.endsAt <= now ? ['Imeisha', 'off'] : o.startsAt > now ? ['Imepangwa', 'wait'] : o.live ? ['Inaendelea', 'on'] : ['Inasubiri saa', 'wait'];
                     const b = (a, l) => '<button type="button" onclick="aOfferAct(\'' + esc(o.id) + '\',\'' + a + '\')">' + l + '</button>';
-                    return '<article class="ofc"><header><i>' + OF[o.type][0] + '</i><div><b>' + esc(o.title) + '</b><small>' + OF[o.type][1] + ' · hadi ' + esc(fmtDate(o.endsAt, true)) + '</small></div><em class="' + s[1] + '">' + s[0] + '</em></header>'
-                        + '<p>Wanunuzi <b>' + o.buyers + '</b> · Mapato <b>TZS ' + tzs(o.revenue) + '</b></p><footer>' + b('toggle', o.active ? 'Simamisha' : 'Washa') + b('extend', '+ Siku 1') + b('copy', 'Rudia') + b('delete', 'Futa') + '</footer></article>';
+                    const left = Math.max(0, Math.min(100, (o.endsAt - now) / Math.max(1, o.endsAt - o.startsAt) * 100));
+                    return '<article class="ofc ' + o.type + '" data-s="' + s[1] + '"><header><i>' + OF[o.type][0] + '</i><div><b>' + esc(o.title) + '</b><small>' + OF[o.type][1] + ' · hadi ' + esc(fmtDate(o.endsAt, true)) + '</small></div><em class="' + s[1] + '">' + s[0] + '</em></header>'
+                        + '<p>Wanunuzi <b>' + o.buyers + '</b> · Mapato <b>TZS ' + tzs(o.revenue) + '</b>' + (o.maxBuyers ? ' · Kikomo ' + o.buyers + '/' + o.maxBuyers : '') + '</p><div class="ofbar"><span style="width:' + left + '%"></span></div><footer>' + b('toggle', o.active ? 'Simamisha' : 'Washa') + b('extend', '+ Siku 1') + b('copy', 'Rudia') + b('delete', 'Futa') + '</footer></article>';
                 }).join('');
-                $a('adminBody').innerHTML = '<section class="ofn"><h3>Unda offer mpya</h3><div class="oft">'
+                const all = ofData.offers, sum = k => all.reduce((n, o) => n + o[k], 0);
+                const stat = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
+                $a('adminBody').innerHTML = '<section class="ofh">' + stat(all.filter(o => o.live).length, 'Zinaendelea') + stat(sum('buyers'), 'Wanunuzi') + stat(tzs(sum('revenue')), 'Mapato TZS') + '</section>'
+                    + '<button type="button" class="kpc-save ofadd" onclick="$a(\'ofNew\').hidden = !$a(\'ofNew\').hidden">＋ Unda offer mpya</button>'
+                    + '<section class="ofn" id="ofNew" hidden><h3>Chagua aina ya offer</h3><div class="oft">'
                     + Object.keys(OF).map(k => '<button type="button" data-t="' + k + '" onclick="aOfferType(\'' + k + '\')"><i>' + OF[k][0] + '</i>' + OF[k][1] + '</button>').join('')
-                    + '</div><div id="ofForm"></div></section>' + (cards || '<p style="text-align:center;color:#64748b">Hakuna offer bado.</p>');
+                    + '</div><div id="ofForm"></div></section><nav class="oftabs">'
+                    + [['all', 'Zote'], ['on', 'Zinaendelea'], ['wait', 'Zinasubiri'], ['off', 'Zimeisha']].map(x => '<button type="button" data-f="' + x[0] + '" onclick="aOfferFilter(\'' + x[0] + '\')">' + x[1] + '</button>').join('')
+                    + '</nav>' + (cards || '<p style="text-align:center;color:#64748b">Hakuna offer bado.</p>');
+                aOfferFilter(ofFilter);
                 aOfferType(ofType);
             });
+        }
+        function aOfferFilter(f) {
+            ofFilter = f;
+            document.querySelectorAll('.oftabs button').forEach(b => b.classList.toggle('sel', b.dataset.f === f));
+            document.querySelectorAll('.ofc').forEach(c => { c.hidden = f !== 'all' && c.dataset.s !== f; });
         }
         function aOfferType(t, old) {
             ofType = t; old = old || {};
@@ -4943,7 +4983,7 @@ Minimum version required to store current data is: `+i+`.
             });
         }
         async function aOfferAct(id, action) {
-            if (action === 'copy') { const o = ofData.offers.find(x => x.id === id); aOfferType(o.type, o); $a('ofForm').scrollIntoView({ behavior: 'smooth' }); return; }
+            if (action === 'copy') { const o = ofData.offers.find(x => x.id === id); $a('ofNew').hidden = false; aOfferType(o.type, o); $a('ofForm').scrollIntoView({ behavior: 'smooth' }); return; }
             if (action === 'delete' && !await aConfirm({ title: 'Futa offer?', msg: 'Offer hii itaondolewa kabisa.', ok: 'Futa', tone: 'red', icon: 'power' })) return;
             await aRun(async () => { await adminApi('/offer', action === 'delete' ? 'DELETE' : 'PATCH', { id, action }); aOffer(); loadPackages(); });
         }
