@@ -801,8 +801,8 @@
         @media (max-width: 720px) {
             #adminApp { padding: 10px 10px 92px; }
             .a-top b { font-size: .9rem; }
-            .a-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; overflow: visible; background: rgba(255, 255, 255, .96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); box-shadow: 0 -10px 24px -16px rgba(15, 23, 42, .4); }
-            .a-tabs button { padding: 10px 2px; font-size: .68rem; border-color: transparent; background: transparent; }
+            .a-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; overflow: visible; background: rgba(255, 255, 255, .96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); box-shadow: 0 -10px 24px -16px rgba(15, 23, 42, .4); }
+            .a-tabs button { padding: 10px 0; font-size: .575rem; letter-spacing: -.015em; border-color: transparent; background: transparent; }
             .a-tabs button.active { background: var(--grad); color: #fff; }
             .a-grid { grid-template-columns: repeat(2, 1fr); }
             .a-bar { gap: 8px; } .a-bar input { flex: 1 1 100%; min-height: 42px; } .a-bar select, .a-bar button { flex: 1; min-height: 42px; }
@@ -1919,6 +1919,94 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
 .pu .oftabs button{background:#eef2ff;color:#3730a3}
 .pu .oft{margin-top:0}
 </style>
+<style id="kh-css">
+/* matangazo (carousel) — inajaza upana wa screen */
+.kh-ads{position:relative;width:100%;border-radius:24px;overflow:hidden;isolation:isolate;background:#e2e8f0;min-height:clamp(146px,22dvh,176px);box-shadow:0 18px 28px -20px rgba(15,23,42,.6)}
+.kh-track{display:flex;width:100%;height:100%;min-height:inherit;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.kh-track::-webkit-scrollbar{display:none}
+.kh-slide{position:relative;flex:0 0 100%;width:100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:#0f172a}
+.kh-slide.is-text{align-items:center}
+.kh-slide[data-bg=ocean]{background:linear-gradient(135deg,#0ea5e9 0%,#2563eb 58%,#4338ca 100%)}
+.kh-slide[data-bg=emerald]{background:linear-gradient(135deg,#10b981 0%,#0d9488 55%,#0f766e 100%)}
+.kh-slide[data-bg=sunset]{background:linear-gradient(135deg,#fb923c 0%,#f43f5e 60%,#be123c 100%)}
+.kh-slide[data-bg=berry]{background:linear-gradient(135deg,#a855f7 0%,#d946ef 55%,#ec4899 100%)}
+.kh-slide[data-bg=night]{background:linear-gradient(135deg,#334155 0%,#1e293b 55%,#0f172a 100%)}
+.kh-slide[data-bg=gold]{background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#ea580c 100%)}
+.kh-slide.is-text::before,.kh-slide.is-text::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.kh-slide.is-text::before{right:-54px;top:-64px;width:230px;height:230px;background:rgba(255,255,255,.16)}
+.kh-slide.is-text::after{left:-46px;bottom:-78px;width:170px;height:170px;background:rgba(255,255,255,.1)}
+.kh-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.kh-slide.is-media .kh-body h2,.kh-slide.is-media .kh-body p{text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.kh-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,6,23,0) 25%,rgba(2,6,23,.78) 100%);pointer-events:none}
+.kh-hit{position:absolute;inset:0;z-index:1}
+.kh-body{position:relative;z-index:2;width:100%;padding:16px 18px 32px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.kh-body h2{font-size:1.25rem;line-height:1.15;font-weight:800;letter-spacing:-.02em;max-width:94%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.kh-body p{font-size:.86rem;line-height:1.42;max-width:90%;opacity:.96;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.kh-cta{pointer-events:auto;margin-top:6px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0f172a;font-weight:800;font-size:.84rem;line-height:1;padding:10px 16px;border-radius:999px;text-decoration:none;box-shadow:0 12px 22px -12px rgba(0,0,0,.6)}
+.kh-cta svg{flex:none}
+.kh-slide[data-bg=gold] .kh-cta{background:#0f172a;color:#fff}
+.kh-play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#0f172a;display:grid;place-items:center;box-shadow:0 16px 32px -10px rgba(0,0,0,.65);cursor:pointer}
+.kh-play svg{margin-left:3px}
+.kh-slide.has-txt .kh-play{left:auto;right:18px;top:46%;transform:translateY(-50%);width:54px;height:54px}
+.kh-slide.has-txt .kh-play:active{transform:translateY(-50%) scale(.94)}
+.kh-slide[data-type=video].has-txt .kh-body{padding-right:86px}
+.kh-play:active{transform:translate(-50%,-50%) scale(.94)}
+.kh-mute{position:absolute;z-index:3;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,23,42,.55);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.kh-mute .s-on{display:none}.kh-mute.on .s-on{display:block}.kh-mute.on .s-off{display:none}
+.kh-frame{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4;background:#000}
+.kh-dots{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;z-index:5;pointer-events:none}
+.kh-dots button{pointer-events:auto;box-sizing:content-box;width:7px;height:7px;padding:0;border:6px solid transparent;background:rgba(255,255,255,.6);background-clip:padding-box;border-radius:99px;cursor:pointer;transition:width .25s,background .25s}
+.kh-dots button.on{width:22px;background:#fff}
+html.theme-dark .kh-slide{filter:invert(1) hue-rotate(180deg)}
+html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .kh-slide iframe{filter:none}
+
+
+@media(max-width:768px){.kh-body{padding:12px 16px 26px;gap:4px}.kh-body h2{font-size:1.12rem}.kh-body p{font-size:.76rem;-webkit-line-clamp:2}.kh-cta{margin-top:4px;padding:8px 14px;font-size:.78rem}}
+/* batani ya kupakua app */
+.kh-dl{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:0;cursor:pointer;font:inherit;color:#fff;padding:9px 12px;border-radius:18px;background:linear-gradient(120deg,#0f172a,#1e2b4a);box-shadow:0 14px 22px -16px rgba(15,23,42,.8);margin-bottom:10px}
+.kh-dl:active{transform:scale(.985)}
+.kh-dl-ico{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#fbbf24;color:#0f172a}
+.kh-dl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.kh-dl-t b{font-size:.86rem;font-weight:800}
+.kh-dl-t small{font-size:.7rem;color:rgba(226,232,240,.8)}
+.kh-dl>svg{flex:none;opacity:.8}
+.a-tabs button{min-width:0}
+/* admin: matangazo */
+.ad-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+.ad-head h3{font-size:1.05rem;font-weight:800;color:#0f172a}
+.ad-head p{font-size:.76rem;color:#64748b;margin-top:3px;line-height:1.4;max-width:30ch}
+.ad-head .a-btn{flex:none;padding:0 16px}
+.ad-empty{border:2px dashed #cbd5e1;border-radius:20px;padding:26px 18px;text-align:center;color:#64748b;font-size:.82rem;line-height:1.5}
+.ad-card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:10px;margin-bottom:12px;box-shadow:0 12px 24px -20px rgba(15,23,42,.5)}
+.ad-card.off .ad-prev{opacity:.45;filter:grayscale(.6)}
+.ad-prev{position:relative;height:150px;border-radius:14px;overflow:hidden;transition:opacity .2s}
+.ad-prev .kh-slide{scroll-snap-align:none}
+.ad-prev .kh-body{padding:12px 14px 14px}.ad-prev .kh-body h2{font-size:1.05rem}.ad-prev .kh-body p{font-size:.76rem;-webkit-line-clamp:2}
+.ad-meta{display:flex;align-items:center;gap:8px;margin:10px 2px 8px;min-width:0}
+.ad-meta b{flex:1;min-width:0;font-size:.86rem;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-meta em{font-style:normal;font-size:.68rem;font-weight:800;color:#b45309;background:#fef3c7;border-radius:99px;padding:3px 8px}
+.ad-tag{font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#4338ca;background:#e0e7ff;border-radius:99px;padding:3px 9px}
+.ad-act{display:grid;grid-template-columns:1fr 44px 44px 1fr 44px;gap:6px}
+.ad-act .a-btn{min-height:40px;padding:0 6px;font-size:.74rem}
+.ad-form{display:block;padding:18px 18px 24px}
+.ad-form h4{font-size:1rem;font-weight:800;margin-bottom:12px;color:#0f172a}
+.ad-form textarea{padding:11px 12px;border:1.5px solid #d6dee8;border-radius:12px;font:inherit;font-size:.85rem;outline:none;resize:vertical;width:100%;background:#fff}
+.ad-form textarea:focus,.ad-form input:focus,.ad-form select:focus{border-color:var(--t2,#3b5bff);box-shadow:0 0 0 4px rgba(59,91,255,.12)}
+.ad-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#eef2f7;border-radius:14px;padding:4px;margin-bottom:12px}
+.ad-seg button{border:0;border-radius:11px;background:transparent;font:inherit;font-weight:800;font-size:.8rem;color:#475569;padding:10px 4px;cursor:pointer}
+.ad-seg button.on{background:#fff;color:#0f172a;box-shadow:0 4px 10px -4px rgba(15,23,42,.35)}
+.ad-pvbox{height:170px;border-radius:16px;overflow:hidden;margin-bottom:14px;position:relative;box-shadow:0 14px 24px -16px rgba(15,23,42,.6)}
+.ad-pvbox .kh-body{padding:14px 16px 16px}
+.ad-imgbox{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ad-thumb{flex:none;width:74px;height:56px;border-radius:12px;background:#e2e8f0 center/cover no-repeat;border:1px solid #d6dee8}
+.ad-imgact{display:flex;gap:6px;flex-wrap:wrap}
+.ad-imgact .a-btn{min-height:38px;padding:0 14px;font-size:.76rem}
+.ad-sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
+.ad-sw button{height:40px;border-radius:12px;border:3px solid transparent;cursor:pointer;box-shadow:0 0 0 1px rgba(15,23,42,.12) inset}
+.ad-sw button.on{border-color:#fff;outline:2.5px solid #0f172a}
+.ad-hint{font-size:.7rem;font-weight:600;color:#64748b;line-height:1.4}
+.ad-form .a-check{margin:4px 0 14px}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -1980,33 +2068,10 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
         
         <div id="home-panel" class="panel active">
             <div class="oe-home">
-            <div class="oe-hero" id="oeHero">
-                <svg class="oe-hero-art" viewBox="0 0 260 220" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="oeSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bb5f7"/><stop offset="1" stop-color="#d8ecff"/></linearGradient>
-                        <linearGradient id="oeWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f86d6"/><stop offset="1" stop-color="#0f4fa8"/></linearGradient>
-                        <linearGradient id="oeFade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".0"/></linearGradient>
-                        <mask id="oeMask"><rect width="260" height="220" fill="#fff"/><rect width="260" height="220" fill="url(#oeFade)" style="mix-blend-mode:normal"/></mask>
-                        <linearGradient id="oeLeft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1d4ed8" stop-opacity="1"/><stop offset=".5" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient>
-                    </defs>
-                    <rect width="260" height="220" fill="url(#oeSky)"/>
-                    <g fill="#8fb6dd" opacity=".75"><rect x="40" y="120" width="26" height="70"/><rect x="70" y="105" width="22" height="85"/><rect x="215" y="112" width="28" height="78"/></g>
-                    <g fill="#e8f2fb"><rect x="88" y="128" width="30" height="62"/><rect x="122" y="140" width="26" height="50"/><rect x="190" y="130" width="30" height="60"/><rect x="226" y="146" width="30" height="44"/></g>
-                    <g fill="#bcd6ee"><rect x="96" y="134" width="4" height="46"/><rect x="106" y="134" width="4" height="46"/><rect x="198" y="136" width="4" height="46"/><rect x="208" y="136" width="4" height="46"/></g>
-                    <g fill="#f4f9ff"><rect x="166" y="86" width="14" height="104"/><rect x="161" y="60" width="24" height="10" rx="5"/><circle cx="173" cy="52" r="9"/><rect x="171.8" y="20" width="2.4" height="32"/></g>
-                    <g fill="#1d4ed8" opacity=".35"><rect x="168" y="96" width="3" height="80"/></g>
-                    <rect y="188" width="260" height="32" fill="url(#oeWater)"/>
-                    <g fill="#fff" opacity=".25"><rect x="90" y="194" width="30" height="3" rx="1.5"/><rect x="166" y="196" width="18" height="3" rx="1.5"/><rect x="200" y="200" width="36" height="3" rx="1.5"/></g>
-                    <g transform="translate(150 6) rotate(-14)"><clipPath id="oeFc"><path d="M0 8 Q35 -6 70 8 T140 8 V84 Q105 98 70 84 T0 84 Z"/></clipPath><g clip-path="url(#oeFc)"><rect width="140" height="100" fill="#1eb7ec"/><polygon points="0,0 140,0 0,92" fill="#1fa84a"/><line x1="-10" y1="102" x2="150" y2="-10" stroke="#fcd116" stroke-width="40"/><line x1="-10" y1="102" x2="150" y2="-10" stroke="#101418" stroke-width="28"/></g></g>
-                    
-                </svg>
-                <div class="oe-hero-txt" id="oeHeroTxt">
-                    <h1 id="oeHeroH">Karibu tena! 👋</h1>
-                    <p id="oeHeroP">Fanya biashara yako kwa urahisi na haraka</p>
-                </div>
-                <button class="oe-hero-btn" type="button" onclick="oeOpenSheet('create')">Tuma Huduma <i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
-                <div class="oe-dots" id="oeDots"><button class="on" aria-label="Slaidi 1"></button><button aria-label="Slaidi 2"></button><button aria-label="Slaidi 3"></button></div>
-            </div>
+            <section class="kh-ads" id="oeHero" aria-roledescription="carousel" aria-label="Matangazo">
+                <div class="kh-track" id="khTrack"></div>
+                <div class="kh-dots" id="khDots"></div>
+            </section>
 
             <div id="heroRight" hidden></div>
 
@@ -2020,18 +2085,11 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
 
             </div>
 
-            <section class="oe-install" id="pwaHomeCard">
-                <span class="oe-inst-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
-                <div class="oe-inst-txt">
-                    <h3>Weka App kwenye Simu</h3>
-                    <p id="pwaHomeText">Pakua KarataPro kama app — fungua haraka kutoka Home Screen, hata bila browser.</p>
-                </div>
-                <div class="oe-inst-actions">
-                    <button type="button" class="oe-inst-btn" id="apkHomeBtn" onclick="apkDownload()" style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Pakua App (APK)</button>
-                    <button type="button" class="oe-inst-btn" id="pwaHomeInstallBtn" onclick="pwaInstall()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Weka App</button>
-                    <button type="button" class="oe-inst-link" onclick="pwaInstallHelp()">Jinsi ya kuweka</button>
-                </div>
-            </section>
+            <button type="button" class="kh-dl" id="pwaHomeCard" onclick="khDownloadApp()">
+                <span class="kh-dl-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
+                <span class="kh-dl-t"><b>Pakua App ya KarataPro</b><small>Fungua haraka kama WhatsApp</small></span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
             <button type="button" class="pm-help" onclick="openContactModal()"><span class="hi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Msaada na Mawasiliano</b><small>Wasiliana nasi kwa WhatsApp au simu</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
             <div id="contactActions" hidden></div>
         </div>
@@ -2449,6 +2507,7 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
             <button data-atab="users" onclick="adminShow('users')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Watumiaji</span></button>
             <button data-atab="prices" onclick="adminShow('prices')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></svg><span>Bei</span></button>
             <button data-atab="offer" onclick="adminShow('offer')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Offer</span></button>
+            <button data-atab="ads" onclick="adminShow('ads')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Matangazo</button>
             <button data-atab="push" onclick="adminShow('push')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Arifa</span></button>
             <button data-atab="dalipay" onclick="adminShow('dalipay')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Dalipay</span></button>
         </div>
@@ -4675,13 +4734,13 @@ Minimum version required to store current data is: `+i+`.
             document.addEventListener('touchend', end, { passive: true });
             document.addEventListener('touchcancel', end, { passive: true });
         })();
-        function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'prices', 'offer', 'push', 'dalipay'].includes(t) ? t : 'stats'); }
+        function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'prices', 'offer', 'ads', 'push', 'dalipay'].includes(t) ? t : 'stats'); }
         function adminShow(tab) {
             aCur = tab;
             try { sessionStorage.setItem('malimi_admin_tab', tab); } catch (e) {}
             document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === (tab === 'docs' ? 'stats' : tab)));
             window.scrollTo(0, 0);
-            ({ stats: aStats, pay: aPay, users: aUsers, prices: aPrices, offer: aOffer, push: aPush, dalipay: aDalipay, docs: aDocsView })[tab]();
+            ({ stats: aStats, pay: aPay, users: aUsers, prices: aPrices, offer: aOffer, ads: aAds, push: aPush, dalipay: aDalipay, docs: aDocsView })[tab]();
         }
 
         /* ---------- Muhtasari ---------- */
@@ -5020,6 +5079,149 @@ Minimum version required to store current data is: `+i+`.
             comeback: ['👋', 'Rudi tena', ['idleDays', 'percent', 'bonus']], gift: ['🎁', 'Zawadi ya bure', ['coins']] };
         const OFL = { bonus: 'Coin za bonus', packageId: 'Kifurushi', coins: 'Coins', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Coins mpya', idleDays: 'Siku bila kununua' };
         let ofType = 'bonus', ofFilter = 'all', ofData = { offers: [], packages: [] };
+        /* ---------- Matangazo (Ads ya Home) ---------- */
+        let aAdsList = [], aAdDraft = null, aAdIdx = -1;
+        const AD_BGS = [['ocean', 'Bahari', 'linear-gradient(135deg,#0ea5e9,#2563eb)'], ['emerald', 'Kijani', 'linear-gradient(135deg,#10b981,#0f766e)'], ['sunset', 'Machweo', 'linear-gradient(135deg,#fb923c,#e11d48)'], ['berry', 'Zambarau', 'linear-gradient(135deg,#a855f7,#ec4899)'], ['night', 'Usiku', 'linear-gradient(135deg,#334155,#0f172a)'], ['gold', 'Dhahabu', 'linear-gradient(135deg,#fbbf24,#ea580c)']];
+        const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA']];
+        const AD_TYPE_L = { text: 'Maandishi', image: 'Picha', video: 'Video' };
+        const AD_MAX = 12;
+
+        async function aAds() {
+            $a('adminBody').innerHTML = aLoader();
+            await aRun(async () => {
+                const d = await adminApi('/ads');
+                if (aCur !== 'ads') return;
+                aAdsList = Array.isArray(d.ads) ? d.ads : [];
+                aAdsDraw();
+            });
+        }
+        function aAdsDraw() {
+            const n = aAdsList.length;
+            let h = '<div class="ad-head"><div><h3>Matangazo ya Home</h3><p>Yanaonekana juu ya Home kama slaidi (' + n + '/' + AD_MAX + '). Ukiweka hata moja, matangazo ya kawaida yanaondoka.</p></div>'
+                + (n < AD_MAX ? '<button class="a-btn v" onclick="aAdEdit(-1)">' + aIc('plus', 16) + 'Ongeza</button>' : '') + '</div>';
+            if (!n) h += '<div class="ad-empty">Bado hujaweka tangazo lolote.<br>Bonyeza <b>Ongeza</b> uweke picha, video, maandishi au link.</div>';
+            aAdsList.forEach((a, i) => {
+                const off = a.active === false;
+                h += '<div class="ad-card' + (off ? ' off' : '') + '"><div class="ad-prev" id="adp' + i + '"></div>'
+                    + '<div class="ad-meta"><span class="ad-tag">' + esc(AD_TYPE_L[a.type] || 'Maandishi') + '</span><b>' + esc(a.title || a.text || '(bila kichwa)') + '</b>' + (off ? '<em>Imezimwa</em>' : '') + '</div>'
+                    + '<div class="ad-act"><button class="a-btn s" onclick="aAdEdit(' + i + ')">Hariri</button>'
+                    + '<button class="a-btn s" aria-label="Juu" ' + (i === 0 ? 'disabled style="opacity:.4"' : '') + ' onclick="aAdMove(' + i + ',-1)">↑</button>'
+                    + '<button class="a-btn s" aria-label="Chini" ' + (i === n - 1 ? 'disabled style="opacity:.4"' : '') + ' onclick="aAdMove(' + i + ',1)">↓</button>'
+                    + '<button class="a-btn ' + (off ? 'g' : 'o') + '" onclick="aAdToggle(' + i + ')">' + (off ? 'Washa' : 'Zima') + '</button>'
+                    + '<button class="a-btn r" aria-label="Futa" onclick="aAdDel(' + i + ')">' + aIc('trash', 16) + '</button></div></div>';
+            });
+            $a('adminBody').innerHTML = h;
+            aAdsList.forEach((a, i) => { const b = $a('adp' + i); if (b && window.khBuildSlide) b.appendChild(window.khBuildSlide(a, { preview: true })); });
+        }
+        /* Inatuma orodha nzima kwa server. Inarudisha true ikifanikiwa. */
+        async function aAdsPush(list, msg) {
+            try {
+                const d = await adminApi('/ads', 'PUT', { ads: list });
+                aAdsList = d.ads || list;
+                aToast(msg || 'Imehifadhiwa.');
+                if (window.khLoadAds) window.khLoadAds();
+                if (aCur === 'ads') aAdsDraw();
+                return true;
+            } catch (e) { aToast(e.message, 1); return false; }
+        }
+        function aAdMove(i, dir) {
+            const j = i + dir; if (j < 0 || j >= aAdsList.length) return;
+            const l = aAdsList.slice(); const t = l[i]; l[i] = l[j]; l[j] = t;
+            aAdsPush(l, 'Mpangilio umebadilishwa.');
+        }
+        function aAdToggle(i) {
+            const l = aAdsList.map(a => Object.assign({}, a)); l[i].active = l[i].active === false;
+            aAdsPush(l, l[i].active ? 'Tangazo limewashwa.' : 'Tangazo limezimwa.');
+        }
+        async function aAdDel(i) {
+            if (!await aConfirm({ title: 'Futa tangazo?', msg: 'Tangazo hili litaondolewa kwenye Home la watumiaji wote.', ok: 'Futa', tone: 'red', icon: 'trash' })) return;
+            const l = aAdsList.slice(); l.splice(i, 1);
+            aAdsPush(l, 'Tangazo limefutwa.');
+        }
+
+        /* ----- Fomu ya kuongeza / kuhariri ----- */
+        function aAdEdit(i) {
+            aAdIdx = i;
+            aAdDraft = i >= 0 ? JSON.parse(JSON.stringify(aAdsList[i])) : { type: 'text', title: '', text: '', button: '', link: '', image: '', video: '', bg: 'ocean', active: true };
+            aAdForm();
+        }
+        function aAdSet(k, v, redraw) { aAdDraft[k] = v; if (redraw) aAdForm(); else aAdPrev(); }
+        function aAdPrev() {
+            const box = $a('adPv'); if (!box || !window.khBuildSlide) return;
+            box.textContent = '';
+            box.appendChild(window.khBuildSlide(aAdDraft, { preview: true }));
+            const th = $a('adThumb');
+            if (th) th.style.backgroundImage = aAdDraft.image ? 'url("' + String(aAdDraft.image).replace(/["\\\n]/g, '') + '")' : 'none';
+        }
+        function aAdForm() {
+            const d = aAdDraft, t = d.type;
+            const seg = ['text', 'image', 'video'].map(k => '<button type="button" class="' + (t === k ? 'on' : '') + '" onclick="aAdSet(\'type\',\'' + k + '\',1)">' + AD_TYPE_L[k] + '</button>').join('');
+            const sw = AD_BGS.map(b => '<button type="button" aria-label="' + b[1] + '" title="' + b[1] + '" class="' + (d.bg === b[0] ? 'on' : '') + '" style="background:' + b[2] + '" onclick="aAdSet(\'bg\',\'' + b[0] + '\',1)"></button>').join('');
+            const dest = AD_DEST.map(o => '<option value="' + esc(o[0]) + '"' + (d.link === o[0] && o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+            const imgShown = String(d.image || '').indexOf('data:') === 0 ? '' : d.image || '';
+            const imgBlock = t === 'text' ? '' :
+                '<div class="a-field"><span>' + (t === 'video' ? 'Picha ya mbele (hiari)' : 'Picha') + '</span>'
+                + '<div class="ad-imgbox"><div class="ad-thumb" id="adThumb"></div><div class="ad-imgact">'
+                + '<label class="a-btn s" for="adFile" style="cursor:pointer">' + aIc('plus', 14) + 'Pakia picha</label>'
+                + '<input id="adFile" type="file" accept="image/*" hidden onchange="aAdFile(this)">'
+                + (d.image ? '<button type="button" class="a-btn s" onclick="aAdSet(\'image\',\'\',1)">Ondoa</button>' : '') + '</div></div>'
+                + '<input id="adImgUrl" placeholder="au weka link ya picha (https://...)" value="' + esc(imgShown) + '" oninput="aAdSet(\'image\',this.value)"></div>';
+            const vidBlock = t !== 'video' ? '' :
+                '<div class="a-field"><span>Link ya video</span><input id="adVid" placeholder="YouTube, Vimeo au link ya .mp4" value="' + esc(d.video || '') + '" oninput="aAdSet(\'video\',this.value)">'
+                + '<small class="ad-hint">YouTube/Vimeo: mtumiaji anabonyeza play. Link ya .mp4 inacheza yenyewe (bila sauti, mtumiaji anaweza kuwasha sauti).</small></div>';
+            aOpen('<div class="ad-form"><h4>' + (aAdIdx >= 0 ? 'Hariri tangazo' : 'Tangazo jipya') + '</h4>'
+                + '<div class="ad-pvbox" id="adPv"></div>'
+                + '<div class="ad-seg">' + seg + '</div>'
+                + imgBlock + vidBlock
+                + '<div class="a-field"><span>Kichwa</span><input maxlength="80" placeholder="Mfano: Punguzo la Sikukuu 🎉" value="' + esc(d.title || '') + '" oninput="aAdSet(\'title\',this.value)"></div>'
+                + '<div class="a-field"><span>Maelezo</span><textarea rows="3" maxlength="300" placeholder="Maelezo mafupi ya tangazo..." oninput="aAdSet(\'text\',this.value)">' + esc(d.text || '') + '</textarea></div>'
+                + '<div class="a-field"><span>Maandishi ya button (hiari)</span><input maxlength="24" placeholder="Mfano: Nunua sasa" value="' + esc(d.button || '') + '" oninput="aAdSet(\'button\',this.value)"></div>'
+                + '<div class="a-field"><span>Likipelekwa wapi mtu akibonyeza</span><select onchange="if(this.value){aAdSet(\'link\',this.value,1)}">' + dest + '</select>'
+                + '<input id="adLink" placeholder="https://... au tel:+255... " value="' + esc(d.link || '') + '" oninput="aAdSet(\'link\',this.value)"></div>'
+                + (t === 'video' ? '' : '<div class="a-field"><span>Rangi ya nyuma' + (t === 'image' ? ' (ikikosa picha)' : '') + '</span></div>')
+                + (t === 'video' ? '' : '<div class="ad-sw">' + sw + '</div>')
+                + '<label class="a-check"><input type="checkbox" ' + (d.active !== false ? 'checked' : '') + ' onchange="aAdSet(\'active\',this.checked)">Onyesha tangazo hili sasa</label>'
+                + '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="a-btn s" onclick="aClose()">Ghairi</button><button class="a-btn v" id="adSaveBtn" onclick="aAdSave()">' + aIc('save', 16) + 'Hifadhi</button></div></div>');
+            aAdPrev();
+        }
+        /* Picha inabanwa (max 960px, JPEG) ili ibaki ndogo na ipakie haraka */
+        function aAdCompress(file) {
+            return new Promise((res, rej) => {
+                if (!file || !/^image\//.test(file.type)) return rej(new Error('Chagua faili la picha.'));
+                const url = URL.createObjectURL(file), im = new Image();
+                im.onload = () => {
+                    const max = 960, sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+                    const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
+                    const c = document.createElement('canvas'); c.width = w; c.height = h;
+                    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+                    URL.revokeObjectURL(url);
+                    let q = 0.82, out = c.toDataURL('image/jpeg', q);
+                    while (out.length > 480 * 1024 && q > 0.42) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
+                    if (out.length > 650 * 1024) return rej(new Error('Picha ni kubwa mno. Chagua ndogo zaidi.'));
+                    res(out);
+                };
+                im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Picha haisomeki.')); };
+                im.src = url;
+            });
+        }
+        async function aAdFile(inp) {
+            const f = inp.files && inp.files[0]; if (!f) return;
+            try { const data = await aAdCompress(f); aAdSet('image', data, 1); aToast('Picha imeongezwa. Bonyeza Hifadhi.'); }
+            catch (e) { aToast(e.message, 1); }
+            inp.value = '';
+        }
+        async function aAdSave() {
+            const d = aAdDraft, b = $a('adSaveBtn');
+            if (d.type === 'text' && !(d.title || d.text)) return aToast('Weka kichwa au maelezo.', 1);
+            if (d.type === 'image' && !d.image) return aToast('Pakia picha au weka link ya picha.', 1);
+            if (d.type === 'video' && !String(d.video || '').trim()) return aToast('Weka link ya video.', 1);
+            const l = aAdsList.slice();
+            if (aAdIdx >= 0) l[aAdIdx] = d; else l.push(d);
+            if (b) { b.disabled = true; b.style.opacity = '.6'; }
+            const ok = await aAdsPush(l, 'Tangazo limehifadhiwa.');
+            if (ok) aClose(); else if (b) { b.disabled = false; b.style.opacity = ''; }
+        }
+
         async function aOffer() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
@@ -5348,12 +5550,12 @@ Minimum version required to store current data is: `+i+`.
 
         /* ---- Kuweka app kwenye simu ---- */
         window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; refresh(); scheduleBar(); });
-        window.addEventListener('appinstalled', () => { deferredInstall = null; hideBar(false); refresh(); say('KarataPro imewekwa kwenye simu yako.'); });
+        window.addEventListener('appinstalled', () => { deferredInstall = null; markGot(); hideBar(false); refresh(); say('KarataPro imewekwa kwenye simu yako.'); });
         window.pwaInstall = async function () {
             if (isStandalone()) { say('App tayari imewekwa kwenye simu yako.'); return; }
             if (deferredInstall) {
                 deferredInstall.prompt();
-                try { await deferredInstall.userChoice; } catch (e) {}
+                try { const ch = await deferredInstall.userChoice; if (ch && ch.outcome === 'accepted') markGot(); } catch (e) {}
                 deferredInstall = null; refresh(); return;
             }
             if (isIOS) say('Kwenye iPhone: bonyeza kitufe cha Share (mraba wenye mshale wa juu), kisha chagua "Add to Home Screen".');
@@ -5368,6 +5570,17 @@ Minimum version required to store current data is: `+i+`.
             say('Inapakua KarataPro.apk...\nIkimaliza, fungua faili (kwenye arifa ya download au folda ya Downloads) kisha bonyeza Install.\nSimu ikiuliza, ruhusu \"Install unknown apps\" kwa browser hii.');
         };
         window.appGet = function () { return window.pwaInstall(); };
+        /* Batani ya Home: ikishapakuliwa/kuwekwa inapotea (hata ukifungua kwenye browser baadaye) */
+        function markGot() {
+            LS.set('kp_app_got', '1');
+            ['pwaHomeCard', 'drawerInstallBtn'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+        }
+        window.khDownloadApp = function () {
+            if (isStandalone()) { markGot(); say('App tayari imewekwa kwenye simu yako.'); return; }
+            if (deferredInstall) return window.pwaInstall();
+            if (isAndroid) { window.apkDownload(); markGot(); return; }
+            return window.pwaInstall();
+        };
         window.pwaInstallHelp = function () {
             if (isStandalone()) { say('App tayari imewekwa kwenye simu yako.'); return; }
             if (isIOS) say('Jinsi ya kuweka kwenye iPhone/iPad:\n1) Bonyeza Share (mraba + mshale juu)\n2) Chagua "Add to Home Screen"\n3) Bonyeza Add');
@@ -5474,10 +5687,12 @@ Minimum version required to store current data is: `+i+`.
                 b.onclick = st === 'on' ? window.pushDisable : st === 'ios-install' ? window.pwaInstall : st === 'denied' ? window.pushHelp : window.pushEnable;
             }
             const standalone = isStandalone();
-            if (ib) ib.style.display = standalone || st === 'ios-install' ? 'none' : '';
-            if (di) di.style.display = standalone ? 'none' : '';
+            if (standalone) LS.set('kp_app_got', '1');
+            const got = standalone || !!LS.get('kp_app_got');
+            if (ib) ib.style.display = got || st === 'ios-install' ? 'none' : '';
+            if (di) di.style.display = got ? 'none' : '';
             const ph = $('pwaHomeCard');
-            if (ph) ph.style.display = standalone ? 'none' : '';
+            if (ph) ph.style.display = got ? 'none' : '';
             const phb = $('pwaHomeInstallBtn'), apkb = $('apkHomeBtn'), pht = $('pwaHomeText'), dil = $('drawerInstallLbl');
             if (phb) { phb.onclick = () => window.pwaInstall(); phb.style.display = ''; }
             if (apkb) apkb.style.display = 'none';
@@ -5839,32 +6054,187 @@ Minimum version required to store current data is: `+i+`.
         };
         document.addEventListener('keydown', e => { if (e.key === 'Escape') oeCloseSheet(); });
 
-        /* Salio / salamu kulingana na mtumiaji */
+        /* ===== Home mpya: salamu + matangazo (carousel) ===== */
+        const K = id => document.getElementById(id);
+        const KH_BG = ['ocean', 'emerald', 'sunset', 'berry', 'night', 'gold'];
+        const KH_DEFAULTS = [
+            { id: 'd1', type: 'text', bg: 'ocean', title: 'Karibu! 👋', text: 'Fanya biashara yako kwa urahisi na haraka', button: 'Tuma Huduma', link: '#create' },
+            { id: 'd2', type: 'text', bg: 'berry', title: 'Jisajili Leo 📝', text: 'Fungua akaunti kwa sekunde 30 kisha anza kutengeneza hati zako.', button: 'Jisajili', link: '#register' },
+            { id: 'd3', type: 'text', bg: 'emerald', title: 'Lipa kwa Simu 📱', text: 'M-Pesa, Mixx, Halopesa na Airtel — salio linaingia papo hapo.', button: 'Nunua Coins', link: '/?view=wallet' }
+        ];
+        const KH_ICON_PLAY = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+        const KH_ICON_ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+        const KH_ICON_MUTE = '<svg class="s-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><svg class="s-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+        const khEl = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+        const khUrl = u => { u = String(u || '').trim(); return (/^https?:\/\//i.test(u) || (u.charAt(0) === '/' && u.charAt(1) !== '/')) ? u : ''; };
+        const khLinkOk = u => { u = String(u || '').trim(); return (/^(https?:\/\/|tel:|mailto:)/i.test(u) || (u.charAt(0) === '/' && u.charAt(1) !== '/') || u === '#register' || u === '#login' || u === '#create') ? u : ''; };
+        const khYt = u => { const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
+        const khVimeo = u => { const m = String(u).match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? m[1] : ''; };
+        let khFrameOn = false;
+
+        function khGo(link) {
+            const m = String(link).match(/^\/\?view=([a-z]+)$/i);
+            if (m) { switchView(m[1]); window.scrollTo(0, 0); return; }
+            if (link === '#register') { openAuthModal('register'); return; }
+            if (link === '#login') { openAuthModal('login'); return; }
+            if (link === '#create') { oeOpenSheet('create'); return; }
+            if (/^(tel:|mailto:)/i.test(link) || link.charAt(0) === '/') { location.href = link; return; }
+            window.open(link, '_blank', 'noopener');
+        }
+        function khBind(a, link) {
+            a.href = link.charAt(0) === '#' ? '#' : link;
+            if (/^https?:/i.test(link)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.addEventListener('click', e => { if (a.target === '_blank') return; e.preventDefault(); khGo(link); });
+        }
+        function khStopFrames() {
+            document.querySelectorAll('#khTrack .kh-frame').forEach(f => f.remove());
+            khFrameOn = false;
+        }
+
+        /* Inajenga slaidi moja. opt.preview = admin preview (hakuna video inayocheza, hakuna link) */
+        window.khBuildSlide = function (ad, opt) {
+            opt = opt || {};
+            const type = ad.type === 'image' || ad.type === 'video' ? ad.type : 'text';
+            const s = khEl('div', 'kh-slide ' + (type === 'text' ? 'is-text' : 'is-media'));
+            s.dataset.bg = KH_BG.indexOf(ad.bg) >= 0 ? ad.bg : 'ocean';
+            s.dataset.type = type;
+            const img = khUrl(ad.image), vid = khUrl(ad.video), link = khLinkOk(ad.link);
+            const hasTxt = !!(ad.title || ad.text || ad.button);
+            if (hasTxt) s.classList.add('has-txt');
+
+            if (type === 'image' && img) {
+                const i = khEl('img', 'kh-media'); i.alt = ad.title || 'Tangazo'; i.decoding = 'async'; i.onerror = () => i.remove(); i.src = img;
+                if (!opt.preview) i.loading = 'lazy';
+                s.appendChild(i);
+            }
+            if (type === 'video' && vid) {
+                const yt = khYt(vid), vm = yt ? '' : khVimeo(vid);
+                const poster = img || (yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : '');
+                if (yt || vm) {
+                    if (poster) { const i = khEl('img', 'kh-media'); i.alt = ''; i.onerror = () => i.remove(); i.src = poster; s.appendChild(i); }
+                    const pb = khEl('button', 'kh-play'); pb.type = 'button'; pb.setAttribute('aria-label', 'Cheza video'); pb.innerHTML = KH_ICON_PLAY;
+                    if (!opt.preview) pb.addEventListener('click', () => {
+                        khStopFrames();
+                        const f = khEl('iframe', 'kh-frame');
+                        f.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1'
+                                   : 'https://player.vimeo.com/video/' + vm + '?autoplay=1&playsinline=1';
+                        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = ad.title || 'Video';
+                        s.appendChild(f); khFrameOn = true;
+                    });
+                    s.appendChild(pb);
+                } else {
+                    const v = khEl('video', 'kh-media');
+                    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+                    if (poster) v.poster = poster;
+                    v.src = vid;
+                    s.appendChild(v);
+                    if (!opt.preview) {
+                        const mb = khEl('button', 'kh-mute'); mb.type = 'button'; mb.setAttribute('aria-label', 'Sauti'); mb.innerHTML = KH_ICON_MUTE;
+                        mb.addEventListener('click', () => { v.muted = !v.muted; mb.classList.toggle('on', !v.muted); });
+                        s.appendChild(mb);
+                    } else {
+                        const pb = khEl('span', 'kh-play'); pb.innerHTML = KH_ICON_PLAY; s.appendChild(pb);
+                    }
+                }
+            }
+            if (type !== 'text' && hasTxt) s.appendChild(khEl('div', 'kh-scrim'));
+            if (link && !opt.preview) {
+                const a = khEl('a', 'kh-hit'); a.setAttribute('aria-label', ad.title || 'Fungua tangazo'); khBind(a, link); s.appendChild(a);
+            }
+            if (hasTxt) {
+                const b = khEl('div', 'kh-body');
+                if (ad.title) b.appendChild(khEl('h2', '', ad.title));
+                if (ad.text) b.appendChild(khEl('p', '', ad.text));
+                if (ad.button) {
+                    const c = khEl(link && !opt.preview ? 'a' : 'span', 'kh-cta');
+                    c.appendChild(document.createTextNode(ad.button));
+                    c.insertAdjacentHTML('beforeend', KH_ICON_ARROW);
+                    if (link && !opt.preview) khBind(c, link);
+                    b.appendChild(c);
+                }
+                s.appendChild(b);
+            }
+            return s;
+        };
+
+        (function () {
+            const track = K('khTrack'), dots = K('khDots');
+            if (!track) return;
+            let list = [], idx = 0, timer = null, hold = 0, io = null, sig = '', usingDef = false;
+            const show = items => { usingDef = items === KH_DEFAULTS; render(items); };
+
+            function mark(i) {
+                idx = i;
+                dots.querySelectorAll('button').forEach((d, n) => d.classList.toggle('on', n === i));
+                if (khFrameOn) khStopFrames();
+            }
+            function go(i) { track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }
+            function schedule() {
+                clearTimeout(timer);
+                if (list.length < 2) return;
+                const cur = list[idx] || {};
+                timer = setTimeout(() => {
+                    const visible = track.offsetParent !== null && !document.hidden;
+                    if (visible && !khFrameOn && Date.now() > hold) go((idx + 1) % list.length);
+                    schedule();
+                }, cur.type === 'video' ? 12000 : 5500);
+            }
+            function observe() {
+                if (io) io.disconnect();
+                if (!('IntersectionObserver' in window)) return;
+                io = new IntersectionObserver(es => es.forEach(e => {
+                    const v = e.target.querySelector('video.kh-media'); if (!v) return;
+                    if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+                }), { root: track, threshold: 0.6 });
+                track.querySelectorAll('.kh-slide').forEach(s => io.observe(s));
+            }
+            function render(items) {
+                const s2 = JSON.stringify(items);
+                if (s2 === sig) return;
+                sig = s2; list = items; idx = 0; khFrameOn = false;
+                track.textContent = ''; dots.textContent = '';
+                items.forEach((a, i) => {
+                    track.appendChild(window.khBuildSlide(a, { eager: i === 0 }));
+                    const d = khEl('button'); d.type = 'button'; d.setAttribute('aria-label', 'Tangazo ' + (i + 1));
+                    d.addEventListener('click', () => { hold = Date.now() + 9000; go(i); });
+                    dots.appendChild(d);
+                });
+                dots.style.display = items.length > 1 ? 'flex' : 'none';
+                track.scrollLeft = 0; mark(0); observe(); schedule();
+            }
+            track.addEventListener('scroll', () => {
+                const w = track.clientWidth; if (!w) return;
+                const i = Math.round(track.scrollLeft / w);
+                if (i !== idx && i >= 0 && i < list.length) { mark(i); schedule(); }
+            }, { passive: true });
+            ['touchstart', 'pointerdown', 'wheel'].forEach(ev => track.addEventListener(ev, () => { hold = Date.now() + 9000; }, { passive: true }));
+
+            window.khLoadAds = async function () {
+                try {
+                    const r = await fetch('/api/ads', { credentials: 'same-origin' });
+                    if (!r.ok) return;
+                    const d = await r.json();
+                    const items = (d.ads || []).filter(a => a && a.active !== false);
+                    try { localStorage.setItem('kp_ads_v1', JSON.stringify(items)); } catch (e) {}
+                    show(items.length ? items : KH_DEFAULTS);
+                } catch (e) { /* offline: tunabaki na tulichonacho */ }
+            };
+
+            let cached = null;
+            try { cached = JSON.parse(localStorage.getItem('kp_ads_v1') || 'null'); } catch (e) {}
+            show(Array.isArray(cached) && cached.length ? cached : KH_DEFAULTS);
+            window.khRerenderDefaults = function () { if (usingDef) render(KH_DEFAULTS); };
+            window.khLoadAds();
+        })();
+
+        /* Salamu (kwenye slaidi ya kwanza ya kawaida) */
         let greet = 'Karibu! 👋';
         window.oeHomeSync = function (u) {
             greet = u ? 'Karibu tena! 👋' : 'Karibu! 👋';
-            showSlide(idx, true);
+            KH_DEFAULTS[0].title = greet;
+            if (window.khRerenderDefaults) window.khRerenderDefaults();
             const gh = $('owGuestHint'); if (gh) gh.style.display = u ? 'none' : 'flex';
         };
-
-        /* Hero slides */
-        const SLIDES = [
-            [null, 'Fanya biashara yako kwa urahisi na haraka'],
-            ['Jisajili Leo 📝', 'Fungua akaunti kwa sekunde 30 kisha anza kutengeneza hati zako.'],
-            ['Lipa kwa Simu 📱', 'M-Pesa, Mixx, Halopesa na Airtel — salio linaingia papo hapo.']
-        ];
-        let idx = 0, timer = null;
-        function showSlide(i, quick) {
-            idx = i;
-            const h = $('oeHeroH'), p = $('oeHeroP'), t = $('oeHeroTxt');
-            if (!h) return;
-            const paint = () => { h.textContent = SLIDES[i][0] || greet; p.textContent = SLIDES[i][1]; t.classList.remove('swap'); };
-            if (quick) paint(); else { t.classList.add('swap'); setTimeout(paint, 220); }
-            document.querySelectorAll('#oeDots button').forEach((d, n) => d.classList.toggle('on', n === i));
-        }
-        function restart() { clearInterval(timer); timer = setInterval(() => showSlide((idx + 1) % SLIDES.length), 5500); }
-        document.querySelectorAll('#oeDots button').forEach((d, n) => d.addEventListener('click', () => { showSlide(n); restart(); }));
-        restart();
         (function () {
             const pc = $('payCard'), cta = $('owCta'); if (!pc || !cta) return;
             cta.onclick = () => pc.scrollIntoView({ behavior: 'smooth', block: 'center' });
