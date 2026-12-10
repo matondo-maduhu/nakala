@@ -1913,6 +1913,12 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
 .dh-sv b{display:block;font-size:.95rem;color:var(--k)}.dh-sv small{font-size:.56rem;color:#64748b;white-space:nowrap}
 .dh-trash{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border:0;border-radius:14px;background:#fff;color:#475569;font:inherit;font-size:.78rem;font-weight:800}.dh-trash span{flex:1;text-align:left}
 </style>
+<style>
+.pu .pu-screen{margin-bottom:12px;padding:22px 12px;border-radius:20px;background:radial-gradient(160px 120px at 80% 0,#a21caf,transparent),linear-gradient(160deg,#0c1240,#312e81)}
+.pu .pu-screen .a-np{background:rgba(255,255,255,.96);color:#0c1240;border-radius:18px}
+.pu .oftabs button{background:#eef2ff;color:#3730a3}
+.pu .oft{margin-top:0}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -5170,23 +5176,38 @@ Minimum version required to store current data is: `+i+`.
             await aRun(async () => {
                 const d = await adminApi('/push/stats');
                 if (aCur !== 'push') return;
-                const c = (g, ic, l, v) => '<div class="a-stat ' + g + '"><div class="si">' + aIc(ic, 18) + '</div><span>' + l + '</span><b class="mono">' + v + '</b></div>';
                 const warn = d.configured ? '' : '<div class="a-push-warn">' + (d.libInstalled ? 'Arifa hazijawashwa.' : 'Maktaba ya pywebpush haijasakinishwa. Hakikisha requirements.txt ina pywebpush kisha ufanye deploy upya.') + '</div>';
-                const hist = (d.history || []).map(h => '<div class="h"><b>' + esc(h.title) + '</b><span>' + esc(h.body) + '</span><span>' + esc(fmtDate(h.created_at, true)) + ' · Imefika ' + tzs(h.sent) + ' kati ya ' + tzs(h.total) + (h.failed ? ' · Imeshindwa ' + tzs(h.failed) : '') + '</span></div>').join('');
-                const opts = PUSH_LINKS.map(l => '<option value="' + l[0] + '">' + l[1] + '</option>').join('');
+                puHist = d.history || [];
+                const sent = puHist.reduce((n, x) => n + x.sent, 0), total = puHist.reduce((n, x) => n + x.total, 0);
+                const stat = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
+                const hist = puHist.map((x, i) => {
+                    const rate = x.total ? Math.round(x.sent / x.total * 100) : 0;
+                    return '<article class="ax"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p><div class="ofbar"><span style="width:' + rate + '%;background:#16a34a"></span></div><small>' + esc(fmtDate(x.created_at, true)) + ' · Imefika ' + tzs(x.sent) + '/' + tzs(x.total) + ' (' + rate + '%)</small><button type="button" class="ax-btn" onclick="aPushReuse(' + i + ')">↻ Tumia tena</button></article>';
+                }).join('');
                 $a('adminBody').innerHTML = warn
-                    + '<div class="a-grid">' + c('g-blue', 'users', 'Wanaopokea arifa', tzs(d.subscribers)) + c('g-green', 'bell', 'Simu zangu', tzs(d.mine)) + '</div>'
-                    + '<div class="a-offer-form a-push-form"><h4>' + aIc('bell', 18) + 'Tuma ujumbe kwa wote</h4>'
-                    + '<div class="a-field"><span>Tuma kwa</span><select id="axSeg"><option value="">Wote</option><option value="never">Hawajawahi kununua</option><option value="inactive">Hawajanunua siku 30</option><option value="buyers">Wamewahi kununua</option></select></div>'
+                    + '<section class="ofh">' + stat(tzs(d.subscribers), 'Wanaopokea') + stat(tzs(d.mine), 'Simu zangu') + stat(total ? Math.round(sent / total * 100) + '%' : '—', 'Zinazofika') + '</section>'
+                    + '<section class="ax pu"><div class="pu-screen"><div class="a-np"><img src="/icons/icon-192.png" alt=""><div><small>KarataPro · sasa hivi</small><b id="pu_pt">Kichwa cha ujumbe</b><p id="pu_pb">Ujumbe wako utaonekana hapa.</p></div></div></div>'
+                    + '<h4>Ujumbe wa haraka</h4><div class="oftabs">' + PU_TPL.map((t, i) => '<button type="button" onclick="aPushFill(' + i + ')">' + t[0] + '</button>').join('') + '</div>'
+                    + '<h4>Tuma kwa</h4><input type="hidden" id="axSeg" value=""><div class="oft">' + PU_SEG.map(x => '<button type="button" data-seg="' + x[0] + '" class="' + (x[0] ? '' : 'sel') + '" onclick="aPushSeg(\'' + x[0] + '\')"><i>' + x[1] + '</i>' + x[2] + '</button>').join('') + '</div>'
                     + '<div class="a-field"><span>Kichwa</span><input id="pu_t" maxlength="60" placeholder="Mfano: Offer ya Sikukuu!" oninput="aPushPrev()"></div>'
                     + '<div class="a-field"><span>Ujumbe<small id="pu_cnt">0/180</small></span><textarea id="pu_b" rows="3" maxlength="180" placeholder="Andika taarifa unayotaka watumiaji wapate..." oninput="aPushPrev()"></textarea></div>'
-                    + '<div class="a-field"><span>Mtu akibonyeza, afunguliwe</span><select id="pu_u">' + opts + '</select></div>'
-                    + '<div class="a-field"><span>Muonekano kwenye simu</span><div class="a-np"><img src="/icons/icon-192.png" alt=""><div><small>KarataPro \u00B7 sasa hivi</small><b id="pu_pt">Kichwa cha ujumbe</b><p id="pu_pb">Ujumbe wako utaonekana hapa.</p></div></div></div>'
-                    + '<div class="a-push-actions"><button class="a-btn s" id="pu_test" onclick="aPushGo(true)">Jaribu kwangu</button><button class="a-btn v" id="pu_all" onclick="aPushGo(false)">' + aIc('send', 16) + 'Tuma kwa wote</button></div>'
-                    + (d.mine ? '' : '<button class="a-btn o" style="width:100%;margin-top:8px" onclick="aPushHere()">' + aIc('bell', 16) + 'Washa arifa kwenye simu hii (kujaribu)</button>')
-                    + '</div>'
-                    + (hist ? '<div class="a-push-hist"><h5>Ujumbe uliotumwa karibuni</h5>' + hist + '</div>' : '');
+                    + '<div class="a-field"><span>Mtu akibonyeza, afunguliwe</span><select id="pu_u">' + PUSH_LINKS.map(l => '<option value="' + l[0] + '">' + l[1] + '</option>').join('') + '</select></div>'
+                    + '<button type="button" class="kpc-save" id="pu_all" onclick="aPushGo(false)">🚀 Tuma sasa</button><button type="button" class="ax-btn" id="pu_test" onclick="aPushGo(true)">Jaribu kwangu kwanza</button>'
+                    + (d.mine ? '' : '<button type="button" class="ax-btn" onclick="aPushHere()">Washa arifa kwenye simu hii (kujaribu)</button>')
+                    + '</section>' + (hist ? '<h3 class="kpc-title">Zilizotumwa karibuni</h3>' + hist : '');
             });
+        }
+        let puHist = [];
+        const PU_SEG = [['', '👥', 'Wote'], ['never', '🌱', 'Hawajawahi kununua'], ['inactive', '😴', 'Kimya siku 30'], ['buyers', '💎', 'Wateja']];
+        const PU_TPL = [['🎁 Offer', 'Offer mpya imefika! 🎁', 'Nunua coins sasa upate faida zaidi. Offer ina muda maalum.', '/?view=wallet'],
+            ['👋 Rudi tena', 'Tumekukumbuka 👋', 'Karibu tena KarataPro. Huduma zako ziko tayari.', '/'],
+            ['🆕 Huduma', 'Kuna jambo jipya KarataPro 🆕', 'Fungua app uone maboresho mapya.', '/']];
+        function aPushSet(t, b, u) { $a('pu_t').value = t; $a('pu_b').value = b; $a('pu_u').value = u || '/'; aPushPrev(); }
+        function aPushFill(i) { aPushSet(PU_TPL[i][1], PU_TPL[i][2], PU_TPL[i][3]); }
+        function aPushReuse(i) { const x = puHist[i]; aPushSet(x.title, x.body, x.url); $a('pu_t').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        function aPushSeg(v) {
+            $a('axSeg').value = v;
+            document.querySelectorAll('[data-seg]').forEach(b => b.classList.toggle('sel', b.dataset.seg === v));
         }
         function aPushPrev() {
             const t = $a('pu_t').value.trim(), b = $a('pu_b').value;
@@ -5198,7 +5219,7 @@ Minimum version required to store current data is: `+i+`.
             if (aPushBusy) return;
             const body = { title: $a('pu_t').value.trim(), body: $a('pu_b').value.trim(), url: $a('pu_u').value };
             if (!body.title || !body.body) { aToast('Jaza kichwa na ujumbe.', 1); return; }
-            if (!test && !await aConfirm({ title: 'Tuma kwa wote?', msg: 'Ujumbe huu utatumwa kwa watumiaji wote wenye arifa, na pia utaonekana kwenye sehemu ya Arifa ndani ya app.\n\n' + body.title + '\n' + body.body, ok: 'Tuma', tone: 'purple', icon: 'send' })) return;
+            if (!test && !await aConfirm({ title: 'Tuma arifa?', msg: 'Walengwa: ' + PU_SEG.find(x => x[0] === $a('axSeg').value)[2] + '. Ujumbe huu utatumwa kwa wenye arifa katika kundi hilo, na pia utaonekana kwenye sehemu ya Arifa ndani ya app.\n\n' + body.title + '\n' + body.body, ok: 'Tuma', tone: 'purple', icon: 'send' })) return;
             aPushBusy = true;
             const btn = $a(test ? 'pu_test' : 'pu_all'), old = btn.innerHTML;
             btn.disabled = true;
