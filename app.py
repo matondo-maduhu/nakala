@@ -1091,6 +1091,21 @@ def _dalipay_admin_view():
     return out
 
 
+@app.route('/api/admin/dalipay/reveal', methods=['POST'])
+@require_auth
+@require_admin
+def admin_dalipay_reveal():
+    """Thamani kamili ya field moja, kwa admin tu, pale anapobonyeza jicho au kunakili."""
+    field = get_json_dict().get('field')
+    if field not in dict(DALIPAY_FIELDS):
+        return jsonify({'error': 'Field si sahihi.'}), 400
+    if rate_limited(f'dpreveal:user:{g.user_id}', 20, 60):
+        return too_many_requests()
+    resp = jsonify({'value': get_dalipay_config().get(field, '')})
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
 @app.route('/api/admin/dalipay', methods=['GET', 'PUT', 'DELETE'])
 @require_auth
 @require_admin

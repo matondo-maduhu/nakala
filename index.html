@@ -1706,7 +1706,7 @@ body:not(.is-admin) #home-panel .pm-help .hi{width:34px;height:34px;border-radiu
 @media (max-width:768px){
 body:not(.is-admin) #home-panel .oe-hero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 }
-html.kp-lock,html.kp-lock body{overflow:hidden!important;overscroll-behavior:none}
+html.kp-lock,html.kp-lock body:not(.is-admin){overflow:hidden!important;overscroll-behavior:none}
 </style>
 <style>
 /* Kadi za huduma: rangi kamili, kila huduma na utambulisho wake */
@@ -1844,6 +1844,12 @@ body.is-admin #adminBody .a-pgrid .a-pcard:not(.unl):not(.add):nth-child(6n+6){-
 body.is-admin #adminBody .a-pcard:not(.unl):not(.add) :is(.a-pnum,small){color:#fff}
 body.is-admin #adminBody .a-pcard:not(.unl):not(.add) .a-pprice{color:#fde68a;border-color:rgba(255,255,255,.22)}
 </style>
+<style>
+.dp-tools{display:flex;align-items:center;gap:6px;margin-top:6px}
+.dp-tools code{flex:1;min-width:0;padding:10px 12px;border-radius:12px;background:#f1f5f9;color:#0f172a;font-size:.74rem;overflow-wrap:anywhere;user-select:all}
+.dp-tools button{flex:none;min-width:44px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:#ede9fe;color:#5b21b6;font:inherit;font-weight:800}
+</style>
+<style>html:has(body.is-admin),body.is-admin{overflow-y:auto!important;overscroll-behavior:auto}</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -4905,7 +4911,8 @@ Minimum version required to store current data is: `+i+`.
                     const st = v.set ? '<span style="color:#16a34a;font-weight:700">' + src[v.source] + (v.preview ? ' · ' + esc(v.preview) : '') + '</span>' : '<span style="color:#dc2626;font-weight:700">Haijawekwa</span>';
                     return '<div class="a-field"><span>' + f[1] + ' <small style="opacity:.6">(' + f[2] + ')</small></span>'
                         + '<input id="dp_' + f[0] + '" type="' + (f[3] ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="' + (v.set ? 'Acha tupu kubakiza ilivyo' : (f[0] === 'base_url' ? 'https://app.dalipay.co.tz' : 'Bandika hapa')) + '">'
-                        + '<div style="font-size:.72rem;margin-top:4px">Sasa: ' + st + '</div></div>';
+                        + '<div style="font-size:.72rem;margin-top:4px">Sasa: ' + st + '</div>'
+                        + (v.set ? '<div class="dp-tools"><code id="dpv_' + f[0] + '">••••••••••••</code><button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aDpEye(\'' + f[0] + '\',this)">👁</button><button type="button" onclick="aDpCopy(\'' + f[0] + '\')">Nakili</button></div>' : '') + '</div>';
                 }).join('');
                 const url = location.origin + (r.webhookPath || '/api/payments/dalipay/webhook');
                 $a('adminBody').innerHTML = '<div class="a-offer-form"><h4>' + aIc('cash', 18) + 'Dalipay (Malipo)</h4>'
@@ -4914,6 +4921,27 @@ Minimum version required to store current data is: `+i+`.
                     + '<div class="a-field"><span>Webhook URL (weka Dalipay)</span><input id="dp_url" readonly value="' + esc(url) + '" onclick="this.select()"></div>'
                     + '<button class="a-btn v" style="width:100%" onclick="aDalipaySave()">' + aIc('ok', 16) + 'Hifadhi</button>'
                     + '<button class="a-btn" style="width:100%;margin-top:8px" onclick="aDalipayReset()">' + aIc('power', 16) + 'Futa za Admin (tumia Env)</button></div>';
+            });
+        }
+        async function aDpValue(field) { return (await adminApi('/dalipay/reveal', 'POST', { field })).value; }
+        async function aDpEye(field, btn) {
+            await aRun(async () => {
+                const box = $a('dpv_' + field), show = btn.getAttribute('aria-pressed') !== 'true';
+                box.textContent = show ? await aDpValue(field) : '••••••••••••';
+                btn.setAttribute('aria-pressed', String(show));
+                btn.textContent = show ? '🙈' : '👁';
+            });
+        }
+        async function aDpCopy(field) {
+            await aRun(async () => {
+                const v = await aDpValue(field);
+                try { await navigator.clipboard.writeText(v); }
+                catch (e) {
+                    const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select();
+                    const ok = document.execCommand('copy'); t.remove();
+                    if (!ok) throw new Error('Imeshindwa kunakili. Bonyeza jicho kisha unakili kwa mkono.');
+                }
+                aToast('Imenakiliwa.');
             });
         }
         async function aDalipaySave() {
@@ -5635,7 +5663,8 @@ Minimum version required to store current data is: `+i+`.
         const last = panel.querySelector('.pm-help');
         const hero = document.getElementById('oeHero');
         hero.style.removeProperty('height');
-        const on = innerWidth <= 768 && panel.classList.contains('active') && last && nav &&
+        const on = innerWidth <= 768 && !document.body.classList.contains('is-admin') && panel.offsetHeight > 0 &&
+            panel.classList.contains('active') && last && nav && nav.offsetHeight > 0 &&
             last.getBoundingClientRect().bottom + scrollY <= nav.firstElementChild.getBoundingClientRect().top;
         if (on) {
             /* matangazo yameze nafasi yote iliyobaki */
@@ -5647,6 +5676,7 @@ Minimum version required to store current data is: `+i+`.
     }
     new ResizeObserver(() => requestAnimationFrame(fit)).observe(panel);
     addEventListener('resize', fit);
+    new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 })();
 </script>
 </body>
