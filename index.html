@@ -1887,6 +1887,17 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
 .ofc header i{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:14px;background:#f1f5f9}
 .ofbar{height:6px;margin-bottom:12px;border-radius:9px;background:#e2e8f0;overflow:hidden}.ofbar span{display:block;height:100%;background:var(--k)}
 </style>
+<style>
+.ax{margin-bottom:12px;padding:16px;border-radius:22px;background:#fff;color:#0c1240;box-shadow:0 16px 30px -24px rgba(34,41,120,.7)}
+.ax h4,#axHist h4{margin:10px 0 8px;font-size:.85rem}
+.ax3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ax3 div{padding:10px;border-radius:14px;background:#eef2ff}.ax3 small{display:block;font-size:.62rem}.ax3 b{font-size:.92rem}
+.axbars{display:flex;align-items:flex-end;gap:4px;height:90px;margin:14px 0 6px}.axbars span{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(#7c3aed,#3730a3)}
+.axsv{display:grid;grid-template-columns:100px 1fr 40px;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem}.axsv i{height:8px;border-radius:9px;background:#e2e8f0;overflow:hidden}.axsv em{display:block;height:100%;background:#4f46e5}
+.ax2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ax2 label{font-size:.68rem;font-weight:800;min-width:0}.ax2 input{width:100%;min-height:42px;border:2px solid #e0e7ff;border-radius:12px;padding:0 8px;font:inherit}
+#axSum{margin:10px 0;font-size:.78rem;font-weight:800}
+.ax-btn{width:100%;min-height:44px;margin:8px 0;border:0;border-radius:14px;background:#eef2ff;color:#3730a3;font:inherit;font-weight:800}
+.axrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef0fb;font-size:.74rem}.axrow small{display:block;color:#64748b}.axrow b{white-space:nowrap}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -4668,10 +4679,73 @@ Minimum version required to store current data is: `+i+`.
                 + '<button type="button" class="a-stat wide g-slate" style="--i:' + (++n) + '" onclick="' + pay('trash') + '"><div class="st-top"><div class="si">' + aIc('trash', 20) + '</div></div><div class="tx"><span>Trash</span><small>Yanasubiri na yaliyoshindwa baada ya saa 3</small></div><b class="mono">' + tzs(d.trash) + '</b><em class="go">' + aIc('next', 14) + '</em></button></div>';
         }
         async function aStats() {
-            if (aCache.stats) aStatsDraw(aCache.stats); else $a('adminBody').innerHTML = aLoader();
+            if (aCache.stats) { aStatsDraw(aCache.stats); aStatsExtra(aCache.stats); } else $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
                 const d = await adminApi('/stats'); aCache.stats = d;
-                if (aCur === 'stats') aStatsDraw(d);
+                if (aCur === 'stats') { aStatsDraw(d); aStatsExtra(d); }
+            });
+        }
+
+        function aStatsExtra(d) {
+            if (!d.daily || $a('axStats')) return;
+            const max = Math.max(1, ...d.daily), names = { tin: 'TIN', bl: 'Business License', sticker: 'Sticker', nida: 'NIDA' };
+            const money = (l, v) => '<div><small>' + l + '</small><b>' + tzs(v || 0) + '</b></div>';
+            const sv = Object.entries(d.services).sort((a, b) => b[1] - a[1]), top = sv.length ? sv[0][1] : 1;
+            $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="axStats" class="ax"><h4>Mapato (TZS)</h4><div class="ax3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div>'
+                + '<div class="axbars">' + d.daily.map((v, i) => '<span title="TZS ' + tzs(v) + '" style="height:' + Math.max(3, v / max * 100) + '%"></span>').join('') + '</div><small>Siku 14 zilizopita · juu kabisa TZS ' + tzs(max) + '</small>'
+                + '<h4>Huduma zinazotumika</h4>' + sv.map(s => '<div class="axsv"><span>' + esc(names[s[0]] || s[0]) + '</span><i><em style="width:' + s[1] / top * 100 + '%"></em></i><b>' + s[1] + '</b></div>').join('') + '</section>');
+        }
+        let axFrom = '', axTo = '';
+        function aPayUrl(offset) {
+            const day = (v, add) => v ? new Date(v + 'T00:00:00+03:00').getTime() + add : '';
+            return '/payments?q=' + encodeURIComponent($a('aq').value) + (aPayF === 'trash' ? '&view=trash' : '&status=' + aPayF) + '&from=' + day(axFrom, 0) + '&to=' + day(axTo, 86400000) + '&offset=' + offset;
+        }
+        function aPayBar() {
+            if ($a('axPay')) return;
+            $a('aList').insertAdjacentHTML('beforebegin', '<div id="axPay" class="ax"><div class="ax2"><label>Kuanzia<input type="date" value="' + axFrom + '" onchange="axFrom=this.value;aPayLoad()"></label><label>Hadi<input type="date" value="' + axTo + '" onchange="axTo=this.value;aPayLoad()"></label></div><p id="axSum"></p><button type="button" class="ax-btn" onclick="aPayCsv()">⬇ Pakua Excel (CSV)</button></div>');
+        }
+        function aPaySum(d) { if ($a('axSum')) $a('axSum').textContent = 'Mauzo ya kipindi: TZS ' + tzs(d.periodTotal) + ' · miamala ' + d.periodCount; }
+        function aMore(show, fn) {
+            const old = $a('axMore'); if (old) old.remove();
+            if (!show || !$a('aList')) return;
+            const b = document.createElement('button'); b.id = 'axMore'; b.type = 'button'; b.className = 'ax-btn'; b.textContent = 'Onyesha zaidi'; b.onclick = fn;
+            $a('aList').after(b);
+        }
+        async function aPayMore() {
+            await aRun(async () => {
+                const d = await adminApi(aPayUrl(aPays.length));
+                aPays = aPays.concat(d.payments); $a('aList').innerHTML = aPays.map(aPayRow).join(''); aMore(d.payments.length === 100, aPayMore);
+            });
+        }
+        async function aPayCsv() {
+            await aRun(async () => {
+                let all = [], page;
+                do { page = (await adminApi(aPayUrl(all.length))).payments; all = all.concat(page); } while (page.length === 100 && all.length < 5000);
+                // thamani zinazoanza na = + - @ zinawekewa ' ili Excel isizitekeleze kama formula
+                const cell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+                const rows = [['Tarehe', 'Reference', 'Jina', 'Simu', 'Kifurushi', 'TZS', 'Coins', 'Hali']].concat(all.map(x => [new Date(x.created_at).toLocaleString('en-GB'), x.reference, x.user.name, x.phone_number, x.package_label, x.amount_tzs, x.coins_awarded, x.status]));
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+                a.download = 'malipo-karatapro.csv'; document.body.appendChild(a); a.click(); a.remove();
+            });
+        }
+        let auF = '';
+        function aUserChips() {
+            if (!$a('axChips')) $a('aList').insertAdjacentHTML('beforebegin', '<nav id="axChips" class="oftabs"></nav>');
+            $a('axChips').innerHTML = [['', 'Wote'], ['unlimited', 'Unlimited'], ['nobuy', 'Hawajanunua'], ['blocked', 'Waliozuiwa']].map(x => '<button type="button" class="' + (auF === x[0] ? 'sel' : '') + '" onclick="auF=\'' + x[0] + '\';aUsersLoad()">' + x[1] + '</button>').join('');
+        }
+        async function aUsersMore() {
+            await aRun(async () => {
+                const d = await adminApi('/users?q=' + encodeURIComponent($a('auq').value) + '&filter=' + auF + '&offset=' + aUsrs.length);
+                aUsrs = aUsrs.concat(d.users); aUsersDraw(); aMore(d.users.length === 100, aUsersMore);
+            });
+        }
+        async function aUserHistory(id) {
+            await aRun(async () => {
+                const d = await adminApi('/users/' + id + '/history');
+                const row = (t, s, v) => '<div class="axrow"><span>' + esc(t) + '<small>' + esc(s) + '</small></span><b>' + esc(v) + '</b></div>';
+                $a('axHist').innerHTML = '<h4>Malipo na coins</h4>' + (d.payments.map(x => row(x.package_label, fmtDate(x.created_at, true) + ' · ' + x.status, x.amount_tzs ? 'TZS ' + tzs(x.amount_tzs) : (x.coins_awarded > 0 ? '+' : '') + x.coins_awarded + ' coin')).join('') || '<p>Hakuna.</p>')
+                    + '<h4>Hati</h4>' + (d.documents.map(x => row(x.doc_label, fmtDate(x.created_at, true), '-' + x.coins_spent + ' coin')).join('') || '<p>Hakuna.</p>');
             });
         }
 
@@ -4703,12 +4777,13 @@ Minimum version required to store current data is: `+i+`.
         async function aPayLoad() {
             await aRun(async () => {
                 if (!$a('aq')) return;
-                const d = await adminApi('/payments?q=' + encodeURIComponent($a('aq').value) + (aPayF === 'trash' ? '&view=trash' : '&status=' + aPayF));
+                aPayBar();
+                const d = await adminApi(aPayUrl(0));
                 if (!$a('aList') || aCur !== 'pay') return;
                 aPays = d.payments; aTrashN = d.trashCount || 0;
                 const tc = $a('aTrashChip'); if (tc) tc.innerHTML = aIc('trash', 12) + ' Trash' + (aTrashN ? ' (' + aTrashN + ')' : '');
                 $a('aList').innerHTML = aPays.map(aPayRow).join('') || '<div class="a-empty">' + (aPayF === 'trash' ? 'Trash ni tupu.' : 'Hakuna miamala.') + '</div>';
-                aTrashBarDraw();
+                aTrashBarDraw(); aPaySum(d); aMore(d.payments.length === 100, aPayMore);
             });
         }
         function aPayOpen(i) {
@@ -4787,7 +4862,7 @@ Minimum version required to store current data is: `+i+`.
         /* ---------- Watumiaji ---------- */
         function aUsers() {
             $a('adminBody').innerHTML = '<div class="a-search">' + aIc('search', 18) + '<input id="auq" placeholder="Tafuta jina, simu au barua pepe..." oninput="clearTimeout(aT);aT=setTimeout(aUsersLoad,300)"></div><div id="aList" class="a-list">' + (aCache.users ? '' : aSkel(6)) + '</div>';
-            if (aCache.users) { aUsrs = aCache.users; aUsersDraw(); }
+            if (aCache.users && !auF) { aUsrs = aCache.users; aUsersDraw(); }
             aUsersLoad();
         }
         function aUsersDraw() {
@@ -4800,9 +4875,9 @@ Minimum version required to store current data is: `+i+`.
         async function aUsersLoad() {
             await aRun(async () => {
                 if (!$a('auq')) return;
-                const q = $a('auq').value, d = await adminApi('/users?q=' + encodeURIComponent(q));
+                const q = $a('auq').value, d = await adminApi('/users?q=' + encodeURIComponent(q) + '&filter=' + auF);
                 if (aCur !== 'users' || !$a('auq') || $a('auq').value !== q) return;
-                aUsrs = d.users; if (!q) aCache.users = d.users; aUsersDraw();
+                aUsrs = d.users; if (!q && !auF) aCache.users = d.users; aUsersDraw(); aUserChips(); aMore(d.users.length === 100, aUsersMore);
             });
         }
         function aUserOpen(i) {
@@ -4811,7 +4886,8 @@ Minimum version required to store current data is: `+i+`.
             aOpen('<div class="a-sh-head"><span class="a-av" style="background:rgba(255,255,255,.2)">' + esc(String(u.full_name || '?').trim().charAt(0).toUpperCase()) + '</span><div><h3>' + esc(u.full_name) + '</h3><p>' + (u.is_blocked ? 'Amezuiwa' : 'Akaunti hai') + (u.isAdmin ? ' · Admin' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body"><dl class="a-dl">'
                 + dd('Salio', unl ? '<span class="badge unl">Unlimited</span>' : '<span class="mcoin"></span>' + tzs(u.coins)) + (unl ? dd('Unlimited hadi', esc(fmtDate(u.unlimited_until, true))) : '')
                 + dd('Simu', esc(localPhone(u.phone) || '—')) + dd('Barua pepe', esc(u.email || '—')) + dd('Alijiunga', esc(fmtDate(u.created_at, true))) + dd('ID', '#' + Number(u.id)) + '</dl>'
-                + (u.isAdmin ? '' : '<div class="a-field"><span>Ongeza / punguza coins</span><input id="a_coin" type="number" inputmode="numeric" placeholder="Mfano 10 au -5"></div><div class="a-quick"><button onclick="aQ(10)">+10</button><button onclick="aQ(50)">+50</button><button onclick="aQ(100)">+100</button><button onclick="aQ(-10)">-10</button></div>'
+                + '<button type="button" class="ax-btn" onclick="aUserHistory(' + Number(u.id) + ')">📜 Malipo, coins na hati zake</button><div id="axHist"></div>'
+                + (u.isAdmin ? '' : '<div class="a-field"><span>Sababu ya kubadilisha coins</span><input id="a_reason" maxlength="80" placeholder="Mfano: Fidia ya malipo"></div><div class="a-field"><span>Ongeza / punguza coins</span><input id="a_coin" type="number" inputmode="numeric" placeholder="Mfano 10 au -5"></div><div class="a-quick"><button onclick="aQ(10)">+10</button><button onclick="aQ(50)">+50</button><button onclick="aQ(100)">+100</button><button onclick="aQ(-10)">-10</button></div>'
                     + '<div class="a-btns"><button class="a-btn v full" onclick="aCoinSave(' + i + ')">' + aIc('save', 16) + 'Hifadhi Coins</button><button class="a-btn ' + (u.is_blocked ? 'g' : 'o') + '" onclick="aBlock(' + i + ')">' + aIc(u.is_blocked ? 'unlock' : 'ban', 16) + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</button><button class="a-btn r" onclick="aDel(' + i + ')">' + aIc('trash', 16) + 'Futa</button><button class="a-btn s full" onclick="aPwOpen(' + i + ')">' + aIc('unlock', 16) + 'Weka Nenosiri Jipya</button></div>')
                 + '</div>');
         }
@@ -4846,7 +4922,7 @@ Minimum version required to store current data is: `+i+`.
         async function aCoinSave(i) {
             const v = parseInt($a('a_coin').value, 10);
             if (!v) { aToast('Weka namba sahihi.', 1); return; }
-            await aRun(async () => { const d = await adminApi('/users/' + aUsrs[i].id + '/coins', 'POST', { delta: v }); aUsrs[i].coins = d.coins; aCache.users = null; aToast('Salio jipya: ' + d.coins); aUsersDraw(); aUserOpen(i); });
+            await aRun(async () => { const d = await adminApi('/users/' + aUsrs[i].id + '/coins', 'POST', { delta: v, reason: $a('a_reason').value }); aUsrs[i].coins = d.coins; aCache.users = null; aToast('Salio jipya: ' + d.coins); aUsersDraw(); aUserOpen(i); });
         }
         async function aBlock(i) {
             const u = aUsrs[i], b = !u.is_blocked;
@@ -5074,10 +5150,11 @@ Minimum version required to store current data is: `+i+`.
         let aPushBusy = false;
         const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=wallet', 'Nunua Coins (offer)'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License']];
         async function aPushBroadcast(body, test, onProgress) {
-            let r = await adminApi('/push/send', 'POST', Object.assign({ test: !!test }, body));
+            const segment = ($a('axSeg') || {}).value || '';
+            let r = await adminApi('/push/send', 'POST', Object.assign({ test: !!test, segment }, body));
             while (r.nextAfterId) {
                 if (onProgress) onProgress(r.sent + '/' + r.total);
-                r = await adminApi('/push/send', 'POST', { test: false, messageId: r.messageId, afterId: r.nextAfterId });
+                r = await adminApi('/push/send', 'POST', { test: false, segment, messageId: r.messageId, afterId: r.nextAfterId });
             }
             return r;
         }
@@ -5093,6 +5170,7 @@ Minimum version required to store current data is: `+i+`.
                 $a('adminBody').innerHTML = warn
                     + '<div class="a-grid">' + c('g-blue', 'users', 'Wanaopokea arifa', tzs(d.subscribers)) + c('g-green', 'bell', 'Simu zangu', tzs(d.mine)) + '</div>'
                     + '<div class="a-offer-form a-push-form"><h4>' + aIc('bell', 18) + 'Tuma ujumbe kwa wote</h4>'
+                    + '<div class="a-field"><span>Tuma kwa</span><select id="axSeg"><option value="">Wote</option><option value="never">Hawajawahi kununua</option><option value="inactive">Hawajanunua siku 30</option><option value="buyers">Wamewahi kununua</option></select></div>'
                     + '<div class="a-field"><span>Kichwa</span><input id="pu_t" maxlength="60" placeholder="Mfano: Offer ya Sikukuu!" oninput="aPushPrev()"></div>'
                     + '<div class="a-field"><span>Ujumbe<small id="pu_cnt">0/180</small></span><textarea id="pu_b" rows="3" maxlength="180" placeholder="Andika taarifa unayotaka watumiaji wapate..." oninput="aPushPrev()"></textarea></div>'
                     + '<div class="a-field"><span>Mtu akibonyeza, afunguliwe</span><select id="pu_u">' + opts + '</select></div>'

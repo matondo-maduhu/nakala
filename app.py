@@ -154,6 +154,17 @@ def sb_select(table: str, params: dict):
     return resp.json()
 
 
+def sb_select_all(table: str, params: dict):
+    """Inasoma mistari yote kwa kurasa za 1,000 (Supabase inakata kila ombi hapo)."""
+    out = []
+    while len(out) < 100000:
+        page = sb_select(table, dict(params, order=params.get('order', 'id.asc'), limit='1000', offset=str(len(out))))
+        out += page
+        if len(page) < 1000:
+            break
+    return out
+
+
 def sb_insert(table: str, payload: dict):
     url, key = get_supabase_config()
     resp = requests.post(f'{url}/rest/v1/{table}', headers=sb_headers(key), json=payload, timeout=15)
@@ -741,7 +752,7 @@ def offer_end(o):
 
 
 def offer_rows():
-    return sb_select('payments', {'select': 'package_id,user_id,amount_tzs,status,created_at', 'package_id': 'like.*@*', 'limit': '10000'})
+    return sb_select_all('payments', {'select': 'package_id,user_id,amount_tzs,status,created_at', 'package_id': 'like.*@*'})
 
 
 def eligible_offers(st, user_id=None):
@@ -856,19 +867,29 @@ def _is_trashed(p, cut=None):
 @require_admin
 def admin_stats():
     try:
-        users = sb_select('users', {'select': 'id,is_blocked', 'limit': '20000'})
-        pays = sb_select('payments', {'select': 'amount_tzs,status,created_at', 'limit': '20000'})
-        gens = sb_select('generations', {'select': 'id', 'limit': '20000'})
+        users = sb_select_all('users', {'select': 'id,is_blocked'})
+        pays = sb_select_all('payments', {'select': 'amount_tzs,status,created_at'})
+        gens = sb_select_all('generations', {'select': 'doc_type'})
     except RuntimeError as e:
         return service_unavailable(e)
     cut = _trash_cutoff()
-    done = [x for x in pays if x['status'] == 'completed']
+    done = [x for x in pays if x['status'] == 'completed' and int(x['amount_tzs']) > 0]
+    today = (now_ms() + 3 * 3600000) // DAY_MS          # siku za Afrika Mashariki
+    daily = [0] * 30
+    for x in done:
+        age = today - (int(x['created_at']) + 3 * 3600000) // DAY_MS
+        if 0 <= age < 30:
+            daily[age] += int(x['amount_tzs'])
+    services = {}
+    for x in gens:
+        services[x['doc_type']] = services.get(x['doc_type'], 0) + 1
     trash = [x for x in pays if _is_trashed(x, cut)]
     return jsonify({'users': len(users), 'blocked': sum(1 for u in users if u.get('is_blocked')),
                     'revenue': sum(int(x['amount_tzs']) for x in done), 'completed': len(done),
                     'pending': sum(1 for x in pays if x['status'] == 'pending' and not _is_trashed(x, cut)),
                     'failed': sum(1 for x in pays if x['status'] == 'failed' and not _is_trashed(x, cut)),
-                    'trash': len(trash), 'documents': len(gens)})
+                    'trash': len(trash), 'documents': len(gens), 'today': daily[0], 'week': sum(daily[:7]),
+                    'month': sum(daily), 'daily': daily[:14][::-1], 'services': services})
 
 
 @app.route('/api/admin/payments', methods=['GET'])
@@ -895,10 +916,21 @@ def admin_payments():
         if q.startswith('0') and q[1:].isdigit():
             conds.append(f'phone_number.ilike.*255{q[1:]}*')
         parts.append('or(' + ','.join(conds) + ')')
+    span = []
+    for key, op in (('from', 'gte'), ('to', 'lt')):
+        if request.args.get(key, '').isdigit():
+            span.append(f'created_at.{op}.{int(request.args[key])}')
+    parts += span
+    offset = request.args.get('offset', '')
+    params['offset'] = offset if offset.isdigit() else '0'
     if parts:
         params['and'] = '(' + ','.join(parts) + ')'
     try:
         rows = sb_select('payments', params)
+        total_params = {'select': 'amount_tzs', 'status': 'eq.completed', 'amount_tzs': 'gt.0'}
+        if span:
+            total_params['and'] = '(' + ','.join(span) + ')'
+        sales = sb_select_all('payments', total_params)
         ids = sorted({int(x['user_id']) for x in rows})
         users = {}
         if ids:
@@ -910,7 +942,8 @@ def admin_payments():
     for x in rows:
         u = users.get(int(x['user_id'])) or {}
         x['user'] = {'name': u.get('full_name', ''), 'email': u.get('email') or '', 'phone': u.get('phone') or ''}
-    return jsonify({'payments': rows, 'trashCount': tcount})
+    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': sum(int(x['amount_tzs']) for x in sales),
+                    'periodCount': len(sales)})
 
 
 @app.route('/api/admin/payments/<reference>', methods=['DELETE'])
@@ -1014,14 +1047,37 @@ def admin_users():
         if q.startswith('0') and q[1:].isdigit():
             conds.append(f'phone.ilike.*255{q[1:]}*')
         params['or'] = '(' + ','.join(conds) + ')'
+    flt = request.args.get('filter', '')
+    offset = int(request.args.get('offset')) if request.args.get('offset', '').isdigit() else 0
+    if flt == 'unlimited':
+        params['unlimited_until'] = f'gt.{now_ms()}'
+    elif flt == 'blocked':
+        params['is_blocked'] = 'eq.true'
     try:
-        rows = sb_select('users', params)
+        if flt == 'nobuy':
+            buyers = {x['user_id'] for x in sb_select_all('payments', {'select': 'user_id', 'status': 'eq.completed', 'amount_tzs': 'gt.0'})}
+            params.pop('limit')
+            rows = [u for u in sb_select_all('users', params) if u['id'] not in buyers][offset:offset + 100]
+        else:
+            rows = sb_select('users', dict(params, offset=str(offset)))
     except RuntimeError as e:
         return service_unavailable(e)
     for u in rows:
         u['isAdmin'] = is_admin_row(u)
         u['isUnlimited'] = int(u.get('unlimited_until') or 0) > now_ms()
     return jsonify({'users': rows})
+
+
+@app.route('/api/admin/users/<int:uid>/history', methods=['GET'])
+@require_auth
+@require_admin
+def admin_user_history(uid):
+    try:
+        base = {'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '200'}
+        return jsonify({'payments': sb_select('payments', dict(base, select='package_label,amount_tzs,coins_awarded,status,created_at')),
+                        'documents': sb_select('generations', dict(base, select='doc_label,coins_spent,created_at'))})
+    except RuntimeError as e:
+        return service_unavailable(e)
 
 
 def _target(uid):
@@ -1090,7 +1146,19 @@ def admin_coins(uid):
     if not -100000 <= delta <= 100000:
         return jsonify({'error': 'Kiasi ni kikubwa mno.'}), 400
     new = max(0, int(row.get('coins') or 0) + delta)
+    old = int(row.get('coins') or 0)
+    reason = clean_text(get_json_dict().get('reason'), 80) or 'Marekebisho ya admin'
     sb_update('users', {'id': f'eq.{uid}'}, {'coins': new})
+    if new != old:
+        try:   # rekodi inaonekana kwenye historia ya mtumiaji; provider_ref = admin aliyefanya
+            ts = now_ms()
+            sb_insert('payments', {'reference': f'ADJ-{ts}-{secrets.token_hex(3)}', 'user_id': uid, 'package_id': 'admin-adjust',
+                                   'package_label': reason, 'amount_tzs': 0, 'coins_awarded': new - old, 'unlimited_days': 0,
+                                   'phone_number': '', 'status': 'completed', 'provider_ref': f'admin:{g.user_id}',
+                                   'created_at': ts, 'completed_at': ts})
+        except Exception as e:
+            print(f'[Coin log] user {uid} {new - old:+d}: {e}', flush=True)
+            return jsonify({'ok': True, 'coins': new, 'warning': 'Coins zimebadilika lakini historia haikuhifadhiwa.'})
     return jsonify({'ok': True, 'coins': new})
 
 
@@ -1471,6 +1539,17 @@ def admin_push_stats():
         return jsonify({'error': 'Jedwali la arifa halipo. Endesha supabase_schema.sql tena.'}), 500
 
 
+def segment_filter(segment):
+    """never = hawajawahi kununua; inactive = walinunua ila si siku 30 hizi; buyers = wamewahi kununua."""
+    if segment not in ('never', 'inactive', 'buyers'):
+        return lambda uid: True
+    rows = sb_select_all('payments', {'select': 'user_id,created_at', 'status': 'eq.completed', 'amount_tzs': 'gt.0'})
+    ever = {x['user_id'] for x in rows}
+    recent = {x['user_id'] for x in rows if x['created_at'] > now_ms() - 30 * DAY_MS}
+    wanted = ever if segment == 'buyers' else ever - recent
+    return (lambda uid: uid not in ever) if segment == 'never' else (lambda uid: uid in wanted)
+
+
 @app.route('/api/admin/push/send', methods=['POST'])
 @require_auth
 @require_admin
@@ -1503,15 +1582,19 @@ def admin_push_send():
                 return jsonify({'error': 'Jaza kichwa na ujumbe.'}), 400
             msg = {'id': 0, 'title': title, 'body': body, 'url': url, 'sent': 0, 'failed': 0, 'total': 0}
             if not test:
-                msg['total'] = sb_count('push_subscriptions', {})
+                keep = segment_filter(d.get('segment'))
+                msg['total'] = (sum(keep(x['user_id']) for x in sb_select_all('push_subscriptions', {'select': 'user_id'}))
+                                if d.get('segment') else sb_count('push_subscriptions', {}))
                 created = sb_insert('push_messages', {'title': title, 'body': body, 'url': url, 'total': msg['total'],
                                                       'sent': 0, 'failed': 0, 'created_at': now_ms()})
                 msg['id'] = int(created['id'])
 
-        q = {'select': 'id,endpoint,p256dh,auth', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': str(PUSH_CHUNK)}
+        q = {'select': 'id,user_id,endpoint,p256dh,auth', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': str(PUSH_CHUNK)}
         if test:
             q['user_id'] = f'eq.{g.user_id}'
-        subs = sb_select('push_subscriptions', q)
+        page = sb_select('push_subscriptions', q)
+        keep = segment_filter(None if test else d.get('segment'))
+        subs = [x for x in page if keep(x.get('user_id'))]
         payload = json.dumps({'title': msg['title'], 'body': msg['body'], 'url': msg['url'],
                               'tag': f"msg-{msg['id']}" if msg['id'] else 'malimi-test'}, ensure_ascii=False)
         with ThreadPoolExecutor(max_workers=PUSH_WORKERS) as pool:
@@ -1523,10 +1606,10 @@ def admin_push_send():
         sent_total, failed_total = int(msg.get('sent') or 0) + ok, int(msg.get('failed') or 0) + failed + len(gone)
         if not test and msg['id']:
             sb_update('push_messages', {'id': f"eq.{msg['id']}"}, {'sent': sent_total, 'failed': failed_total})
-        done = test or len(subs) < PUSH_CHUNK
+        done = test or len(page) < PUSH_CHUNK
         return jsonify({'ok': True, 'messageId': msg['id'] or None, 'test': test, 'total': msg.get('total') or len(subs),
                         'sent': sent_total, 'failed': failed_total, 'removed': len(gone),
-                        'nextAfterId': None if done else int(subs[-1]['id'])})
+                        'nextAfterId': None if done else int(page[-1]['id'])})
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
