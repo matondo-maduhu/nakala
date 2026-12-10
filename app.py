@@ -1221,6 +1221,29 @@ def claim_gift():
         return service_unavailable(e)
 
 
+def _mask_secret(v):
+    v = str(v or '')
+    if not v:
+        return ''
+    return ('•' * 8 + v[-4:]) if len(v) > 8 else '•' * len(v)
+
+
+def _dalipay_admin_view():
+    stored = _stored_dalipay()
+    out = {}
+    for field, env_name in DALIPAY_FIELDS:
+        sv = str(stored.get(field) or '').strip()
+        ev = os.environ.get(env_name, '').strip()
+        val = sv or ev
+        out[field] = {
+            'set': bool(val),
+            'source': 'admin' if sv else ('env' if ev else 'none'),
+            # base_url si siri; keys zinaonyeshwa kwa mask tu (herufi 4 za mwisho)
+            'preview': val if field == 'base_url' else _mask_secret(val),
+        }
+    return out
+
+
 @app.route('/api/admin/dalipay/reveal', methods=['POST'])
 @require_auth
 @require_admin

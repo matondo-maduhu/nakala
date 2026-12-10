@@ -2641,7 +2641,16 @@ Minimum version required to store current data is: `+i+`.
         (function () {
             const nativeFetch = window.fetch.bind(window);
             window.fetch = async function (input, init) {
-                const res = await nativeFetch(input, init);
+                const url0 = typeof input === 'string' ? input : ((input && input.url) || '');
+                const isGet = !init || !init.method || init.method === 'GET';
+                let res;
+                try { res = await nativeFetch(input, init); }
+                catch (err) {
+                    if (url0.indexOf('/api/') === -1 || (err && err.name === 'AbortError')) throw err;
+                    // GET pekee inarudiwa; malipo na makato hayarudiwi ili yasijirudie mara mbili
+                    if (isGet) { await new Promise(r => setTimeout(r, 1200)); try { res = await nativeFetch(input, init); } catch (e) {} }
+                    if (!res) throw new Error('Imeshindwa kufikia server (' + url0.split('?')[0] + '). Angalia intaneti kisha ujaribu tena.');
+                }
                 try {
                     if (res.status === 401 && authToken) {
                         const url = typeof input === 'string' ? input : ((input && input.url) || '');
