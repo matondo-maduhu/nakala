@@ -668,7 +668,7 @@ def sb_delete(table, params):
 
 def get_settings():
     try:
-        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,costs)'})
+        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,offers,costs)'})
         return {r_['key']: r_['value'] for r_ in rows}
     except Exception as e:
         print(f'[Settings] {e}', flush=True)
@@ -684,7 +684,7 @@ def save_setting(key, value):
         raise requests.HTTPError(f'save setting failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
 
 
-def generation_costs(st):
+def base_costs(st):
     """Bei ya kila huduma (coins): ya admin ikiwepo, la sivyo ya kawaida."""
     stored = st.get('costs') if isinstance(st.get('costs'), dict) else {}
     return {k: int(stored.get(k) or GENERATION_COSTS.get(k, GENERATION_COIN_COST)) for k in ('tin', 'bl', 'sticker', 'nida')}
@@ -696,7 +696,7 @@ def generation_costs(st):
 def admin_costs():
     try:
         if request.method == 'GET':
-            return jsonify({'costs': generation_costs(get_settings())})
+            return jsonify({'costs': base_costs(get_settings())})
         data = get_json_dict()
         costs = {k: int(data.get(k)) for k in ('tin', 'bl', 'sticker', 'nida')}
         if not all(1 <= v <= 1000 for v in costs.values()):
@@ -714,33 +714,108 @@ def base_packages(st):
     return stored if isinstance(stored, list) and stored else list(PACKAGES.values())
 
 
-def active_offer(st):
-    o = st.get('offer')
-    if isinstance(o, dict) and int(o.get('endsAt') or 0) > now_ms() and int(o.get('discountPercent') or 0) > 0:
-        return o
-    return None
+OFFER_TYPES = ('bonus', 'special', 'discount', 'newbie', 'happy', 'service', 'comeback', 'gift')
+DAY_MS = 86400000
 
 
-def public_offer(st):
-    o = active_offer(st)
-    if not o:
+def offers_list(st):
+    out = list(st.get('offers')) if isinstance(st.get('offers'), list) else []
+    old = st.get('offer')
+    if isinstance(old, dict) and old.get('endsAt'):   # offer ya mfumo wa zamani
+        out.append(dict(old, id='legacy', type='discount', percent=old.get('discountPercent'), startsAt=0, active=True))
+    return out
+
+
+def offer_end(o):
+    """Muda ambao offer inaisha kama inaendelea sasa; 0 kama haiendelei."""
+    now = now_ms()
+    if not o.get('active', True) or not int(o.get('startsAt') or 0) <= now < int(o.get('endsAt') or 0):
+        return 0
+    if o.get('type') != 'happy':
+        return int(o['endsAt'])
+    local = now + 3 * 3600000                          # saa za Afrika Mashariki
+    weekday, ms = (local // DAY_MS + 3) % 7, local % DAY_MS   # 0 = Jumatatu
+    if weekday not in o.get('days', []) or not o['fromHour'] * 3600000 <= ms < o['toHour'] * 3600000:
+        return 0
+    return min(int(o['endsAt']), now + o['toHour'] * 3600000 - ms)
+
+
+def offer_rows():
+    return sb_select('payments', {'select': 'package_id,user_id,amount_tzs,status,created_at', 'package_id': 'like.*@*', 'limit': '10000'})
+
+
+def eligible_offers(st, user_id=None):
+    live = [dict(o, liveEnd=offer_end(o)) for o in offers_list(st)]
+    live = [o for o in live if o['liveEnd']]
+    if not live:
+        return []
+    try:
+        rows = offer_rows()
+        paid = sb_select('payments', {'select': 'created_at', 'user_id': f'eq.{user_id}', 'status': 'eq.completed',
+                                      'amount_tzs': 'gt.0', 'order': 'created_at.desc', 'limit': '1'}) if user_id else []
+    except Exception as e:
+        print(f'[Offers] {e}', flush=True)
+        return []
+    out, recent = [], now_ms() - 15 * 60000
+    for o in live:
+        used = [r for r in rows if r['package_id'].endswith('@' + o['id'])
+                and (r['status'] == 'completed' or (r['status'] == 'pending' and r['created_at'] > recent))]
+        if o.get('maxBuyers') and len({r['user_id'] for r in used}) >= o['maxBuyers']:
+            continue
+        if user_id and o.get('perUser') and sum(r['user_id'] == user_id for r in used) >= o['perUser']:
+            continue
+        if o['type'] == 'newbie' and (not user_id or paid):
+            continue
+        if o['type'] == 'comeback' and (not paid or paid[0]['created_at'] > now_ms() - o['idleDays'] * DAY_MS):
+            continue
+        out.append(o)
+    return out
+
+
+def generation_costs(st):
+    costs = base_costs(st)
+    for o in offers_list(st):
+        if o.get('type') == 'service' and offer_end(o):
+            costs[o['docType']] = min(costs[o['docType']], int(o['cost']))
+    return costs
+
+
+def public_offer(st, offers):
+    if not offers:
         return None
-    return {k: o.get(k) for k in ('title', 'description', 'endsAt', 'discountPercent')}
+    first = min(offers, key=lambda o: o['liveEnd'])
+    return {'title': first['title'], 'description': first.get('description', ''), 'endsAt': first['liveEnd'],
+            'list': [{k: o.get(k) for k in ('id', 'type', 'title', 'description', 'coins')} for o in offers]}
 
 
-def effective_packages(st):
-    o = active_offer(st) or {}
-    disc = int(o.get('discountPercent') or 0)
+def effective_packages(st, user_id=None, offers=None):
+    offers = eligible_offers(st, user_id) if offers is None else offers
     out = []
     for p in base_packages(st):
         if not p.get('active', True):
             continue
-        q = dict(p)
-        q['originalAmountTzs'], q['originalCoins'], q['bonusCoins'] = p['amountTzs'], p['coins'], 0
-        if disc:
-            q['amountTzs'] = max(100, round(p['amountTzs'] * (100 - disc) / 100))
-        out.append(q)
-    return out
+        base = dict(p, originalAmountTzs=p['amountTzs'], originalCoins=p['coins'], bonusCoins=0)
+        best = base
+        for o in offers:   # offer moja bora kwa kila kifurushi; hazijumlishwi
+            if o['type'] not in ('bonus', 'discount', 'newbie', 'happy', 'comeback') or o.get('packageId') not in (None, '', p['id']):
+                continue
+            q = dict(base, offerId=o['id'], offerTitle=o['title'])
+            q['amountTzs'] = max(100, round(p['amountTzs'] * (100 - int(o.get('percent') or 0)) / 100))
+            if p['category'] != 'unlimited':
+                q['bonusCoins'] = int(o.get('bonus') or 0)
+                q['coins'] = p['coins'] + q['bonusCoins']
+            if max(q['coins'], 1) / q['amountTzs'] > max(best['coins'], 1) / best['amountTzs']:
+                best = q
+        out.append(best)
+    special = []
+    for o in offers:
+        if o['type'] == 'special':
+            unl = o.get('days', 0) > 0
+            coins, days = (0, o['days']) if unl else (o['coins'], 0)
+            special.append({'id': 'of_' + o['id'], 'category': 'unlimited' if unl else 'coins', 'amountTzs': o['amountTzs'],
+                            'originalAmountTzs': o['amountTzs'], 'coins': coins, 'originalCoins': coins, 'bonusCoins': 0,
+                            'unlimitedDays': days, 'label': o['title'], 'active': True, 'offerId': o['id'], 'offerTitle': o['title']})
+    return special + out
 
 
 def norm_pkg(p):
@@ -1043,52 +1118,107 @@ def admin_packages():
         return service_unavailable(e)
 
 
-@app.route('/api/admin/offer', methods=['GET', 'POST', 'DELETE'])
+def build_offer(d):
+    kind = d.get('type')
+    if kind not in OFFER_TYPES:
+        raise ValueError('Chagua aina ya offer.')
+
+    def num(key, low, high, label):
+        v = int(d.get(key) or 0)
+        if not low <= v <= high:
+            raise ValueError(f'{label}: weka {low} hadi {high}.')
+        return v
+
+    o = {'id': secrets.token_hex(4), 'type': kind, 'active': True, 'title': clean_text(d.get('title'), 60),
+         'description': clean_text(d.get('description'), 300), 'startsAt': int(d.get('startsAt') or now_ms()),
+         'endsAt': int(d.get('endsAt') or 0), 'perUser': num('perUser', 0, 100, 'Mara kwa mtu'),
+         'maxBuyers': num('maxBuyers', 0, 5000, 'Wanunuzi wa kwanza'), 'packageId': sanitize_identifier(d.get('packageId')) or ''}
+    if not o['title'] or o['endsAt'] <= max(now_ms(), o['startsAt']):
+        raise ValueError('Jaza kichwa na muda sahihi wa kuisha.')
+    if kind in ('discount', 'happy'):
+        o['percent'] = num('percent', 1, 90, 'Punguzo %')
+    if kind in ('newbie', 'comeback'):
+        o['percent'], o['bonus'] = num('percent', 0, 90, 'Punguzo %'), num('bonus', 0, 10000, 'Coin za bonus')
+        if not o['percent'] and not o['bonus']:
+            raise ValueError('Weka punguzo au bonus.')
+    if kind == 'bonus':
+        o['bonus'] = num('bonus', 1, 10000, 'Coin za bonus')
+    if kind == 'comeback':
+        o['idleDays'] = num('idleDays', 1, 365, 'Siku bila kununua')
+    if kind == 'gift':
+        o['coins'], o['perUser'] = num('coins', 1, 1000, 'Coin za zawadi'), 1
+    if kind == 'special':
+        o['coins'], o['days'] = num('coins', 0, 100000, 'Coins'), num('days', 0, 365, 'Siku za Unlimited')
+        o['amountTzs'] = num('amountTzs', 100, 10000000, 'Bei')
+        if bool(o['coins']) == bool(o['days']):
+            raise ValueError('Jaza coins AU siku za Unlimited, si vyote.')
+    if kind == 'service':
+        if d.get('docType') not in ('tin', 'bl', 'sticker', 'nida'):
+            raise ValueError('Chagua huduma.')
+        o['docType'], o['cost'] = d['docType'], num('cost', 1, 1000, 'Coins mpya')
+    if kind == 'happy':
+        o['days'] = [int(x) for x in d.get('days') or [] if 0 <= int(x) <= 6]
+        o['fromHour'], o['toHour'] = num('fromHour', 0, 23, 'Saa ya kuanza'), num('toHour', 1, 24, 'Saa ya kuisha')
+        if not o['days'] or o['fromHour'] >= o['toHour']:
+            raise ValueError('Chagua siku na saa sahihi.')
+    return o
+
+
+@app.route('/api/admin/offer', methods=['GET', 'POST', 'PATCH', 'DELETE'])
 @require_auth
 @require_admin
 def admin_offer():
     try:
+        st = get_settings()
+        items = offers_list(st)
         if request.method == 'GET':
-            return jsonify({'offer': public_offer(get_settings())})
-        if request.method == 'DELETE':
-            save_setting('offer', {})
-            return jsonify({'ok': True})
+            rows = offer_rows()
+            for o in items:
+                done = [r for r in rows if r['package_id'].endswith('@' + o['id']) and r['status'] == 'completed']
+                o['buyers'], o['revenue'] = len({r['user_id'] for r in done}), sum(r['amount_tzs'] for r in done)
+                o['live'] = bool(offer_end(o))
+            return jsonify({'offers': items, 'packages': base_packages(st), 'serverNow': now_ms()})
         d = get_json_dict()
-        title = clean_text(d.get('title'), 60)
-        desc = ''.join(c for c in str(d.get('description') or '') if c.isprintable() or c == '\n').strip()[:800]
-        mins, disc = int(d.get('durationMinutes')), int(d.get('discountPercent') or 0)
-        if not title or not 1 <= mins <= 525600 or not 1 <= disc <= 90:
-            return jsonify({'error': 'Jaza kichwa, muda, na punguzo % (1 hadi 90).'}), 400
-        save_setting('offer', {'title': title, 'description': desc, 'endsAt': now_ms() + mins * 60000,
-                               'discountPercent': disc})
+        if request.method == 'POST':
+            items.insert(0, build_offer(d))
+        else:
+            target = next((o for o in items if o['id'] == d.get('id')), None)
+            if not target:
+                return jsonify({'error': 'Offer haipo.'}), 404
+            if request.method == 'DELETE':
+                items.remove(target)
+            elif d.get('action') == 'extend':
+                target['endsAt'] = max(int(target['endsAt']), now_ms()) + DAY_MS
+            else:
+                target['active'] = not target.get('active', True)
+        save_setting('offers', items[:40])
+        save_setting('offer', {})
         return jsonify({'ok': True})
-    except (ValueError, TypeError):
-        return jsonify({'error': 'Taarifa si sahihi.'}), 400
+    except (ValueError, TypeError) as e:
+        return jsonify({'error': str(e) or 'Taarifa si sahihi.'}), 400
     except RuntimeError as e:
         return service_unavailable(e)
 
 
-def _mask_secret(v):
-    v = str(v or '')
-    if not v:
-        return ''
-    return ('•' * 8 + v[-4:]) if len(v) > 8 else '•' * len(v)
-
-
-def _dalipay_admin_view():
-    stored = _stored_dalipay()
-    out = {}
-    for field, env_name in DALIPAY_FIELDS:
-        sv = str(stored.get(field) or '').strip()
-        ev = os.environ.get(env_name, '').strip()
-        val = sv or ev
-        out[field] = {
-            'set': bool(val),
-            'source': 'admin' if sv else ('env' if ev else 'none'),
-            # base_url si siri; keys zinaonyeshwa kwa mask tu (herufi 4 za mwisho)
-            'preview': val if field == 'base_url' else _mask_secret(val),
-        }
-    return out
+@app.route('/api/offers/claim', methods=['POST'])
+@require_auth
+def claim_gift():
+    if rate_limited(f'gift:user:{g.user_id}', 5, 60):
+        return too_many_requests()
+    oid = get_json_dict().get('id')
+    try:
+        # reference ni ya kipekee kwa (offer, mtumiaji), hivyo zawadi haiwezi kuchukuliwa mara mbili
+        reference = f'GIFT-{oid}-{g.user_id}'
+        o = next((x for x in eligible_offers(get_settings(), g.user_id) if x['id'] == oid and x['type'] == 'gift'), None)
+        if not o:
+            return jsonify({'error': 'Zawadi hii haipatikani au umeshaichukua.'}), 400
+        sb_insert('payments', {'reference': reference, 'user_id': g.user_id, 'package_id': f'gift@{oid}',
+                               'package_label': o['title'], 'amount_tzs': 0, 'coins_awarded': o['coins'],
+                               'unlimited_days': 0, 'phone_number': '', 'status': 'pending', 'created_at': now_ms()})
+        sb_rpc('settle_dalipay_payment', {'p_reference': reference, 'p_provider_ref': 'gift', 'p_now_ms': now_ms()})
+        return jsonify({'ok': True, 'coins': o['coins']})
+    except RuntimeError as e:
+        return service_unavailable(e)
 
 
 @app.route('/api/admin/dalipay/reveal', methods=['POST'])
@@ -1487,7 +1617,12 @@ def index():
 @app.route('/api/packages', methods=['GET'])
 def api_packages():
     st = get_settings()
-    eff = effective_packages(st)
+    auth = request.headers.get('Authorization', '')
+    token = auth[7:].strip() if auth.startswith('Bearer ') else (request.cookies.get(SESSION_COOKIE_NAME, '') or '')
+    verified = verify_token_full(token) if token else None
+    uid = int(verified[0]) if verified else None
+    offers = eligible_offers(st, uid)
+    eff = effective_packages(st, uid, offers)
     supabase_ready = bool(
         os.environ.get('SUPABASE_URL', '').strip()
         and (
@@ -1501,7 +1636,7 @@ def api_packages():
             'costs': generation_costs(st),
             'freeSignupCoins': FREE_SIGNUP_COINS,
             'packages': eff,
-            'offer': public_offer(st),
+            'offer': public_offer(st, offers),
             'serverNow': now_ms(),
             'contact': get_contact_config(),
             'dalipayConfigured': bool(
@@ -1875,7 +2010,7 @@ def api_dalipay_initiate():
     if rate_limited(f'pay:user:{g.user_id}', 5, 10 * 60) or rate_limited(f'pay:phone:{phone_clean}', 3, 10 * 60):
         return too_many_requests('Umejaribu malipo mara nyingi. Subiri dakika chache kisha ujaribu tena.')
 
-    pkg = next((x for x in effective_packages(get_settings()) if x['id'] == package_id), None)
+    pkg = next((x for x in effective_packages(get_settings(), int(g.user_id)) if x['id'] == package_id), None)
     if not pkg:
         return jsonify({'error': 'Kifurushi kilichochaguliwa hakipo.'}), 400
     amount_tzs = pkg['amountTzs']
@@ -1917,7 +2052,7 @@ def api_dalipay_initiate():
             {
                 'reference': reference,
                 'user_id': g.user_id,
-                'package_id': package_id,
+                'package_id': f"{package_id}@{pkg['offerId']}" if pkg.get('offerId') else package_id,
                 'package_label': package_label,
                 'amount_tzs': amount_tzs,
                 'coins_awarded': coins_awarded,

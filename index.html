@@ -1850,6 +1850,24 @@ body.is-admin #adminBody .a-pcard:not(.unl):not(.add) .a-pprice{color:#fde68a;bo
 .dp-tools button{flex:none;min-width:44px;min-height:40px;padding:0 12px;border:0;border-radius:12px;background:#ede9fe;color:#5b21b6;font:inherit;font-weight:800}
 </style>
 <style>html:has(body.is-admin),body.is-admin{overflow-y:auto!important;overscroll-behavior:auto}</style>
+<style>
+.of-tag{display:block;white-space:normal;font-size:.62rem}
+.ofm{display:block;width:100%;margin-top:6px;padding:10px 12px;border:0;border-radius:14px;background:#fef3c7;color:#1e1b4b;font:700 .76rem sans-serif;text-align:left}
+.ofn,.ofc{margin-bottom:14px;padding:16px;border-radius:24px;background:#fff;color:#0c1240;box-shadow:0 16px 30px -22px rgba(34,41,120,.7)}
+.oft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.oft button{display:flex;align-items:center;gap:8px;padding:11px;border:2px solid #e0e7ff;border-radius:16px;background:#fafaff;color:#0c1240;font:inherit;font-size:.72rem;font-weight:800;text-align:left}
+.oft button.sel{border-color:#4f46e5;background:#eef2ff}
+.oft i,.ofc i{font-style:normal;font-size:1.3rem}
+#ofForm label{display:block;margin-bottom:10px;font-size:.74rem;font-weight:800}
+#ofForm input:not([type=checkbox]),#ofForm select{display:block;width:100%;min-height:46px;margin-top:5px;padding:0 12px;border:2px solid #e0e7ff;border-radius:14px;font:inherit;background:#fff;color:#0c1240}
+.ofd{display:flex;flex-wrap:wrap;gap:8px}
+.ofc header{display:flex;align-items:center;gap:10px}.ofc header>div{flex:1;min-width:0}.ofc small{display:block;font-size:.66rem;color:#64748b}
+.ofc em{font-style:normal;font-size:.62rem;font-weight:800;padding:5px 9px;border-radius:99px;background:#e2e8f0}
+.ofc em.on{background:#dcfce7;color:#166534}.ofc em.wait{background:#fef3c7;color:#92400e}
+.ofc p{margin:10px 0;font-size:.76rem}
+.ofc footer{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ofc footer button{min-height:38px;border:0;border-radius:12px;background:#eef2ff;color:#3730a3;font:inherit;font-size:.66rem;font-weight:800}
+</style>
 </head>
 <body>
     <div id="ptr" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
@@ -3631,6 +3649,7 @@ Minimum version required to store current data is: `+i+`.
                 pEl.className = 'coin-card-price mono';
                 pEl.textContent = `TZS ${Number(p.amountTzs || 0).toLocaleString()}`;
                 if (p.originalAmountTzs > p.amountTzs) { const o = document.createElement('s'); o.style.cssText = 'color:#94a3b8;font-weight:500;font-size:.68rem;margin-right:5px'; o.textContent = Number(p.originalAmountTzs).toLocaleString(); pEl.prepend(o); }
+                if (p.offerTitle) { const t = document.createElement('small'); t.className = 'of-tag'; t.textContent = ' 🎁 ' + p.offerTitle; pEl.append(t); }
                 foot.append(dEl, pEl);
 
                 const perDoc = docs ? Math.round(Number(p.amountTzs || 0) / docs) : 0;
@@ -4476,7 +4495,13 @@ Minimum version required to store current data is: `+i+`.
             document.getElementById('offerTitle').textContent = offerData.title || 'Offer';
             document.getElementById('offerDesc').textContent = offerData.description || '';
             const tg = document.getElementById('offerTags'); tg.textContent = '';
-                        if (offerData.discountPercent) tg.appendChild(badge('ok', '-' + offerData.discountPercent + '% Punguzo la bei'));
+                        (offerData.list || []).forEach(o => {
+                            const el = document.createElement(o.type === 'gift' ? 'button' : 'div');
+                            el.className = 'ofm';
+                            el.textContent = o.type === 'gift' ? '🎁 Chukua coin ' + o.coins + ' bure · ' + o.title : '✨ ' + o.title + (o.description ? ' — ' + o.description : '');
+                            if (o.type === 'gift') el.onclick = () => kpClaim(o.id, el);
+                            tg.appendChild(el);
+                        });
             document.getElementById('offerModal').classList.add('open');
         }
         function closeOfferModal() { document.getElementById('offerModal').classList.remove('open'); }
@@ -4864,34 +4889,72 @@ Minimum version required to store current data is: `+i+`.
         async function aResetPrices() { if (!await aConfirm({ title: 'Rudisha bei za awali?', msg: 'Bei na vifurushi vya sasa vitabadilishwa na vile vya awali.', ok: 'Rudisha', tone: 'orange', icon: 'wait' })) return; await aRun(async () => { await adminApi('/packages', 'DELETE'); aToast('Zimerudishwa.'); aPrices(); loadPackages(); }); }
 
         /* ---------- Offer ---------- */
+        const OF = { bonus: ['🪙', 'Bonus ya coin', ['bonus', 'packageId']], special: ['📦', 'Kifurushi maalum', ['coins', 'days', 'amountTzs']],
+            discount: ['🏷️', 'Punguzo la bei', ['percent', 'packageId']], newbie: ['🌱', 'Mteja mpya', ['percent', 'bonus']],
+            happy: ['⏰', 'Happy Hour', ['percent', 'fromHour', 'toHour']], service: ['📄', 'Punguzo la huduma', ['docType', 'cost']],
+            comeback: ['👋', 'Rudi tena', ['idleDays', 'percent', 'bonus']], gift: ['🎁', 'Zawadi ya bure', ['coins']] };
+        const OFL = { bonus: 'Coin za bonus', packageId: 'Kifurushi', coins: 'Coins', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Coins mpya', idleDays: 'Siku bila kununua' };
+        let ofType = 'bonus', ofData = { offers: [], packages: [] };
         async function aOffer() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
-                const o = (await adminApi('/offer')).offer;
+                ofData = await adminApi('/offer');
                 if (aCur !== 'offer') return;
-                const live = o ? '<div class="a-offer-live"><span class="tag">' + aIc('gift', 13) + 'OFFER INAENDELEA</span><h3>' + esc(o.title) + '</h3><div class="big mono">-' + (o.discountPercent || 0) + '%</div><p>Inaisha: ' + esc(fmtDate(o.endsAt, true)) + '</p><button class="a-btn" onclick="aOfferStop()">' + aIc('power', 16) + 'Zima sasa</button></div>' : '';
-                $a('adminBody').innerHTML = live + '<div class="a-offer-form"><h4>' + aIc('gift', 18) + (o ? 'Badilisha offer' : 'Weka offer mpya') + '</h4>'
-                    + '<div class="a-field"><span>Kichwa cha offer</span><input id="of_t" maxlength="60" placeholder="Mfano: Sikukuu Offer"></div>'
-                    + '<div class="a-field"><span>Maelezo (watumiaji wataona)</span><textarea id="of_d" rows="3" maxlength="800" placeholder="Eleza offer..."></textarea></div>'
-                    + '<div class="a-field"><span>Muda</span><div class="a-dur"><input id="of_m" type="number" min="1" value="24"><select id="of_u"><option value="1">Dakika</option><option value="60" selected>Masaa</option><option value="1440">Siku</option></select></div></div>'
-                    + '<div class="a-field"><span>Punguzo la bei</span><div class="a-disc"><input id="of_x" type="range" min="5" max="90" step="5" value="20" oninput="$a(\'of_xo\').value=this.value+\'%\'"><output id="of_xo">20%</output></div></div>'
-                    + '<label class="a-check"><input id="of_n" type="checkbox" checked>Tuma arifa ya offer kwa watumiaji wote</label>'
-                    + '<button class="a-btn v" style="width:100%" onclick="aOfferSave()">' + aIc('gift', 16) + 'Weka Offer</button></div>';
+                const now = ofData.serverNow;
+                const cards = ofData.offers.map(o => {
+                    const s = !o.active ? ['Imesimamishwa', 'off'] : o.endsAt <= now ? ['Imeisha', 'off'] : o.startsAt > now ? ['Imepangwa', 'wait'] : o.live ? ['Inaendelea', 'on'] : ['Inasubiri saa', 'wait'];
+                    const b = (a, l) => '<button type="button" onclick="aOfferAct(\'' + esc(o.id) + '\',\'' + a + '\')">' + l + '</button>';
+                    return '<article class="ofc"><header><i>' + OF[o.type][0] + '</i><div><b>' + esc(o.title) + '</b><small>' + OF[o.type][1] + ' · hadi ' + esc(fmtDate(o.endsAt, true)) + '</small></div><em class="' + s[1] + '">' + s[0] + '</em></header>'
+                        + '<p>Wanunuzi <b>' + o.buyers + '</b> · Mapato <b>TZS ' + tzs(o.revenue) + '</b></p><footer>' + b('toggle', o.active ? 'Simamisha' : 'Washa') + b('extend', '+ Siku 1') + b('copy', 'Rudia') + b('delete', 'Futa') + '</footer></article>';
+                }).join('');
+                $a('adminBody').innerHTML = '<section class="ofn"><h3>Unda offer mpya</h3><div class="oft">'
+                    + Object.keys(OF).map(k => '<button type="button" data-t="' + k + '" onclick="aOfferType(\'' + k + '\')"><i>' + OF[k][0] + '</i>' + OF[k][1] + '</button>').join('')
+                    + '</div><div id="ofForm"></div></section>' + (cards || '<p style="text-align:center;color:#64748b">Hakuna offer bado.</p>');
+                aOfferType(ofType);
             });
+        }
+        function aOfferType(t, old) {
+            ofType = t; old = old || {};
+            document.querySelectorAll('.oft button').forEach(b => b.classList.toggle('sel', b.dataset.t === t));
+            const wrap = (l, x) => '<label>' + l + x + '</label>';
+            const inp = (id, type, v) => '<input id="of_' + id + '" type="' + type + '" value="' + esc(v == null ? '' : v) + '">';
+            const sel = (id, opts) => '<select id="of_' + id + '">' + opts.map(x => '<option value="' + esc(x[0]) + '"' + (old[id] === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
+            const local = ms => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            const field = k => wrap(OFL[k], k === 'packageId' ? sel(k, [['', 'Vyote']].concat(ofData.packages.map(p => [p.id, p.label])))
+                : k === 'docType' ? sel(k, [['tin', 'TIN'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'NIDA']]) : inp(k, 'number', old[k]));
+            $a('ofForm').innerHTML = wrap('Kichwa', inp('title', 'text', old.title)) + wrap('Maelezo', inp('description', 'text', old.description))
+                + OF[t][2].map(field).join('')
+                + (t === 'happy' ? '<div class="ofd">' + ['J3', 'J4', 'J5', 'Alh', 'Ijm', 'J1', 'J2'].map((d, i) => '<label><input type="checkbox" value="' + i + '"' + ((old.days || []).includes(i) ? ' checked' : '') + '>' + d + '</label>').join('') + '</div>' : '')
+                + wrap('Inaanza', inp('startsAt', 'datetime-local', local(Date.now()))) + wrap('Inaisha', inp('endsAt', 'datetime-local', local(Date.now() + 86400000)))
+                + (t === 'gift' || t === 'service' ? '' : wrap('Mara ngapi kwa mtu (0 = bila kikomo)', inp('perUser', 'number', old.perUser || 0)))
+                + (t === 'service' ? '' : wrap('Wanunuzi wa kwanza (0 = wote)', inp('maxBuyers', 'number', old.maxBuyers || 0)))
+                + '<label class="ofp"><input id="of_push" type="checkbox"> Watumie watumiaji wote arifa</label><button type="button" class="kpc-save" onclick="aOfferSave()">Chapisha offer</button>';
         }
         async function aOfferSave() {
             await aRun(async () => {
-                const t = $a('of_t').value.trim(), desc = $a('of_d').value.trim(), x = +$a('of_x').value, notify = !!($a('of_n') && $a('of_n').checked);
-                await adminApi('/offer', 'POST', { title: $a('of_t').value, description: $a('of_d').value, durationMinutes: Math.round(+$a('of_m').value * +$a('of_u').value), discountPercent: x });
-                aToast('Offer imewekwa.'); aOffer(); loadPackages();
-                if (!notify) return;
-                try {
-                    const r = await aPushBroadcast({ title: (t).slice(0, 60), body: ('Punguzo la ' + x + '% kwa vifurushi vyote. ' + (desc || 'Nunua sasa kabla muda haujaisha!')).slice(0, 180), url: '/?view=wallet' }, false);
-                    aToast('Offer imewekwa na arifa zimetumwa kwa ' + r.sent + '.');
-                } catch (e) { aToast('Offer imewekwa, ila arifa hazikutumwa: ' + e.message, 1); }
+                const body = { type: ofType };
+                $a('ofForm').querySelectorAll('[id^="of_"]').forEach(el => { body[el.id.slice(3)] = el.value; });
+                body.startsAt = new Date(body.startsAt).getTime(); body.endsAt = new Date(body.endsAt).getTime();
+                if (ofType === 'happy') body.days = Array.from($a('ofForm').querySelectorAll('.ofd input:checked'), x => Number(x.value));
+                const push = $a('of_push').checked;
+                await adminApi('/offer', 'POST', body);
+                aToast('Offer imechapishwa.'); aOffer(); loadPackages();
+                if (push) await aPushBroadcast({ title: body.title.slice(0, 60), body: (body.description || 'Offer mpya ipo KarataPro.').slice(0, 180), url: '/?view=wallet' }, false);
             });
         }
-        async function aOfferStop() { if (!await aConfirm({ title: 'Zima offer?', msg: 'Offer inayoendelea itasimamishwa sasa hivi.', ok: 'Zima', tone: 'red', icon: 'power' })) return; await aRun(async () => { await adminApi('/offer', 'DELETE'); aToast('Offer imezimwa.'); aOffer(); loadPackages(); }); }
+        async function aOfferAct(id, action) {
+            if (action === 'copy') { const o = ofData.offers.find(x => x.id === id); aOfferType(o.type, o); $a('ofForm').scrollIntoView({ behavior: 'smooth' }); return; }
+            if (action === 'delete' && !await aConfirm({ title: 'Futa offer?', msg: 'Offer hii itaondolewa kabisa.', ok: 'Futa', tone: 'red', icon: 'power' })) return;
+            await aRun(async () => { await adminApi('/offer', action === 'delete' ? 'DELETE' : 'PATCH', { id, action }); aOffer(); loadPackages(); });
+        }
+        async function kpClaim(id, btn) {
+            if (!currentUser) { closeOfferModal(); switchView('profile'); return; }
+            btn.disabled = true;
+            const res = await fetch('/api/offers/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+            const d = await res.json().catch(() => ({}));
+            btn.textContent = res.ok ? 'Umepata coin ' + d.coins + ' 🎉' : (d.error || 'Imeshindikana');
+            if (res.ok) setTimeout(() => location.reload(), 1500);
+        }
 
         /* ---------- Dalipay (keys za malipo) ---------- */
         const A_DP = [
