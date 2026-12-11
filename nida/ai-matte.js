@@ -10,40 +10,93 @@ const MEAN = [0.485, 0.456, 0.406], STD = [0.229, 0.224, 0.225];
 let sessionP = null;
 let failed = false;
 
-function loadScript(src) {
+const CACHE_NAME = 'karatapro-ai-v1'; // jina lilelile: waliokwisha pakua model hawapakui tena
+const SIMD = (() => { try { return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); } catch (e) { return false; } })();
+const WASM = SIMD ? 'ort-wasm-simd.wasm' : 'ort-wasm.wasm';
+// Ukubwa wa takriban (bytes) wa kila faili, kwa ajili ya asilimia halisi ya upakuaji
+const FILES = [
+  { url: MODEL_URL, size: 4574861 },
+  { url: ORT_BASE + 'ort.min.js', size: 542655, type: 'text/javascript' },
+  { url: ORT_BASE + WASM, size: SIMD ? 10551547 : 9726745, type: 'application/wasm' },
+];
+
+// Ujumbe wa mara ya kwanza. Ndani ya app unaonyeshwa na ukurasa mkuu; /nida/ peke yake unaonyesha wake.
+function notify(show, pct) {
+  try {
+    if (window.parent !== window && window.parent.oeNidaEngineProgress) return window.parent.oeNidaEngineProgress(show, pct);
+  } catch (e) {}
+  let el = document.getElementById('oe-engine-msg');
+  if (!show) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'oe-engine-msg';
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;padding:12px;border-radius:12px;background:#1d4ed8;color:#fff;font:600 13px sans-serif;text-align:center';
+    document.body.appendChild(el);
+  }
+  el.textContent = 'Tunaandaa mfumo (mara ya kwanza tu). Subiri kidogo... ' + pct + '%';
+}
+
+async function download(url, onBytes) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('download failed: ' + url);
+  if (!r.body) return r.arrayBuffer();
+  const reader = r.body.getReader(), parts = [];
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); onBytes(value.length);
+  }
+  return new Blob(parts).arrayBuffer();
+}
+
+// Chukua faili zote kutoka hifadhi ya kifaa; pakua zile tu ambazo hazipo.
+async function getFiles() {
+  let cache = null;
+  try { cache = await caches.open(CACHE_NAME); } catch (e) {}
+  const hits = await Promise.all(FILES.map(async (f) => {
+    try { const r = cache && await cache.match(f.url); return r ? await r.arrayBuffer() : null; } catch (e) { return null; }
+  }));
+  const missing = FILES.filter((f, i) => !hits[i]);
+  if (!missing.length) return hits;
+  // Omba browser isifute hifadhi hii ovyo (inaweza kukubali au kukataa)
+  try { navigator.storage.persist().catch(() => {}); } catch (e) {}
+  const total = missing.reduce((t, f) => t + f.size, 0);
+  let got = 0;
+  const onBytes = (n) => { got += n; notify(true, Math.min(99, Math.round(got / total * 100))); };
+  notify(true, 0);
+  try {
+    return await Promise.all(FILES.map(async (f, i) => {
+      if (hits[i]) return hits[i];
+      const buf = await download(f.url, onBytes);
+      try { if (cache) await cache.put(f.url, new Response(buf, { headers: { 'Content-Type': f.type || 'application/octet-stream' } })); } catch (e) {}
+      return buf;
+    }));
+  } finally { notify(false, 100); }
+}
+
+function loadScript(buf) {
   return new Promise((resolve, reject) => {
     if (window.ort) return resolve();
+    const url = URL.createObjectURL(new Blob([buf], { type: 'text/javascript' }));
     const s = document.createElement('script');
-    s.src = src; s.async = true; s.crossOrigin = 'anonymous';
-    s.onload = () => resolve();
+    s.src = url;
+    s.onload = () => { URL.revokeObjectURL(url); resolve(); };
     s.onerror = () => reject(new Error('ORT load failed'));
     document.head.appendChild(s);
   });
-}
-
-async function getModelBytes() {
-  // Model inapakuliwa mara moja tu, kisha inakaa kwenye cache ya kifaa (inafunguka papo hapo mara zijazo).
-  try {
-    if (self.caches) {
-      const c = await caches.open('karatapro-ai-v1');
-      let r = await c.match(MODEL_URL);
-      if (!r) { r = await fetch(MODEL_URL); if (!r.ok) throw new Error('model missing'); await c.put(MODEL_URL, r.clone()); }
-      return new Uint8Array(await r.arrayBuffer());
-    }
-  } catch (e) { /* endelea na fetch ya kawaida */ }
-  const r = await fetch(MODEL_URL);
-  if (!r.ok) throw new Error('model missing');
-  return new Uint8Array(await r.arrayBuffer());
 }
 
 function getSession() {
   if (failed) return Promise.reject(new Error('AI matte unavailable'));
   if (!sessionP) {
     sessionP = (async () => {
-      // pakua script na model sambamba
-      const [bytes] = await Promise.all([getModelBytes(), loadScript(ORT_BASE + 'ort.min.js')]);
+      const [model, script, wasm] = await getFiles();
+      await loadScript(script);
+      const bytes = new Uint8Array(model);
       const ort = window.ort;
-      ort.env.wasm.wasmPaths = ORT_BASE;
+      const paths = {};
+      ['ort-wasm.wasm', 'ort-wasm-simd.wasm', 'ort-wasm-threaded.wasm', 'ort-wasm-simd-threaded.wasm'].forEach((n) => { paths[n] = ORT_BASE + n; });
+      paths[WASM] = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' })); // injini kutoka hifadhi ya kifaa
+      ort.env.wasm.wasmPaths = paths;
       ort.env.wasm.simd = true;
       ort.env.wasm.numThreads = (self.crossOriginIsolated && navigator.hardwareConcurrency) ? Math.min(4, navigator.hardwareConcurrency) : 1;
       const opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
