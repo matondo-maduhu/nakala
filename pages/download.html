@@ -183,7 +183,7 @@ var __dip=null;window.addEventListener("beforeinstallprompt",function(e){e.preve
 </script>
 <script>
 (function(){
-  var URL_=location.origin+"/pakua";
+  var URL_=location.origin+"/pakua", APK="{{APK}}";
   var $=function(i){return document.getElementById(i)}, t=$("toast"), tm;
   function toast(m){t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){t.classList.remove("on")},3600)}
   $("y").textContent=new Date().getFullYear();
@@ -202,6 +202,10 @@ var __dip=null;window.addEventListener("beforeinstallprompt",function(e){e.preve
         if(c&&c.outcome!=="accepted")toast("Bonyeza tena PAKUA APP SASA ukitaka kuweka app.");
       }).catch(function(){b.textContent="PAKUA APP SASA"});
       return;
+    }
+    if(APK&&/android/i.test(ua)){
+      var a=document.createElement("a");a.href=APK;a.download="KarataPro.apk";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},2000);
+      toast("Inapakua KarataPro.apk. Ikimaliza, ifungue kisha bonyeza Install.");return;
     }
     if(isIOS)toast('Kwenye iPhone: bonyeza Share kisha "Add to Home Screen".');
     else toast('Fungua menu ya browser (\u22EE) kisha chagua "Install app" au "Add to Home screen".');
