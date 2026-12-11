@@ -2877,13 +2877,13 @@ Minimum version required to store current data is: `+i+`.
             clearInterval(_nidaStudioTick);
             _nidaStudioTick = setInterval(() => {
                 p = Math.min(p + (92 - p) * 0.08 + 0.4, 95);
-                if (!_nidaStudioReady) nidaBar(true, 'Inaandaa NIDA Studio...', Math.round(p));
+                if (!_nidaStudioReady && !_nidaEngineBusy) nidaBar(true, 'Inaandaa NIDA Studio...', Math.round(p));
             }, 150);
             f.onload = function () {
                 clearInterval(_nidaStudioTick);
                 _nidaStudioReady = true;
-                nidaBar(true, 'Inaandaa NIDA Studio...', 100);
-                setTimeout(() => { if (!_nidaPhotoShown) nidaBar(false); }, 350);
+                if (!_nidaEngineBusy) nidaBar(true, 'Inaandaa NIDA Studio...', 100);
+                setTimeout(() => { if (!_nidaPhotoShown && !_nidaEngineBusy) nidaBar(false); }, 350);
                 f.style.opacity = '1';
                 setupNidaAutoFit();
             };
@@ -2891,8 +2891,17 @@ Minimum version required to store current data is: `+i+`.
             /* location.replace haiongezi nafasi mpya kwenye history, hivyo back ya simu haikwami kwenye iframe */
             if (force && f.getAttribute('src') && f.contentWindow) { try { f.contentWindow.location.replace(_nu); } catch (e) { f.src = _nu; } } else { f.src = _nu; }
         }
+        let _nidaEngineBusy = false;
+        const _nidaEngineMsg = 'Tunaandaa mfumo (mara ya kwanza tu). Subiri kidogo...';
+        window.oeNidaEngineProgress = function (show, pct) {
+            _nidaEngineBusy = !!show;
+            if (show) nidaBar(true, _nidaEngineMsg, pct);
+            else if (_nidaPhotoShown) nidaBar(true, 'Inaandaa picha...', 90);
+            else if (_nidaStudioReady) nidaBar(false);
+        };
         window.oeNidaPhotoProgress = function (show, pct) {
             _nidaPhotoShown = !!show;
+            if (_nidaEngineBusy) return;
             if (show) nidaBar(true, 'Inaandaa picha...', pct);
             else if (_nidaStudioReady) nidaBar(false);
         };
