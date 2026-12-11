@@ -38,6 +38,14 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
     <link rel="stylesheet" crossorigin href="/nida/assets/index-CJNO5FuA.css">
     <script>try{if(window.parent!==window)document.documentElement.classList.add("oe-embedded")}catch(e){}</script>
     <link rel="stylesheet" href="/nida/assets/studio.css?v=6">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <script>
+      /* Pakia AI ya kuondoa background mapema (mtumiaji akichagua picha iwe tayari) */
+      (function () {
+        var go = function () { import('/nida/ai-matte.js').then(function (m) { m.warm(); }).catch(function () {}); };
+        if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
+      })();
+    </script>
     <meta name="theme-color" content="#1d4ed8" />
   </head>
   <body class="bg-[#f4f6fb] text-[#0b1020] antialiased">

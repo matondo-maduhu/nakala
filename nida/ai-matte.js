@@ -21,24 +21,47 @@ function loadScript(src) {
   });
 }
 
+async function getModelBytes() {
+  // Model inapakuliwa mara moja tu, kisha inakaa kwenye cache ya kifaa (inafunguka papo hapo mara zijazo).
+  try {
+    if (self.caches) {
+      const c = await caches.open('karatapro-ai-v1');
+      let r = await c.match(MODEL_URL);
+      if (!r) { r = await fetch(MODEL_URL); if (!r.ok) throw new Error('model missing'); await c.put(MODEL_URL, r.clone()); }
+      return new Uint8Array(await r.arrayBuffer());
+    }
+  } catch (e) { /* endelea na fetch ya kawaida */ }
+  const r = await fetch(MODEL_URL);
+  if (!r.ok) throw new Error('model missing');
+  return new Uint8Array(await r.arrayBuffer());
+}
+
 function getSession() {
   if (failed) return Promise.reject(new Error('AI matte unavailable'));
   if (!sessionP) {
     sessionP = (async () => {
-      const head = await fetch(MODEL_URL, { method: 'HEAD' });
-      if (!head.ok) throw new Error('model missing');
-      await loadScript(ORT_BASE + 'ort.min.js');
+      // pakua script na model sambamba
+      const [bytes] = await Promise.all([getModelBytes(), loadScript(ORT_BASE + 'ort.min.js')]);
       const ort = window.ort;
       ort.env.wasm.wasmPaths = ORT_BASE;
-      ort.env.wasm.numThreads = 1; // hakuna haja ya COOP/COEP headers
-      const sess = await ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+      ort.env.wasm.simd = true;
+      ort.env.wasm.numThreads = (self.crossOriginIsolated && navigator.hardwareConcurrency) ? Math.min(4, navigator.hardwareConcurrency) : 1;
+      const opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
+      let sess;
+      try {
+        ort.env.wasm.proxy = true; // inafanya kazi kwenye worker: simu haigandi wakati wa kuondoa background
+        sess = await ort.InferenceSession.create(bytes, opts);
+      } catch (e) {
+        ort.env.wasm.proxy = false;
+        sess = await ort.InferenceSession.create(bytes, opts);
+      }
       return { ort, sess };
     })().catch((e) => { failed = true; sessionP = null; throw e; });
   }
   return sessionP;
 }
 
-// Anza kupakua model mapema (mtumiaji anapobonyeza "Pakia picha")
+// Anza kupakua model mapema (studio inapofunguka, au mtumiaji anapobonyeza "Pakia picha")
 export function warm() { getSession().catch(() => {}); }
 
 // cv: canvas yenye picha (w×h). Inarudisha Float32Array(w*h) ya alpha 0..1, au inatupa kosa.
