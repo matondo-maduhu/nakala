@@ -1369,6 +1369,19 @@
         .oe-foot { margin-top:auto; display:flex; align-items:center; justify-content:space-between; }
         .oe-foot em { font-style:normal; font-size:.68rem; font-weight:800; color:var(--oe-navy); background:rgba(255,255,255,.75); border-radius:999px; padding:4px 8px; }
         .oe-foot .oe-go { margin-top:0; }
+        /* ===== Loading cycle (malipo / login) ===== */
+        .wm-load { position: fixed; inset: 0; z-index: 99999; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 18px; background: rgba(15, 10, 40, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+        .wm-load.on { display: flex; }
+        .wm-ring { position: relative; width: 84px; height: 84px; }
+        .wm-ring i { position: absolute; inset: 0; border-radius: 50%; border: 6px solid transparent; }
+        .wm-ring i:nth-child(1) { border-top-color: #7c3aed; border-right-color: #db2777; animation: wmSpin 1s linear infinite; }
+        .wm-ring i:nth-child(2) { inset: 12px; border-bottom-color: #22d3ee; border-left-color: #f97316; animation: wmSpin 1.4s linear infinite reverse; }
+        .wm-ring i:nth-child(3) { inset: 26px; border: 0; background: radial-gradient(circle, #fff 0 35%, rgba(255,255,255,.2) 70%); animation: wmPulse 1.2s ease-in-out infinite; }
+        .wm-load p { margin: 0; color: #fff; font-weight: 700; font-size: .95rem; letter-spacing: .01em; text-align: center; padding: 0 24px; }
+        .wm-load p small { display: block; font-weight: 500; opacity: .8; font-size: .75rem; margin-top: 4px; }
+        @keyframes wmSpin { to { transform: rotate(360deg); } }
+        @keyframes wmPulse { 0%,100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.05); opacity: 1; } }
+        .is-busy { pointer-events: none; opacity: .75; }
         #pwaHomeCard { border-radius:24px !important; margin-top:0 !important; }
         /* Create: kadi katikati */
         .oe-sheet-bg.center { align-items:center; padding:20px; background:rgba(8,18,50,.55); }
@@ -3246,11 +3259,19 @@ Minimum version required to store current data is: `+i+`.
         }
 
         async function submitAuth() {
+            if (window.authBusy) return;
+            window.authBusy = true;
+            try { await submitAuthInner(); }
+            catch (e) { const el = document.getElementById('authErrorMsg'); el.textContent = 'Imeshindwa. Angalia mtandao kisha jaribu tena.'; el.style.display = 'block'; }
+            finally { window.authBusy = false; wmLoading(false); }
+        }
+        async function submitAuthInner() {
             const errEl = document.getElementById('authErrorMsg');
             errEl.style.display = 'none';
             if (authMode === 'register' && document.getElementById('auth_phone').value.replace(/\D/g, '').length < 9) { errEl.textContent = 'Weka namba ya simu (lazima).'; errEl.style.display = 'block'; return; }
             if (authMode === 'register' && document.getElementById('auth_name').value.trim().length < 2) { errEl.textContent = 'Weka jina lako.'; errEl.style.display = 'block'; return; }
             if (authMode === 'register' && document.getElementById('auth_pass').value.length < 8) { errEl.textContent = 'Nenosiri liwe na angalau herufi 8.'; errEl.style.display = 'block'; return; }
+            wmLoading(true, authMode === 'register' ? 'Inafungua akaunti…' : 'Inaingia…', 'Subiri kidogo');
             const devId = await getDeviceId();
             const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
             const body = authMode === 'register'
@@ -3870,8 +3891,18 @@ Minimum version required to store current data is: `+i+`.
             const owT = document.getElementById('owCtaT'); if (owT) owT.textContent = `Endelea · TZS ${amount.toLocaleString()}`;
         }
 
+        let payBusy = false;
         async function startDalipayPayment() {
+            if (payBusy) return;
             if (!currentUser) { openAuthModal('register'); return; }
+            payBusy = true;
+            const pb = document.getElementById('dalipayBtn'); if (pb) pb.disabled = true;
+            wmLoading(true, 'Inatuma ombi la malipo…', 'Usibonyeze tena, subiri ujumbe kwenye simu yako');
+            try { await startDalipayInner(); }
+            catch (e) { showNotice('Malipo yameshindwa. Angalia mtandao kisha jaribu tena.', 'error'); }
+            finally { payBusy = false; if (pb) pb.disabled = false; wmLoading(false); }
+        }
+        async function startDalipayInner() {
             const phone = document.getElementById('dalipayPhone').value;
             const provider = document.getElementById('dalipayProvider').value;
             const res = await fetch('/api/payments/dalipay/initiate', {
@@ -6562,6 +6593,14 @@ Minimum version required to store current data is: `+i+`.
         try { console.warn('back-nav init failed', err); } catch (_) {}
     }
 })();
+</script>
+<div class="wm-load" id="wmLoad" role="status" aria-live="polite"><div class="wm-ring"><i></i><i></i><i></i></div><p id="wmLoadT">Tafadhali subiri…<small id="wmLoadS"></small></p></div>
+<script>
+function wmLoading(on, title, sub) {
+    var el = document.getElementById('wmLoad'); if (!el) return;
+    if (on) { document.getElementById('wmLoadT').firstChild.nodeValue = title || 'Tafadhali subiri…'; document.getElementById('wmLoadS').textContent = sub || ''; }
+    el.classList.toggle('on', !!on);
+}
 </script>
 </body>
 </html>
