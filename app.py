@@ -2581,9 +2581,10 @@ BLOCKED_STATIC_NAMES = {
 }
 
 
-APK_FILE = 'malimi-copy.apk'
+APK_FILE = 'karatapro.apk'
 
 
+@app.route('/app/karatapro.apk')
 @app.route('/app/malimi-copy.apk')
 @app.route('/download-app')
 def download_apk():
@@ -2593,7 +2594,7 @@ def download_apk():
     resp = send_from_directory(
         'downloads', APK_FILE,
         mimetype='application/vnd.android.package-archive',
-        as_attachment=True, download_name='Online-Enterprises.apk',
+        as_attachment=True, download_name='KarataPro.apk',
     )
     resp.headers['Cache-Control'] = 'public, max-age=300'
     return resp
@@ -2614,7 +2615,8 @@ def download_page():
     size = '%.1f MB' % (os.path.getsize(apk_path) / 1048576.0) if os.path.isfile(apk_path) else ''
     if size == '0.4 MB':
         size = '%d KB' % round(os.path.getsize(apk_path) / 1024.0)
-    html = html.replace('{{BASE}}', request.url_root).replace('{{SIZE}}', size or 'Android')
+    apk_url = '/app/karatapro.apk' if os.path.isfile(apk_path) else ''
+    html = html.replace('{{BASE}}', request.url_root).replace('{{SIZE}}', size or 'Android').replace('{{APK}}', apk_url)
     resp = Response(html, mimetype='text/html')
     resp.headers['Cache-Control'] = 'public, max-age=300'
     return resp

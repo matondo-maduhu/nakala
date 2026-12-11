@@ -5531,7 +5531,9 @@ Minimum version required to store current data is: `+i+`.
         const ua = navigator.userAgent || '';
         const isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         const isAndroid = /android/i.test(ua);
-        const APK_URL = '/app/malimi-copy.apk';
+        const APK_URL = '/app/karatapro.apk';
+        let apkOK = false;
+        if (isAndroid) fetch(APK_URL, { method: 'HEAD' }).then(r => { apkOK = r.ok; }).catch(() => {});
         const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         const swOK = 'serviceWorker' in navigator;
         const pushOK = swOK && 'PushManager' in window && 'Notification' in window;
@@ -5604,7 +5606,7 @@ Minimum version required to store current data is: `+i+`.
         window.khDownloadApp = function () {
             if (isStandalone()) { markGot(); say('App tayari imewekwa kwenye simu yako.'); return; }
             if (deferredInstall) return window.pwaInstall();
-            if (isAndroid) { window.apkDownload(); markGot(); return; }
+            if (isAndroid && apkOK) { window.apkDownload(); markGot(); return; }
             return window.pwaInstall();
         };
         window.pwaInstallHelp = function () {
