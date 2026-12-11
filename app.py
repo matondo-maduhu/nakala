@@ -1442,6 +1442,60 @@ def admin_ads():
         return service_unavailable(e)
 
 
+AD_VIDEO_BUCKET = 'ads'
+AD_VIDEO_EXT = {'mp4': 'video/mp4', 'webm': 'video/webm'}
+AD_VIDEO_MAX_BYTES = 30 * 1024 * 1024  # 30 MB
+
+
+@app.route('/api/admin/ads/upload-url', methods=['POST'])
+@require_auth
+@require_admin
+def admin_ads_upload_url():
+    """Inatoa link ya muda ya kupakia video moja kwa moja kwenye Supabase Storage (browser -> Supabase),
+    ili video kubwa zisipitie server (Vercel inakataa mwili mkubwa kuliko ~4.5MB)."""
+    try:
+        d = get_json_dict()
+        name = str(d.get('name') or '').lower()
+        ext = name.rsplit('.', 1)[-1] if '.' in name else ''
+        if ext not in AD_VIDEO_EXT:
+            return jsonify({'error': 'Tumia video ya MP4 au WEBM tu.'}), 400
+        try:
+            size = int(d.get('size') or 0)
+        except (TypeError, ValueError):
+            size = 0
+        if size <= 0 or size > AD_VIDEO_MAX_BYTES:
+            return jsonify({'error': f'Video isizidi MB {AD_VIDEO_MAX_BYTES // (1024 * 1024)}.'}), 400
+        base, key = get_supabase_config()
+        hdr = {'apikey': key, 'Authorization': f'Bearer {key}'}
+        # Hakikisha bucket ya umma ipo (ikiwepo tayari, jibu la kosa linapuuzwa)
+        try:
+            requests.post(f'{base}/storage/v1/bucket', headers=hdr, timeout=15,
+                          json={'id': AD_VIDEO_BUCKET, 'name': AD_VIDEO_BUCKET, 'public': True})
+        except requests.RequestException:
+            pass
+        path = f'v/{secrets.token_hex(8)}.{ext}'
+        r = requests.post(f'{base}/storage/v1/object/upload/sign/{AD_VIDEO_BUCKET}/{path}', headers=hdr, timeout=15)
+        if not r.ok:
+            print(f'[AdVideo] sign failed {r.status_code}: {r.text[:200]}', flush=True)
+            return jsonify({'error': 'Imeshindwa kuandaa upakiaji kwenye Supabase Storage. Hakikisha SUPABASE_SERVICE_ROLE_KEY ni sahihi.'}), 502
+        rel = (r.json() or {}).get('url') or ''
+        if not rel:
+            return jsonify({'error': 'Supabase haikurudisha link ya upakiaji.'}), 502
+        upload_url = rel if rel.startswith('http') else f"{base}/storage/v1{rel if rel.startswith('/') else '/' + rel}"
+        return jsonify({
+            'uploadUrl': upload_url,
+            'publicUrl': f'{base}/storage/v1/object/public/{AD_VIDEO_BUCKET}/{path}',
+            'contentType': AD_VIDEO_EXT[ext],
+        })
+    except (ValueError, TypeError):
+        return jsonify({'error': 'Taarifa si sahihi.'}), 400
+    except requests.RequestException as e:
+        print(f'[AdVideo] {e}', flush=True)
+        return jsonify({'error': 'Supabase Storage haipatikani kwa sasa.'}), 502
+    except RuntimeError as e:
+        return service_unavailable(e)
+
+
 @app.route('/media/ad/<aid>', methods=['GET'])
 def ad_media(aid):
     if not AD_ID_RE.match(aid or ''):

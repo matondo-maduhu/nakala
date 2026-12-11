@@ -5193,8 +5193,13 @@ Minimum version required to store current data is: `+i+`.
                 + (d.image ? '<button type="button" class="a-btn s" onclick="aAdSet(\'image\',\'\',1)">Ondoa</button>' : '') + '</div></div>'
                 + '<input id="adImgUrl" placeholder="au weka link ya picha (https://...)" value="' + esc(imgShown) + '" oninput="aAdSet(\'image\',this.value)"></div>';
             const vidBlock = t !== 'video' ? '' :
-                '<div class="a-field"><span>Link ya video</span><input id="adVid" placeholder="YouTube, Vimeo au link ya .mp4" value="' + esc(d.video || '') + '" oninput="aAdSet(\'video\',this.value)">'
-                + '<small class="ad-hint">YouTube/Vimeo: mtumiaji anabonyeza play. Link ya .mp4 inacheza yenyewe (bila sauti, mtumiaji anaweza kuwasha sauti).</small></div>';
+                '<div class="a-field"><span>Video</span>'
+                + '<div class="ad-imgact" style="margin-bottom:8px"><label class="a-btn s" for="adVidFile" style="cursor:pointer">' + aIc('plus', 14) + 'Pakia video kutoka kwenye simu/folder</label>'
+                + '<input id="adVidFile" type="file" accept="video/mp4,video/webm,.mp4,.webm" hidden onchange="aAdVideoFile(this)">'
+                + (d.video ? '<button type="button" class="a-btn s" onclick="aAdSet(\'video\',\'\',1)">Ondoa</button>' : '') + '</div>'
+                + '<div id="adVidProg" class="ad-hint" style="display:none;margin-bottom:6px"></div>'
+                + '<input id="adVid" placeholder="au weka link: YouTube, Vimeo au .mp4" value="' + esc(d.video || '') + '" oninput="aAdSet(\'video\',this.value)">'
+                + '<small class="ad-hint">Video ya MP4/WEBM (isizidi MB 30; fupi, kama MB 15 au chini, inafunguka haraka kwenye data). Inacheza yenyewe bila sauti, mtumiaji anaweza kuwasha sauti. YouTube/Vimeo: mtumiaji anabonyeza play.</small></div>';
             aOpen('<div class="ad-form"><h4>' + (aAdIdx >= 0 ? 'Hariri tangazo' : 'Tangazo jipya') + '</h4>'
                 + '<div class="ad-pvbox" id="adPv"></div>'
                 + '<div class="ad-seg">' + seg + '</div>'
@@ -5229,6 +5234,39 @@ Minimum version required to store current data is: `+i+`.
                 im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Picha haisomeki.')); };
                 im.src = url;
             });
+        }
+
+        /* Pakia video moja kwa moja kwenda Supabase Storage (browser -> Supabase), kisha link yake inawekwa kwenye tangazo */
+        async function aAdVideoFile(inp) {
+            const f = inp.files && inp.files[0]; if (!f) return;
+            inp.value = '';
+            const prog = $a('adVidProg'), say = t => { if (prog) { prog.style.display = 'block'; prog.textContent = t; } };
+            const ext = (f.name.split('.').pop() || '').toLowerCase();
+            if (ext !== 'mp4' && ext !== 'webm') { aToast('Tumia video ya MP4 au WEBM tu.', 1); return; }
+            if (f.size > 30 * 1024 * 1024) { aToast('Video ni kubwa. Isizidi MB 30.', 1); return; }
+            try {
+                say('Inaandaa upakiaji...');
+                const u = await adminApi('/ads/upload-url', 'POST', { name: f.name, size: f.size, type: f.type });
+                const send = (raw) => new Promise((res, rej) => {
+                    const x = new XMLHttpRequest();
+                    x.open('PUT', u.uploadUrl);
+                    x.setRequestHeader('x-upsert', 'true');
+                    let body;
+                    if (raw) { x.setRequestHeader('Content-Type', u.contentType); body = f; }
+                    else { body = new FormData(); body.append('cacheControl', '31536000'); body.append('', f); }
+                    x.upload.onprogress = e => { if (e.lengthComputable) say('Inapakia video... ' + Math.round(e.loaded / e.total * 100) + '%'); };
+                    x.onload = () => (x.status >= 200 && x.status < 300) ? res() : rej(new Error('HTTP ' + x.status));
+                    x.onerror = () => rej(new Error('Mtandao umekatika.'));
+                    x.send(body);
+                });
+                try { await send(false); } catch (e1) { await send(true); }
+                aAdSet('video', u.publicUrl, 1);
+                aToast('Video imepakiwa. Bonyeza Hifadhi.');
+            } catch (e) {
+                say('');
+                if (prog) prog.style.display = 'none';
+                aToast('Video haikupakiwa: ' + e.message, 1);
+            }
         }
         async function aAdFile(inp) {
             const f = inp.files && inp.files[0]; if (!f) return;
