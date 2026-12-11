@@ -5580,7 +5580,7 @@ Minimum version required to store current data is: `+i+`.
         window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; refresh(); scheduleBar(); });
         window.addEventListener('appinstalled', () => { deferredInstall = null; markGot(); hideBar(false); refresh(); say('KarataPro imewekwa kwenye simu yako.'); });
         window.pwaInstall = async function () {
-            if (isStandalone()) { say('App tayari imewekwa kwenye simu yako.'); return; }
+            if (isStandalone()) { say('Umeshapakua app hii tayari. Unaitumia sasa hivi.'); return; }
             if (deferredInstall) {
                 deferredInstall.prompt();
                 try { const ch = await deferredInstall.userChoice; if (ch && ch.outcome === 'accepted') markGot(); } catch (e) {}
@@ -5597,14 +5597,15 @@ Minimum version required to store current data is: `+i+`.
             setTimeout(() => a.remove(), 2000);
             say('Inapakua KarataPro.apk...\nIkimaliza, fungua faili (kwenye arifa ya download au folda ya Downloads) kisha bonyeza Install.\nSimu ikiuliza, ruhusu \"Install unknown apps\" kwa browser hii.');
         };
-        window.appGet = function () { return window.pwaInstall(); };
+        window.appGet = function () { return window.khDownloadApp(); };
         /* Batani ya Home: ikishapakuliwa/kuwekwa inapotea (hata ukifungua kwenye browser baadaye) */
         function markGot() {
             LS.set('kp_app_got', '1');
-            ['pwaHomeCard', 'drawerInstallBtn'].forEach(id => { const e = $(id); if (e) e.style.display = 'none'; });
+            /* Batani inabaki kuonekana; mtu akibonyeza ataambiwa kama ameshapakua */
         }
         window.khDownloadApp = function () {
-            if (isStandalone()) { markGot(); say('App tayari imewekwa kwenye simu yako.'); return; }
+            if (isStandalone()) { markGot(); say('Umeshapakua app hii tayari. Unaitumia sasa hivi.'); return; }
+            if (LS.get('kp_app_got') && !confirm('Umeshapakua app hii tayari kwenye simu hii.\nUnataka kuipakua tena?')) return;
             if (deferredInstall) return window.pwaInstall();
             if (isAndroid && apkOK) { window.apkDownload(); markGot(); return; }
             return window.pwaInstall();
@@ -5718,9 +5719,9 @@ Minimum version required to store current data is: `+i+`.
             if (standalone) LS.set('kp_app_got', '1');
             const got = standalone || !!LS.get('kp_app_got');
             if (ib) ib.style.display = got || st === 'ios-install' ? 'none' : '';
-            if (di) di.style.display = got ? 'none' : '';
+            if (di) di.style.display = '';
             const ph = $('pwaHomeCard');
-            if (ph) ph.style.display = got ? 'none' : '';
+            if (ph) ph.style.display = '';
             const phb = $('pwaHomeInstallBtn'), apkb = $('apkHomeBtn'), pht = $('pwaHomeText'), dil = $('drawerInstallLbl');
             if (phb) { phb.onclick = () => window.pwaInstall(); phb.style.display = ''; }
             if (apkb) apkb.style.display = 'none';
