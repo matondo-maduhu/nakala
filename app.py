@@ -554,6 +554,7 @@ def sanitize_user(row: dict):
         'isUnlimited': unlimited_until > now_ms(),
         'freeBonusGranted': bool(row.get('free_bonus_granted')),
         'isAdmin': is_admin_row(row),
+        'createdAt': int(row.get('created_at') or 0),
         'isBlocked': bool(row.get('is_blocked')),
         'mustChangePassword': bool(row.get('must_change_password')),
     }
@@ -1886,6 +1887,70 @@ def api_change_password():
         return service_unavailable(e)
     rl_reset(key)
     return jsonify({'ok': True, 'message': 'Nenosiri limebadilishwa.'})
+
+
+@app.route('/api/auth/update-profile', methods=['POST'])
+@require_auth
+def api_update_profile():
+    """Mtumiaji anahariri jina, simu na barua pepe yake. Simu/barua pepe zikibadilika, nenosiri la sasa linahitajika."""
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    data = get_json_dict()
+    if rate_limited(f'profile:user:{g.user_id}', 12, 10 * 60):
+        return too_many_requests()
+
+    full_name = clean_text(data.get('fullName', ''), 100)
+    email = str(data.get('email', '')).strip().lower()
+    phone_n = normalize_phone_tz(str(data.get('phone', ''))[:32])
+    current_pw = str(data.get('currentPassword', ''))
+
+    if len(full_name) < 2:
+        return jsonify({'error': 'Jaza jina kamili.'}), 400
+    if not phone_n:
+        return jsonify({'error': 'Weka namba sahihi ya simu ya Tanzania (mfano 0754123456).'}), 400
+    if email and (len(email) > 254 or not EMAIL_RE.match(email)):
+        return jsonify({'error': 'Barua pepe si sahihi.'}), 400
+
+    try:
+        rows = sb_select('users', {'select': '*', 'id': f'eq.{g.user_id}', 'limit': '1'})
+        if not rows:
+            return jsonify({'error': 'Akaunti haipatikani.'}), 404
+        row = rows[0]
+        old_email = (row.get('email') or '').strip().lower()
+        old_phone_n = normalize_phone_tz(str(row.get('phone') or ''))
+        email_changed = email != old_email
+        phone_changed = phone_n != old_phone_n
+
+        if email_changed and is_admin_row(row):
+            return jsonify({'error': 'Barua pepe ya admin haiwezi kubadilishwa hapa.'}), 403
+
+        if email_changed or phone_changed:
+            key = f'chpw:{g.user_id}'
+            if rl_count(key, LOGIN_WINDOW_SEC) >= LOGIN_MAX_FAILS_PER_EMAIL:
+                return too_many_requests('Majaribio mengi yasiyo sahihi. Subiri dakika 15 kisha ujaribu tena.')
+            if not current_pw:
+                return jsonify({'error': 'Weka nenosiri lako la sasa ili kubadilisha simu au barua pepe.'}), 400
+            if len(current_pw) > MAX_PASSWORD_LEN or not verify_password(current_pw, row['password_hash']):
+                rl_record(key)
+                return jsonify({'error': 'Nenosiri la sasa si sahihi.'}), 401
+            rl_reset(key)
+
+        if phone_changed:
+            taken = sb_select('users', {'select': 'id', 'phone': f'in.({",".join(phone_variants(phone_n))})', 'id': f'neq.{g.user_id}', 'limit': '1'})
+            if taken:
+                return jsonify({'error': 'Namba hii ya simu tayari inatumika na akaunti nyingine.'}), 409
+        if email and email_changed:
+            taken = sb_select('users', {'select': 'id', 'email': f'eq.{email}', 'id': f'neq.{g.user_id}', 'limit': '1'})
+            if taken:
+                return jsonify({'error': 'Barua pepe hii tayari inatumika na akaunti nyingine.'}), 409
+
+        sb_update('users', {'id': f'eq.{g.user_id}'}, {'full_name': full_name, 'email': email or None, 'phone': to_local_tz_phone(phone_n)})
+        fresh = sb_select('users', {'select': '*', 'id': f'eq.{g.user_id}', 'limit': '1'})
+        return jsonify({'ok': True, 'message': 'Profile yako imehifadhiwa.', 'user': sanitize_user(fresh[0] if fresh else row)})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except Exception:
+        return jsonify({'error': 'Imeshindwa kuhifadhi. Jaribu tena.'}), 500
 
 
 @app.route('/api/auth/delete-account', methods=['POST'])
