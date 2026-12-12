@@ -2347,6 +2347,14 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .dh-pg{height:7px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px}.dh-pg i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3fb950,#9be9a8)}
 .dh-pl{margin:-3px 0 0;font-size:.62rem;font-weight:700;color:#c7d2fe}
 .dh-hero .dh-3.dh-2{grid-template-columns:1fr 1fr}
+
+.ap-bal{margin-top:8px;display:inline-block;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);font-size:.64rem;font-weight:700;color:#d1fae5}.ap-bal b{color:#fff;font-weight:900}
+
+.ap-hero .ap-bal{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin:10px 0 8px;padding:0;border:0;border-radius:0;background:none;font-size:inherit}
+.ap-bal div{padding:9px 12px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);min-width:0}
+.ap-bal .bv{background:#238636;border-color:#2ea043;box-shadow:0 12px 20px -14px rgba(0,0,0,.6)}
+.ap-bal small{display:block;font-size:.58rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#d1fae5;opacity:.9}
+.ap-bal b{display:block;margin-top:2px;font-size:1.02rem;font-weight:900;color:#fff;overflow-wrap:anywhere}.ap-bal .bv b{font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -5218,7 +5226,7 @@ Minimum version required to store current data is: `+i+`.
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
             const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
             const free = (k, t, c) => '<button type="button" class="dh-f" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><b>' + t + '</b><small>Bure</small></button>';
-            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0; $a('adminBody').innerHTML = '<div class="dh"><section class="dh-hero"><div class="dh-top"><div><small>Salio lililopo Dalipay</small><h2>TZS ' + tzs(wdAv) + '</h2></div><button type="button" class="dh-wb" onclick="aWdOpen()">' + aIc('cash', 17) + 'Toa pesa</button></div>'
+            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0; $a('adminBody').innerHTML = '<div class="dh"><section class="dh-hero"><div class="dh-top"><div><small>Salio lililopo</small><h2>TZS ' + tzs(wdAv) + '</h2></div><button type="button" class="dh-wb" onclick="aWdOpen()">' + aIc('cash', 17) + 'Toa pesa</button></div>'
 + '<div class="dh-pg"><i style="width:' + (100 - wdPc) + '%"></i></div><p class="dh-pl">Imetolewa ' + wdPc + '% ya mapato yote</p>'
 + '<div class="dh-3 dh-2">' + money('Mapato yote', d.revenue) + money('Zilizotolewa', d.withdrawn || 0) + '</div>'
 + '<div class="dh-3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div></section><section class="dh-rev" id="aRev"></section>'
@@ -5239,8 +5247,8 @@ Minimum version required to store current data is: `+i+`.
                 const d = window._wd || {}, avail = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0));
                 const r = await adminApi('/withdrawals');
                 const list = r.items.map(x => '<div class="wd-it"><div><b>TZS ' + tzs(x.amount_tzs) + '</b><small>' + esc(fmtDate(x.created_at, true)) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div><button type="button" onclick="aWdDel(' + Number(x.id) + ')">' + aIc('trash', 15) + '</button></div>').join('') || '<p class="dh-none">Hakuna uondoaji uliorekodiwa bado.</p>';
-                aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + aIc('cash', 24) + '</span><div><h3>Toa pesa Dalipay</h3><p>Salio lililopo: TZS ' + tzs(avail) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
-                    + '<p style="font-size:.76rem;color:#475569;line-height:1.5;margin-bottom:12px">Ukishatoa pesa Dalipay, ziandike hapa ili salio lililopo hapa lilingane na lililobaki Dalipay.</p>'
+                aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + aIc('cash', 24) + '</span><div><h3>Toa pesa</h3><p>Salio lililopo: TZS ' + tzs(avail) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+                    + '<p style="font-size:.76rem;color:#475569;line-height:1.5;margin-bottom:12px">Ukishatoa pesa, ziandike hapa ili salio lililopo lilingane na ulichobakiza.</p>'
                     + '<div class="a-field"><span>Kiasi ulichotoa (TZS)</span><input id="wd_amt" type="number" inputmode="numeric" placeholder="Mfano 50000"></div>'
                     + '<div class="a-field"><span>Maelezo (si lazima)</span><input id="wd_note" maxlength="120" placeholder="Mfano: Nimetoa kwenda M-Pesa"></div>'
                     + '<div class="a-quick"><button type="button" onclick="$a(\'wd_amt\').value=' + avail + '">Zote</button><button type="button" onclick="$a(\'wd_amt\').value=' + Math.floor(avail / 2) + '">Nusu</button></div>'
@@ -5251,7 +5259,7 @@ Minimum version required to store current data is: `+i+`.
         async function aWdSave() {
             const amt = Math.round(Number($a('wd_amt').value) || 0), note = $a('wd_note').value.trim();
             if (amt <= 0) { aToast('Weka kiasi sahihi.', 1); return; }
-            if (!await aConfirm({ title: 'Rekodi uondoaji?', msg: 'TZS ' + tzs(amt) + ' itatolewa kwenye salio lililopo Dalipay.', ok: 'Rekodi', tone: 'green', icon: 'ok' })) return;
+            if (!await aConfirm({ title: 'Rekodi uondoaji?', msg: 'TZS ' + tzs(amt) + ' itatolewa kwenye salio lililopo.', ok: 'Rekodi', tone: 'green', icon: 'ok' })) return;
             await aRun(async () => { await adminApi('/withdrawals', 'POST', { amount: amt, note }); aToast('Imerekodiwa.'); aClose(); aStats(); });
         }
         async function aWdDel(id) {
@@ -5365,6 +5373,7 @@ Minimum version required to store current data is: `+i+`.
         }
         function aPayStat() {
             const el = $a('axSt'), d = aCache.stats; if (!el) return;
+            const bl = $a('axBal'); if (bl && d) bl.innerHTML = '<div class="bv"><small>Salio lililopo</small><b>TZS ' + tzs(Math.max(0, (d.revenue || 0) - (d.withdrawn || 0))) + '</b></div><div><small>Zilizotolewa</small><b>TZS ' + tzs(d.withdrawn || 0) + '</b></div>';
             const t = (c, l, v) => '<p class="' + c + '"><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
             el.innerHTML = d ? t('g', 'Zimekamilika', d.completed) + t('w', 'Zinasubiri', d.pending) + t('f', 'Zimeshindwa', d.failed) : '';
         }
@@ -5413,7 +5422,7 @@ Minimum version required to store current data is: `+i+`.
             const q = axQ || (axFrom || axTo ? '' : 'all');
             const qb = [['all', 'Zote'], ['today', 'Leo'], ['yest', 'Jana'], ['w7', 'Siku 7'], ['d30', 'Siku 30']].map(x => '<button type="button" data-k="' + x[0] + '" class="' + (q === x[0] ? 'on' : '') + '" onclick="aPayRange(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
             $a('adminBody').innerHTML = '<section class="ap-hero" id="axPay"><div class="ap-h1"><div><small>Mauzo ya kipindi</small><h2 id="axTot">TZS …</h2><span id="axCnt">Miamala …</span></div><button type="button" class="ap-csv" onclick="aPayCsv()" aria-label="Pakua Excel (CSV)">' + aIc('save', 16) + '<span>CSV</span></button></div>'
-                + '<div class="ap-st" id="axSt"></div><div class="ap-q" id="axQ">' + qb + '</div>'
+                + '<div class="ap-bal" id="axBal"></div><div class="ap-st" id="axSt"></div><div class="ap-q" id="axQ">' + qb + '</div>'
                 + '<div class="ap-d"><label>Kuanzia<input id="axF" type="date" value="' + axFrom + '" onchange="aPayCustom(\'f\',this.value)"></label><label>Hadi<input id="axT" type="date" value="' + axTo + '" onchange="aPayCustom(\'t\',this.value)"></label></div></section>'
                 + '<div class="a-search au-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips ap-chips">' + chips + '</div>' + bar + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
             aPayStat();
