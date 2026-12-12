@@ -883,9 +883,9 @@ def _is_trashed(p, cut=None):
 @require_admin
 def admin_stats():
     try:
-        users = sb_select_all('users', {'select': 'id,is_blocked'})
-        pays = sb_select_all('payments', {'select': 'amount_tzs,status,created_at'})
-        gens = sb_select_all('generations', {'select': 'doc_type'})
+        users = sb_select_all('users', {'select': 'id,is_blocked,created_at,unlimited_until'})
+        pays = sb_select_all('payments', {'select': 'amount_tzs,status,created_at,package_label'})
+        gens = sb_select_all('generations', {'select': 'doc_type,created_at'})
     except RuntimeError as e:
         return service_unavailable(e)
     cut = _trash_cutoff()
@@ -900,7 +900,15 @@ def admin_stats():
     for x in gens:
         services[x['doc_type']] = services.get(x['doc_type'], 0) + 1
     trash = [x for x in pays if _is_trashed(x, cut)]
-    return jsonify({'users': len(users), 'blocked': sum(1 for u in users if u.get('is_blocked')),
+    day0 = int(today) * DAY_MS - 3 * 3600000                # mwanzo wa leo (saa 00:00 EAT)
+    nowm = now_ms()
+    recent = [{'label': x.get('package_label') or '', 'amount': int(x['amount_tzs']), 'at': int(x['created_at'])}
+              for x in sorted(done, key=lambda r: int(r['created_at']), reverse=True)[:5]]
+    return jsonify({'newToday': sum(1 for u in users if int(u.get('created_at') or 0) >= day0),
+                    'newWeek': sum(1 for u in users if int(u.get('created_at') or 0) >= day0 - 6 * DAY_MS),
+                    'unlimitedActive': sum(1 for u in users if int(u.get('unlimited_until') or 0) > nowm),
+                    'docsToday': sum(1 for x in gens if int(x.get('created_at') or 0) >= day0),
+                    'recent': recent, 'users': len(users), 'blocked': sum(1 for u in users if u.get('is_blocked')),
                     'revenue': sum(int(x['amount_tzs']) for x in done), 'completed': len(done),
                     'pending': sum(1 for x in pays if x['status'] == 'pending' and not _is_trashed(x, cut)),
                     'failed': sum(1 for x in pays if x['status'] == 'failed' and not _is_trashed(x, cut)),
@@ -2215,6 +2223,16 @@ def api_generate_document():
 
     default_label = {'tin': 'TIN Certificate', 'bl': 'Business License', 'sticker': 'Sticker', 'nida': 'NIDA Copy'}[doc_type]
     doc_label = clean_text(data.get('docLabel') or default_label, 120) or default_label
+    if g.is_admin:
+        # Admin anatumia huduma zote BURE: hakuna coin zinazokatwa, wala hati haihesabiwi kwenye takwimu za watumiaji.
+        try:
+            rows = sb_select('users', {'select': '*', 'id': f'eq.{g.user_id}', 'limit': '1'})
+        except RuntimeError as e:
+            return service_unavailable(e)
+        if not rows:
+            return jsonify({'error': 'Akaunti haipatikani.'}), 404
+        return jsonify({'ok': True, 'coinsSpent': 0, 'user': sanitize_user(rows[0]),
+                        'message': 'Admin: huduma hii ni BURE (coin 0 zimekatwa).'})
     try:
         result = sb_rpc(
             'deduct_generation_coins',
