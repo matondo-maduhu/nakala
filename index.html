@@ -2311,6 +2311,26 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .up .a-field input:focus,.up .up-note textarea:focus{border-color:#2da44e;box-shadow:0 0 0 4px rgba(45,164,78,.18)}
 .up .a-btn.v{background:linear-gradient(135deg,#2da44e,#1a7f37)}.up .a-quick button{border-color:#aceebb;color:#1a7f37;background:#f6fff8}.up .a-quick button:nth-child(4){border-color:#ffcecb;color:#cf222e;background:#fff5f5}
 .up .ax-btn{background:#dafbe1;color:#116329}
+
+/* ===== Profile v6: kijani halisi cha GitHub (flat) + skrini kubwa zaidi ===== */
+.a-sheet:has(.up){height:100dvh;max-height:100dvh;border-radius:20px 20px 0 0}
+.a-sheet:has(.up) .au-sh{padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;background:#238636!important;border-bottom:1px solid #1a7f37}
+.a-sheet:has(.up) .au-sh::before{display:none}
+.a-sheet:has(.up) .au-sh .a-sh-x{top:calc(12px + env(safe-area-inset-top,0px));background:rgba(255,255,255,.18)}
+.a-sheet:has(.up) .au-sh .au-av.big{width:46px;height:46px;border-radius:14px;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.uh-info{gap:5px}.uh-info div{padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2)}
+.up .wl{padding:10px 14px 9px;margin-bottom:7px;border-radius:16px;background:#196c2e;border:1px solid #1a7f37;box-shadow:none}
+.up .wl::after{display:none}.up .wl-bal .mcoin{animation:none;filter:none}
+.up .wl-ch{grid-template-columns:repeat(3,1fr)}.up .wl-ch div{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:none}
+.up .wl-top em{background:rgba(255,255,255,.16)}
+.up .up-dock{margin-bottom:7px;padding:8px 6px 6px;border-radius:16px;box-shadow:none}
+.up .up-dock a i{width:38px;height:38px;border-radius:12px;box-shadow:none;filter:none}.up .up-dock a i svg{filter:none}
+.up-dock .c1 i{background:#0969da}.up-dock .c2 i,.up-dock .c4.un i{background:#238636}.up-dock .c3 i{background:#bf8700}.up-dock .c4 i{background:#bc4c00}.up-dock .c5 i{background:#cf222e}
+.up .up-tabs{margin:5px 0 calc(8px + env(safe-area-inset-bottom,0px));background:#238636;border:1px solid #1a7f37;box-shadow:none;border-radius:18px;padding:4px}
+.up .up-tabs button{padding:6px 0 5px}.up .up-tabs button.sel{background:#fff;color:#1a7f37;box-shadow:none}
+.up .a-btn.v{background:#238636;box-shadow:none}.up .a-btn.v:active{background:#2ea043}
+.up .up-bars span,.up .up-bars.d span{background:#2da44e}.up .up-tr u{background-image:none;background:#2da44e;animation:none}
+.up .up-card h4::before{background:#2da44e}
 </style>
 </head>
 <body>
@@ -5580,7 +5600,7 @@ Minimum version required to store current data is: `+i+`.
             return '<div class="wl"><div class="wl-top"><span>Salio la coins</span><em class="' + (on ? 'on' : '') + '"><i></i>' + (on ? 'Yuko mtandaoni' : (s ? 'Mwisho: ' + esc(upAgo(s.lastActivity)) : '…')) + '</em></div>'
                 + '<div class="wl-bal">' + (u.isUnlimited ? '∞ Unlimited' : '<span class="mcoin"></span><b data-n="' + (Number(u.coins) || 0) + '">' + (fresh ? 0 : tzs(u.coins)) + '</b>') + '</div>'
                 + '<div class="wl-sp">' + d.map((v, k) => '<i style="height:' + (v ? Math.max(16, Math.round(v / mx * 100)) : 6) + '%;animation-delay:' + k * 18 + 'ms"></i>').join('') + '</div>'
-                + '<div class="wl-ch">' + c('Amelipa', s ? 'TZS ' + tzs(s.spentTzs) : '…') + c('Manunuzi', s ? tzs(s.buyCount) : '…') + c('Hati', s ? tzs(s.docs) : '…') + c('Alijiunga', esc(aAgo(u.created_at))) + '</div></div>';
+                + '<div class="wl-ch">' + c('Amelipa', s ? 'TZS ' + tzs(s.spentTzs) : '…') + c('Manunuzi', s ? tzs(s.buyCount) : '…') + c('Hati', s ? tzs(s.docs) : '…') + '</div></div>';
         }
         function upAlerts(p) {
             const a = [], s = p.summary, c = p.coins, us = p.user, now = Date.now();
