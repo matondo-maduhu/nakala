@@ -891,10 +891,10 @@ def admin_stats():
     cut = _trash_cutoff()
     done = [x for x in pays if x['status'] == 'completed' and int(x['amount_tzs']) > 0]
     today = (now_ms() + 3 * 3600000) // DAY_MS          # siku za Afrika Mashariki
-    daily = [0] * 30
+    daily = [0] * 60                                     # siku 60: 30 za sasa + 30 zilizotangulia (kulinganisha)
     for x in done:
         age = today - (int(x['created_at']) + 3 * 3600000) // DAY_MS
-        if 0 <= age < 30:
+        if 0 <= age < 60:
             daily[age] += int(x['amount_tzs'])
     services = {}
     for x in gens:
@@ -905,7 +905,8 @@ def admin_stats():
                     'pending': sum(1 for x in pays if x['status'] == 'pending' and not _is_trashed(x, cut)),
                     'failed': sum(1 for x in pays if x['status'] == 'failed' and not _is_trashed(x, cut)),
                     'trash': len(trash), 'documents': len(gens), 'today': daily[0], 'week': sum(daily[:7]),
-                    'month': sum(daily), 'daily': daily[:14][::-1], 'services': services})
+                    'month': sum(daily[:30]), 'daily': daily[:14][::-1], 'series': daily[::-1],
+                    'today_day': int(today), 'services': services})
 
 
 @app.route('/api/admin/payments', methods=['GET'])
