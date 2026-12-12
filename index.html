@@ -20,8 +20,11 @@
     <title>KarataPro — Hati Zako Kwa Haraka</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/css/app.css?v=c0fbc18f">
+    <link id="gfonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+    <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
+    <link rel="stylesheet" href="/css/app.css?v=eb1eaa8d">
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=c0fbc18f">')}}catch(e){}</script>
 </head>
 <body>
     <script>
@@ -709,10 +712,9 @@
         ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-    <script src="/js/core.js?v=c1c32648"></script>
-<script>window.KP_ADMIN_SRC="/js/admin.js?v=3d3709d7";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+    <script src="/js/core.js?v=e83d5e7c"></script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=c0fbc18f";window.KP_ADMIN_SRC="/js/admin.js?v=3d3709d7";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=afb6969e"></script>
 
     <script src="/js/pwa.js?v=a21671b6"></script>
@@ -732,7 +734,7 @@
         </div>
     </div>
 
-    <script src="/js/download.js?v=d70373d6"></script>
+    <script src="/js/download.js?v=8ac940e8"></script>
 
     <script src="/js/ui.js?v=55fbd2ac"></script>
 <script>
