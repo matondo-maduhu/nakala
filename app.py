@@ -1667,13 +1667,26 @@ def claim_gift():
         o = next((x for x in eligible_offers(get_settings(), g.user_id) if x['id'] == oid and x['type'] == 'gift'), None)
         if not o:
             return jsonify({'error': 'Zawadi hii haipatikani au umeshaichukua.'}), 400
-        sb_insert('payments', {'reference': reference, 'user_id': g.user_id, 'package_id': f'gift@{oid}',
-                               'package_label': o['title'], 'amount_tzs': 0, 'coins_awarded': o['coins'],
-                               'unlimited_days': 0, 'phone_number': '', 'status': 'pending', 'created_at': now_ms()})
-        sb_rpc('settle_dalipay_payment', {'p_reference': reference, 'p_provider_ref': 'gift', 'p_now_ms': now_ms()})
+        try:
+            sb_insert('payments', {'reference': reference, 'user_id': g.user_id, 'package_id': f'gift@{oid}',
+                                   'package_label': o['title'], 'amount_tzs': 0, 'coins_awarded': o['coins'],
+                                   'unlimited_days': 0, 'phone_number': '', 'status': 'pending', 'created_at': now_ms()})
+        except requests.HTTPError:
+            # rekodi ipo tayari (jaribio lililopita lilikwama kabla ya kuongeza coins): endelea kuikamilisha badala ya kukwama milele
+            ex = sb_select('payments', {'select': 'status,user_id', 'reference': f'eq.{reference}', 'limit': '1'})
+            if not ex or ex[0].get('user_id') != g.user_id:
+                raise
+            if ex[0].get('status') == 'completed':
+                return jsonify({'error': 'Zawadi hii haipatikani au umeshaichukua.'}), 400
+        res = sb_rpc('settle_dalipay_payment', {'p_reference': reference, 'p_provider_ref': 'gift', 'p_now_ms': now_ms()})
+        if not isinstance(res, dict) or not res.get('ok'):
+            return jsonify({'error': 'Imeshindwa kuchukua zawadi. Jaribu tena.'}), 400
         return jsonify({'ok': True, 'coins': o['coins']})
     except RuntimeError as e:
         return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Gift] {e}', flush=True)
+        return jsonify({'error': 'Imeshindwa kuchukua zawadi. Jaribu tena.'}), 500
 
 
 # ===================== Matangazo (Ads) ya Home =====================
@@ -2135,13 +2148,24 @@ def admin_push_stats():
         return jsonify({'error': 'Jedwali la arifa halipo. Endesha supabase_schema.sql tena.'}), 500
 
 
+_BUYERS = {'at': 0, 'rows': []}
+
+
+def _buyer_rows():
+    """Malipo yaliyokamilika (user_id, created_at). Yanakaa dakika 1 ili kila chunk ya arifa isipakue upya."""
+    if now_ms() - _BUYERS['at'] > 60000:
+        _BUYERS['rows'] = sb_select_all('payments', {'select': 'user_id,created_at', 'status': 'eq.completed', 'amount_tzs': 'gt.0'})
+        _BUYERS['at'] = now_ms()
+    return _BUYERS['rows']
+
+
 def segment_filter(segment):
     """never = hawajawahi kununua; inactive = walinunua ila si siku 30 hizi; buyers = wamewahi kununua."""
     if segment not in ('never', 'inactive', 'buyers'):
         return lambda uid: True
-    rows = sb_select_all('payments', {'select': 'user_id,created_at', 'status': 'eq.completed', 'amount_tzs': 'gt.0'})
-    ever = {x['user_id'] for x in rows}
-    recent = {x['user_id'] for x in rows if x['created_at'] > now_ms() - 30 * DAY_MS}
+    rows = _buyer_rows()
+    ever = {x['user_id'] for x in rows if x.get('user_id')}
+    recent = {x['user_id'] for x in rows if x.get('user_id') and x['created_at'] > now_ms() - 30 * DAY_MS}
     wanted = ever if segment == 'buyers' else ever - recent
     return (lambda uid: uid not in ever) if segment == 'never' else (lambda uid: uid in wanted)
 
@@ -2874,7 +2898,7 @@ def api_dalipay_initiate():
         nested_data = res_json.get('data') if isinstance(res_json.get('data'), dict) else {}
 
         if not resp.ok or res_json.get('success') is False:
-            sb_update('payments', {'reference': f'eq.{reference}'}, {'status': 'failed'})
+            sb_update('payments', {'reference': f'eq.{reference}', 'status': 'eq.pending'}, {'status': 'failed'})
             print(f'[Dalipay] request rejected ({resp.status_code}): {str(res_json.get("message") or "")[:200]}', flush=True)
             return jsonify({'error': 'Ombi la malipo limekataliwa. Tafadhali jaribu tena.', 'reference': reference}), 502
 
@@ -2921,7 +2945,7 @@ def api_dalipay_initiate():
         )
     except Exception:
         app.logger.exception('Dalipay initiate failed')
-        sb_update('payments', {'reference': f'eq.{reference}'}, {'status': 'failed'})
+        sb_update('payments', {'reference': f'eq.{reference}', 'status': 'eq.pending'}, {'status': 'failed'})
         return jsonify({'error': 'Imeshindwa kuwasiliana na mfumo wa malipo.', 'reference': reference}), 502
 
 
