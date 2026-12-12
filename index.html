@@ -2257,6 +2257,12 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .up .up-bars span{transform-origin:bottom;animation:upGrow .7s both}
 .up .up-tr u{animation:upFlow 4s linear infinite;background-size:200% 100%;background-image:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b,#7c3aed)}
 .up .up-tabs button{padding:10px 15px;font-size:.76rem}
+.up .up-hero{display:block;margin-bottom:0}
+
+.up-dock a i{color:#fff}.up-dock a i svg{width:23px;height:23px;stroke-width:2.1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.up-dock .c1 i{background:linear-gradient(135deg,#6366f1,#4338ca)}.up-dock .c2 i{background:linear-gradient(135deg,#22c55e,#15803d)}.up-dock .c3 i{background:linear-gradient(135deg,#fbbf24,#d97706)}
+.up-dock .c4 i{background:linear-gradient(135deg,#fb923c,#ea580c)}.up-dock .c4.un i{background:linear-gradient(135deg,#34d399,#059669)}.up-dock .c5 i{background:linear-gradient(135deg,#fb7185,#be123c)}
+.up .up-tabs button svg{flex:none;opacity:.9}.up .ax-btn{display:flex;align-items:center;justify-content:center;gap:8px}
 </style>
 </head>
 <body>
@@ -4993,6 +4999,15 @@ Minimum version required to store current data is: `+i+`.
         const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const AI = {
             users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+            phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+            chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l1.9-5.5A8.4 8.4 0 1 1 21 11.5z"/>',
+            coin: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.4-1-1.4-1.5-2.8-1.5-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1 2.8.8 2.8 2.1-1.2 2-2.8 2c-1.5 0-2.5-.6-2.9-1.6M12 6v1.7M12 16.3V18"/>',
+            chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+            card: '<rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M6 15h4"/>',
+            bolt: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+            shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+            sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+            dl: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
             ban: '<circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>',
             cash: '<rect x="2" y="6" width="20" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>',
             ok: '<polyline points="20 6 9 17 4 12"/>', wait: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
@@ -5440,7 +5455,7 @@ Minimum version required to store current data is: `+i+`.
         /* Karatasi moja yenye tabs: Muhtasari · Miamala · Hati · Shughuli · Usalama · Vitendo.
            Data yote inatoka kwenye /api/admin/users/<id>/profile (ombi moja). */
         let aProf = null, aProfI = -1, aProfTab = 'sum', aPf = { pay: '', doc: '' }, aTlN = 60, aProfBusy = 0;
-        const UP_TABS = [['sum', '📊 Muhtasari'], ['pay', '💳 Miamala'], ['doc', '📄 Hati'], ['tl', '⚡ Shughuli'], ['sec', '🛡️ Usalama'], ['act', '🎛️ Vitendo']];
+        const UP_TABS = [['sum', 'Muhtasari', 'chart'], ['pay', 'Miamala', 'card'], ['doc', 'Hati', 'doc'], ['tl', 'Shughuli', 'bolt'], ['sec', 'Usalama', 'shield'], ['act', 'Vitendo', 'sliders']];
         const UP_KIND = { buy: 'Ununuzi', gift: 'Zawadi', admin: 'Marekebisho ya admin', other: 'Mengineyo' };
         const UP_DAY = 86400000;
         const upSign = n => (n > 0 ? '+' : '') + tzs(n);
@@ -5475,9 +5490,9 @@ Minimum version required to store current data is: `+i+`.
             const stt = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : '<span class="au-pill ok">Akaunti hai</span>';
             const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u);
             aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><p>' + stt + (u.isUnlimited ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div>'
-                + '<div class="a-sh-body up"><div class="up-kpi" id="upKpi"></div>'
-                + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>📞</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>💬</i>WhatsApp</a>' : '')
-                + (u.isAdmin ? '' : '<a class="c3" onclick="aUpGo(\'act\')"><i>🪙</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + (u.is_blocked ? '🔓' : '🚫') + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>🗑️</i>Futa</a>') + '</div>'
+                + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
+                + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
+                + (u.isAdmin ? '' : '<a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + aIc(u.is_blocked ? 'unlock' : 'ban', 22) + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>' + aIc('trash', 22) + '</i>Futa</a>') + '</div>'
                 + '<nav class="au-tabs up-tabs" id="upTabs"></nav><div id="upBody"></div></div>');
             aUpPaint();
             aUpLoad(i);
@@ -5504,7 +5519,7 @@ Minimum version required to store current data is: `+i+`.
             const u = aUsrs[aProfI], p = aProf; if (!u) return;
             const cnt = { pay: p ? p.payments.length : null, doc: p ? p.documents.length : null };
             $a('upKpi').innerHTML = aUpKpi(u, p);
-            $a('upTabs').innerHTML = UP_TABS.map(t => '<button type="button" class="' + (aProfTab === t[0] ? 'sel' : '') + '" onclick="aUpGo(\'' + t[0] + '\')">' + t[1] + (cnt[t[0]] != null ? '<em>' + tzs(cnt[t[0]]) + '</em>' : '') + '</button>').join('');
+            $a('upTabs').innerHTML = UP_TABS.map(t => '<button type="button" class="' + (aProfTab === t[0] ? 'sel' : '') + '" onclick="aUpGo(\'' + t[0] + '\')">' + aIc(t[2], 15) + t[1] + (cnt[t[0]] != null ? '<em>' + tzs(cnt[t[0]]) + '</em>' : '') + '</button>').join('');
             const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, sec: aUpSec, act: aUpAct }[aProfTab];
             $a('upBody').innerHTML = (!p && aProfTab !== 'act') ? aSkel(5) : draw(u, p);
         }
@@ -5535,7 +5550,7 @@ Minimum version required to store current data is: `+i+`.
         function aUpSum(u, p) {
             const s = p.summary, c = p.coins, us = p.user, al = upAlerts(p);
             const led = (l, v, cls) => '<div class="' + (cls || '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
-            const okLed = c.diff === 0 ? '<span class="au-pill ok">✓ Linalingana</span>' : '<span class="au-pill bl">⚠ Tofauti ' + (c.diff > 0 ? '+' : '') + c.diff + '</span>';
+            const okLed = c.diff === 0 ? '<span class="au-pill ok">Linalingana</span>' : '<span class="au-pill bl">Tofauti ' + (c.diff > 0 ? '+' : '') + c.diff + '</span>';
             const types = Object.keys(s.byType).sort((a, b) => s.byType[b].count - s.byType[a].count), tmax = Math.max(1, ...types.map(t => s.byType[t].count));
             const pk = s.topPackages;
             const peak = s.hours.indexOf(Math.max(...s.hours)), h2 = n => String(n % 24).padStart(2, '0') + ':00';
@@ -5569,7 +5584,7 @@ Minimum version required to store current data is: `+i+`.
                 + '<section class="up-card up-note"><h4>Maelezo yako ya faragha <small>Mteja haoni</small></h4>'
                 + '<textarea id="upNote" maxlength="600" placeholder="Mfano: Analipa kupitia M-Pesa tu, amemwahidi kurudishiwa coins..."' + (us.noteReady ? '' : ' disabled') + '>' + esc(us.adminNote) + '</textarea>'
                 + (us.noteReady ? '<button type="button" class="a-btn v full" style="margin-top:8px;width:100%" onclick="aUpNoteSave()">' + aIc('save', 16) + 'Hifadhi maelezo</button>' : '<p class="up-hint">Maelezo yanahitaji migration mpya ya <b>supabase_schema.sql</b>.</p>') + '</section>'
-                + '<button type="button" class="ax-btn" onclick="aUpCsv()">⬇️ Pakua ripoti kamili ya mtumiaji (CSV)</button>'
+                + '<button type="button" class="ax-btn" onclick="aUpCsv()">' + aIc('dl', 16) + ' Pakua ripoti kamili ya mtumiaji (CSV)</button>'
                 + (p.truncated ? '<p class="up-hint">Historia ni ndefu: inaonyesha miamala na hati 1,000 za hivi karibuni.</p>' : '');
         }
         async function aUpNoteSave() {
@@ -5606,7 +5621,7 @@ Minimum version required to store current data is: `+i+`.
             let day = '', html = '';
             list.forEach(x => { const d = upDayLabel(x.created_at); if (d !== day) { day = d; html += '<div class="up-day">' + esc(d) + '</div>'; } html += aUpPayRow(x); });
             return chips + '<div class="up-sum"><span>Miamala <b>' + tzs(list.length) + '</b></span><span>Zilizokamilika <b>TZS ' + tzs(tot) + '</b></span></div>' + (html || '<div class="a-empty">Hakuna miamala.</div>')
-                + '<button type="button" class="ax-btn" onclick="aUpCsv()">⬇️ Pakua ripoti (CSV)</button>';
+                + '<button type="button" class="ax-btn" onclick="aUpCsv()">' + aIc('dl', 16) + ' Pakua ripoti (CSV)</button>';
         }
 
         /* ----- Hati ----- */
