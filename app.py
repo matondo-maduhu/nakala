@@ -366,6 +366,45 @@ def set_user_session(user_id: int, sid: str):
     sb_update('users', {'id': f'eq.{user_id}'}, {'session_id': sid})
 
 
+# ----------------------------------------------------------------------------
+# Kumbukumbu ya shughuli ya mtumiaji (login ya mwisho, mara ya mwisho kuonekana, idadi ya login).
+# Ni "best-effort": inahitaji safu mpya kwenye users (angalia migration mwishoni mwa supabase_schema.sql).
+# Safu zikiwa hazipo, app inaendelea kufanya kazi kama kawaida na kumbukumbu hii inajizima yenyewe.
+# ----------------------------------------------------------------------------
+_TRACK = {'ok': True}
+_seen_cache = {}
+SEEN_EVERY_MS = 5 * 60 * 1000
+
+
+def _track(user_id: int, payload: dict):
+    if not _TRACK['ok']:
+        return
+    try:
+        sb_update('users', {'id': f'eq.{user_id}'}, payload)
+    except requests.HTTPError as e:
+        if getattr(getattr(e, 'response', None), 'status_code', 0) == 400:   # safu hazipo bado
+            _TRACK['ok'] = False
+    except Exception:
+        pass
+
+
+def track_login(row: dict):
+    ts = now_ms()
+    _seen_cache[int(row['id'])] = ts
+    if 'login_count' in row:
+        _track(int(row['id']), {'last_login_at': ts, 'last_seen_at': ts, 'login_count': int(row.get('login_count') or 0) + 1})
+
+
+def track_seen(user_id: int):
+    ts = now_ms()
+    if not _TRACK['ok'] or ts - _seen_cache.get(user_id, 0) < SEEN_EVERY_MS:
+        return
+    if len(_seen_cache) > 5000:
+        _seen_cache.clear()
+    _seen_cache[user_id] = ts
+    _track(user_id, {'last_seen_at': ts})
+
+
 SESSION_REPLACED_MSG = 'Akaunti hii imeingia kwenye kifaa kingine. Kwa usalama, akaunti inatumika kifaa kimoja tu kwa wakati mmoja. Ingia tena kama unataka kuitumia hapa.'
 
 
@@ -537,6 +576,7 @@ def require_auth(fn):
         if not g.is_admin and stored_sid and token_sid != stored_sid:
             return session_replaced_response()
         g.user_id = uid
+        track_seen(uid)
         return fn(*args, **kwargs)
 
     return wrapper
@@ -1104,6 +1144,197 @@ def admin_user_history(uid):
                         'documents': sb_select('generations', dict(base, select='doc_label,coins_spent,created_at'))})
     except RuntimeError as e:
         return service_unavailable(e)
+
+
+def _pay_kind(p):
+    """buy = ununuzi wa pesa, gift = zawadi, admin = marekebisho ya admin, other = mengineyo."""
+    pid = str(p.get('package_id') or '')
+    if pid == 'admin-adjust':
+        return 'admin'
+    if pid.startswith('gift@'):
+        return 'gift'
+    return 'buy' if int(p.get('amount_tzs') or 0) > 0 else 'other'
+
+
+def _soft_select(table, params):
+    """Soma jedwali la ziada bila kuvunja ukurasa mzima likikosekana au likishindwa."""
+    try:
+        return sb_select(table, params)
+    except Exception as e:
+        print(f'[Profile] {table}: {e}', flush=True)
+        return []
+
+
+@app.route('/api/admin/users/<int:uid>/profile', methods=['GET'])
+@require_auth
+@require_admin
+def admin_user_profile(uid):
+    """Kila kitu kuhusu mtumiaji mmoja: akaunti, miamala, hati, hesabu ya coins, shughuli, vifaa na usalama."""
+    try:
+        rows = sb_select('users', {'select': '*', 'id': f'eq.{uid}', 'limit': '1'})
+        if not rows:
+            return jsonify({'error': 'Mtumiaji hapatikani.'}), 404
+        u = rows[0]
+        pays = sb_select_all('payments', {'select': 'reference,package_id,package_label,amount_tzs,coins_awarded,unlimited_days,phone_number,status,provider_ref,created_at,completed_at',
+                                          'user_id': f'eq.{uid}', 'order': 'created_at.desc'})
+        gens = sb_select_all('generations', {'select': 'id,doc_type,doc_label,coins_spent,created_at',
+                                             'user_id': f'eq.{uid}', 'order': 'created_at.desc'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Profile] {e}', flush=True)
+        return jsonify({'error': 'Imeshindwa kusoma taarifa za mtumiaji.'}), 500
+
+    # ---- vifaa, arifa na akaunti zinazohusiana (zote ni za ziada: zikikosekana ukurasa unaendelea) ----
+    claims = _soft_select('device_claims', {'select': 'device_id,cookie_token,created_at', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '50'})
+    subs = _soft_select('push_subscriptions', {'select': 'user_agent,created_at,updated_at', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '20'})
+    my_tokens = sorted({c['cookie_token'] for c in claims if c.get('cookie_token')})
+    my_devs = sorted({c['device_id'] for c in claims if c.get('device_id')})
+    conds = ([f'cookie_token.in.({",".join(my_tokens)})'] if my_tokens else []) + ([f'device_id.in.({",".join(my_devs)})'] if my_devs else [])
+    others = _soft_select('device_claims', {'select': 'user_id,device_id,cookie_token', 'user_id': f'neq.{uid}',
+                                            'or': '(' + ','.join(conds) + ')', 'limit': '100'}) if conds else []
+    rel_ids = sorted({int(o['user_id']) for o in others if o.get('user_id')})
+    rel_users = {int(r['id']): r for r in _soft_select('users', {'select': 'id,full_name,phone,email,is_blocked,created_at', 'id': f'in.({",".join(map(str, rel_ids))})'})} if rel_ids else {}
+    related = []
+    for rid in rel_ids:
+        ru = rel_users.get(rid)
+        if not ru:
+            continue
+        via = set()
+        for o in others:
+            if o.get('user_id') != rid:
+                continue
+            if o.get('device_id') and o['device_id'] in my_devs:
+                via.add('device')
+            if o.get('cookie_token') and o['cookie_token'] in my_tokens:
+                via.add('cookie')
+        related.append({'id': rid, 'name': ru.get('full_name') or '', 'phone': ru.get('phone') or '', 'email': ru.get('email') or '',
+                        'blocked': bool(ru.get('is_blocked')), 'createdAt': int(ru.get('created_at') or 0), 'via': sorted(via)})
+    shared_devs = {o['device_id'] for o in others if o.get('device_id')}
+    shared_toks = {o['cookie_token'] for o in others if o.get('cookie_token')}
+    devices = [{'device': ('…' + c['device_id'][-6:]) if c.get('device_id') else '—', 'at': int(c.get('created_at') or 0),
+                'shared': (c.get('device_id') in shared_devs) or (c.get('cookie_token') in shared_toks)} for c in claims]
+    push = [{'ua': str(s.get('user_agent') or '')[:220], 'at': int(s.get('created_at') or 0), 'updated': int(s.get('updated_at') or 0)} for s in subs]
+
+    # ---- miamala ----
+    cut = _trash_cutoff()
+    for p in pays:
+        p['kind'] = _pay_kind(p)
+        p['trashed'] = _is_trashed(p, cut)
+        p['offer'] = p['kind'] == 'buy' and '@' in str(p.get('package_id') or '')
+        p.pop('package_id', None)
+        for k in ('amount_tzs', 'coins_awarded', 'unlimited_days', 'created_at', 'completed_at'):
+            p[k] = int(p.get(k) or 0)
+    done = [p for p in pays if p['status'] == 'completed']
+    buys = [p for p in done if p['kind'] == 'buy']
+    gifts = [p for p in done if p['kind'] == 'gift']
+    adj = [p for p in done if p['kind'] == 'admin']
+    for x in gens:
+        x['coins_spent'] = int(x.get('coins_spent') or 0)
+        x['created_at'] = int(x.get('created_at') or 0)
+
+    # ---- hesabu ya coins: zilizoingia - zilizotumika = salio linalotarajiwa ----
+    credited = sum(p['coins_awarded'] for p in done)
+    used = sum(x['coins_spent'] for x in gens)
+    balance = int(u.get('coins') or 0)
+    coins = {'bought': sum(p['coins_awarded'] for p in buys), 'gifts': sum(p['coins_awarded'] for p in gifts),
+             'adminAdded': sum(p['coins_awarded'] for p in adj if p['coins_awarded'] > 0),
+             'adminRemoved': -sum(p['coins_awarded'] for p in adj if p['coins_awarded'] < 0),
+             'credited': credited, 'used': used, 'expected': max(0, credited - used), 'balance': balance}
+    coins['diff'] = balance - coins['expected']
+
+    # ---- muhtasari, shughuli kwa siku/saa, huduma na vifurushi ----
+    EAT = 3 * 3600000
+    today = (now_ms() + EAT) // DAY_MS
+    daily_docs, daily_tzs, hours = [0] * 30, [0] * 30, [0] * 24
+    active_days = set()
+
+    def bucket(ts, kind, tzs=0):
+        if not ts:
+            return
+        local = ts + EAT
+        active_days.add(local // DAY_MS)
+        hours[(local % DAY_MS) // 3600000] += 1
+        age = today - local // DAY_MS
+        if 0 <= age < 30:
+            if kind == 'doc':
+                daily_docs[29 - age] += 1
+            else:
+                daily_tzs[29 - age] += tzs
+    for x in gens:
+        bucket(x['created_at'], 'doc')
+    for p in buys:
+        bucket(p['created_at'], 'pay', p['amount_tzs'])
+    by_type = {}
+    for x in gens:
+        d = by_type.setdefault(x['doc_type'], {'count': 0, 'coins': 0, 'free': 0})
+        d['count'] += 1
+        d['coins'] += x['coins_spent']
+        d['free'] += 0 if x['coins_spent'] else 1
+    by_pkg = {}
+    for p in buys:
+        d = by_pkg.setdefault(p['package_label'] or '—', {'label': p['package_label'] or '—', 'count': 0, 'tzs': 0})
+        d['count'] += 1
+        d['tzs'] += p['amount_tzs']
+    spent_tzs = sum(p['amount_tzs'] for p in buys)
+    last_pay = max((p['created_at'] for p in buys), default=0)
+    last_doc = max((x['created_at'] for x in gens), default=0)
+    first_doc = min((x['created_at'] for x in gens), default=0)
+    first_pay = min((p['created_at'] for p in buys), default=0)
+    last_seen = int(u.get('last_seen_at') or 0)
+    last_login = int(u.get('last_login_at') or 0)
+    summary = {
+        'spentTzs': spent_tzs, 'buyCount': len(buys), 'avgBuyTzs': round(spent_tzs / len(buys)) if buys else 0,
+        'maxBuyTzs': max((p['amount_tzs'] for p in buys), default=0), 'unlimitedDaysBought': sum(p['unlimited_days'] for p in done),
+        'pending': sum(1 for p in pays if p['status'] == 'pending' and not p['trashed']),
+        'failed': sum(1 for p in pays if p['status'] == 'failed'),   # zote, hata zilizohamia Trash
+        'trashed': sum(1 for p in pays if p['trashed']), 'offerBuys': sum(1 for p in buys if p['offer']),
+        'docs': len(gens), 'docsFree': sum(1 for x in gens if not x['coins_spent']),
+        'firstPay': first_pay, 'lastPay': last_pay, 'firstDoc': first_doc, 'lastDoc': last_doc,
+        'activeDays': len(active_days), 'lastActivity': max(last_seen, last_login, last_pay, last_doc),
+        'byType': by_type, 'topPackages': sorted(by_pkg.values(), key=lambda d: (-d['tzs'], -d['count']))[:5],
+        'dailyDocs': daily_docs, 'dailyTzs': daily_tzs, 'hours': hours,
+    }
+    user = {'id': int(u['id']), 'fullName': u.get('full_name') or '', 'email': u.get('email') or '', 'phone': u.get('phone') or '',
+            'coins': balance, 'unlimitedUntil': int(u.get('unlimited_until') or 0), 'isUnlimited': int(u.get('unlimited_until') or 0) > now_ms(),
+            'isBlocked': bool(u.get('is_blocked')), 'isAdmin': is_admin_row(u), 'createdAt': int(u.get('created_at') or 0),
+            'freeBonusGranted': bool(u.get('free_bonus_granted')), 'mustChangePassword': bool(u.get('must_change_password')),
+            'resetFails': int(u.get('reset_fails') or 0), 'resetLockedUntil': int(u.get('reset_locked_until') or 0),
+            'hasSession': bool(u.get('session_id')), 'lastLoginAt': last_login, 'lastSeenAt': last_seen,
+            'loginCount': int(u.get('login_count') or 0), 'adminNote': u.get('admin_note') or '',
+            'trackingReady': 'last_seen_at' in u, 'noteReady': 'admin_note' in u}
+    return jsonify({'user': user, 'summary': summary, 'coins': coins, 'payments': pays[:1000], 'documents': gens[:1000],
+                    'devices': devices, 'push': push, 'related': related,
+                    'truncated': len(pays) > 1000 or len(gens) > 1000, 'generatedAt': now_ms()})
+
+
+@app.route('/api/admin/users/<int:uid>/note', methods=['POST'])
+@require_auth
+@require_admin
+def admin_user_note(uid):
+    """Maelezo ya faragha ya admin kuhusu mtumiaji (mteja haoni)."""
+    note = clean_text(get_json_dict().get('note'), 600)
+    try:
+        rows = sb_update('users', {'id': f'eq.{uid}'}, {'admin_note': note})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError:
+        return jsonify({'error': 'Safu ya maelezo haipo bado. Endesha migration mpya ya supabase_schema.sql kwenye Supabase SQL Editor.'}), 400
+    if not rows:
+        return jsonify({'error': 'Mtumiaji hapatikani.'}), 404
+    return jsonify({'ok': True, 'note': note})
+
+
+@app.route('/api/admin/users/<int:uid>/logout', methods=['POST'])
+@require_auth
+@require_admin
+def admin_force_logout(uid):
+    """Mtoe mtumiaji kwenye vifaa vyote (token zake zote zinakufa); anaweza kuingia tena kwa nenosiri lake."""
+    row, err = _target(uid)
+    if err:
+        return err
+    sb_update('users', {'id': f'eq.{uid}'}, {'session_id': new_session_id()})
+    return jsonify({'ok': True})
 
 
 def _target(uid):
@@ -2220,6 +2451,7 @@ def api_login():
         set_user_session(int(user_row['id']), sid)   # kicks any other device off this account
     except RuntimeError as e:
         return service_unavailable(e)
+    track_login(user_row)
     session_token = sign_token(int(user_row['id']), sid)
     resp = jsonify({'token': session_token, 'user': sanitize_user(user_row)})
     set_device_cookie(resp, cookie_token)

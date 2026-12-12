@@ -238,3 +238,11 @@ grant usage, select on all sequences in schema public to service_role;
 alter table public.users add column if not exists session_id text;
 alter table public.users add column if not exists must_change_password boolean not null default false;
 -- Maswali ya usalama hayatumiki tena (column ya security_answers inabaki bila madhara).
+
+-- ===== Profile ya mtumiaji: login ya mwisho, mara ya mwisho kuonekana, maelezo ya admin (safe to re-run) =====
+-- last_login_at / last_seen_at / login_count huandikwa na server kila mtu anapoingia au anapotumia app.
+-- admin_note ni maelezo ya faragha ya admin kuhusu mtumiaji (mtumiaji haoni).
+alter table public.users add column if not exists last_login_at bigint not null default 0;
+alter table public.users add column if not exists last_seen_at bigint not null default 0;
+alter table public.users add column if not exists login_count integer not null default 0;
+alter table public.users add column if not exists admin_note text not null default '';

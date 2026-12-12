@@ -2109,6 +2109,71 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .ad-hint{font-size:.7rem;font-weight:600;color:#64748b;line-height:1.4}
 .ad-form .a-check{margin:4px 0 14px}
 </style>
+<style>
+/* ===== Profile kamili ya mtumiaji (admin) ===== */
+.a-sheet:has(.up){width:min(600px,100%)}
+@media(max-width:640px){.a-sheet:has(.up){width:100%}}
+.up{padding-bottom:6px}
+.up-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.up-kpi div{padding:10px 11px;border-radius:15px;min-width:0}
+.up-kpi small{display:block;font-size:.58rem;font-weight:700;color:#64748b}
+.up-kpi b{display:flex;align-items:center;gap:4px;font-size:.86rem;font-weight:900;color:#0c1240;overflow-wrap:anywhere;line-height:1.25;margin-top:2px}
+.up-kpi .mcoin{width:18px;height:18px;flex:none}
+.up-kpi .k1{background:linear-gradient(135deg,#fffbeb,#fef3c7)}.up-kpi .k2{background:linear-gradient(135deg,#ecfdf5,#d1fae5)}.up-kpi .k3{background:linear-gradient(135deg,#eff6ff,#dbeafe)}
+.up-kpi .k4{background:linear-gradient(135deg,#faf5ff,#f3e8ff)}.up-kpi .k5{background:linear-gradient(135deg,#eef2ff,#e0e7ff)}.up-kpi .k6{background:linear-gradient(135deg,#fff1f2,#ffe4e6)}
+.up-tabs{position:sticky;top:0;z-index:3;margin:0 -18px 12px;padding:8px 18px;background:#fff;box-shadow:0 10px 12px -12px rgba(15,23,42,.35)}
+.up-fl{margin-bottom:8px}
+.up-card{margin-bottom:10px;padding:12px 13px;border:1px solid #eceffd;border-radius:18px;background:#fff}
+.up-card h4{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px;font-size:.78rem;font-weight:900;color:#0c1240}
+.up-card h4 small{font-size:.62rem;font-weight:700;color:#94a3b8}
+.up-card h5{margin:12px 0 6px;font-size:.66rem;font-weight:800;color:#64748b}
+.up-card .a-dl{margin-bottom:0}
+.up-al{display:grid;gap:6px;margin-bottom:10px}
+.up-al p{margin:0;padding:9px 12px;border-radius:13px;font-size:.73rem;font-weight:700;line-height:1.45}
+.up-al .bad{background:#ffe4e6;color:#9f1239}.up-al .warn{background:#fff7ed;color:#9a3412}.up-al .info{background:#eef2ff;color:#3730a3}
+.up-led>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed #e8eef4;font-size:.75rem}
+.up-led span{color:#475569;font-weight:600}.up-led b{font-variant-numeric:tabular-nums}
+.up-led .pos b{color:#047857}.up-led .neg b{color:#be123c}
+.up-led .tot{border-bottom:0;margin-top:2px;padding-top:8px;border-top:1.5px solid #e2e8f0}.up-led .tot span{color:#0f172a;font-weight:800}.up-led .tot b{color:#0c1240}
+.up-pk{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #e8eef4;font-size:.72rem}
+.up-pk:last-child{border-bottom:0}.up-pk span{font-weight:700;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.up-pk em{font-style:normal;color:#64748b;font-weight:700}.up-pk b{color:#047857}
+.up-tr{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:7px;font-size:.72rem}
+.up-tr span{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-tr i{height:8px;border-radius:99px;background:#eef0ff;overflow:hidden}.up-tr u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#db2777)}
+.up-tr b{font-size:.74rem;color:#0c1240}.up-tr small{font-weight:700;color:#94a3b8}
+.up-bars{display:flex;align-items:flex-end;gap:2px;height:58px;padding-top:2px}
+.up-bars span{flex:1;min-width:2px;border-radius:3px 3px 0 0;background:#c7d2fe}
+.up-bars.d span{background:linear-gradient(#a78bfa,#6d28d9)}.up-bars.m span{background:linear-gradient(#34d399,#047857)}.up-bars.h span{background:linear-gradient(#fbbf24,#d97706)}
+.up-ax{display:flex;justify-content:space-between;margin-top:3px;font-size:.56rem;font-weight:700;color:#94a3b8}
+.up-hint{margin:8px 2px 0;font-size:.66rem;line-height:1.5;color:#94a3b8}
+.up-note textarea{width:100%;min-height:78px;padding:10px 12px;border:1.5px solid #d6dee8;border-radius:12px;font:inherit;font-size:.8rem;resize:vertical;outline:none;background:#fff}
+.up-note textarea:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.12)}.up-note textarea:disabled{background:#f8fafc;color:#94a3b8}
+.up-sum{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 6px;padding:8px 12px;border-radius:13px;background:#f4f6ff;font-size:.7rem;font-weight:700;color:#64748b}
+.up-sum b{color:#0c1240;margin-left:3px}
+.up-day{margin:12px 2px 6px;font-size:.62rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8}
+.up-it{margin-bottom:7px;border:1px solid #eceffd;border-radius:16px;background:#fff;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.up-it:focus-visible{outline:2px solid #7c3aed}
+.up-ih{display:flex;align-items:center;gap:10px;padding:10px 11px}
+.up-ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:#eef2ff;color:#4338ca}
+.up-ic.ok{background:#dcfce7;color:#166534}.up-ic.wait{background:#fef3c7;color:#92400e}.up-ic.fail{background:#ffe4e6;color:#be123c}.up-ic.gift{background:#fce7f3;color:#be185d}.up-ic.adm{background:#e0e7ff;color:#3730a3}.up-ic.doc{background:#f3e8ff;color:#6d28d9}.up-ic.dev{background:#f1f5f9;color:#475569}
+.up-im{flex:1;min-width:0}
+.up-im b{display:block;font-size:.78rem;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-im small{display:block;font-size:.62rem;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-ir{flex:none;text-align:right;font-size:.78rem;font-weight:900;white-space:nowrap;color:#0f172a}
+.up-ir small{display:block;margin-top:3px}.up-ir.ok{color:#047857}.up-ir.fail{color:#be123c}.up-ir.wait{color:#b45309}.up-ir.gift{color:#be185d}.up-ir.adm{color:#3730a3}
+.up-co{display:inline-flex;align-items:center;gap:4px}.up-co .mcoin{width:16px;height:16px}
+.up-det{display:none;padding:2px 12px 8px;border-top:1px dashed #e2e8f0;background:#fafbff}
+.up-it.open .up-det{display:block}
+.up-det .a-dl{margin:0}.up-det .a-dl div{padding:7px 0;font-size:.7rem}.up-det .a-dl div:last-child{border-bottom:0}
+.up-rel{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #e8eef4}.up-rel:last-of-type{border-bottom:0}.up-rel .up-im small{white-space:normal}
+.up-tl{position:relative;padding-left:22px}
+.up-tl::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:#e2e8f0}
+.up-tl .up-dayt{margin:4px 0 8px -22px;padding-left:22px}
+.up-te{position:relative;padding:0 0 13px}
+.up-te::before{content:"";position:absolute;left:-21px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--c,#6366f1);border:2px solid #fff;box-shadow:0 0 0 2px var(--c,#6366f1)}
+.up-te b{display:block;font-size:.76rem;color:#0f172a;overflow-wrap:anywhere}.up-te small{display:block;font-size:.65rem;color:#64748b;margin-top:1px;overflow-wrap:anywhere}.up-te time{font-size:.58rem;font-weight:700;color:#94a3b8}
+.c-ok{--c:#10b981}.c-fail{--c:#e11d48}.c-wait{--c:#f59e0b}.c-gift{--c:#ec4899}.c-adm{--c:#6366f1}.c-doc{--c:#7c3aed}.c-acc{--c:#0ea5e9}.c-dev{--c:#64748b}
+</style>
 </head>
 <body>
     <script>
@@ -5129,15 +5194,6 @@ Minimum version required to store current data is: `+i+`.
                 aUsrs = aUsrs.concat(d.users); aUsersDraw(); aMore(d.users.length === 100, aUsersMore);
             });
         }
-        async function aUserHistory(id) {
-            await aRun(async () => {
-                const d = await adminApi('/users/' + id + '/history');
-                const row = (t, s, v) => '<div class="axrow"><span>' + esc(t) + '<small>' + esc(s) + '</small></span><b>' + esc(v) + '</b></div>';
-                $a('axHist').innerHTML = '<h4>Malipo na coins</h4>' + (d.payments.map(x => row(x.package_label, fmtDate(x.created_at, true) + ' · ' + x.status, x.amount_tzs ? 'TZS ' + tzs(x.amount_tzs) : (x.coins_awarded > 0 ? '+' : '') + x.coins_awarded + ' coin')).join('') || '<p>Hakuna.</p>')
-                    + '<h4>Hati</h4>' + (d.documents.map(x => row(x.doc_label, fmtDate(x.created_at, true), '-' + x.coins_spent + ' coin')).join('') || '<p>Hakuna.</p>');
-            });
-        }
-
         /* ---------- Miamala ---------- */
         function aPay() {
             const st = aCache.stats || {}, cnt = { completed: st.completed, pending: st.pending, failed: st.failed };
@@ -5285,7 +5341,7 @@ Minimum version required to store current data is: `+i+`.
             $a('aList').innerHTML = aUsrs.map((u, i) => {
                 const k = u.is_blocked ? 'bl' : u.isUnlimited ? 'un' : 'ok';
                 const pill = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : u.isUnlimited ? '<span class="au-pill un">∞ Unlimited</span>' : '<span class="au-pill co"><span class="mcoin"></span>' + tzs(u.coins) + '</span>';
-                return '<button class="a-row au-row ' + k + '" onclick="aUserOpen(' + i + ')"><span class="au-av" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '<i class="au-dot ' + k + '"></i></span><span class="a-mid"><div class="a-t">' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</div><div class="a-s">' + esc(localPhone(u.phone) || u.email || '—') + '</div><div class="au-ago">Alijiunga: ' + esc(aAgo(u.created_at)) + '</div></span><span class="a-end">' + pill + '<svg class="au-go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>';
+                return '<button class="a-row au-row ' + k + '" onclick="aUserOpen(' + i + ',1)"><span class="au-av" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '<i class="au-dot ' + k + '"></i></span><span class="a-mid"><div class="a-t">' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</div><div class="a-s">' + esc(localPhone(u.phone) || u.email || '—') + '</div><div class="au-ago">Alijiunga: ' + esc(aAgo(u.created_at)) + '</div></span><span class="a-end">' + pill + '<svg class="au-go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>';
             }).join('') || '<div class="a-empty au-empty">' + aIc('users', 34) + '<b>Hakuna watumiaji</b><span>Jaribu kutafuta kwa jina au namba nyingine.</span></div>';
         }
         async function aUsersLoad() {
@@ -5296,19 +5352,265 @@ Minimum version required to store current data is: `+i+`.
                 aUsrs = d.users; if (!q && !auF) aCache.users = d.users; aUsersDraw(); aUserChips(); aMore(d.users.length === 100, aUsersMore);
             });
         }
-        function aUserOpen(i) {
-            const u = aUsrs[i], dd = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
-            const unl = u.isUnlimited, wa = auWa(u), tel = String(u.phone || '').replace(/[^\d+]/g, '');
+        /* ---------- Profile kamili ya mtumiaji ---------- */
+        /* Karatasi moja yenye tabs: Muhtasari · Miamala · Hati · Shughuli · Usalama · Vitendo.
+           Data yote inatoka kwenye /api/admin/users/<id>/profile (ombi moja). */
+        let aProf = null, aProfI = -1, aProfTab = 'sum', aPf = { pay: '', doc: '' }, aTlN = 60, aProfBusy = 0;
+        const UP_TABS = [['sum', 'Muhtasari'], ['pay', 'Miamala'], ['doc', 'Hati'], ['tl', 'Shughuli'], ['sec', 'Usalama'], ['act', 'Vitendo']];
+        const UP_KIND = { buy: 'Ununuzi', gift: 'Zawadi', admin: 'Marekebisho ya admin', other: 'Mengineyo' };
+        const UP_DAY = 86400000;
+        const upSign = n => (n > 0 ? '+' : '') + tzs(n);
+        const upDt = ms => ms ? fmtDate(ms, true) : '—';
+        const upAgo = ms => ms ? aAgo(ms) : '—';
+        function upDayLabel(ms) {
+            const d = new Date(Number(ms)), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+            return d.toDateString() === t.toDateString() ? 'Leo' : d.toDateString() === y.toDateString() ? 'Jana' : fmtDate(ms);
+        }
+        function upUa(ua) {
+            ua = String(ua || '');
+            if (!ua) return 'Kifaa kisichojulikana';
+            const model = (ua.match(/Android [\d.]+; ([^;)]+)/) || [])[1];
+            const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' + (model && model !== 'K' ? ' (' + model.trim() + ')' : '') : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Kifaa';
+            const br = /Edg\//.test(ua) ? 'Edge' : /OPR\/|Opera/.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+            return os + ' · ' + br;
+        }
+        function upBars(arr, cls, label) {
+            const mx = Math.max(1, ...arr);
+            return '<div class="up-bars ' + cls + '">' + arr.map((v, i) => '<span title="' + esc(label(i, v)) + '" style="height:' + (v ? Math.max(10, Math.round(v / mx * 100)) : 3) + '%"></span>').join('') + '</div>';
+        }
+        const upAgoDays = n => n === 0 ? 'Leo' : n === 1 ? 'Jana' : 'Siku ' + n + ' zilizopita';
+        const upDl = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
+        const upYes = (b, y, n) => '<span class="au-pill ' + (b ? 'bl' : 'ok') + '">' + esc(b ? y : n) + '</span>';
+
+        function aUserOpen(i, fresh) {
+            const u = aUsrs[i]; if (!u) return;
+            const same = aProfI === i && aProf && aProf.user.id === Number(u.id);
+            if (fresh || !same) { aProfTab = 'sum'; aPf = { pay: '', doc: '' }; aTlN = 60; }
+            if (!same) aProf = null;
+            aProfI = i;
             const stt = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : '<span class="au-pill ok">Akaunti hai</span>';
-            aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><p>' + stt + (unl ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
-                + '<div class="au-tiles"><div class="t1"><small>Salio</small><b>' + (unl ? '∞ Unlimited' : '<span class="mcoin"></span>' + tzs(u.coins)) + '</b></div><div class="t2"><small>Alijiunga</small><b>' + esc(aAgo(u.created_at)) + '</b></div></div>'
+            const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u);
+            aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><p>' + stt + (u.isUnlimited ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div>'
+                + '<div class="a-sh-body up"><div class="up-kpi" id="upKpi"></div>'
                 + (tel ? '<div class="au-contact"><a href="tel:' + esc(tel) + '">📞 Piga simu</a>' + (wa ? '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">💬 WhatsApp</a>' : '') + '</div>' : '')
-                + '<dl class="a-dl">' + (unl ? dd('Unlimited hadi', esc(fmtDate(u.unlimited_until, true))) : '')
-                + dd('Simu', esc(localPhone(u.phone) || '—')) + dd('Barua pepe', esc(u.email || '—')) + dd('Tarehe ya kujiunga', esc(fmtDate(u.created_at, true))) + dd('ID', '#' + Number(u.id)) + '</dl>'
-                + '<button type="button" class="ax-btn" onclick="aUserHistory(' + Number(u.id) + ')">📜 Malipo, coins na hati zake</button><div id="axHist"></div>'
-                + (u.isAdmin ? '' : '<div class="a-field"><span>Sababu ya kubadilisha coins</span><input id="a_reason" maxlength="80" placeholder="Mfano: Fidia ya malipo"></div><div class="a-field"><span>Ongeza / punguza coins</span><input id="a_coin" type="number" inputmode="numeric" placeholder="Mfano 10 au -5"></div><div class="a-quick"><button onclick="aQ(10)">+10</button><button onclick="aQ(50)">+50</button><button onclick="aQ(100)">+100</button><button onclick="aQ(-10)">-10</button></div>'
-                    + '<div class="a-btns"><button class="a-btn v full" onclick="aCoinSave(' + i + ')">' + aIc('save', 16) + 'Hifadhi Coins</button><button class="a-btn ' + (u.is_blocked ? 'g' : 'o') + '" onclick="aBlock(' + i + ')">' + aIc(u.is_blocked ? 'unlock' : 'ban', 16) + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</button><button class="a-btn r" onclick="aDel(' + i + ')">' + aIc('trash', 16) + 'Futa</button><button class="a-btn s full" onclick="aPwOpen(' + i + ')">' + aIc('unlock', 16) + 'Weka Nenosiri Jipya</button></div>')
-                + '</div>');
+                + '<nav class="au-tabs up-tabs" id="upTabs"></nav><div id="upBody"></div></div>');
+            aUpPaint();
+            aUpLoad(i);
+        }
+        async function aUpLoad(i) {
+            const u = aUsrs[i], tok = ++aProfBusy;
+            if (!u) return;
+            try {
+                const d = await adminApi('/users/' + u.id + '/profile');
+                if (tok !== aProfBusy || aProfI !== i) return;
+                aProf = d; aUpPaint();
+            } catch (e) {
+                if (tok !== aProfBusy || aProfI !== i || !$a('upBody')) return;
+                if (aProfTab !== 'act') $a('upBody').innerHTML = '<div class="a-empty">' + esc(e.message) + '<button type="button" class="ax-btn" onclick="aUpLoad(' + i + ')">Jaribu tena</button></div>';
+            }
+        }
+        function aUpGo(t) {
+            aProfTab = t; aUpPaint();
+            const s = $a('aSheet'), b = $a('upTabs');
+            if (s && b && s.scrollTop > b.offsetTop) s.scrollTop = b.offsetTop;
+        }
+        function aUpPaint() {
+            if (!$a('upBody')) return;
+            const u = aUsrs[aProfI], p = aProf; if (!u) return;
+            const cnt = { pay: p ? p.payments.length : null, doc: p ? p.documents.length : null };
+            $a('upKpi').innerHTML = aUpKpi(u, p);
+            $a('upTabs').innerHTML = UP_TABS.map(t => '<button type="button" class="' + (aProfTab === t[0] ? 'sel' : '') + '" onclick="aUpGo(\'' + t[0] + '\')">' + t[1] + (cnt[t[0]] != null ? '<em>' + tzs(cnt[t[0]]) + '</em>' : '') + '</button>').join('');
+            const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, sec: aUpSec, act: aUpAct }[aProfTab];
+            $a('upBody').innerHTML = (!p && aProfTab !== 'act') ? aSkel(5) : draw(u, p);
+        }
+        function aUpKpi(u, p) {
+            const s = p && p.summary, k = (c, l, v) => '<div class="' + c + '"><small>' + l + '</small><b>' + v + '</b></div>';
+            return k('k1', 'Salio', u.isUnlimited ? '∞ Unlimited' : '<span class="mcoin"></span>' + tzs(u.coins))
+                + k('k2', 'Amelipa jumla', s ? 'TZS ' + tzs(s.spentTzs) : '…')
+                + k('k3', 'Manunuzi', s ? tzs(s.buyCount) : '…')
+                + k('k4', 'Hati', s ? tzs(s.docs) : '…')
+                + k('k5', 'Alijiunga', esc(aAgo(u.created_at)))
+                + k('k6', 'Shughuli ya mwisho', s ? esc(upAgo(s.lastActivity)) : '…');
+        }
+        function upAlerts(p) {
+            const a = [], s = p.summary, c = p.coins, us = p.user, now = Date.now();
+            if (us.isBlocked) a.push(['bad', 'Akaunti hii imezuiwa.']);
+            if (us.resetLockedUntil > now) a.push(['bad', 'Kuweka upya nenosiri kumefungwa hadi ' + upDt(us.resetLockedUntil) + ' (majaribio ' + us.resetFails + ' yameshindwa).']);
+            if (c.diff !== 0) a.push(['warn', 'Salio halilingani na historia: tofauti ya ' + (c.diff > 0 ? '+' : '') + c.diff + ' coin. Inaweza kutokana na bonasi ya awali au marekebisho ya zamani yasiyorekodiwa.']);
+            if (p.related.length) a.push(['warn', 'Kifaa/kivinjari chake pia kimetumika na akaunti ' + p.related.length + ' nyingine (angalia tab ya Usalama).']);
+            if (s.failed >= 3) a.push(['warn', 'Malipo ' + s.failed + ' yameshindwa — huenda ana tatizo la kulipa.']);
+            if (s.pending) a.push(['info', 'Ana malipo ' + s.pending + ' yanayosubiri (tab ya Miamala).']);
+            if (us.mustChangePassword) a.push(['info', 'Bado hajabadilisha nenosiri la muda alilopewa na admin.']);
+            if (!s.buyCount && !s.docs) a.push(['info', 'Hajawahi kununua wala kutengeneza hati.']);
+            else if (!s.buyCount) a.push(['info', 'Hajawahi kununua kwa pesa.']);
+            if (s.lastActivity && now - s.lastActivity > 30 * UP_DAY) a.push(['info', 'Hajaonekana kwa siku ' + Math.floor((now - s.lastActivity) / UP_DAY) + '.']);
+            return a;
+        }
+        function aUpSum(u, p) {
+            const s = p.summary, c = p.coins, us = p.user, al = upAlerts(p);
+            const led = (l, v, cls) => '<div class="' + (cls || '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
+            const okLed = c.diff === 0 ? '<span class="au-pill ok">✓ Linalingana</span>' : '<span class="au-pill bl">⚠ Tofauti ' + (c.diff > 0 ? '+' : '') + c.diff + '</span>';
+            const types = Object.keys(s.byType).sort((a, b) => s.byType[b].count - s.byType[a].count), tmax = Math.max(1, ...types.map(t => s.byType[t].count));
+            const pk = s.topPackages;
+            const peak = s.hours.indexOf(Math.max(...s.hours)), h2 = n => String(n % 24).padStart(2, '0') + ':00';
+            return (al.length ? '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>' : '')
+                + '<section class="up-card"><h4>Hesabu ya coins ' + okLed + '</h4><div class="up-led">'
+                + led('Zilizonunuliwa', '+' + tzs(c.bought), 'pos') + led('Zawadi', '+' + tzs(c.gifts), 'pos') + led('Admin aliongeza', '+' + tzs(c.adminAdded), 'pos') + led('Admin alipunguza', '-' + tzs(c.adminRemoved), 'neg')
+                + led('Zimeingia jumla', tzs(c.credited), 'tot') + led('Zimetumika kwa hati', '-' + tzs(c.used), 'neg')
+                + led('Salio linalotarajiwa', tzs(c.expected), 'tot') + led('Salio halisi sasa', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot') + '</div></section>'
+                + '<section class="up-card"><h4>Pesa na miamala</h4><dl class="a-dl">'
+                + upDl('Amelipa jumla', 'TZS ' + tzs(s.spentTzs)) + upDl('Idadi ya manunuzi', tzs(s.buyCount)) + upDl('Wastani kwa ununuzi', 'TZS ' + tzs(s.avgBuyTzs)) + upDl('Ununuzi mkubwa zaidi', 'TZS ' + tzs(s.maxBuyTzs))
+                + upDl('Ununuzi wa offer', tzs(s.offerBuys)) + (s.unlimitedDaysBought ? upDl('Siku za Unlimited alizonunua', tzs(s.unlimitedDaysBought)) : '')
+                + upDl('Zinasubiri / Zimeshindwa (zote) / Zilizo Trash', tzs(s.pending) + ' / ' + tzs(s.failed) + ' / ' + tzs(s.trashed))
+                + upDl('Ununuzi wa kwanza', esc(upDt(s.firstPay))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + '</dl>'
+                + (pk.length ? '<h5>Vifurushi anavyonunua zaidi</h5>' + pk.map(x => '<div class="up-pk"><span>' + esc(x.label) + '</span><em>' + tzs(x.count) + '×</em><b>TZS ' + tzs(x.tzs) + '</b></div>').join('') : '') + '</section>'
+                + '<section class="up-card"><h4>Hati alizotengeneza <small>Jumla ' + tzs(s.docs) + ' · bure ' + tzs(s.docsFree) + '</small></h4>'
+                + (types.map(t => { const d = s.byType[t], m = docT(t); return '<div class="up-tr"><span>' + esc(m.l) + '</span><i><u style="width:' + Math.round(d.count / tmax * 100) + '%"></u></i><b>' + tzs(d.count) + '<small> · ' + tzs(d.coins) + ' coin</small></b></div>'; }).join('') || '<p class="up-hint">Hajatengeneza hati yoyote.</p>')
+                + (s.docs ? '<dl class="a-dl" style="margin-top:10px">' + upDl('Hati ya kwanza', esc(upDt(s.firstDoc))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl>' : '') + '</section>'
+                + '<section class="up-card"><h4>Shughuli ya siku 30 <small>Siku alizotumia app: ' + tzs(s.activeDays) + '</small></h4>'
+                + '<h5>Hati kwa siku</h5>' + upBars(s.dailyDocs, 'd', (i, v) => upAgoDays(29 - i) + ': hati ' + v)
+                + '<h5>Malipo kwa siku (TZS)</h5>' + upBars(s.dailyTzs, 'm', (i, v) => upAgoDays(29 - i) + ': TZS ' + tzs(v))
+                + '<div class="up-ax"><span>Siku 30 zilizopita</span><span>Leo</span></div>'
+                + '<h5>Saa anazotumia zaidi (saa za Afrika Mashariki)</h5>' + upBars(s.hours, 'h', (i, v) => h2(i) + ': ' + v)
+                + '<div class="up-ax"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>'
+                + (Math.max(...s.hours) ? '<p class="up-hint">Hutumia app zaidi kati ya <b>' + h2(peak) + ' – ' + h2(peak + 1) + '</b>.</p>' : '') + '</section>'
+                + '<section class="up-card"><h4>Taarifa za akaunti</h4><dl class="a-dl">'
+                + upDl('Jina', esc(us.fullName)) + upDl('Simu', esc(localPhone(us.phone) || '—')) + upDl('Barua pepe', esc(us.email || '—'))
+                + upDl('Tarehe ya kujiunga', esc(upDt(us.createdAt))) + upDl('ID', '#' + us.id)
+                + upDl('Unlimited', us.isUnlimited ? 'Hadi ' + esc(upDt(us.unlimitedUntil)) : (us.unlimitedUntil ? 'Iliisha ' + esc(upDt(us.unlimitedUntil)) : 'Hana'))
+                + upDl('Login ya mwisho', esc(upDt(us.lastLoginAt))) + upDl('Alionekana mara ya mwisho', esc(upDt(us.lastSeenAt))) + upDl('Idadi ya login', tzs(us.loginCount))
+                + '</dl>' + (us.trackingReady ? '' : '<p class="up-hint">Kumbukumbu ya login na "alionekana mara ya mwisho" haijawashwa. Endesha migration mpya mwishoni mwa <b>supabase_schema.sql</b> kwenye Supabase SQL Editor.</p>') + '</section>'
+                + '<section class="up-card up-note"><h4>Maelezo yako ya faragha <small>Mteja haoni</small></h4>'
+                + '<textarea id="upNote" maxlength="600" placeholder="Mfano: Analipa kupitia M-Pesa tu, amemwahidi kurudishiwa coins..."' + (us.noteReady ? '' : ' disabled') + '>' + esc(us.adminNote) + '</textarea>'
+                + (us.noteReady ? '<button type="button" class="a-btn v full" style="margin-top:8px;width:100%" onclick="aUpNoteSave()">' + aIc('save', 16) + 'Hifadhi maelezo</button>' : '<p class="up-hint">Maelezo yanahitaji migration mpya ya <b>supabase_schema.sql</b>.</p>') + '</section>'
+                + '<button type="button" class="ax-btn" onclick="aUpCsv()">⬇️ Pakua ripoti kamili ya mtumiaji (CSV)</button>'
+                + (p.truncated ? '<p class="up-hint">Historia ni ndefu: inaonyesha miamala na hati 1,000 za hivi karibuni.</p>' : '');
+        }
+        async function aUpNoteSave() {
+            await aRun(async () => {
+                const d = await adminApi('/users/' + aProf.user.id + '/note', 'POST', { note: $a('upNote').value });
+                aProf.user.adminNote = d.note; aToast('Maelezo yamehifadhiwa.');
+            });
+        }
+
+        /* ----- Miamala ----- */
+        const UP_PF = [['', 'Zote'], ['buy', 'Ununuzi'], ['gift', 'Zawadi'], ['admin', 'Admin'], ['wait', 'Zinasubiri'], ['fail', 'Zimeshindwa']];
+        const upPayHit = (x, f) => !f || (f === 'wait' ? x.status === 'pending' : f === 'fail' ? x.status === 'failed' : x.kind === f);
+        function upPayInfo(x) {
+            const unl = x.unlimited_days > 0;
+            const right = x.amount_tzs ? 'TZS ' + tzs(x.amount_tzs) : unl ? '∞ siku ' + x.unlimited_days : upSign(x.coins_awarded) + ' coin';
+            let c = x.status === 'failed' ? 'fail' : x.status === 'pending' ? 'wait' : x.kind === 'gift' ? 'gift' : x.kind === 'admin' ? 'adm' : 'ok';
+            const ic = x.status === 'failed' ? 'fail' : x.status === 'pending' ? 'wait' : x.kind === 'gift' ? 'gift' : x.kind === 'admin' ? 'users' : 'cash';
+            return { right, c, ic };
+        }
+        function aUpPayRow(x) {
+            const st = PAY_STATUS[x.status] || { label: x.status, cls: 'neutral' }, f = upPayInfo(x);
+            const adm = /^admin:(\d+)/.exec(x.provider_ref || '');
+            return '<div class="up-it" tabindex="0" role="button" onclick="this.classList.toggle(\'open\')" onkeydown="if(event.key===\'Enter\')this.classList.toggle(\'open\')"><div class="up-ih"><span class="up-ic ' + f.c + '">' + aIc(f.ic, 17) + '</span><span class="up-im"><b>' + esc(x.package_label || UP_KIND[x.kind]) + '</b><small>' + esc(fmtDate(x.created_at, true)) + ' · ' + esc(UP_KIND[x.kind]) + (x.offer ? ' · Offer' : '') + '</small></span><span class="up-ir ' + f.c + '">' + esc(f.right) + '<small><span class="badge ' + st.cls + '">' + st.label + '</span></small></span></div>'
+                + '<div class="up-det"><dl class="a-dl">' + upDl('Reference', '<span class="mono" style="font-size:.66rem">' + esc(x.reference) + '</span>')
+                + (x.phone_number ? upDl('Simu ya malipo', esc(localPhone(x.phone_number))) : '') + (x.provider_ref && !adm ? upDl('Ref ya mtoa huduma', '<span class="mono" style="font-size:.66rem">' + esc(x.provider_ref) + '</span>') : '')
+                + upDl('Coins', upSign(x.coins_awarded)) + (x.unlimited_days ? upDl('Unlimited', 'Siku ' + x.unlimited_days) : '') + (x.amount_tzs ? upDl('Kiasi', 'TZS ' + tzs(x.amount_tzs)) : '')
+                + (adm ? upDl('Aliyefanya', 'Admin #' + adm[1]) : '') + upDl('Ilianzishwa', esc(upDt(x.created_at))) + (x.completed_at ? upDl('Ilikamilika', esc(upDt(x.completed_at))) : '')
+                + (x.trashed ? upDl('Trash', 'Yupo Trash') : '') + '</dl></div></div>';
+        }
+        function aUpPay(u, p) {
+            const f = aPf.pay, all = p.payments, list = all.filter(x => upPayHit(x, f));
+            const chips = '<nav class="au-tabs up-fl">' + UP_PF.map(c => '<button type="button" class="' + (f === c[0] ? 'sel' : '') + '" onclick="aPf.pay=\'' + c[0] + '\';aUpPaint()">' + c[1] + '<em>' + tzs(all.filter(x => upPayHit(x, c[0])).length) + '</em></button>').join('') + '</nav>';
+            const tot = list.filter(x => x.status === 'completed' && x.amount_tzs > 0).reduce((a, x) => a + x.amount_tzs, 0);
+            let day = '', html = '';
+            list.forEach(x => { const d = upDayLabel(x.created_at); if (d !== day) { day = d; html += '<div class="up-day">' + esc(d) + '</div>'; } html += aUpPayRow(x); });
+            return chips + '<div class="up-sum"><span>Miamala <b>' + tzs(list.length) + '</b></span><span>Zilizokamilika <b>TZS ' + tzs(tot) + '</b></span></div>' + (html || '<div class="a-empty">Hakuna miamala.</div>')
+                + '<button type="button" class="ax-btn" onclick="aUpCsv()">⬇️ Pakua ripoti (CSV)</button>';
+        }
+
+        /* ----- Hati ----- */
+        function aUpDocRow(x) {
+            const t = docT(x.doc_type);
+            return '<div class="up-it" tabindex="0" role="button" onclick="this.classList.toggle(\'open\')" onkeydown="if(event.key===\'Enter\')this.classList.toggle(\'open\')"><div class="up-ih"><span class="up-ic doc t-' + esc(x.doc_type) + '">' + aIc(t.ic, 17) + '</span><span class="up-im"><b>' + esc(x.doc_label || t.l) + '</b><small>' + esc(fmtDate(x.created_at, true)) + ' · ' + esc(t.l) + '</small></span><span class="up-ir">' + (x.coins_spent ? '<span class="up-co"><span class="mcoin"></span>-' + tzs(x.coins_spent) + '</span>' : '<span class="badge unl">Bure</span>') + '</span></div>'
+                + '<div class="up-det"><dl class="a-dl">' + upDl('Aina ya hati', esc(t.l)) + upDl('Maelezo', esc(x.doc_label || '—')) + upDl('Coins zilizokatwa', x.coins_spent ? tzs(x.coins_spent) : 'Hakuna (Unlimited/Admin)') + upDl('Muda', esc(upDt(x.created_at))) + upDl('Namba ya rekodi', '#' + Number(x.id)) + '</dl></div></div>';
+        }
+        function aUpDoc(u, p) {
+            const f = aPf.doc, all = p.documents, list = all.filter(x => !f || x.doc_type === f);
+            const types = Object.keys(DOC_T).concat([...new Set(all.map(x => x.doc_type))].filter(t => !DOC_T[t]));
+            const chips = '<nav class="au-tabs up-fl">' + [['', 'Zote']].concat(types.map(t => [t, docT(t).l])).map(c => '<button type="button" class="' + (f === c[0] ? 'sel' : '') + '" onclick="aPf.doc=\'' + c[0] + '\';aUpPaint()">' + esc(c[1]) + '<em>' + tzs(all.filter(x => !c[0] || x.doc_type === c[0]).length) + '</em></button>').join('') + '</nav>';
+            const used = list.reduce((a, x) => a + x.coins_spent, 0);
+            let day = '', html = '';
+            list.forEach(x => { const d = upDayLabel(x.created_at); if (d !== day) { day = d; html += '<div class="up-day">' + esc(d) + '</div>'; } html += aUpDocRow(x); });
+            return chips + '<div class="up-sum"><span>Hati <b>' + tzs(list.length) + '</b></span><span>Coins zilizotumika <b>' + tzs(used) + '</b></span></div>' + (html || '<div class="a-empty">Hajatengeneza hati.</div>')
+                + '<p class="up-hint">Hati yenyewe haihifadhiwi kwenye mfumo; hapa unaona rekodi ya aliyotengeneza, lini na coins zilizokatwa.</p>';
+        }
+
+        /* ----- Shughuli (kila kitu kwa mpangilio wa muda) ----- */
+        function aUpEvents(p) {
+            const us = p.user, ev = [];
+            ev.push({ t: us.createdAt, c: 'acc', ic: 'users', h: 'Alijisajili', s: 'Akaunti ilifunguliwa' });
+            p.payments.forEach(x => {
+                const f = upPayInfo(x), st = x.status === 'failed' ? 'Imeshindwa' : x.status === 'pending' ? 'Inasubiri' : x.kind === 'gift' ? 'Zawadi' : x.kind === 'admin' ? 'Marekebisho ya admin' : 'Imekamilika';
+                ev.push({ t: x.created_at, c: f.c, ic: f.ic, h: x.package_label || UP_KIND[x.kind], s: st + ' · ' + f.right + (x.amount_tzs && x.coins_awarded ? ' · +' + tzs(x.coins_awarded) + ' coin' : '') });
+            });
+            p.documents.forEach(x => ev.push({ t: x.created_at, c: 'doc', ic: docT(x.doc_type).ic, h: x.doc_label || docT(x.doc_type).l, s: 'Alitengeneza ' + docT(x.doc_type).l + ' · ' + (x.coins_spent ? 'coin ' + x.coins_spent : 'bure') }));
+            p.devices.forEach(d => ev.push({ t: d.at, c: 'dev', ic: 'power', h: 'Kifaa kimesajiliwa', s: d.device + (d.shared ? ' · kinashirikiwa na akaunti nyingine' : '') }));
+            p.push.forEach(d => ev.push({ t: d.at, c: 'dev', ic: 'bell', h: 'Aliwasha arifa', s: upUa(d.ua) }));
+            if (us.lastLoginAt) ev.push({ t: us.lastLoginAt, c: 'acc', ic: 'unlock', h: 'Login ya mwisho', s: 'Jumla ya login ' + tzs(us.loginCount) });
+            if (us.lastSeenAt) ev.push({ t: us.lastSeenAt, c: 'acc', ic: 'ok', h: 'Alionekana mara ya mwisho', s: 'Alitumia app' });
+            return ev.filter(e => e.t).sort((a, b) => b.t - a.t);
+        }
+        function aUpTl(u, p) {
+            const ev = aUpEvents(p), shown = ev.slice(0, aTlN);
+            let day = '', html = '';
+            shown.forEach(e => { const d = upDayLabel(e.t); if (d !== day) { day = d; html += '<div class="up-day up-dayt">' + esc(d) + '</div>'; } html += '<div class="up-te c-' + e.c + '"><b>' + esc(e.h) + '</b><small>' + esc(e.s) + '</small><time>' + esc(new Date(e.t).toLocaleTimeString('sw-TZ', { hour: '2-digit', minute: '2-digit' })) + '</time></div>'; });
+            return '<div class="up-sum"><span>Matukio <b>' + tzs(ev.length) + '</b></span><span>Ya kwanza <b>' + esc(fmtDate(ev.length ? ev[ev.length - 1].t : 0)) + '</b></span></div><div class="up-tl">' + html + '</div>'
+                + (ev.length > aTlN ? '<button type="button" class="ax-btn" onclick="aTlN+=60;aUpPaint()">Onyesha zaidi (' + tzs(ev.length - aTlN) + ')</button>' : '');
+        }
+
+        /* ----- Usalama, vifaa na akaunti zinazohusiana ----- */
+        function aUpSec(u, p) {
+            const us = p.user, now = Date.now();
+            return '<section class="up-card"><h4>Hali ya akaunti</h4><dl class="a-dl">'
+                + upDl('Akaunti', upYes(us.isBlocked, 'Imezuiwa', 'Hai')) + upDl('Ameingia kwenye kifaa', upYes(false, '', us.hasSession ? 'Ndiyo (kifaa kimoja)' : 'Hajaingia bado'))
+                + upDl('Nenosiri la muda', us.mustChangePassword ? '<span class="au-pill un">Halijabadilishwa</span>' : 'Hapana')
+                + upDl('Majaribio ya reset yaliyoshindwa', tzs(us.resetFails)) + upDl('Kufuli ya reset', us.resetLockedUntil > now ? '<span class="au-pill bl">Hadi ' + esc(upDt(us.resetLockedUntil)) + '</span>' : 'Hakuna')
+                + upDl('Bonasi ya bure', us.freeBonusGranted ? 'Alipewa' : 'Hakupewa') + upDl('Login ya mwisho', esc(upDt(us.lastLoginAt))) + upDl('Idadi ya login', tzs(us.loginCount)) + '</dl></section>'
+                + '<section class="up-card"><h4>Vifaa vilivyotumika kujisajili/kuingia <small>' + p.devices.length + '</small></h4>'
+                + (p.devices.map(d => '<div class="up-rel"><span class="up-ic dev">' + aIc('power', 16) + '</span><span class="up-im"><b>Kifaa ' + esc(d.device) + '</b><small>' + esc(upDt(d.at)) + '</small></span>' + (d.shared ? '<span class="au-pill bl">Kinashirikiwa</span>' : '') + '</div>').join('') || '<p class="up-hint">Hakuna rekodi ya kifaa.</p>') + '</section>'
+                + '<section class="up-card"><h4>Arifa (push) <small>' + p.push.length + '</small></h4>'
+                + (p.push.map(d => '<div class="up-rel"><span class="up-ic dev">' + aIc('bell', 16) + '</span><span class="up-im"><b>' + esc(upUa(d.ua)) + '</b><small>Imewashwa ' + esc(upDt(d.at)) + '</small></span></div>').join('') || '<p class="up-hint">Hajawasha arifa kwenye kifaa chochote.</p>') + '</section>'
+                + '<section class="up-card"><h4>Akaunti zinazohusiana <small>' + p.related.length + '</small></h4>'
+                + (p.related.map(r => '<div class="up-rel"><span class="au-av" style="background:' + avBg(r.name) + ';width:34px;height:34px;border-radius:11px;font-size:.9rem">' + esc(String(r.name || '?').trim().charAt(0).toUpperCase()) + '</span><span class="up-im"><b>' + esc(r.name) + '</b><small>' + esc(localPhone(r.phone) || r.email || '—') + ' · alijiunga ' + esc(fmtDate(r.createdAt)) + ' · kupitia ' + esc(r.via.map(v => v === 'device' ? 'kifaa' : 'kivinjari').join(' + ')) + '</small></span>' + (r.blocked ? '<span class="au-pill bl">Amezuiwa</span>' : '') + '</div>').join('')
+                    || '<p class="up-hint">Hakuna akaunti nyingine iliyotumia kifaa au kivinjari kimoja na huyu.</p>')
+                + (p.related.length ? '<p class="up-hint">Kifaa/kivinjari kimoja kinaweza kumaanisha mtu mmoja mwenye akaunti nyingi (mfano za kupata bonasi mara mbili) au familia inayotumia simu moja.</p>' : '') + '</section>';
+        }
+
+        /* ----- Vitendo ----- */
+        function aUpAct(u, p) {
+            const i = aProfI;
+            if (u.isAdmin) return '<div class="a-empty">Hii ni akaunti ya admin — vitendo vya coins, kuzuia na kufuta havipatikani.</div>';
+            return '<div class="a-field"><span>Sababu ya kubadilisha coins</span><input id="a_reason" maxlength="80" placeholder="Mfano: Fidia ya malipo"></div><div class="a-field"><span>Ongeza / punguza coins</span><input id="a_coin" type="number" inputmode="numeric" placeholder="Mfano 10 au -5"></div><div class="a-quick"><button onclick="aQ(10)">+10</button><button onclick="aQ(50)">+50</button><button onclick="aQ(100)">+100</button><button onclick="aQ(-10)">-10</button></div>'
+                + '<div class="a-btns"><button class="a-btn v full" onclick="aCoinSave(' + i + ')">' + aIc('save', 16) + 'Hifadhi Coins</button><button class="a-btn ' + (u.is_blocked ? 'g' : 'o') + '" onclick="aBlock(' + i + ')">' + aIc(u.is_blocked ? 'unlock' : 'ban', 16) + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</button><button class="a-btn r" onclick="aDel(' + i + ')">' + aIc('trash', 16) + 'Futa</button>'
+                + '<button class="a-btn s full" onclick="aPwOpen(' + i + ')">' + aIc('unlock', 16) + 'Weka Nenosiri Jipya</button><button class="a-btn s full" onclick="aUpLogout(' + i + ')">' + aIc('power', 16) + 'Mtoe kwenye vifaa vyote</button></div>';
+        }
+        async function aUpLogout(i) {
+            const u = aUsrs[i];
+            if (!await aConfirm({ title: 'Mtoe kwenye vifaa vyote?', msg: u.full_name + ' ataondolewa kwenye kila kifaa na atalazimika kuingia tena kwa nenosiri lake.', ok: 'Mtoe', tone: 'orange', icon: 'power' })) return;
+            await aRun(async () => { await adminApi('/users/' + u.id + '/logout', 'POST'); aToast('Ametolewa kwenye vifaa vyote.'); });
+        }
+
+        /* ----- Ripoti ya CSV ya mtumiaji mmoja ----- */
+        function aUpCsv() {
+            const p = aProf; if (!p) { aToast('Subiri taarifa zipakie.', 1); return; }
+            const cell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+            const dt = ms => ms ? new Date(ms).toLocaleString('en-GB') : '';
+            const us = p.user, s = p.summary, c = p.coins, rows = [
+                ['TAARIFA ZA AKAUNTI'], ['Jina', us.fullName], ['Simu', localPhone(us.phone)], ['Barua pepe', us.email], ['ID', us.id], ['Alijiunga', dt(us.createdAt)],
+                ['Salio (coins)', us.coins], ['Unlimited hadi', dt(us.unlimitedUntil)], ['Amezuiwa', us.isBlocked ? 'Ndiyo' : 'Hapana'], ['Login ya mwisho', dt(us.lastLoginAt)], ['Alionekana mara ya mwisho', dt(us.lastSeenAt)], ['Idadi ya login', us.loginCount], ['Maelezo ya admin', us.adminNote], [],
+                ['MUHTASARI'], ['Amelipa jumla (TZS)', s.spentTzs], ['Idadi ya manunuzi', s.buyCount], ['Hati zote', s.docs], ['Coins zimeingia', c.credited], ['Coins zimetumika', c.used], ['Salio linalotarajiwa', c.expected], ['Tofauti na salio halisi', c.diff], [],
+                ['MIAMALA'], ['Tarehe', 'Reference', 'Aina', 'Kifurushi/Sababu', 'TZS', 'Coins', 'Siku za Unlimited', 'Simu', 'Hali', 'Ref ya mtoa huduma', 'Ilikamilika']
+            ].concat(p.payments.map(x => [dt(x.created_at), x.reference, UP_KIND[x.kind], x.package_label, x.amount_tzs, x.coins_awarded, x.unlimited_days, localPhone(x.phone_number), x.status, x.provider_ref, dt(x.completed_at)]),
+                [[], ['HATI'], ['Tarehe', 'Aina', 'Maelezo', 'Coins zilizokatwa', 'Rekodi #']], p.documents.map(x => [dt(x.created_at), docT(x.doc_type).l, x.doc_label, x.coins_spent, x.id]));
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
+            a.download = 'mtumiaji-' + us.id + '-' + (us.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ripoti') + '.csv';
+            document.body.appendChild(a); a.click(); a.remove();
         }
         /* Mteja aliyesahau nenosiri: admin anampa nenosiri la muda */
         let aLastPw = '';
