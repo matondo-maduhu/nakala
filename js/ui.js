@@ -1,0 +1,231 @@
+
+    (function () {
+        const $ = id => document.getElementById(id);
+        const I = (d, n) => '<svg width="' + (n || 22) + '" height="' + (n || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+        const SERVICES = [
+            { k: 'tin', t: 'TIN Certificate', s: 'Jaza taarifa kisha Generate', c: 'blue', i: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>' },
+            { k: 'bl', t: 'Business License', s: 'Jaza taarifa kisha Generate', c: 'green', i: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>' },
+            { k: 'sticker', t: 'Sticker', s: 'Lipa Namba na Uwakala (M-Pesa, Mixx, Halopesa, Airtel)', c: 'orange', i: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/>' },
+            { k: 'nida', t: 'Copy ya NIDA', s: 'Kitambulisho mbele, nyuma na A4', c: 'blue', i: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2.2 3-2.2s2.5.7 3 2.2M14 9.5h4M14 12.5h4"/>' },
+            { k: 'wallet', t: 'Buy Coins', s: 'Vifurushi na Unlimited', c: 'blue', i: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>' },
+            { k: 'notif', t: 'Arifa', s: 'Offer na taarifa mpya', c: 'green', i: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>' },
+            { k: 'profile', t: 'Profile', s: 'Akaunti na historia yako', c: 'orange', i: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' }
+        ];
+        let mode = 'create';
+        window.oeOpenSheet = function (m) {
+            mode = m;
+            $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : 'Tuma Huduma';
+            $('oeSheetS').textContent = m === 'search' ? '' : 'Chagua huduma unayotaka kuanza nayo';
+            $('oeSheetBg').classList.toggle('center', m !== 'search');
+            const inp = $('oeSearchIn'); inp.style.display = m === 'search' ? '' : 'none'; inp.value = '';
+            oeRenderSheet();
+            $('oeSheetBg').classList.add('open');
+            if (m === 'search') setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80);
+        };
+        window.oeCloseSheet = function () { $('oeSheetBg').classList.remove('open'); };
+        window.oeRenderSheet = function () {
+            const q = (mode === 'search' ? $('oeSearchIn').value : '').trim().toLowerCase();
+            const list = SERVICES.filter(x => (mode === 'search' || ['tin', 'bl', 'sticker', 'nida'].includes(x.k)) && (!q || (x.t + ' ' + x.s).toLowerCase().includes(q)));
+            const box = $('oeSheetList');
+            box.textContent = '';
+            if (!list.length) { const d = document.createElement('div'); d.className = 'oe-empty'; d.textContent = 'Hakuna huduma iliyopatikana.'; box.appendChild(d); return; }
+            list.forEach(x => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'oe-li ' + x.c;
+                b.innerHTML = '<span class="oe-lico">' + I(x.i, 22) + '</span><span><b></b><small></small></span>' + I('<path d="m9 6 6 6-6 6"/>', 18);
+                b.querySelector('b').textContent = x.t; b.querySelector('small').textContent = x.s;
+                b.onclick = () => { oeCloseSheet(); switchView(x.k); window.scrollTo(0, 0); };
+                box.appendChild(b);
+            });
+        };
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') oeCloseSheet(); });
+
+        /* ===== Home mpya: salamu + matangazo (carousel) ===== */
+        const K = id => document.getElementById(id);
+        const KH_BG = ['ocean', 'emerald', 'sunset', 'berry', 'night', 'gold'];
+        const KH_DEFAULTS = [
+            { id: 'd1', type: 'text', bg: 'ocean', title: 'Karibu! 👋', text: 'Fanya biashara yako kwa urahisi na haraka', button: 'Tuma Huduma', link: '#create' },
+            { id: 'd2', type: 'text', bg: 'berry', title: 'Jisajili Leo 📝', text: 'Fungua akaunti kwa sekunde 30 kisha anza kutengeneza hati zako.', button: 'Jisajili', link: '#register' },
+            { id: 'd3', type: 'text', bg: 'emerald', title: 'Lipa kwa Simu 📱', text: 'M-Pesa, Mixx, Halopesa na Airtel — salio linaingia papo hapo.', button: 'Nunua Coins', link: '/?view=wallet' }
+        ];
+        const KH_ICON_PLAY = '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+        const KH_ICON_ARROW = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+        const KH_ICON_MUTE = '<svg class="s-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg><svg class="s-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+        const khEl = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+        const khUrl = u => { u = String(u || '').trim(); return (/^https?:\/\//i.test(u) || (u.charAt(0) === '/' && u.charAt(1) !== '/')) ? u : ''; };
+        const khLinkOk = u => { u = String(u || '').trim(); return (/^(https?:\/\/|tel:|mailto:)/i.test(u) || (u.charAt(0) === '/' && u.charAt(1) !== '/') || u === '#register' || u === '#login' || u === '#create') ? u : ''; };
+        const khYt = u => { const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ''; };
+        const khVimeo = u => { const m = String(u).match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? m[1] : ''; };
+        let khFrameOn = false;
+
+        function khGo(link) {
+            const m = String(link).match(/^\/\?view=([a-z]+)$/i);
+            if (m) { switchView(m[1]); window.scrollTo(0, 0); return; }
+            if (link === '#register') { openAuthModal('register'); return; }
+            if (link === '#login') { openAuthModal('login'); return; }
+            if (link === '#create') { oeOpenSheet('create'); return; }
+            if (/^(tel:|mailto:)/i.test(link) || link.charAt(0) === '/') { location.href = link; return; }
+            window.open(link, '_blank', 'noopener');
+        }
+        function khBind(a, link) {
+            a.href = link.charAt(0) === '#' ? '#' : link;
+            if (/^https?:/i.test(link)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.addEventListener('click', e => { if (a.target === '_blank') return; e.preventDefault(); khGo(link); });
+        }
+        function khStopFrames() {
+            document.querySelectorAll('#khTrack .kh-frame').forEach(f => f.remove());
+            khFrameOn = false;
+        }
+
+        /* Inajenga slaidi moja. opt.preview = admin preview (hakuna video inayocheza, hakuna link) */
+        window.khBuildSlide = function (ad, opt) {
+            opt = opt || {};
+            const type = ad.type === 'image' || ad.type === 'video' ? ad.type : 'text';
+            const s = khEl('div', 'kh-slide ' + (type === 'text' ? 'is-text' : 'is-media'));
+            s.dataset.bg = KH_BG.indexOf(ad.bg) >= 0 ? ad.bg : 'ocean';
+            s.dataset.type = type;
+            const img = khUrl(ad.image), vid = khUrl(ad.video), link = khLinkOk(ad.link);
+            const hasTxt = !!(ad.title || ad.text || ad.button);
+            if (hasTxt) s.classList.add('has-txt');
+
+            if (type === 'image' && img) {
+                const i = khEl('img', 'kh-media'); i.alt = ad.title || 'Tangazo'; i.decoding = 'async'; i.onerror = () => i.remove(); i.src = img;
+                if (!opt.preview) i.loading = 'lazy';
+                s.appendChild(i);
+            }
+            if (type === 'video' && vid) {
+                const yt = khYt(vid), vm = yt ? '' : khVimeo(vid);
+                const poster = img || (yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : '');
+                if (yt || vm) {
+                    if (poster) { const i = khEl('img', 'kh-media'); i.alt = ''; i.onerror = () => i.remove(); i.src = poster; s.appendChild(i); }
+                    const pb = khEl('button', 'kh-play'); pb.type = 'button'; pb.setAttribute('aria-label', 'Cheza video'); pb.innerHTML = KH_ICON_PLAY;
+                    if (!opt.preview) pb.addEventListener('click', () => {
+                        khStopFrames();
+                        const f = khEl('iframe', 'kh-frame');
+                        f.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1'
+                                   : 'https://player.vimeo.com/video/' + vm + '?autoplay=1&playsinline=1';
+                        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = ad.title || 'Video';
+                        s.appendChild(f); khFrameOn = true;
+                    });
+                    s.appendChild(pb);
+                } else {
+                    const v = khEl('video', 'kh-media');
+                    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+                    if (poster) v.poster = poster;
+                    v.src = vid;
+                    s.appendChild(v);
+                    if (!opt.preview) {
+                        const mb = khEl('button', 'kh-mute'); mb.type = 'button'; mb.setAttribute('aria-label', 'Sauti'); mb.innerHTML = KH_ICON_MUTE;
+                        mb.addEventListener('click', () => { v.muted = !v.muted; mb.classList.toggle('on', !v.muted); });
+                        s.appendChild(mb);
+                    } else {
+                        const pb = khEl('span', 'kh-play'); pb.innerHTML = KH_ICON_PLAY; s.appendChild(pb);
+                    }
+                }
+            }
+            if (type !== 'text' && hasTxt) s.appendChild(khEl('div', 'kh-scrim'));
+            if (link && !opt.preview) {
+                const a = khEl('a', 'kh-hit'); a.setAttribute('aria-label', ad.title || 'Fungua tangazo'); khBind(a, link); s.appendChild(a);
+            }
+            if (hasTxt) {
+                const b = khEl('div', 'kh-body');
+                if (ad.title) b.appendChild(khEl('h2', '', ad.title));
+                if (ad.text) b.appendChild(khEl('p', '', ad.text));
+                if (ad.button) {
+                    const c = khEl(link && !opt.preview ? 'a' : 'span', 'kh-cta');
+                    c.appendChild(document.createTextNode(ad.button));
+                    c.insertAdjacentHTML('beforeend', KH_ICON_ARROW);
+                    if (link && !opt.preview) khBind(c, link);
+                    b.appendChild(c);
+                }
+                s.appendChild(b);
+            }
+            return s;
+        };
+
+        (function () {
+            const track = K('khTrack'), dots = K('khDots');
+            if (!track) return;
+            let list = [], idx = 0, timer = null, hold = 0, io = null, sig = '', usingDef = false;
+            const show = items => { usingDef = items === KH_DEFAULTS; render(items); };
+
+            function mark(i) {
+                idx = i;
+                dots.querySelectorAll('button').forEach((d, n) => d.classList.toggle('on', n === i));
+                if (khFrameOn) khStopFrames();
+            }
+            function go(i) { track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }
+            function schedule() {
+                clearTimeout(timer);
+                if (list.length < 2) return;
+                const cur = list[idx] || {};
+                timer = setTimeout(() => {
+                    const visible = track.offsetParent !== null && !document.hidden;
+                    if (visible && !khFrameOn && Date.now() > hold) go((idx + 1) % list.length);
+                    schedule();
+                }, cur.type === 'video' ? 12000 : 5500);
+            }
+            function observe() {
+                if (io) io.disconnect();
+                if (!('IntersectionObserver' in window)) return;
+                io = new IntersectionObserver(es => es.forEach(e => {
+                    const v = e.target.querySelector('video.kh-media'); if (!v) return;
+                    if (e.isIntersecting) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+                }), { root: track, threshold: 0.6 });
+                track.querySelectorAll('.kh-slide').forEach(s => io.observe(s));
+            }
+            function render(items) {
+                const s2 = JSON.stringify(items);
+                if (s2 === sig) return;
+                sig = s2; list = items; idx = 0; khFrameOn = false;
+                track.textContent = ''; dots.textContent = '';
+                items.forEach((a, i) => {
+                    track.appendChild(window.khBuildSlide(a, { eager: i === 0 }));
+                    const d = khEl('button'); d.type = 'button'; d.setAttribute('aria-label', 'Tangazo ' + (i + 1));
+                    d.addEventListener('click', () => { hold = Date.now() + 9000; go(i); });
+                    dots.appendChild(d);
+                });
+                dots.style.display = items.length > 1 ? 'flex' : 'none';
+                track.scrollLeft = 0; mark(0); observe(); schedule();
+            }
+            track.addEventListener('scroll', () => {
+                const w = track.clientWidth; if (!w) return;
+                const i = Math.round(track.scrollLeft / w);
+                if (i !== idx && i >= 0 && i < list.length) { mark(i); schedule(); }
+            }, { passive: true });
+            ['touchstart', 'pointerdown', 'wheel'].forEach(ev => track.addEventListener(ev, () => { hold = Date.now() + 9000; }, { passive: true }));
+
+            window.khLoadAds = async function () {
+                try {
+                    const r = await fetch('/api/ads', { credentials: 'same-origin' });
+                    if (!r.ok) return;
+                    const d = await r.json();
+                    const items = (d.ads || []).filter(a => a && a.active !== false);
+                    try { localStorage.setItem('kp_ads_v1', JSON.stringify(items)); } catch (e) {}
+                    show(items.length ? items : KH_DEFAULTS);
+                } catch (e) { /* offline: tunabaki na tulichonacho */ }
+            };
+
+            let cached = null;
+            try { cached = JSON.parse(localStorage.getItem('kp_ads_v1') || 'null'); } catch (e) {}
+            show(Array.isArray(cached) && cached.length ? cached : KH_DEFAULTS);
+            window.khRerenderDefaults = function () { if (usingDef) render(KH_DEFAULTS); };
+            window.khLoadAds();
+        })();
+
+        /* Salamu (kwenye slaidi ya kwanza ya kawaida) */
+        let greet = 'Karibu! 👋';
+        window.oeHomeSync = function (u) {
+            greet = u ? 'Karibu tena! 👋' : 'Karibu! 👋';
+            KH_DEFAULTS[0].title = greet;
+            if (window.khRerenderDefaults) window.khRerenderDefaults();
+            const gh = $('owGuestHint'); if (gh) gh.style.display = u ? 'none' : 'flex';
+        };
+        (function () {
+            const pc = $('payCard'), cta = $('owCta'); if (!pc || !cta) return;
+            cta.onclick = () => pc.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if ('IntersectionObserver' in window) new IntersectionObserver(es => cta.classList.toggle('hide', es[0].isIntersecting), { threshold: 0.15 }).observe(pc);
+        })();
+        try { if (typeof currentUser !== 'undefined') window.oeHomeSync(currentUser); } catch (e) {}
+    })();
+    
