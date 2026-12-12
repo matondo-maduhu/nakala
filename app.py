@@ -15,6 +15,8 @@ from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 from flask import Flask, Response, abort, g, jsonify, request, send_from_directory, Request
 
 try:  # Web Push (pywebpush). App still boots without it; push features just report "not ready".
@@ -25,6 +27,12 @@ except Exception:  # pragma: no cover
 
 # static_folder=None: Flask isn't allowed to serve the whole project folder
 # (app.py, .env, *.sql would otherwise be downloadable). See static_files() below.
+# Muunganisho mmoja unaotumika tena kwa maombi yote ya Supabase (haufanyi TLS handshake kila mara).
+_http = requests.Session()
+_retry = Retry(total=2, connect=2, read=1, other=1, status=0, allowed_methods=frozenset(['GET', 'HEAD']))
+_http.mount('https://', HTTPAdapter(pool_connections=8, pool_maxsize=32, max_retries=_retry))
+_http.mount('http://', HTTPAdapter(pool_connections=2, pool_maxsize=8, max_retries=_retry))
+
 app = Flask(__name__, static_folder=None)
 app.config['MAX_CONTENT_LENGTH'] = 256 * 1024  # reject huge request bodies
 
@@ -164,7 +172,7 @@ def _extract_sb_error(resp: requests.Response) -> str:
 
 def sb_select(table: str, params: dict):
     url, key = get_supabase_config()
-    resp = requests.get(f'{url}/rest/v1/{table}', headers=sb_headers(key), params=params, timeout=15)
+    resp = _http.get(f'{url}/rest/v1/{table}', headers=sb_headers(key), params=params, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'Supabase select {table} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
     return resp.json()
@@ -183,7 +191,7 @@ def sb_select_all(table: str, params: dict):
 
 def sb_insert(table: str, payload: dict):
     url, key = get_supabase_config()
-    resp = requests.post(f'{url}/rest/v1/{table}', headers=sb_headers(key), json=payload, timeout=15)
+    resp = _http.post(f'{url}/rest/v1/{table}', headers=sb_headers(key), json=payload, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'Supabase insert {table} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
     rows = resp.json()
@@ -192,7 +200,7 @@ def sb_insert(table: str, payload: dict):
 
 def sb_update(table: str, params: dict, payload: dict):
     url, key = get_supabase_config()
-    resp = requests.patch(f'{url}/rest/v1/{table}', headers=sb_headers(key), params=params, json=payload, timeout=15)
+    resp = _http.patch(f'{url}/rest/v1/{table}', headers=sb_headers(key), params=params, json=payload, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'Supabase update {table} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
     return resp.json()
@@ -200,7 +208,7 @@ def sb_update(table: str, params: dict, payload: dict):
 
 def sb_rpc(fn_name: str, payload: dict):
     url, key = get_supabase_config()
-    resp = requests.post(f'{url}/rest/v1/rpc/{fn_name}', headers=sb_headers(key), json=payload, timeout=15)
+    resp = _http.post(f'{url}/rest/v1/rpc/{fn_name}', headers=sb_headers(key), json=payload, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'Supabase RPC {fn_name} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
     return resp.json()
@@ -550,6 +558,11 @@ def add_security_headers(resp):
     return resp
 
 
+# Admin aliyethibitishwa hahitaji kuulizwa database kila ombi la paneli (sekunde 15 tu, kisha anakaguliwa tena).
+_ADMIN_AUTH = {}
+ADMIN_AUTH_TTL_MS = 15000
+
+
 def require_auth(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -561,6 +574,9 @@ def require_auth(fn):
         if verified is None:
             return jsonify({'error': 'Session imeisha. Tafadhali ingia tena.'}), 401
         uid, token_sid = verified
+        if request.path.startswith('/api/admin/') and now_ms() - _ADMIN_AUTH.get(uid, 0) < ADMIN_AUTH_TTL_MS:
+            g.is_admin, g.user_id = True, uid
+            return fn(*args, **kwargs)
         try:
             rows = sb_select('users', {'select': 'id,email,phone,is_blocked,session_id', 'id': f'eq.{uid}', 'limit': '1'})
         except RuntimeError as e:
@@ -570,6 +586,10 @@ def require_auth(fn):
         if rows[0].get('is_blocked'):
             return jsonify({'error': 'Akaunti yako imezuiwa. Tafadhali wasiliana na msaada.'}), 403
         g.is_admin = is_admin_row(rows[0])
+        if g.is_admin:
+            if len(_ADMIN_AUTH) > 50:
+                _ADMIN_AUTH.clear()
+            _ADMIN_AUTH[uid] = now_ms()
         # One device at a time (admins are exempt). Tokens from before this feature carry no sid and
         # stay valid only until the account's next login stores a session id.
         stored_sid = rows[0].get('session_id') or ''
@@ -729,9 +749,14 @@ def require_admin(fn):
 
 def sb_delete(table, params):
     url, key = get_supabase_config()
-    resp = requests.delete(f'{url}/rest/v1/{table}', headers=sb_headers(key), params=params, timeout=15)
+    resp = _http.delete(f'{url}/rest/v1/{table}', headers=sb_headers(key), params=params, timeout=15)
     if not resp.ok:
-        raise requests.HTTPError(f'Supabase delete {table} failed ({resp.status_code})', response=resp)
+        raise requests.HTTPError(f'Supabase delete {table} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
+    try:
+        rows = resp.json()
+        return rows if isinstance(rows, list) else []
+    except ValueError:
+        return []
 
 
 def get_settings():
@@ -808,8 +833,13 @@ def offer_end(o):
     return min(int(o['endsAt']), now + o['toHour'] * 3600000 - ms)
 
 
+def _buyer_key(r):
+    """Mnunuzi aliyefutwa (user_id = NULL) bado anahesabiwa kama mnunuzi mmoja mmoja."""
+    return r.get('user_id') or ('deleted', r.get('deleted_user_id'))
+
+
 def offer_rows():
-    return sb_select_all('payments', {'select': 'package_id,user_id,amount_tzs,status,created_at', 'package_id': 'like.*@*'})
+    return sb_select_all('payments', {'select': 'package_id,user_id,deleted_user_id,amount_tzs,status,created_at', 'package_id': 'like.*@*'})
 
 
 def eligible_offers(st, user_id=None):
@@ -828,7 +858,7 @@ def eligible_offers(st, user_id=None):
     for o in live:
         used = [r for r in rows if r['package_id'].endswith('@' + o['id'])
                 and (r['status'] == 'completed' or (r['status'] == 'pending' and r['created_at'] > recent))]
-        if o.get('maxBuyers') and len({r['user_id'] for r in used}) >= o['maxBuyers']:
+        if o.get('maxBuyers') and len({_buyer_key(r) for r in used}) >= o['maxBuyers']:
             continue
         if user_id and o.get('perUser') and sum(r['user_id'] == user_id for r in used) >= o['perUser']:
             continue
@@ -919,12 +949,57 @@ def _is_trashed(p, cut=None):
     return p.get('status') in ('pending', 'failed') and int(p.get('created_at') or 0) < cut
 
 
-def _withdrawn_total():
-    """Jumla ya pesa zilizotolewa Dalipay. Jedwali likikosekana inarudi 0 (dashboard inaendelea kufanya kazi)."""
-    try:
-        return sum(int(r['amount_tzs']) for r in sb_select_all('withdrawals', {'select': 'amount_tzs'}))
-    except Exception:
-        return 0
+PENDING_PURGE_AFTER_MS = 7 * DAY_MS     # Pending iliyo Trash inafutika kabisa baada ya siku 7 (mteja anaweza kuwa bado analipa)
+_pool = ThreadPoolExecutor(max_workers=8)
+
+
+def _par(*fns):
+    """Endesha maombi ya database yasiyotegemeana kwa pamoja (haraka kuliko moja baada ya jingine)."""
+    futs = [_pool.submit(f) for f in fns]
+    return [f.result() for f in futs]
+
+
+def _sql_needed(e):
+    s = str(e)
+    return 'Could not find the function' in s or 'does not exist' in s or 'schema cache' in s
+
+
+def _admin_db_error(e, what='Imeshindwa.'):
+    if _sql_needed(e):
+        return jsonify({'error': 'Endesha SQL mpya ya "Admin v3" kwenye Supabase (mwisho wa supabase_schema.sql) kisha jaribu tena.'}), 503
+    print(f'[Admin] {e}', flush=True)
+    return jsonify({'error': what}), 500
+
+
+def _purgeable(p):
+    """Trash inafutwa kabisa: failed wakati wowote; pending baada ya siku 7."""
+    if not _is_trashed(p):
+        return False
+    if p.get('status') == 'failed':
+        return True
+    return int(p.get('created_at') or 0) < now_ms() - PENDING_PURGE_AFTER_MS
+
+
+def _wd_input(b, cur=None):
+    """Husoma na kuhakiki kiasi, ada, maelezo na tarehe ya uondoaji. cur = rekodi ya zamani (wakati wa kuhariri)."""
+    cur = cur or {}
+
+    def num(key, default):
+        v = b.get(key)
+        v = default if v in (None, '') else v
+        try:
+            return int(v)
+        except (TypeError, ValueError):
+            return None
+    amt, fee, at = num('amount', cur.get('amount_tzs', 0)), num('fee', cur.get('fee_tzs', 0)), num('at', cur.get('at') or now_ms())
+    if amt is None or amt <= 0 or amt > 1_000_000_000:
+        return None, 'Weka kiasi sahihi.'
+    if fee is None or fee < 0 or fee > amt:
+        return None, 'Ada si sahihi (haiwezi kuzidi kiasi).'
+    if at is None or at < 1_577_836_800_000 or at > now_ms() + DAY_MS:
+        return None, 'Tarehe si sahihi.'
+    note = clean_text(b.get('note'), 120) if 'note' in b else cur.get('note', '')
+    return {'amount': amt, 'fee': fee, 'at': at, 'note': note}, None
 
 
 @app.route('/api/admin/withdrawals', methods=['GET', 'POST'])
@@ -934,38 +1009,50 @@ def admin_withdrawals():
     """Rekodi ya pesa zilizotolewa Dalipay. Salio lililopo = mapato yote - zilizotolewa."""
     try:
         if request.method == 'POST':
-            b = get_json_dict()
-            try:
-                amt = int(b.get('amount') or 0)
-            except (TypeError, ValueError):
-                amt = 0
-            if amt <= 0 or amt > 1_000_000_000:
-                return jsonify({'error': 'Weka kiasi sahihi.'}), 400
-            pays = sb_select_all('payments', {'select': 'amount_tzs,status'})
-            avail = sum(int(x['amount_tzs']) for x in pays if x['status'] == 'completed' and int(x['amount_tzs']) > 0) - _withdrawn_total()
-            if amt > avail:
-                return jsonify({'error': f'Kiasi kinazidi salio lililopo (TZS {max(0, avail):,}).'}), 400
-            sb_insert('withdrawals', {'amount_tzs': amt, 'note': clean_text(b.get('note'), 120), 'created_at': now_ms()})
-            return jsonify({'ok': True})
-        rows = sb_select_all('withdrawals', {'select': 'id,amount_tzs,note,created_at', 'order': 'created_at.desc'})
+            v, err = _wd_input(get_json_dict())
+            if err:
+                return jsonify({'error': err}), 400
+            res = sb_rpc('admin_add_withdrawal', {'p_amount': v['amount'], 'p_fee': v['fee'], 'p_note': v['note'],
+                                                  'p_at': v['at'], 'p_now_ms': now_ms()})
+            if not isinstance(res, dict) or not res.get('ok'):
+                return jsonify({'error': (res or {}).get('error', 'Imeshindwa.')}), 400
+            return jsonify({'ok': True, 'id': res.get('id')})
+        rows = sb_select_all('withdrawals', {'select': 'id,amount_tzs,fee_tzs,note,created_at,withdrawn_at', 'order': 'id.desc'})
     except RuntimeError as e:
         return service_unavailable(e)
-    except requests.HTTPError:
-        return jsonify({'error': 'Jedwali la withdrawals halipo. Endesha migration mpya ya supabase_schema.sql kwenye Supabase.'}), 400
-    return jsonify({'items': [{'id': int(r['id']), 'amount_tzs': int(r['amount_tzs']), 'note': r.get('note') or '', 'created_at': int(r['created_at'])} for r in rows]})
+    except requests.HTTPError as e:
+        return _admin_db_error(e)
+    items = [{'id': int(r['id']), 'amount_tzs': int(r['amount_tzs']), 'fee_tzs': int(r.get('fee_tzs') or 0), 'note': r.get('note') or '',
+              'created_at': int(r['created_at']), 'at': int(r.get('withdrawn_at') or r['created_at'])} for r in rows]
+    items.sort(key=lambda x: (x['at'], x['id']), reverse=True)
+    return jsonify({'items': items})
 
 
-@app.route('/api/admin/withdrawals/<int:wid>', methods=['DELETE'])
+@app.route('/api/admin/withdrawals/<int:wid>', methods=['PATCH', 'DELETE'])
 @require_auth
 @require_admin
-def admin_withdrawal_delete(wid):
-    """Futa rekodi iliyoingizwa kimakosa (salio linarudi)."""
+def admin_withdrawal_item(wid):
+    """PATCH = hariri kiasi/ada/tarehe/maelezo; DELETE = futa rekodi iliyoingizwa kimakosa (salio linarudi)."""
     try:
-        sb_delete('withdrawals', {'id': f'eq.{wid}'})
+        if request.method == 'DELETE':
+            sb_delete('withdrawals', {'id': f'eq.{wid}'})
+            return jsonify({'ok': True})
+        rows = sb_select('withdrawals', {'select': 'id,amount_tzs,fee_tzs,note,created_at,withdrawn_at', 'id': f'eq.{wid}', 'limit': '1'})
+        if not rows:
+            return jsonify({'error': 'Rekodi haipatikani.'}), 404
+        r = rows[0]
+        cur = {'amount_tzs': int(r['amount_tzs']), 'fee_tzs': int(r.get('fee_tzs') or 0), 'note': r.get('note') or '',
+               'at': int(r.get('withdrawn_at') or r['created_at'])}
+        v, err = _wd_input(get_json_dict(), cur)
+        if err:
+            return jsonify({'error': err}), 400
+        res = sb_rpc('admin_update_withdrawal', {'p_id': wid, 'p_amount': v['amount'], 'p_fee': v['fee'], 'p_note': v['note'], 'p_at': v['at']})
+        if not isinstance(res, dict) or not res.get('ok'):
+            return jsonify({'error': (res or {}).get('error', 'Imeshindwa.')}), 400
     except RuntimeError as e:
         return service_unavailable(e)
-    except requests.HTTPError:
-        return jsonify({'error': 'Imeshindwa kufuta.'}), 400
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kuhifadhi.')
     return jsonify({'ok': True})
 
 
@@ -973,39 +1060,22 @@ def admin_withdrawal_delete(wid):
 @require_auth
 @require_admin
 def admin_stats():
+    """Hesabu zote zinafanyika ndani ya database (ombi moja), si kupakua mistari yote."""
+    now = now_ms()
     try:
-        users = sb_select_all('users', {'select': 'id,is_blocked,created_at,unlimited_until'})
-        pays = sb_select_all('payments', {'select': 'amount_tzs,status,created_at,package_label'})
-        gens = sb_select_all('generations', {'select': 'doc_type,created_at'})
+        d = sb_rpc('admin_dashboard_stats', {'p_now_ms': now, 'p_trash_ms': TRASH_AFTER_MS})
     except RuntimeError as e:
         return service_unavailable(e)
-    cut = _trash_cutoff()
-    done = [x for x in pays if x['status'] == 'completed' and int(x['amount_tzs']) > 0]
-    today = (now_ms() + 3 * 3600000) // DAY_MS          # siku za Afrika Mashariki
-    daily = [0] * 60                                     # siku 60: 30 za sasa + 30 zilizotangulia (kulinganisha)
-    for x in done:
-        age = today - (int(x['created_at']) + 3 * 3600000) // DAY_MS
-        if 0 <= age < 60:
-            daily[age] += int(x['amount_tzs'])
-    services = {}
-    for x in gens:
-        services[x['doc_type']] = services.get(x['doc_type'], 0) + 1
-    trash = [x for x in pays if _is_trashed(x, cut)]
-    day0 = int(today) * DAY_MS - 3 * 3600000                # mwanzo wa leo (saa 00:00 EAT)
-    nowm = now_ms()
-    recent = [{'label': x.get('package_label') or '', 'amount': int(x['amount_tzs']), 'at': int(x['created_at'])}
-              for x in sorted(done, key=lambda r: int(r['created_at']), reverse=True)[:5]]
-    return jsonify({'newToday': sum(1 for u in users if int(u.get('created_at') or 0) >= day0),
-                    'newWeek': sum(1 for u in users if int(u.get('created_at') or 0) >= day0 - 6 * DAY_MS),
-                    'unlimitedActive': sum(1 for u in users if int(u.get('unlimited_until') or 0) > nowm),
-                    'docsToday': sum(1 for x in gens if int(x.get('created_at') or 0) >= day0),
-                    'recent': recent, 'users': len(users), 'blocked': sum(1 for u in users if u.get('is_blocked')),
-                    'revenue': sum(int(x['amount_tzs']) for x in done), 'withdrawn': _withdrawn_total(), 'completed': len(done),
-                    'pending': sum(1 for x in pays if x['status'] == 'pending' and not _is_trashed(x, cut)),
-                    'failed': sum(1 for x in pays if x['status'] == 'failed' and not _is_trashed(x, cut)),
-                    'trash': len(trash), 'documents': len(gens), 'today': daily[0], 'week': sum(daily[:7]),
-                    'month': sum(daily[:30]), 'daily': daily[:14][::-1], 'series': daily[::-1],
-                    'today_day': int(today), 'services': services})
+    except requests.HTTPError as e:
+        return _admin_db_error(e)
+    daily = [int(x or 0) for x in (d.get('daily') or [])] + [0] * 60
+    daily = daily[:60]
+    out = {k: d.get(k, 0) for k in ('users', 'blocked', 'newToday', 'newWeek', 'unlimitedActive', 'revenue', 'withdrawn', 'fees',
+                                     'completed', 'pending', 'failed', 'trash', 'documents', 'docsToday')}
+    out.update({'recent': d.get('recent') or [], 'services': d.get('services') or {},
+                'today': daily[0], 'week': sum(daily[:7]), 'month': sum(daily[:30]),
+                'daily': daily[:14][::-1], 'series': daily[::-1], 'today_day': int((now + 3 * 3600000) // DAY_MS)})
+    return jsonify(out)
 
 
 @app.route('/api/admin/payments', methods=['GET'])
@@ -1022,6 +1092,7 @@ def admin_payments():
         params['created_at'] = f'lt.{cut}'
     elif st == 'completed':
         params['status'] = 'eq.completed'
+        params['order'] = 'completed_at.desc.nullslast,created_at.desc'
     elif st in ('pending', 'failed'):
         params['status'] = f'eq.{st}'
         params['created_at'] = f'gte.{cut}'
@@ -1032,34 +1103,39 @@ def admin_payments():
         if q.startswith('0') and q[1:].isdigit():
             conds.append(f'phone_number.ilike.*255{q[1:]}*')
         parts.append('or(' + ','.join(conds) + ')')
-    span = []
-    for key, op in (('from', 'gte'), ('to', 'lt')):
-        if request.args.get(key, '').isdigit():
-            span.append(f'created_at.{op}.{int(request.args[key])}')
-    parts += span
+    # Kipindi: malipo yaliyokamilika yanahesabiwa kwa tarehe ya KUKAMILIKA; mengine kwa tarehe ya kuanzishwa.
+    fr = int(request.args['from']) if request.args.get('from', '').isdigit() else None
+    to = int(request.args['to']) if request.args.get('to', '').isdigit() else None
+    if fr is not None or to is not None:
+        comp = ['status.eq.completed'] + ([f'completed_at.gte.{fr}'] if fr is not None else []) + ([f'completed_at.lt.{to}'] if to is not None else [])
+        oth = ['status.neq.completed'] + ([f'created_at.gte.{fr}'] if fr is not None else []) + ([f'created_at.lt.{to}'] if to is not None else [])
+        parts.append(f'or(and({",".join(comp)}),and({",".join(oth)}))')
     offset = request.args.get('offset', '')
     params['offset'] = offset if offset.isdigit() else '0'
     if parts:
         params['and'] = '(' + ','.join(parts) + ')'
     try:
-        rows = sb_select('payments', params)
-        total_params = {'select': 'amount_tzs', 'status': 'eq.completed', 'amount_tzs': 'gt.0'}
-        if span:
-            total_params['and'] = '(' + ','.join(span) + ')'
-        sales = sb_select_all('payments', total_params)
-        ids = sorted({int(x['user_id']) for x in rows})
+        rows, sales, tcount = _par(
+            lambda: sb_select('payments', params),
+            lambda: sb_rpc('admin_period_sales', {'p_from': fr, 'p_to': to}),
+            lambda: sb_count('payments', {'status': 'in.(pending,failed)', 'created_at': f'lt.{cut}'}))
+        ids = sorted({int(x['user_id']) for x in rows if x.get('user_id')})
         users = {}
         if ids:
             for u in sb_select('users', {'select': 'id,full_name,email,phone', 'id': f'in.({",".join(map(str, ids))})'}):
                 users[int(u['id'])] = u
-        tcount = len(sb_select('payments', {'select': 'id', 'status': 'in.(pending,failed)', 'created_at': f'lt.{cut}', 'limit': '20000'}))
     except RuntimeError as e:
         return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e)
     for x in rows:
-        u = users.get(int(x['user_id'])) or {}
-        x['user'] = {'name': u.get('full_name', ''), 'email': u.get('email') or '', 'phone': u.get('phone') or ''}
-    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': sum(int(x['amount_tzs']) for x in sales),
-                    'periodCount': len(sales)})
+        u = users.get(int(x['user_id'])) if x.get('user_id') else None
+        if u:
+            x['user'] = {'name': u.get('full_name', ''), 'email': u.get('email') or '', 'phone': u.get('phone') or ''}
+        else:   # mtumiaji amefutwa: rekodi ya pesa inabaki
+            x['user'] = {'name': (x.get('user_name') or 'Mtumiaji') + ' (amefutwa)', 'email': '', 'phone': '', 'deleted': True}
+    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': int((sales or {}).get('total') or 0),
+                    'periodCount': int((sales or {}).get('count') or 0)})
 
 
 @app.route('/api/admin/payments/<reference>', methods=['DELETE'])
@@ -1074,11 +1150,13 @@ def admin_trash_delete_one(reference):
             return jsonify({'error': 'Muamala haupatikani.'}), 404
         if not _is_trashed(rows[0]):
             return jsonify({'error': 'Muamala huu haupo Trash.'}), 400
+        if not _purgeable(rows[0]):
+            return jsonify({'error': 'Muamala huu bado unasubiri. Unaweza kuufuta baada ya siku 7, kwa sababu mteja anaweza kuwa amelipa na malipo yakachelewa. Ukiwa na uhakika amelipa, bonyeza Thibitisha.'}), 400
         sb_delete('payments', {'reference': f'eq.{reference}'})
     except RuntimeError as e:
         return service_unavailable(e)
-    except requests.HTTPError:
-        return jsonify({'error': 'Imeshindwa kufuta.'}), 500
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kufuta.')
     return jsonify({'ok': True})
 
 
@@ -1086,14 +1164,16 @@ def admin_trash_delete_one(reference):
 @require_auth
 @require_admin
 def admin_trash_empty():
-    """Mwaga Trash yote (ni yale yaliyo Trash tu)."""
+    """Mwaga Trash: Yameshindwa yote + Yanasubiri yaliyozidi siku 7. Yanasubiri vya karibuni vinabaki."""
     try:
-        sb_delete('payments', {'status': 'in.(pending,failed)', 'created_at': f'lt.{_trash_cutoff()}'})
+        a = sb_delete('payments', {'status': 'eq.failed', 'created_at': f'lt.{_trash_cutoff()}'})
+        b = sb_delete('payments', {'status': 'eq.pending', 'created_at': f'lt.{now_ms() - PENDING_PURGE_AFTER_MS}'})
+        kept = sb_count('payments', {'status': 'eq.pending', 'created_at': f'lt.{_trash_cutoff()}'})
     except RuntimeError as e:
         return service_unavailable(e)
-    except requests.HTTPError:
-        return jsonify({'error': 'Imeshindwa kufuta.'}), 500
-    return jsonify({'ok': True})
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kufuta.')
+    return jsonify({'ok': True, 'deleted': len(a) + len(b), 'kept': kept})
 
 
 GEN_TYPES = ('tin', 'bl', 'sticker', 'nida')
@@ -1115,26 +1195,28 @@ def admin_generations():
             if q.startswith('0') and q[1:].isdigit():
                 uconds.append(f'phone.ilike.*255{q[1:]}*')
             uids = [int(u['id']) for u in sb_select('users', {'select': 'id', 'or': '(' + ','.join(uconds) + ')', 'limit': '200'})]
-            gconds = [f'doc_label.ilike.*{q}*']
+            gconds = [f'doc_label.ilike.*{q}*', f'user_name.ilike.*{q}*']
             if uids:
                 gconds.append(f'user_id.in.({",".join(map(str, uids))})')
             params['or'] = '(' + ','.join(gconds) + ')'
-        rows = sb_select('generations', params)
-        ids = sorted({int(x['user_id']) for x in rows})
+        rows, raw = _par(lambda: sb_select('generations', params), lambda: sb_rpc('admin_gen_counts', {}))
+        ids = sorted({int(x['user_id']) for x in rows if x.get('user_id')})
         users = {}
         if ids:
             for u in sb_select('users', {'select': 'id,full_name,email,phone,is_blocked', 'id': f'in.({",".join(map(str, ids))})'}):
                 users[int(u['id'])] = u
-        counts = {t: 0 for t in GEN_TYPES}
-        for x in sb_select('generations', {'select': 'doc_type', 'limit': '20000'}):
-            if x.get('doc_type') in counts:
-                counts[x['doc_type']] += 1
     except RuntimeError as e:
         return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e)
+    counts = {t: int((raw or {}).get(t) or 0) for t in GEN_TYPES}
     for x in rows:
-        u = users.get(int(x['user_id'])) or {}
-        x['user'] = {'id': u.get('id'), 'name': u.get('full_name', ''), 'email': u.get('email') or '',
-                     'phone': u.get('phone') or '', 'blocked': bool(u.get('is_blocked'))}
+        u = users.get(int(x['user_id'])) if x.get('user_id') else None
+        if u:
+            x['user'] = {'id': u.get('id'), 'name': u.get('full_name', ''), 'email': u.get('email') or '',
+                         'phone': u.get('phone') or '', 'blocked': bool(u.get('is_blocked'))}
+        else:
+            x['user'] = {'id': None, 'name': (x.get('user_name') or 'Mtumiaji') + ' (amefutwa)', 'email': '', 'phone': '', 'blocked': False}
     return jsonify({'generations': rows, 'counts': counts, 'total': sum(counts.values())})
 
 
@@ -1147,8 +1229,11 @@ def admin_settle(reference):
         res = sb_rpc('settle_dalipay_payment', {'p_reference': reference, 'p_provider_ref': '', 'p_now_ms': now_ms()})
     except RuntimeError as e:
         return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e)
     if not isinstance(res, dict) or not res.get('ok'):
-        return jsonify({'error': (res or {}).get('error', 'Imeshindwa.')}), 404
+        code = int((res or {}).get('status_code') or 400)
+        return jsonify({'error': (res or {}).get('error', 'Imeshindwa.')}), (code if code in (400, 404, 409) else 400)
     return jsonify({'ok': True})
 
 
@@ -1158,10 +1243,11 @@ def admin_settle(reference):
 def admin_users():
     q = _q('q')
     params = {'select': 'id,full_name,email,phone,coins,unlimited_until,is_blocked,created_at', 'order': 'created_at.desc', 'limit': '100'}
+    alt = '255' + q[1:] if q.startswith('0') and q[1:].isdigit() else ''
     if q:
         conds = [f'full_name.ilike.*{q}*', f'email.ilike.*{q}*', f'phone.ilike.*{q}*']
-        if q.startswith('0') and q[1:].isdigit():
-            conds.append(f'phone.ilike.*255{q[1:]}*')
+        if alt:
+            conds.append(f'phone.ilike.*{alt}*')
         params['or'] = '(' + ','.join(conds) + ')'
     flt = request.args.get('filter', '')
     offset = int(request.args.get('offset')) if request.args.get('offset', '').isdigit() else 0
@@ -1170,30 +1256,18 @@ def admin_users():
     elif flt == 'blocked':
         params['is_blocked'] = 'eq.true'
     try:
-        if flt == 'nobuy':
-            buyers = {x['user_id'] for x in sb_select_all('payments', {'select': 'user_id', 'status': 'eq.completed', 'amount_tzs': 'gt.0'})}
-            params.pop('limit')
-            rows = [u for u in sb_select_all('users', params) if u['id'] not in buyers][offset:offset + 100]
+        if flt == 'nobuy':   # hesabu ndani ya database, bila kupakua watumiaji na malipo yote
+            rows = sb_rpc('admin_users_nobuy', {'p_q': q, 'p_alt': alt, 'p_offset': offset, 'p_limit': 100})
         else:
             rows = sb_select('users', dict(params, offset=str(offset)))
     except RuntimeError as e:
         return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e)
     for u in rows:
         u['isAdmin'] = is_admin_row(u)
         u['isUnlimited'] = int(u.get('unlimited_until') or 0) > now_ms()
     return jsonify({'users': rows})
-
-
-@app.route('/api/admin/users/<int:uid>/history', methods=['GET'])
-@require_auth
-@require_admin
-def admin_user_history(uid):
-    try:
-        base = {'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '200'}
-        return jsonify({'payments': sb_select('payments', dict(base, select='package_label,amount_tzs,coins_awarded,status,created_at')),
-                        'documents': sb_select('generations', dict(base, select='doc_label,coins_spent,created_at'))})
-    except RuntimeError as e:
-        return service_unavailable(e)
 
 
 def _pay_kind(p):
@@ -1220,15 +1294,18 @@ def _soft_select(table, params):
 @require_admin
 def admin_user_profile(uid):
     """Kila kitu kuhusu mtumiaji mmoja: akaunti, miamala, hati, hesabu ya coins, shughuli, vifaa na usalama."""
-    try:
-        rows = sb_select('users', {'select': '*', 'id': f'eq.{uid}', 'limit': '1'})
+    try:   # maombi yasiyotegemeana yanaendeshwa kwa pamoja
+        rows, pays, gens, claims, subs = _par(
+            lambda: sb_select('users', {'select': '*', 'id': f'eq.{uid}', 'limit': '1'}),
+            lambda: sb_select_all('payments', {'select': 'reference,package_id,package_label,amount_tzs,coins_awarded,unlimited_days,phone_number,status,provider_ref,created_at,completed_at',
+                                               'user_id': f'eq.{uid}', 'order': 'created_at.desc'}),
+            lambda: sb_select_all('generations', {'select': 'id,doc_type,doc_label,coins_spent,created_at',
+                                                  'user_id': f'eq.{uid}', 'order': 'created_at.desc'}),
+            lambda: _soft_select('device_claims', {'select': 'device_id,cookie_token,created_at', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '50'}),
+            lambda: _soft_select('push_subscriptions', {'select': 'user_agent,created_at,updated_at', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '20'}))
         if not rows:
             return jsonify({'error': 'Mtumiaji hapatikani.'}), 404
         u = rows[0]
-        pays = sb_select_all('payments', {'select': 'reference,package_id,package_label,amount_tzs,coins_awarded,unlimited_days,phone_number,status,provider_ref,created_at,completed_at',
-                                          'user_id': f'eq.{uid}', 'order': 'created_at.desc'})
-        gens = sb_select_all('generations', {'select': 'id,doc_type,doc_label,coins_spent,created_at',
-                                             'user_id': f'eq.{uid}', 'order': 'created_at.desc'})
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
@@ -1236,8 +1313,6 @@ def admin_user_profile(uid):
         return jsonify({'error': 'Imeshindwa kusoma taarifa za mtumiaji.'}), 500
 
     # ---- vifaa, arifa na akaunti zinazohusiana (zote ni za ziada: zikikosekana ukurasa unaendelea) ----
-    claims = _soft_select('device_claims', {'select': 'device_id,cookie_token,created_at', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '50'})
-    subs = _soft_select('push_subscriptions', {'select': 'user_agent,created_at,updated_at', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '20'})
     my_tokens = sorted({c['cookie_token'] for c in claims if c.get('cookie_token')})
     my_devs = sorted({c['device_id'] for c in claims if c.get('device_id')})
     conds = ([f'cookie_token.in.({",".join(my_tokens)})'] if my_tokens else []) + ([f'device_id.in.({",".join(my_devs)})'] if my_devs else [])
@@ -1432,10 +1507,16 @@ def admin_set_password(uid):
 @require_auth
 @require_admin
 def admin_delete_user(uid):
-    row, err = _target(uid)
-    if err:
-        return err
-    sb_delete('users', {'id': f'eq.{uid}'})
+    """Futa akaunti. Malipo na hati zake zinabaki (user_id -> NULL) ili mapato na salio visibadilike."""
+    try:
+        row, err = _target(uid)
+        if err:
+            return err
+        sb_delete('users', {'id': f'eq.{uid}'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kufuta akaunti.')
     return jsonify({'ok': True})
 
 
@@ -1443,30 +1524,29 @@ def admin_delete_user(uid):
 @require_auth
 @require_admin
 def admin_coins(uid):
-    row, err = _target(uid)
-    if err:
-        return err
+    body = get_json_dict()
     try:
-        delta = int(get_json_dict().get('delta'))
-    except (TypeError, ValueError):
-        return jsonify({'error': 'Weka namba sahihi.'}), 400
-    if not -100000 <= delta <= 100000:
-        return jsonify({'error': 'Kiasi ni kikubwa mno.'}), 400
-    new = max(0, int(row.get('coins') or 0) + delta)
-    old = int(row.get('coins') or 0)
-    reason = clean_text(get_json_dict().get('reason'), 80) or 'Marekebisho ya admin'
-    sb_update('users', {'id': f'eq.{uid}'}, {'coins': new})
-    if new != old:
-        try:   # rekodi inaonekana kwenye historia ya mtumiaji; provider_ref = admin aliyefanya
-            ts = now_ms()
-            sb_insert('payments', {'reference': f'ADJ-{ts}-{secrets.token_hex(3)}', 'user_id': uid, 'package_id': 'admin-adjust',
-                                   'package_label': reason, 'amount_tzs': 0, 'coins_awarded': new - old, 'unlimited_days': 0,
-                                   'phone_number': '', 'status': 'completed', 'provider_ref': f'admin:{g.user_id}',
-                                   'created_at': ts, 'completed_at': ts})
-        except Exception as e:
-            print(f'[Coin log] user {uid} {new - old:+d}: {e}', flush=True)
-            return jsonify({'ok': True, 'coins': new, 'warning': 'Coins zimebadilika lakini historia haikuhifadhiwa.'})
-    return jsonify({'ok': True, 'coins': new})
+        row, err = _target(uid)
+        if err:
+            return err
+        try:
+            delta = int(body.get('delta'))
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Weka namba sahihi.'}), 400
+        if not -100000 <= delta <= 100000:
+            return jsonify({'error': 'Kiasi ni kikubwa mno.'}), 400
+        reason = clean_text(body.get('reason'), 80) or 'Marekebisho ya admin'
+        ts = now_ms()
+        # salio na rekodi vinaandikwa pamoja ndani ya database (atomic): hakuna coins zinazopotea mteja akitumia wakati huo huo
+        res = sb_rpc('admin_adjust_coins', {'p_user_id': uid, 'p_delta': delta, 'p_reason': reason, 'p_admin_id': g.user_id,
+                                            'p_now_ms': ts, 'p_ref': f'ADJ-{ts}-{secrets.token_hex(3)}'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kubadilisha coins.')
+    if not isinstance(res, dict) or not res.get('ok'):
+        return jsonify({'error': (res or {}).get('error', 'Imeshindwa.')}), int((res or {}).get('status_code') or 400)
+    return jsonify({'ok': True, 'coins': int(res.get('coins') or 0)})
 
 
 @app.route('/api/admin/packages', methods=['GET', 'PUT', 'DELETE'])
@@ -1550,7 +1630,7 @@ def admin_offer():
             rows = offer_rows()
             for o in items:
                 done = [r for r in rows if r['package_id'].endswith('@' + o['id']) and r['status'] == 'completed']
-                o['buyers'], o['revenue'] = len({r['user_id'] for r in done}), sum(r['amount_tzs'] for r in done)
+                o['buyers'], o['revenue'] = len({_buyer_key(r) for r in done}), sum(r['amount_tzs'] for r in done)
                 o['live'] = bool(offer_end(o))
             return jsonify({'offers': items, 'packages': base_packages(st), 'serverNow': now_ms()})
         d = get_json_dict()
@@ -1933,7 +2013,7 @@ def sb_count(table: str, params: dict) -> int:
     headers = sb_headers(key, 'count=exact')
     headers['Range-Unit'] = 'items'
     headers['Range'] = '0-0'
-    resp = requests.get(f'{url}/rest/v1/{table}', headers=headers, params={**params, 'select': 'id'}, timeout=15)
+    resp = _http.get(f'{url}/rest/v1/{table}', headers=headers, params={**params, 'select': 'id'}, timeout=15)
     if resp.status_code not in (200, 206):
         raise requests.HTTPError(f'Supabase count {table} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
     try:
@@ -1944,7 +2024,7 @@ def sb_count(table: str, params: dict) -> int:
 
 def sb_upsert(table: str, payload: dict, conflict: str):
     url, key = get_supabase_config()
-    resp = requests.post(f'{url}/rest/v1/{table}', params={'on_conflict': conflict},
+    resp = _http.post(f'{url}/rest/v1/{table}', params={'on_conflict': conflict},
                          headers=sb_headers(key, 'resolution=merge-duplicates,return=minimal'), json=payload, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'Supabase upsert {table} failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
@@ -2257,9 +2337,15 @@ def api_delete_account():
             return jsonify({'error': 'Namba/barua pepe au nenosiri si sahihi.'}), 401
         if is_admin_row(row):
             return jsonify({'error': 'Akaunti ya admin haiwezi kufutwa hapa.'}), 403
-        # payments, generations are removed with the user (ON DELETE CASCADE);
+        # payments/generations zinabaki (user_id -> NULL) kwa hesabu za biashara; hapa tunafuta jina na namba ya simu kwenye rekodi hizo.
         # device_claims keep only an anonymous record (user_id -> NULL) to stop free-coin abuse.
-        sb_delete('users', {'id': f'eq.{int(row["id"])}'})
+        did = int(row["id"])
+        sb_delete('users', {'id': f'eq.{did}'})
+        for tbl, blank in (('payments', {'user_name': '', 'phone_number': ''}), ('generations', {'user_name': ''})):
+            try:
+                sb_update(tbl, {'deleted_user_id': f'eq.{did}'}, blank)
+            except Exception as e:
+                print(f'[Delete Account] anonymize {tbl} user {did}: {e}', flush=True)
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
