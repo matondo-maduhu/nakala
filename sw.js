@@ -1,5 +1,5 @@
 /* KarataPro — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
-const VERSION = 'v44-karatapro';
+const VERSION = 'v45-karatapro';
 const CACHE = 'karatapro-shell-' + VERSION;
 const SHELL = [
   '/offline.html',
@@ -44,6 +44,19 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req).catch(() => caches.match('/offline.html'))
+    );
+    return;
+  }
+
+  // Template za hati: mtandao kwanza ili maboresho yaonekana mara moja
+  if (url.pathname === '/bl_template.png') {
+    event.respondWith(
+      caches.open(CACHE).then((cache) =>
+        fetch(req).then((res) => {
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }).catch(() => cache.match(req))
+      )
     );
     return;
   }
