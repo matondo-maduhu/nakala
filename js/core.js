@@ -1495,8 +1495,9 @@
         const blCtx = blCanvas.getContext('2d');
         const blImg = new Image();
         let blReady = false;
-        blImg.src = 'bl_template.png';
         blImg.onload = () => { blReady = true; };
+        blImg.onerror = () => { blReady = false; };
+        blImg.src = 'bl_template.png?v=4';
         const blEmblemImg = new Image();
         let blEmblemReady = false;
         blEmblemImg.decoding = 'sync';
@@ -1513,6 +1514,17 @@
         }
 
         async function generateBL() {
+            if (!blReady) {
+                if (blImg.complete && blImg.naturalWidth > 0) {
+                    blReady = true;
+                } else {
+                    await new Promise((res) => {
+                        const t = setTimeout(res, 4000);
+                        blImg.addEventListener('load', () => { blReady = true; clearTimeout(t); res(); }, { once: true });
+                        blImg.addEventListener('error', () => { clearTimeout(t); res(); }, { once: true });
+                    });
+                }
+            }
             if (!blReady) return;
             if (window.kpFontsReady) await window.kpFontsReady;
             if (document.fonts) {
@@ -1635,7 +1647,7 @@
 
         function downloadBL(type) {
             const name = (document.getElementById('bl_name').value.trim() || 'BusinessLicense').replace(/\s+/g, '_');
-            exportDoc(blCanvas, type, `Business_License_${name}`);
+            exportDoc(blCanvas, type, `Business_License_${name}`, { pngWidth: 2160, pdfWidth: 2160 });
         }
 
         
