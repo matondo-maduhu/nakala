@@ -2114,6 +2114,7 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .a-sheet:has(.up){width:min(600px,100%)}
 @media(max-width:640px){.a-sheet:has(.up){width:100%}}
 .up{padding-bottom:6px}
+.au-contact.qa{grid-template-columns:repeat(3,minmax(0,1fr))}.au-contact.qa a{cursor:pointer;-webkit-tap-highlight-color:transparent}.au-contact.qa a.cn{background:#fef3c7;color:#92400e}.au-contact.qa a.bk{background:#ffedd5;color:#c2410c}.au-contact.qa a.bk.un{background:#dcfce7;color:#166534}.au-contact.qa a.dl{background:#ffe4e6;color:#be123c}
 .up-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .up-kpi div{padding:10px 11px;border-radius:15px;min-width:0}
 .up-kpi small{display:block;font-size:.58rem;font-weight:700;color:#64748b}
@@ -5393,6 +5394,9 @@ Minimum version required to store current data is: `+i+`.
             aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><p>' + stt + (u.isUnlimited ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div>'
                 + '<div class="a-sh-body up"><div class="up-kpi" id="upKpi"></div>'
                 + (tel ? '<div class="au-contact"><a href="tel:' + esc(tel) + '">📞 Piga simu</a>' + (wa ? '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">💬 WhatsApp</a>' : '') + '</div>' : '')
+                + (u.isAdmin ? '' : '<div class="au-contact qa"><a class="cn" role="button" onclick="aUpGo(\'act\')">🪙 Coins</a>'
+                    + '<a class="bk' + (u.is_blocked ? ' un' : '') + '" role="button" onclick="aBlock(' + i + ')">' + (u.is_blocked ? '🔓 Mfungulie' : '🚫 Mzuie') + '</a>'
+                    + '<a class="dl" role="button" onclick="aDel(' + i + ')">🗑 Futa</a></div>')
                 + '<nav class="au-tabs up-tabs" id="upTabs"></nav><div id="upBody"></div></div>');
             aUpPaint();
             aUpLoad(i);
