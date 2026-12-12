@@ -2263,6 +2263,21 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .up-dock .c1 i{background:linear-gradient(135deg,#6366f1,#4338ca)}.up-dock .c2 i{background:linear-gradient(135deg,#22c55e,#15803d)}.up-dock .c3 i{background:linear-gradient(135deg,#fbbf24,#d97706)}
 .up-dock .c4 i{background:linear-gradient(135deg,#fb923c,#ea580c)}.up-dock .c4.un i{background:linear-gradient(135deg,#34d399,#059669)}.up-dock .c5 i{background:linear-gradient(135deg,#fb7185,#be123c)}
 .up .up-tabs button svg{flex:none;opacity:.9}.up .ax-btn{display:flex;align-items:center;justify-content:center;gap:8px}
+
+/* ===== Profile v4: hero kubwa + tabs chini (kama app ya simu) ===== */
+.a-sheet:has(.up) .au-sh{flex-direction:column;align-items:center;text-align:center;gap:12px;padding:30px 20px 56px}
+.a-sheet:has(.up) .au-sh .au-av.big{width:104px;height:104px;border-radius:34px;font-size:2.6rem;box-shadow:0 0 0 5px rgba(255,255,255,.3),0 0 0 11px rgba(255,255,255,.12),0 24px 36px -10px rgba(0,0,0,.6)}
+.a-sheet:has(.up) .au-sh h3{font-size:1.5rem;letter-spacing:-.02em;margin:4px 0 8px}
+.a-sheet:has(.up) .au-sh .a-sh-x{position:absolute;top:14px;right:14px;z-index:2}
+.up .up-hero{margin-top:-40px;position:relative;z-index:2}
+.up #upBody{min-height:46vh}
+.up .up-tabs{position:sticky;top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;overflow:visible;margin:18px 0 4px;padding:6px;border-radius:28px;background:rgba(15,10,46,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 40px -12px rgba(15,10,46,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+.up .up-tabs button{position:relative;flex-direction:column;justify-content:center;gap:4px;padding:9px 0 7px;border-radius:21px;background:transparent;color:#a9a7cf;font-size:.54rem;font-weight:800;letter-spacing:.01em;box-shadow:none;min-width:0}
+.up .up-tabs button svg{width:20px;height:20px;transition:transform .25s}
+.up .up-tabs button.sel{background:linear-gradient(135deg,#6366f1,#c026d3);color:#fff;box-shadow:0 12px 20px -8px rgba(192,38,211,.8)}
+.up .up-tabs button.sel svg{transform:translateY(-1px) scale(1.12)}
+.up .up-tabs button em{position:absolute;top:2px;right:6px;min-width:15px;padding:1px 4px;font-size:.5rem;line-height:1.3;background:rgba(255,255,255,.18);color:#fff}
+.up .up-tabs button.sel em{background:#fff;color:#7e22ce}
 </style>
 </head>
 <body>
@@ -5493,7 +5508,7 @@ Minimum version required to store current data is: `+i+`.
                 + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
                 + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
                 + (u.isAdmin ? '' : '<a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + aIc(u.is_blocked ? 'unlock' : 'ban', 22) + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>' + aIc('trash', 22) + '</i>Futa</a>') + '</div>'
-                + '<nav class="au-tabs up-tabs" id="upTabs"></nav><div id="upBody"></div></div>');
+                + '<div id="upBody"></div><nav class="au-tabs up-tabs" id="upTabs"></nav></div>');
             aUpPaint();
             aUpLoad(i);
         }
@@ -5511,8 +5526,8 @@ Minimum version required to store current data is: `+i+`.
         }
         function aUpGo(t) {
             aProfTab = t; aUpPaint();
-            const s = $a('aSheet'), b = $a('upTabs');
-            if (s && b && s.scrollTop > b.offsetTop) s.scrollTop = b.offsetTop;
+            const s = $a('aSheet'), b = $a('upBody');
+            if (s && b && s.scrollTop > b.offsetTop - 70) s.scrollTop = Math.max(0, b.offsetTop - 70);
         }
         function aUpPaint() {
             if (!$a('upBody')) return;
