@@ -919,6 +919,56 @@ def _is_trashed(p, cut=None):
     return p.get('status') in ('pending', 'failed') and int(p.get('created_at') or 0) < cut
 
 
+def _withdrawn_total():
+    """Jumla ya pesa zilizotolewa Dalipay. Jedwali likikosekana inarudi 0 (dashboard inaendelea kufanya kazi)."""
+    try:
+        return sum(int(r['amount_tzs']) for r in sb_select_all('withdrawals', {'select': 'amount_tzs'}))
+    except Exception:
+        return 0
+
+
+@app.route('/api/admin/withdrawals', methods=['GET', 'POST'])
+@require_auth
+@require_admin
+def admin_withdrawals():
+    """Rekodi ya pesa zilizotolewa Dalipay. Salio lililopo = mapato yote - zilizotolewa."""
+    try:
+        if request.method == 'POST':
+            b = get_json_dict()
+            try:
+                amt = int(b.get('amount') or 0)
+            except (TypeError, ValueError):
+                amt = 0
+            if amt <= 0 or amt > 1_000_000_000:
+                return jsonify({'error': 'Weka kiasi sahihi.'}), 400
+            pays = sb_select_all('payments', {'select': 'amount_tzs,status'})
+            avail = sum(int(x['amount_tzs']) for x in pays if x['status'] == 'completed' and int(x['amount_tzs']) > 0) - _withdrawn_total()
+            if amt > avail:
+                return jsonify({'error': f'Kiasi kinazidi salio lililopo (TZS {max(0, avail):,}).'}), 400
+            sb_insert('withdrawals', {'amount_tzs': amt, 'note': clean_text(b.get('note'), 120), 'created_at': now_ms()})
+            return jsonify({'ok': True})
+        rows = sb_select_all('withdrawals', {'select': 'id,amount_tzs,note,created_at', 'order': 'created_at.desc'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError:
+        return jsonify({'error': 'Jedwali la withdrawals halipo. Endesha migration mpya ya supabase_schema.sql kwenye Supabase.'}), 400
+    return jsonify({'items': [{'id': int(r['id']), 'amount_tzs': int(r['amount_tzs']), 'note': r.get('note') or '', 'created_at': int(r['created_at'])} for r in rows]})
+
+
+@app.route('/api/admin/withdrawals/<int:wid>', methods=['DELETE'])
+@require_auth
+@require_admin
+def admin_withdrawal_delete(wid):
+    """Futa rekodi iliyoingizwa kimakosa (salio linarudi)."""
+    try:
+        sb_delete('withdrawals', {'id': f'eq.{wid}'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError:
+        return jsonify({'error': 'Imeshindwa kufuta.'}), 400
+    return jsonify({'ok': True})
+
+
 @app.route('/api/admin/stats', methods=['GET'])
 @require_auth
 @require_admin
@@ -950,7 +1000,7 @@ def admin_stats():
                     'unlimitedActive': sum(1 for u in users if int(u.get('unlimited_until') or 0) > nowm),
                     'docsToday': sum(1 for x in gens if int(x.get('created_at') or 0) >= day0),
                     'recent': recent, 'users': len(users), 'blocked': sum(1 for u in users if u.get('is_blocked')),
-                    'revenue': sum(int(x['amount_tzs']) for x in done), 'completed': len(done),
+                    'revenue': sum(int(x['amount_tzs']) for x in done), 'withdrawn': _withdrawn_total(), 'completed': len(done),
                     'pending': sum(1 for x in pays if x['status'] == 'pending' and not _is_trashed(x, cut)),
                     'failed': sum(1 for x in pays if x['status'] == 'failed' and not _is_trashed(x, cut)),
                     'trash': len(trash), 'documents': len(gens), 'today': daily[0], 'week': sum(daily[:7]),

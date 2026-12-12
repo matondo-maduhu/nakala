@@ -2331,6 +2331,13 @@ html.theme-dark .kh-slide img,html.theme-dark .kh-slide video,html.theme-dark .k
 .up .a-btn.v{background:#238636;box-shadow:none}.up .a-btn.v:active{background:#2ea043}
 .up .up-bars span,.up .up-bars.d span{background:#2da44e}.up .up-tr u{background-image:none;background:#2da44e;animation:none}
 .up .up-card h4::before{background:#2da44e}
+
+.dh-wd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:22px;background:#fff;border:1px solid #d0d7de;box-shadow:0 14px 24px -22px #1a7f37}
+.dh-wd small{font-size:.62rem;font-weight:800;color:#57606a;text-transform:uppercase;letter-spacing:.06em}.dh-wd h3{font-size:1.35rem;font-weight:900;color:#1a7f37;line-height:1.2;margin:2px 0}.dh-wd p{font-size:.7rem;font-weight:700;color:#6e7781}
+.dh-wd button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border:0;border-radius:14px;background:#238636;color:#fff;font:inherit;font-size:.8rem;font-weight:900}.dh-wd button:active{background:#2ea043}
+.wd-h{margin:18px 0 8px;font-size:.78rem;font-weight:900;color:#0c1240}
+.wd-it{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:7px;border:1px solid #d0d7de;border-radius:14px;background:#f6f8fa}.wd-it>div{flex:1;min-width:0}.wd-it b{display:block;font-size:.84rem;color:#1a7f37}.wd-it small{display:block;font-size:.66rem;color:#57606a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wd-it button{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:11px;background:#ffebe9;color:#cf222e}
 </style>
 </head>
 <body>
@@ -5202,9 +5209,9 @@ Minimum version required to store current data is: `+i+`.
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
             const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
             const free = (k, t, c) => '<button type="button" class="dh-f" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><b>' + t + '</b><small>Bure</small></button>';
-            $a('adminBody').innerHTML = '<div class="dh"><section class="dh-hero"><small>Mapato yote</small><h2>TZS ' + tzs(d.revenue) + '</h2>'
+            window._wd = d; $a('adminBody').innerHTML = '<div class="dh"><section class="dh-hero"><small>Mapato yote</small><h2>TZS ' + tzs(d.revenue) + '</h2>'
                 + '<div class="dh-3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div>'
-                + '</section><section class="dh-rev" id="aRev"></section>'
+                + '</section><section class="dh-wd"><div><small>Salio lililopo Dalipay</small><h3>TZS ' + tzs(Math.max(0, (d.revenue || 0) - (d.withdrawn || 0))) + '</h3><p>Zilizotolewa: TZS ' + tzs(d.withdrawn || 0) + '</p></div><button type="button" onclick="aWdOpen()">' + aIc('cash', 17) + 'Toa pesa</button></section><section class="dh-rev" id="aRev"></section>'
                 + '<section class="dh-kpi">' + kpi('Wapya leo', d.newToday, 'k1') + kpi('Wapya siku 7', d.newWeek, 'k2') + kpi('Hati leo', d.docsToday, 'k3') + kpi('Unlimited hai', d.unlimitedActive, 'k4') + '</section>'
                 + '<section class="dh-fs"><h4>Tengeneza hati (Bure kwa admin)</h4><div>' + free('tin', 'TIN', '#2563eb') + free('bl', 'Leseni', '#05875f') + free('sticker', 'Sticker', '#d9480f') + free('nida', 'NIDA', '#8b30e8') + '</div></section>'
                 + '<div class="dh-grid">' + tile('b', 'users', 'Watumiaji', d.users, "adminShow('users')") + tile('g', 'ok', 'Yamekamilika', d.completed, pay('completed')) + tile('v', 'doc', 'Hati', d.documents, "adminShow('docs')")
@@ -5215,6 +5222,32 @@ Minimum version required to store current data is: `+i+`.
             aRevDraw();
         }
 
+
+        /* ---------- Uondoaji wa pesa Dalipay ---------- */
+        async function aWdOpen() {
+            await aRun(async () => {
+                const d = window._wd || {}, avail = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0));
+                const r = await adminApi('/withdrawals');
+                const list = r.items.map(x => '<div class="wd-it"><div><b>TZS ' + tzs(x.amount_tzs) + '</b><small>' + esc(fmtDate(x.created_at, true)) + (x.note ? ' · ' + esc(x.note) : '') + '</small></div><button type="button" onclick="aWdDel(' + Number(x.id) + ')">' + aIc('trash', 15) + '</button></div>').join('') || '<p class="dh-none">Hakuna uondoaji uliorekodiwa bado.</p>';
+                aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + aIc('cash', 24) + '</span><div><h3>Toa pesa Dalipay</h3><p>Salio lililopo: TZS ' + tzs(avail) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+                    + '<p style="font-size:.76rem;color:#475569;line-height:1.5;margin-bottom:12px">Ukishatoa pesa Dalipay, ziandike hapa ili salio lililopo hapa lilingane na lililobaki Dalipay.</p>'
+                    + '<div class="a-field"><span>Kiasi ulichotoa (TZS)</span><input id="wd_amt" type="number" inputmode="numeric" placeholder="Mfano 50000"></div>'
+                    + '<div class="a-field"><span>Maelezo (si lazima)</span><input id="wd_note" maxlength="120" placeholder="Mfano: Nimetoa kwenda M-Pesa"></div>'
+                    + '<div class="a-quick"><button type="button" onclick="$a(\'wd_amt\').value=' + avail + '">Zote</button><button type="button" onclick="$a(\'wd_amt\').value=' + Math.floor(avail / 2) + '">Nusu</button></div>'
+                    + '<div class="a-btns"><button class="a-btn v full" onclick="aWdSave()">' + aIc('save', 16) + 'Rekodi uondoaji</button></div>'
+                    + '<h4 class="wd-h">Historia ya uondoaji</h4>' + list + '</div>');
+            });
+        }
+        async function aWdSave() {
+            const amt = Math.round(Number($a('wd_amt').value) || 0), note = $a('wd_note').value.trim();
+            if (amt <= 0) { aToast('Weka kiasi sahihi.', 1); return; }
+            if (!await aConfirm({ title: 'Rekodi uondoaji?', msg: 'TZS ' + tzs(amt) + ' itatolewa kwenye salio lililopo Dalipay.', ok: 'Rekodi', tone: 'green', icon: 'ok' })) return;
+            await aRun(async () => { await adminApi('/withdrawals', 'POST', { amount: amt, note }); aToast('Imerekodiwa.'); aClose(); aStats(); });
+        }
+        async function aWdDel(id) {
+            if (!await aConfirm({ title: 'Futa rekodi hii?', msg: 'Kiasi kitarudi kwenye salio lililopo.', ok: 'Futa', tone: 'red', icon: 'trash' })) return;
+            await aRun(async () => { await adminApi('/withdrawals/' + id, 'DELETE'); aToast('Imefutwa.'); aClose(); aStats(); });
+        }
 
         /* ---------- Huduma (admin anatumia bure) ---------- */
         window._admSvc = false;
