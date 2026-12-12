@@ -3160,7 +3160,13 @@ def static_files(path):
         abort(404)
     if os.path.splitext(parts[-1])[1].lower() not in ALLOWED_STATIC_EXT:
         abort(404)
-    return send_from_directory('.', path)
+    resp = send_from_directory('.', path)
+    if parts[0] in ('css', 'js'):
+        # Faili za css/js zina ?v=<hash ya maudhui> kwenye index.html: zikibadilika link inabadilika.
+        # Bila ?v= (ombi la moja kwa moja) usi-cache kwa muda mrefu ili kuepuka toleo la zamani.
+        resp.headers['Cache-Control'] = ('public, max-age=31536000, immutable'
+                                         if request.args.get('v') else 'no-cache')
+    return resp
 
 
 if __name__ == '__main__':
