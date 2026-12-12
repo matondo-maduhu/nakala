@@ -1514,6 +1514,7 @@
 
         async function generateBL() {
             if (!blReady) return;
+            if (window.kpFontsReady) await window.kpFontsReady;
             if (document.fonts) {
                 try {
                     await Promise.all([
@@ -2047,11 +2048,33 @@
         function kpLoadAdmin() {
             if (typeof adminInit === 'function') return Promise.resolve();
             if (window.__kpAdm) return window.__kpAdm;
-            return window.__kpAdm = new Promise((ok, no) => {
+            return window.__kpAdm = Promise.all([kpLoadAdminCss(), new Promise((ok, no) => {
                 const s = document.createElement('script');
                 s.src = window.KP_ADMIN_SRC || '/js/admin.js';
                 s.onload = () => ok();
                 s.onerror = () => { window.__kpAdm = null; s.remove(); no(new Error('admin.js')); };
                 document.head.appendChild(s);
+            })]).then(() => {});
+        }
+        function kpLoadAdminCss() {
+            if (document.querySelector('link[href*="app.full.css"]')) return Promise.resolve();
+            return new Promise(ok => {
+                const l = document.createElement('link');
+                l.rel = 'stylesheet'; l.href = window.KP_FULLCSS_SRC || '/css/app.full.css';
+                l.onload = l.onerror = () => ok();
+                document.head.appendChild(l);
             });
         }
+
+        /* ===== jsPDF inapakiwa pale tu mtumiaji anapopakua PDF ===== */
+        window.kpLoadJsPdf = function () {
+            if (window.jspdf) return Promise.resolve();
+            if (window.__kpPdf) return window.__kpPdf;
+            return window.__kpPdf = new Promise((ok, no) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                s.onload = () => ok();
+                s.onerror = () => { window.__kpPdf = null; s.remove(); no(new Error('jsPDF haikupakia. Angalia mtandao kisha jaribu tena.')); };
+                document.head.appendChild(s);
+            });
+        };

@@ -136,6 +136,7 @@
             } else {
                 const c = scaledCanvas(srcCanvas, opts.pdfWidth || DL_PDF_WIDTH);
                 const jpg = c.toDataURL('image/jpeg', DL_JPEG_Q);
+                await window.kpLoadJsPdf();
                 const { jsPDF } = window.jspdf;
                 const pm = opts.pdfMm;
                 const pdf = new jsPDF(pm
