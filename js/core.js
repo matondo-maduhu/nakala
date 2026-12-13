@@ -143,7 +143,7 @@
         }
 
         function switchView(view) {
-            ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif'].forEach(v => {
+            ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif', 'chat'].forEach(v => {
                 document.getElementById(v + '-panel').classList.toggle('active', v === view);
             });
             document.querySelectorAll('[data-view]').forEach(el => {
@@ -152,6 +152,9 @@
             try { sessionStorage.setItem(VIEW_KEY, view); } catch (e) {}
             if (view === 'notif' && window.notifOpened) window.notifOpened();
             document.body.classList.toggle('in-nida', view === 'nida');
+            document.body.classList.toggle('in-chat', view === 'chat');
+            if (view === 'chat') chatOpen(); else chatClose();
+            if (view === 'profile') pfStatsLoad();
             if (view === 'nida') { prefetchNidaAssets(); openNidaStudio(); setTimeout(fitNidaFrame, 50); setTimeout(fitNidaFrame, 400); }
         }
 
@@ -520,7 +523,11 @@
                 profileGuest.style.display = 'none';
                 profileAuthed.style.display = 'block';
                 document.getElementById('profName').textContent = currentUser.fullName;
-                document.getElementById('profAvatar').textContent = String(currentUser.fullName || '?').trim().charAt(0).toUpperCase();
+                { const _av = document.getElementById('profAvatar'); _av.textContent = ''; if (currentUser.avatar) { const _im = document.createElement('img'); _im.src = currentUser.avatar; _im.alt = ''; _av.appendChild(_im); } else _av.textContent = String(currentUser.fullName || '?').trim().charAt(0).toUpperCase(); }
+                { const _c = document.getElementById('pfChips'); if (_c) { _c.textContent = ''; const _a = (t, c) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; _c.appendChild(e); };
+                    if (currentUser.isAdmin) _a('★ Admin', 'gold'); else if (currentUser.isUnlimited) _a('∞ Unlimited', 'gold'); else _a(String(currentUser.coins) + ' coins');
+                    if (currentUser.createdAt) _a('Tangu ' + fmtDate(currentUser.createdAt)); } }
+                profileExtrasDraw();
                 document.getElementById('profEmail').textContent = [currentUser.email, currentUser.phone].filter(Boolean).join(' · ');
                 document.getElementById('profBalance').textContent = balLabel;
                 const _pi = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v || '—'; };
@@ -628,7 +635,7 @@
         /* ---------- Akaunti: forgot / change password / maswali ya usalama / futa akaunti ---------- */
         const ACCT_TITLES = {
             forgot: 'Umesahau Nenosiri',
-            edit: 'Hariri Profile', chpw: 'Badili Nenosiri', delete: 'Futa Akaunti na Data', done: 'Imekamilika'
+            edit: 'Hariri Profile', photo: 'Picha ya Profile', chpw: 'Badili Nenosiri', delete: 'Futa Akaunti na Data', done: 'Imekamilika'
         };
         let acctBusy = false;
 
@@ -677,6 +684,224 @@
                 if (btn) btn.disabled = false;
             }
         }
+        const chNum = n => Number(n || 0).toLocaleString('en-US');
+        function chAgo(ms) {
+            const n = Number(ms); if (!n) return '—';
+            const m = Math.floor((Date.now() - n) / 60000);
+            if (m < 2) return 'Sasa hivi'; if (m < 60) return 'Dakika ' + m + ' zilizopita';
+            const h = Math.floor(m / 60); if (h < 24) return 'Saa ' + h + ' zilizopita';
+            const d = Math.floor(h / 24); return d < 30 ? 'Siku ' + d + ' zilizopita' : fmtDate(n);
+        }
+        /* ================= CHAT (pamoja kwa mtumiaji na admin) ================= */
+        const chEsc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const gid = id => document.getElementById(id);
+        const chCache = {};
+        function chTime(ms) { return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+        function chDay(ms) {
+            const sod = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), d = new Date(ms), n = Math.round((sod(new Date()) - sod(d)) / 864e5);
+            return n === 0 ? 'Leo' : n === 1 ? 'Jana' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        function chText(t) { return chEsc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g, '<br>'); }
+        async function chImgUrl(id) {
+            if (chCache[id]) return chCache[id];
+            const r = await fetch('/api/support/image/' + id, { headers: authHeaders(), credentials: 'include' });
+            if (!r.ok) throw new Error('img');
+            return (chCache[id] = URL.createObjectURL(await r.blob()));
+        }
+        function chHydrate(root) {
+            root.querySelectorAll('img[data-mid]:not([data-ok])').forEach(im => {
+                im.dataset.ok = '1';
+                chImgUrl(im.dataset.mid).then(u => { im.src = u; }).catch(() => { im.alt = 'Picha haipatikani'; });
+            });
+        }
+        function chStick(el) { const b = el.closest('.ch-body'); if (b && b.dataset.stick === '1') b.scrollTop = b.scrollHeight; }
+        /* mine = 'user' | 'admin' (upande wa anayeangalia); seen = id ya mwisho ya ujumbe wake uliosomwa na upande wa pili */
+        function chBubbles(msgs, mine, seen, retryFn) {
+            let h = '', lastDay = '';
+            msgs.forEach(m => {
+                const d = chDay(m.at);
+                if (d !== lastDay) { h += '<div class="ch-day">' + d + '</div>'; lastDay = d; }
+                const me = m.sender === mine;
+                const tick = !me ? '' : m.pending ? '<i class="ch-t">🕓</i>' : m.fail ? '<i class="ch-t">⚠</i>' : (typeof m.id === 'number' && seen >= m.id) ? '<i class="ch-t seen">✓✓</i>' : '<i class="ch-t">✓</i>';
+                const img = m.img ? '<button type="button" class="ch-img" onclick="chLight(this)"><img ' + (m.local ? 'src="' + m.local + '"' : 'data-mid="' + m.id + '" src="' + (chCache[m.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==') + '"') + ' alt="Picha" onload="chStick(this)"></button>' : '';
+                h += '<div class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + '"' + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '') + '><div class="ch-b">' + img + (m.body ? '<p>' + chText(m.body) + '</p>' : '')
+                    + '<span class="ch-meta">' + (m.fail ? 'Imeshindwa · gusa kujaribu tena' : chTime(m.at)) + tick + '</span></div></div>';
+            });
+            return h;
+        }
+        function chLight(btn) {
+            const im = btn.querySelector('img'); if (!im || !im.src || im.src.startsWith('data:image/gif')) return;
+            let L = gid('chLight');
+            if (!L) { L = document.createElement('div'); L.id = 'chLight'; L.onclick = () => { L.style.display = 'none'; }; L.innerHTML = '<img alt=""><button type="button" aria-label="Funga">&times;</button>'; document.body.appendChild(L); }
+            L.querySelector('img').src = im.src; L.style.display = 'grid';
+        }
+        function chImgToDataUrl(file, o) {
+            return new Promise((res, rej) => {
+                const url = URL.createObjectURL(file), im = new Image();
+                im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad')); };
+                im.onload = () => {
+                    try {
+                        let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0, dw, dh;
+                        if (o.square) { const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; sw = sh = m; dw = dh = o.square; }
+                        else { const k = Math.min(1, o.maxDim / Math.max(sw, sh)); dw = Math.round(sw * k); dh = Math.round(sh * k); }
+                        const draw = (w, h, q) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); return c.toDataURL('image/jpeg', q); };
+                        let q = o.quality, out = draw(dw, dh, q), tries = 0;
+                        while (out.length > o.maxChars && tries < 8) { if (q > .45) q -= .1; else { dw = Math.round(dw * .8); dh = Math.round(dh * .8); } out = draw(dw, dh, q); tries++; }
+                        URL.revokeObjectURL(url);
+                        out.length > o.maxChars ? rej(new Error('big')) : res(out);
+                    } catch (e) { rej(e); }
+                };
+                im.src = url;
+            });
+        }
+        function chGrow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 120) + 'px'; }
+
+        /* ---------- Chat ya mtumiaji ---------- */
+        const chU = { open: false, msgs: [], pending: [], seen: 0, timer: null, pid: 0, img: null, loaded: false, busy: false };
+        const CH_QUICK = ['Nimelipa lakini coins hazijaingia', 'Siwezi kuingia kwenye akaunti', 'Nina swali kuhusu huduma', 'Hati yangu ina tatizo'];
+        function chatOpen() {
+            if (!currentUser) { setTimeout(() => { switchView('home'); openAuthModal('login'); }, 0); return; }
+            if (currentUser.isAdmin && !window._admSvc) { /* admin anatumia tab ya Chat kwenye Admin Panel */ }
+            chU.open = true; chU.loaded = false; chBadgeSet(0);
+            chatRender(true); chatPoll(true);
+            clearInterval(chU.timer); chU.timer = setInterval(() => chatPoll(false), 4000);
+        }
+        function chatClose() { chU.open = false; clearInterval(chU.timer); }
+        function chatLast() { return chU.msgs.reduce((m, x) => Math.max(m, x.id), 0); }
+        function chatMerge(list) {
+            list.forEach(m => { if (!chU.msgs.some(x => x.id === m.id)) chU.msgs.push(m); });
+            chU.msgs.sort((a, b) => a.id - b.id);
+        }
+        async function chatPoll(first) {
+            if (!chU.open || (document.hidden && !first)) return;
+            try {
+                const r = await fetch('/api/support/messages?after=' + (first ? 0 : chatLast()), { headers: authHeaders(), credentials: 'include' });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) { if (first) { gid('chBody').innerHTML = '<div class="ch-empty"><b>Chat haipatikani sasa</b><span>' + chEsc(d.error || 'Jaribu tena baadaye.') + '</span></div>'; } return; }
+                const before = chU.msgs.length, seenBefore = chU.seen;
+                chatMerge(d.messages || []); chU.seen = d.readUpTo || 0; chU.loaded = true;
+                if (first || chU.msgs.length !== before || chU.seen !== seenBefore) chatRender(first || chU.msgs.length !== before);
+            } catch (e) { /* mtandao: jaribu tena kwenye poll inayofuata */ }
+        }
+        function chatRender(stick) {
+            const body = gid('chBody'); if (!body) return;
+            const near = body.scrollHeight - body.scrollTop - body.clientHeight < 140;
+            const all = chU.msgs.concat(chU.pending);
+            let h = chBubbles(all, 'user', chU.seen, 'chatRetry');
+            if (!all.length) h = chU.loaded ? '<div class="ch-empty"><span class="ch-eic">💬</span><b>Karibu KarataPro Msaada</b><span>Andika tatizo lako hapa na admin atakujibu. Unaweza pia kutuma picha (mfano screenshot ya muamala).</span></div>' : '<div class="ch-empty"><div class="a-spin"></div></div>';
+            body.innerHTML = h; body.dataset.stick = (stick || near) ? '1' : '0';
+            if (stick || near) body.scrollTop = body.scrollHeight;
+            chHydrate(body);
+            const q = gid('chQuick'); if (q) { q.style.display = all.length ? 'none' : ''; if (!q.innerHTML) q.innerHTML = CH_QUICK.map((t, i) => '<button type="button" onclick="chatQuick(' + i + ')">' + chEsc(t) + '</button>').join(''); }
+        }
+        function chatQuick(i) { const ta = gid('chIn'); ta.value = CH_QUICK[i]; chGrow(ta); ta.focus(); }
+        function chatKey(e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); chatSend(); } }
+        async function chatPick(inp) {
+            const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+            try { chU.img = await chImgToDataUrl(f, { maxDim: 1280, quality: .75, maxChars: 1000000 }); chatPrev(); }
+            catch (e) { showNotice('Picha hii imeshindwa kusomwa au ni kubwa mno.', 'error'); }
+        }
+        function chatPrev() {
+            const p = gid('chPrev'); if (!p) return;
+            p.style.display = chU.img ? 'flex' : 'none';
+            p.innerHTML = chU.img ? '<div><img src="' + chU.img + '" alt=""><button type="button" aria-label="Ondoa picha" onclick="chU.img=null;chatPrev()">&times;</button></div>' : '';
+        }
+        function chatSend(e) {
+            if (e) e.preventDefault();
+            const ta = gid('chIn'), body = ta.value.trim(), image = chU.img;
+            if (!body && !image) return false;
+            const tmp = { id: 'p' + (++chU.pid), sender: 'user', body, img: !!image, local: image, at: Date.now(), pending: true };
+            chU.pending.push(tmp); ta.value = ''; chU.img = null; chGrow(ta); chatPrev(); chatRender(true);
+            chatDeliver(tmp, body, image);
+            return false;
+        }
+        async function chatDeliver(tmp, body, image) {
+            try {
+                const r = await fetch('/api/support/send', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify({ body, image }) });
+                const d = await r.json().catch(() => ({}));
+                if (!r.ok) throw new Error(d.error || 'Imeshindwa kutuma.');
+                chU.pending = chU.pending.filter(x => x !== tmp); chatMerge([d.message]); chatRender(true);
+            } catch (err) {
+                tmp.pending = false; tmp.fail = true; chatRender(true); showNotice(err.message || 'Imeshindwa kutuma.', 'error');
+            }
+        }
+        function chatRetry(id) {
+            const t = chU.pending.find(x => x.id === id); if (!t) return;
+            t.fail = false; t.pending = true; chatRender(true); chatDeliver(t, t.body, t.local);
+        }
+        /* Alama ya ujumbe ambao haujasomwa (Profile + bottom nav) */
+        function chBadgeSet(n) {
+            ['bnavProfBadge', 'pfChatBadge'].forEach(id => { const e = gid(id); if (e) { e.textContent = n > 9 ? '9+' : String(n); e.style.display = n ? '' : 'none'; } });
+        }
+        async function chBadgePoll() {
+            if (!currentUser || currentUser.isAdmin || document.hidden) return;
+            if (chU.open) { chBadgeSet(0); return; }
+            try {
+                const r = await fetch('/api/support/unread', { headers: authHeaders(), credentials: 'include' });
+                if (r.ok) chBadgeSet((await r.json()).unread || 0);
+            } catch (e) {}
+        }
+        setInterval(chBadgePoll, 45000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { chBadgePoll(); if (chU.open) chatPoll(false); } });
+
+        /* ---------- Picha ya profile ---------- */
+        let phData = null;
+        function phInitial() { return String((currentUser && currentUser.fullName) || '?').trim().charAt(0).toUpperCase(); }
+        function phDraw(src) {
+            const el = gid('phAv'); if (!el) return;
+            el.innerHTML = src ? '<img src="' + src + '" alt="Picha ya profile">' : phInitial();
+            gid('phRemove').style.display = (currentUser && currentUser.avatar && !phData) ? '' : 'none';
+            gid('phSave').style.display = phData ? '' : 'none';
+        }
+        function openAvatarEdit() {
+            if (!currentUser) { openAuthModal('login'); return; }
+            openAcctModal('photo'); phData = null; phDraw(currentUser.avatar);
+        }
+        async function avatarPick(inp) {
+            const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+            try { phData = await chImgToDataUrl(f, { square: 256, quality: .85, maxChars: 190000 }); phDraw(phData); acctError(''); }
+            catch (e) { acctError('Picha hii imeshindwa kusomwa. Jaribu picha nyingine.'); }
+        }
+        async function avatarSave(remove) {
+            const r = await acctPost('/api/auth/avatar', remove ? { remove: true } : { image: phData }, remove ? 'phRemove' : 'phSave');
+            if (!r) return;
+            if (!r.ok) { acctError(r.data.error || 'Imeshindwa kuhifadhi picha.'); return; }
+            currentUser = r.data.user; cacheUser(currentUser); updateUserUI(); closeAcctModal();
+            showNotice(r.data.message || 'Imehifadhiwa.', 'success');
+        }
+
+        /* ---------- Takwimu na ukamilifu wa Profile ---------- */
+        let pfStats = null;
+        async function pfStatsLoad() {
+            if (!currentUser) return;
+            try {
+                const r = await fetch('/api/auth/stats', { headers: authHeaders(), credentials: 'include' });
+                if (r.ok) { pfStats = await r.json(); profileExtrasDraw(); }
+            } catch (e) {}
+        }
+        function profileExtrasDraw() {
+            const u = currentUser, done = gid('pfDone'), st = gid('pfStats'); if (!u || !done || !st) return;
+            const items = [
+                { ok: String(u.fullName || '').trim().length >= 2, t: 'Jina kamili', go: 'openProfileEdit()' },
+                { ok: !!u.phone, t: 'Namba ya simu', go: 'openProfileEdit()' },
+                { ok: !!u.email, t: 'Barua pepe', go: 'openProfileEdit()' },
+                { ok: !!u.avatar, t: 'Picha ya profile', go: 'openAvatarEdit()' }
+            ];
+            const n = items.filter(i => i.ok).length, pct = Math.round(n / items.length * 100), miss = items.filter(i => !i.ok);
+            done.className = 'pf-done' + (pct === 100 ? ' full' : '');
+            done.innerHTML = '<div class="pf-done-h"><b>' + (pct === 100 ? 'Profile yako imekamilika ✓' : 'Kamilisha profile yako') + '</b><span>' + pct + '%</span></div><div class="pf-bar"><i style="width:' + pct + '%"></i></div>'
+                + (miss.length ? '<div class="pf-miss">' + miss.map(i => '<button type="button" onclick="' + i.go + '">+ ' + i.t + '</button>').join('') + '</div>' : '');
+            const s = pfStats || {}, by = s.byType || {}, tot = Math.max(1, s.docs || 0);
+            const days = u.isUnlimited ? Math.max(1, Math.ceil((Number(u.unlimitedUntil) - Date.now()) / 864e5)) : 0;
+            const tile = (c, l, v, sub) => '<div class="pf-st ' + c + '"><small>' + l + '</small><b>' + v + '</b>' + (sub ? '<em>' + sub + '</em>' : '') + '</div>';
+            const bar = (k, l, col) => '<div class="pf-bar2"><span>' + l + '</span><i><u style="width:' + Math.round((by[k] || 0) / tot * 100) + '%;background:' + col + '"></u></i><b>' + (by[k] || 0) + '</b></div>';
+            st.innerHTML = '<div class="pf-st-g">' + tile('a', 'Hati zote', pfStats ? chNum(s.docs) : '…', s.lastDocAt ? 'Ya mwisho: ' + chAgo(s.lastDocAt) : '')
+                + tile('b', 'Ulizotumia', pfStats ? 'TZS ' + chNum(s.spent) : '…', pfStats ? 'Manunuzi ' + chNum(s.purchases) : '')
+                + tile('c', u.isUnlimited ? 'Unlimited' : 'Salio', u.isAdmin ? 'Bure' : u.isUnlimited ? 'Siku ' + days : chNum(u.coins) + ' coins', u.isUnlimited ? 'Zimebaki' : '')
+                + tile('d', 'Mwanachama', u.createdAt ? fmtDate(u.createdAt) : '—', u.createdAt ? chAgo(u.createdAt) : '') + '</div>'
+                + (pfStats && s.docs ? '<div class="pf-split"><h4>Hati ulizotengeneza</h4>' + bar('tin', 'TIN', '#2563eb') + bar('bl', 'Leseni', '#7c3aed') + bar('sticker', 'Sticker', '#ea580c') + bar('nida', 'NIDA', '#059669') + '</div>' : '');
+        }
+
         /* ---------- Hariri Profile ---------- */
         function openProfileEdit() {
             if (!currentUser) { openAuthModal('login'); return; }
@@ -692,7 +917,7 @@
         function peNorm(p) { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('255') && d.length === 12 ? '0' + d.slice(3) : (d.length === 9 ? '0' + d : d); }
         function peChanged() {
             const n = document.getElementById('pe_name').value.trim();
-            document.getElementById('pe_av').textContent = (n.charAt(0) || '?').toUpperCase();
+            { const _p = document.getElementById('pe_av'); if (currentUser && currentUser.avatar) _p.innerHTML = '<img src="' + currentUser.avatar + '" alt="" style="width:100%;height:100%;object-fit:cover">'; else _p.textContent = (n.charAt(0) || '?').toUpperCase(); }
             if (!currentUser) return;
             const phoneCh = peNorm(document.getElementById('pe_phone').value) !== peNorm(currentUser.phone);
             const mailCh = document.getElementById('pe_email').value.trim().toLowerCase() !== String(currentUser.email || '').toLowerCase();

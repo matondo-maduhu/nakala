@@ -55,10 +55,11 @@
             out.value = dt.toISOString().slice(0, 10);
         }
 
-        try { const v = sessionStorage.getItem(VIEW_KEY); if (v && currentUser && ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif'].includes(v)) switchView(v); } catch (e) {}
+        try { const v = sessionStorage.getItem(VIEW_KEY); if (v && currentUser && ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif', 'chat'].includes(v)) switchView(v); } catch (e) {}
         loadPackages().catch(() => {});
         updateUserUI();
         refreshProfile();
+        setTimeout(chBadgePoll, 2500);
         setAuthMode('register');
         if (/^\/(delete-account|futa-akaunti)\/?$/.test(location.pathname)) openAcctModal('delete');
     

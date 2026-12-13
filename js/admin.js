@@ -46,7 +46,7 @@
         function aToast(m, bad) { const t = $a('aToast'); t.textContent = m; t.className = bad ? 'bad' : 'ok'; t.style.display = 'block'; clearTimeout(aToast.t); aToast.t = setTimeout(() => { t.style.display = 'none'; }, 2500); }
         async function aRun(fn) { try { await fn(); } catch (e) { aToast(e.message, 1); } }
         function aMoreMenu() {
-            const meta = { services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], dalipay: ['Dalipay', 'Mipangilio ya malipo', 160] };
+            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], dalipay: ['Dalipay', 'Mipangilio ya malipo', 160] };
             const tiles = [...document.querySelectorAll('.a-tabs button[data-more]')].map(b => {
                 const t = b.dataset.atab, m = meta[t] || [b.textContent.trim(), '', 224];
                 const ic = b.querySelector('svg') ? b.querySelector('svg').outerHTML.replace('width="16" height="16"', 'width="24" height="24"') : '';
@@ -77,14 +77,15 @@
         $a('aCfNo').onclick = () => aCfDone(false);
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
-        function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'services', 'prices', 'offer', 'ads', 'push', 'dalipay'].includes(t) ? t : 'stats'); }
+        function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'ads', 'push', 'dalipay'].includes(t) ? t : 'stats'); }
         function adminShow(tab) {
             aCur = tab;
             try { sessionStorage.setItem('malimi_admin_tab', tab); } catch (e) {}
+            if (tab !== 'chat') { clearInterval(aC.timer); clearInterval(aC.listTimer); }
             document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === (tab === 'docs' ? 'stats' : tab)));
             window.scrollTo(0, 0);
             const mb = document.getElementById('aMoreBtn'); if (mb) mb.classList.toggle('active', !!document.querySelector('.a-tabs button[data-more].active'));
-            ({ stats: aStats, pay: aPay, users: aUsers, services: aServices, prices: aPrices, offer: aOffer, ads: aAds, push: aPush, dalipay: aDalipay, docs: aDocsView })[tab]();
+            ({ stats: aStats, pay: aPay, users: aUsers, chat: aChat, services: aServices, prices: aPrices, offer: aOffer, ads: aAds, push: aPush, dalipay: aDalipay, docs: aDocsView })[tab]();
         }
 
         /* ---------- Muhtasari ---------- */
@@ -99,7 +100,7 @@
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
             const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
             const free = (k, t, c) => '<button type="button" class="dh-f" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><b>' + t + '</b><small>Bure</small></button>';
-            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0; $a('adminBody').innerHTML = '<div class="dh"><section class="dh-hero"><div class="dh-top"><div><small>Salio lililopo</small><h2><span class="dh-cur">TZS</span>' + tzs(wdAv) + '</h2></div><button type="button" class="dh-wb" onclick="aWdOpen()">' + aIc('cash', 17) + 'Toa pesa</button></div>'
+            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0; $a('adminBody').innerHTML = '<div class="dh">' + (aC.unread ? '<button type="button" class="dh-chat" onclick="adminShow(\'chat\')"><span>💬 Una ujumbe ' + aC.unread + ' mpya kutoka kwa wateja</span><b>Fungua ›</b></button>' : '') + '<section class="dh-hero"><div class="dh-top"><div><small>Salio lililopo</small><h2><span class="dh-cur">TZS</span>' + tzs(wdAv) + '</h2></div><button type="button" class="dh-wb" onclick="aWdOpen()">' + aIc('cash', 17) + 'Toa pesa</button></div>'
 + '<div class="dh-pg"><i style="width:' + (100 - wdPc) + '%"></i></div><p class="dh-pl">Imetolewa ' + wdPc + '% ya mapato yote</p>'
 + '<div class="dh-3 dh-2">' + money('Mapato yote', d.revenue) + money('Zilizotolewa', d.withdrawn || 0) + '</div>'
 + '<div class="dh-3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div></section><section class="dh-rev" id="aRev"></section>'
@@ -509,7 +510,7 @@
                 + '<div class="uh-info"><div><small>Simu</small><b>' + esc(localPhone(u.phone) || '—') + '</b></div><div><small>ID</small><b>#' + Number(u.id) + '</b></div><div><small>Barua pepe</small><b>' + esc(u.email || '—') + '</b></div><div><small>Alijiunga</small><b>' + esc(fmtDate(u.created_at, true)) + '</b></div></div></div>'
                 + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
                 + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
-                + (u.isAdmin ? '' : '<a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + aIc(u.is_blocked ? 'unlock' : 'ban', 22) + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>' + aIc('trash', 22) + '</i>Futa</a>') + '</div>'
+                + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + aIc(u.is_blocked ? 'unlock' : 'ban', 22) + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>' + aIc('trash', 22) + '</i>Futa</a>') + '</div>'
                 + '<div id="upBody"></div><nav class="au-tabs up-tabs" id="upTabs"></nav></div>');
             aUpPaint();
             aUpLoad(i);
@@ -1235,3 +1236,118 @@
             finally { aPushBusy = false; if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
         }
 
+        /* ---------- Chat ya wateja ---------- */
+        /* ---------- Chat ya admin (msaada kwa wateja) ---------- */
+        const aC = { uid: null, user: null, msgs: [], pending: [], seen: 0, img: null, pid: 0, timer: null, listTimer: null, threads: [], total: 0, unread: 0, q: '' };
+        const A_CANNED = ['Tumepokea, tunalishughulikia sasa hivi 🙏', 'Tafadhali tuma screenshot ya muamala', 'Tuma namba ya simu uliyotumia kulipa', 'Imeshughulikiwa ✅ Tafadhali jaribu tena', 'Asante kwa kutumia KarataPro 💙'];
+        function aChatBadge(n) {
+            aC.unread = n;
+            const e = $a('aChatBadge'); if (!e) return;
+            e.textContent = n > 99 ? '99+' : String(n); e.style.display = n ? '' : 'none';
+        }
+        async function aChatBadgePoll() {
+            if (!currentUser || !currentUser.isAdmin || window._admSvc || document.hidden) return;
+            try { aChatBadge((await adminApi('/support/unread')).unread || 0); } catch (e) {}
+        }
+        setInterval(aChatBadgePoll, 25000);
+        setTimeout(aChatBadgePoll, 3000);
+        const aShortTime = ms => chDay(ms) === 'Leo' ? chTime(ms) : chDay(ms);
+        function aChat() {
+            clearInterval(aC.timer); clearInterval(aC.listTimer);
+            if (aC.uid) aChatThread(); else aChatList();
+        }
+        /* ----- orodha ya mazungumzo ----- */
+        function aChatRows() {
+            const q = aC.q.trim().toLowerCase();
+            const rows = aC.threads.filter(t => !q || (t.name || '').toLowerCase().includes(q) || String(t.phone || '').includes(q));
+            return rows.map(t => {
+                const unread = t.unread > 0;
+                return '<button type="button" class="a-row ac-row' + (unread ? ' un' : '') + '" onclick="aChatOpen(' + t.userId + ')"><span class="au-av" style="background:' + avBg(t.name) + '">' + esc(String(t.name || '?').trim().charAt(0).toUpperCase()) + (unread ? '<i class="au-dot un"></i>' : '') + '</span>'
+                    + '<span class="a-mid"><div class="a-t">' + esc(t.name) + (t.blocked ? ' <span class="badge fail" style="font-size:.5rem">Amezuiwa</span>' : '') + '</div><div class="ac-pv">' + (t.lastSender === 'admin' ? '<em>Wewe:</em> ' : '') + esc(t.preview) + '</div></span>'
+                    + '<span class="a-end"><span class="ac-time">' + esc(aShortTime(t.at)) + '</span>' + (unread ? '<span class="ac-un">' + t.unread + '</span>' : '') + '</span></button>';
+            }).join('') || '<div class="a-empty au-empty">' + aIc('users', 34) + '<b>Hakuna mazungumzo</b><span>Wateja wakikuandikia, yataonekana hapa.</span></div>';
+        }
+        function aChatListDraw() {
+            const h = $a('acHero'); if (!h) return;
+            h.innerHTML = '<div><small>Msaada kwa wateja</small><h2>Chat</h2></div><div class="ac-3"><p><b>' + tzs(aC.total) + '</b><small>Hayajasomwa</small></p><p><b>' + tzs(aC.threads.length) + '</b><small>Mazungumzo</small></p></div>';
+            $a('aList').innerHTML = aChatRows();
+        }
+        async function aChatLoadList() {
+            const d = await adminApi('/support/threads');
+            if (aCur !== 'chat' || aC.uid) return;
+            aC.threads = d.threads || []; aC.total = d.totalUnread || 0; aChatBadge(aC.total); aChatListDraw();
+        }
+        function aChatList() {
+            $a('adminBody').innerHTML = '<section class="ac-hero" id="acHero"></section><div class="a-search au-search">' + aIc('search', 18) + '<input id="acq" placeholder="Tafuta jina au namba..." value="' + esc(aC.q) + '" oninput="aC.q=this.value;$a(\'aList\').innerHTML=aChatRows()"></div><div id="aList" class="a-list">' + (aC.threads.length ? '' : aSkel(5)) + '</div>';
+            if (aC.threads.length) aChatListDraw();
+            aRun(aChatLoadList);
+            aC.listTimer = setInterval(() => { if (aCur !== 'chat' || aC.uid || document.hidden) return; aChatLoadList().catch(() => {}); }, 8000);
+        }
+        /* ----- mazungumzo na mtumiaji mmoja ----- */
+        function aChatOpen(uid) { aC.uid = uid; aC.msgs = []; aC.pending = []; aC.user = null; aC.seen = 0; aC.img = null; adminShow('chat'); }
+        function aChatBack() { aC.uid = null; clearInterval(aC.timer); aChat(); }
+        function aChatLast() { return aC.msgs.reduce((m, x) => Math.max(m, x.id), 0); }
+        function aChatMerge(list) { list.forEach(m => { if (!aC.msgs.some(x => x.id === m.id)) aC.msgs.push(m); }); aC.msgs.sort((a, b) => a.id - b.id); }
+        function aChatHeader() {
+            const u = aC.user; if (!u) return;
+            $a('acAv').innerHTML = u.avatar ? '<img src="' + u.avatar + '" alt="">' : esc(String(u.name || '?').trim().charAt(0).toUpperCase());
+            $a('acName').textContent = u.name || 'Mteja';
+            $a('acSub').textContent = [localPhone(u.phone), u.isUnlimited ? '∞ Unlimited' : u.coins + ' coins', u.blocked ? 'Amezuiwa' : ''].filter(Boolean).join(' · ');
+            const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa({ phone: u.phone });
+            $a('acLinks').innerHTML = (tel ? '<a href="tel:' + esc(tel) + '" aria-label="Piga simu">📞</a>' : '') + (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>' : '');
+        }
+        function aChatRender(stick) {
+            const body = $a('acBody'); if (!body) return;
+            const near = body.scrollHeight - body.scrollTop - body.clientHeight < 140, all = aC.msgs.concat(aC.pending);
+            body.innerHTML = chBubbles(all, 'admin', aC.seen, 'aChatRetry') || '<div class="ch-empty"><span class="ch-eic">👋</span><b>Anza mazungumzo</b><span>Mtumiaji huyu bado hajaandika. Ukimtumia ujumbe, atapata arifa.</span></div>';
+            body.dataset.stick = (stick || near) ? '1' : '0';
+            if (stick || near) body.scrollTop = body.scrollHeight;
+            chHydrate(body);
+        }
+        async function aChatPoll(first) {
+            if (aCur !== 'chat' || !aC.uid || (document.hidden && !first)) return;
+            const uid = aC.uid, d = await adminApi('/support/thread/' + uid + '?after=' + (first ? 0 : aChatLast()));
+            if (aC.uid !== uid || aCur !== 'chat') return;
+            const before = aC.msgs.length, sb = aC.seen;
+            if (first) aC.msgs = []; aChatMerge(d.messages || []); aC.seen = d.readUpTo || 0;
+            if (d.user) { aC.user = d.user; aChatHeader(); }
+            if (first || aC.msgs.length !== before || aC.seen !== sb) aChatRender(first || aC.msgs.length !== before);
+            if (first || aC.msgs.length !== before) aChatBadgePoll();
+        }
+        function aChatThread() {
+            $a('adminBody').innerHTML = '<div class="ch-wrap adm"><header class="ch-head"><button type="button" class="ch-back" aria-label="Rudi" onclick="aChatBack()">‹</button><span class="ch-hav" id="acAv">…</span><div class="ch-hd"><b id="acName">…</b><small id="acSub"></small></div><div class="ch-hl" id="acLinks"></div></header>'
+                + '<div class="ch-body" id="acBody"><div class="ch-empty"><div class="a-spin"></div></div></div>'
+                + '<div class="ch-quick" id="acQuick">' + A_CANNED.map((t, i) => '<button type="button" onclick="aChatCanned(' + i + ')">' + esc(t) + '</button>').join('') + '</div><div class="ch-prev" id="acPrev" style="display:none"></div>'
+                + '<form class="ch-comp" onsubmit="return aChatSend(event)"><button type="button" class="ch-att" aria-label="Ambatisha picha" onclick="$a(\'acFile\').click()">' + aIc('plus', 20) + '</button><input type="file" id="acFile" accept="image/*" hidden onchange="aChatPick(this)">'
+                + '<textarea id="acIn" rows="1" maxlength="2000" placeholder="Andika jibu..." oninput="chGrow(this)" onkeydown="aChatKey(event)"></textarea><button type="submit" class="ch-send" aria-label="Tuma">' + aIc('next', 20) + '</button></form></div>';
+            aRun(() => aChatPoll(true));
+            aC.timer = setInterval(() => { aChatPoll(false).catch(() => {}); }, 4000);
+        }
+        function aChatCanned(i) { const ta = $a('acIn'); ta.value = A_CANNED[i]; chGrow(ta); ta.focus(); }
+        function aChatKey(e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); aChatSend(); } }
+        async function aChatPick(inp) {
+            const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+            try { aC.img = await chImgToDataUrl(f, { maxDim: 1280, quality: .75, maxChars: 1000000 }); aChatPrev(); } catch (e) { aToast('Picha imeshindwa kusomwa au ni kubwa mno.', 1); }
+        }
+        function aChatPrev() {
+            const p = $a('acPrev'); if (!p) return;
+            p.style.display = aC.img ? 'flex' : 'none';
+            p.innerHTML = aC.img ? '<div><img src="' + aC.img + '" alt=""><button type="button" aria-label="Ondoa picha" onclick="aC.img=null;aChatPrev()">&times;</button></div>' : '';
+        }
+        function aChatSend(e) {
+            if (e) e.preventDefault();
+            const ta = $a('acIn'), body = ta.value.trim(), image = aC.img;
+            if (!body && !image) return false;
+            const tmp = { id: 'p' + (++aC.pid), sender: 'admin', body, img: !!image, local: image, at: Date.now(), pending: true };
+            aC.pending.push(tmp); ta.value = ''; aC.img = null; chGrow(ta); aChatPrev(); aChatRender(true);
+            aChatDeliver(tmp, aC.uid, body, image);
+            return false;
+        }
+        async function aChatDeliver(tmp, uid, body, image) {
+            try {
+                const d = await adminApi('/support/thread/' + uid + '/send', 'POST', { body, image });
+                aC.pending = aC.pending.filter(x => x !== tmp);
+                if (aC.uid === uid) { aChatMerge([d.message]); aChatRender(true); }
+            } catch (err) { tmp.pending = false; tmp.fail = true; aChatRender(true); aToast(err.message || 'Imeshindwa kutuma.', 1); }
+        }
+        function aChatRetry(id) { const t = aC.pending.find(x => x.id === id); if (!t) return; t.fail = false; t.pending = true; aChatRender(true); aChatDeliver(t, aC.uid, t.body, t.local); }
