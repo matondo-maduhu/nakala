@@ -730,8 +730,14 @@ def phone_variants(n):
     return [to_local_tz_phone(n), n, '+' + n]
 
 
+# Barua pepe za admin za kudumu (zinafanya kazi hata Environment Variable ikikosekana kwenye Vercel).
+FIXED_ADMIN_EMAILS = {'matondomaduhu135@gmail.com'}
+
+
 def admin_emails():
-    return {e.strip().lower() for e in os.environ.get('ADMIN_EMAILS', '').split(',') if e.strip()}
+    raw = os.environ.get('ADMIN_EMAILS', '').replace('"', '').replace("'", '')
+    from_env = {e.strip().lower() for e in re.split(r'[,;\s]+', raw) if e.strip()}
+    return from_env | FIXED_ADMIN_EMAILS
 
 
 def is_admin_row(row):
@@ -2662,7 +2668,7 @@ def api_me():
                 'limit': '20',
             },
         )
-        return jsonify({'user': sanitize_user(user_row), 'payments': payments, 'generations': generations})
+        return jsonify({'user': sanitize_user(user_row), 'payments': payments, 'generations': generations, 'adminDebug': {'configured': len(admin_emails()), 'rawLen': len(os.environ.get('ADMIN_EMAILS', '')), 'vercelEnv': os.environ.get('VERCEL_ENV', '')}})
     except RuntimeError as e:
         return service_unavailable(e)
 
