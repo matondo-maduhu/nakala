@@ -1823,6 +1823,7 @@
                 blCtx.fillText(`B.L. NO : ${blNo.toUpperCase()}`, 360, 222);
             }
 
+            blCtx.textBaseline = 'alphabetic';
             blCtx.textAlign = 'left';
             function put(text, x, y, maxW = 415, keepCase) {
                 if (!text) return;
@@ -1833,19 +1834,19 @@
                 while (blCtx.measureText(text).width > maxW && fs > 9.0) { fs -= 0.4; blCtx.font = `600 ${fs}px ${fontFamily}`; }
                 blCtx.fillText(text, x, y);
             }
-            put(office, 255, 311);
-            put(tin, 255, 342);
-            put(name, 255, 373);
-            put(business, 255, 406);
-            put(type, 255, 438);
-            put(issue, 255, 466);
-            put(exp, 255, 497);
-            put(principal, 255, 525);
+            put(office, 255, 323.5);
+            put(tin, 255, 354.5);
+            put(name, 255, 385.5);
+            put(business, 255, 418.5);
+            put(type, 255, 450.5);
+            put(issue, 255, 478.5);
+            put(exp, 255, 509.5);
+            put(principal, 255, 537.5);
             const capWords = v => v.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ÿ])/g, (m, pre, ch) => pre + ch.toUpperCase());
-            put(capWords(region), 255, 600, 175, true);
-            put(capWords(ward), 255, 632, 175, true);
-            put(capWords(street), 255, 663, 175, true);
-            put(fee, 255, 728, 175);
+            put(capWords(region), 255, 612.5, 175, true);
+            put(capWords(ward), 255, 644.5, 175, true);
+            put(capWords(street), 255, 675.5, 175, true);
+            put(fee, 255, 740.5, 175);
 
             if (window.QRCode && window.QRCode.toCanvas) {
                 try {
