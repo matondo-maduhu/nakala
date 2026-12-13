@@ -1,6 +1,6 @@
 # KarataPro
 
-TIN Certificate, Business License, Sticker (A4) na Copy ya NIDA, pamoja na Coin Wallet.
+ pamoja na Coin Wallet.
 
 ## Faili kuu
 - `app.py` – backend (Flask)
