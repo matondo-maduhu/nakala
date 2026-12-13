@@ -86,6 +86,10 @@
             s.dataset.type = type;
             const img = khUrl(ad.image), vid = khUrl(ad.video), link = khLinkOk(ad.link);
             const hasTxt = !!(ad.title || ad.text || ad.button);
+            // Picha inaonekana yote; nyuma yake ni nakala yenye ukungu ili pasibaki nafasi tupu
+            if (type === 'image' && img) {
+                const bl = khEl('div', 'kh-blur'); bl.style.backgroundImage = 'url("' + String(img).replace(/["\\\n]/g, encodeURIComponent) + '")'; s.appendChild(bl);
+            }
             if (hasTxt) s.classList.add('has-txt');
 
             if (type === 'image' && img) {
