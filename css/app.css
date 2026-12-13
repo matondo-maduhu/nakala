@@ -2102,3 +2102,22 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .am-row i{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:13px;background:#eef2ff;color:#4338ca;font-style:normal}
 .am-row span{flex:1;min-width:0}.am-row b{display:block;font-size:.86rem;color:#0f172a}.am-row small{font-size:.7rem;color:#64748b}.am-row em{font-style:normal;color:#94a3b8;font-size:1.3rem}
 .am-row.out i{background:#fff1f2;color:#be123c}.am-row.out b{color:#be123c}.am-row:active{transform:scale(.99)}
+
+/* Picha ikifunguliwa */
+#chLight{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(16px + env(safe-area-inset-bottom,0px));background:#020617}
+#chLight.open{display:flex}
+#chLight .kl-stage{flex:1;min-height:0;width:100%;position:relative}
+#chLight .kl-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:0}
+#chLight button{position:static;flex:none;width:auto;height:48px;padding:0 26px;border:0;border-radius:99px;font:inherit;font-size:.95rem;font-weight:800;color:#fff;background:rgba(255,255,255,.18)}
+#chLight .kl-back{align-self:flex-start;padding:0 18px}
+#chLight .kl-close{background:#fff;color:#0f172a;min-width:180px}
+/* Composer */
+.ch-comp{gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#eef0fb;border-top:0}
+.ch-comp textarea{min-height:48px;padding:13px 18px;border:1.5px solid transparent;border-radius:24px;background:#fff;font-size:16px;line-height:20px;box-shadow:0 2px 8px -3px rgba(15,23,42,.18)}
+.ch-comp textarea:focus{border-color:#6366f1}
+.ch-att,.ch-send{width:48px;height:48px}
+.ch-att{background:#fff;box-shadow:0 2px 8px -3px rgba(15,23,42,.18)}
+.ch-send{background:#4f46e5;box-shadow:0 6px 14px -6px rgba(79,70,229,.8);transition:transform .1s}
+.ch-send svg{margin-left:3px}
+.ch-send:active,.ch-att:active{transform:scale(.92)}
+.au-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
