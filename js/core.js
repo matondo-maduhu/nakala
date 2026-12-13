@@ -528,6 +528,7 @@
                     if (currentUser.isAdmin) _a('★ Admin', 'gold'); else if (currentUser.isUnlimited) _a('∞ Unlimited', 'gold'); else _a(String(currentUser.coins) + ' coins');
                     if (currentUser.createdAt) _a('Tangu ' + fmtDate(currentUser.createdAt)); } }
                 profileExtrasDraw();
+                if (typeof aMePaint === 'function') aMePaint();
                 document.getElementById('profEmail').textContent = [currentUser.email, currentUser.phone].filter(Boolean).join(' · ');
                 document.getElementById('profBalance').textContent = balLabel;
                 const _pi = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v || '—'; };

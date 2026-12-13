@@ -1351,3 +1351,31 @@
             } catch (err) { tmp.pending = false; tmp.fail = true; aChatRender(true); aToast(err.message || 'Imeshindwa kutuma.', 1); }
         }
         function aChatRetry(id) { const t = aC.pending.find(x => x.id === id); if (!t) return; t.fail = false; t.pending = true; aChatRender(true); aChatDeliver(t, aC.uid, t.body, t.local); }
+
+        /* ---------- Profile ya admin ---------- */
+        function aMeAv(u, cls) {
+            const ini = esc(String((u && u.fullName) || '?').trim().charAt(0).toUpperCase() || '?');
+            return u && u.avatar ? '<img src="' + esc(u.avatar) + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : ini;
+        }
+        function aMePaint() {
+            const b = $a('aMeBtn'); if (!b || typeof currentUser === 'undefined' || !currentUser) return;
+            b.innerHTML = aMeAv(currentUser); b.style.overflow = 'hidden'; b.style.padding = '0'; b.style.fontWeight = '900'; b.style.fontSize = '1rem';
+        }
+        function aMe() {
+            const u = currentUser; if (!u) return;
+            const st = aCache.stats || {}, row = (ic, t, s, go, tone) => '<button type="button" class="am-row' + (tone ? ' ' + tone : '') + '" onclick="' + go + '"><i>' + aIc(ic, 18) + '</i><span><b>' + t + '</b><small>' + s + '</small></span><em>›</em></button>';
+            aOpen('<div class="a-sh-head am-head"><button class="a-sh-x" onclick="aClose()">&times;</button>'
+                + '<button type="button" class="am-av" onclick="aClose();openAvatarEdit()" aria-label="Badili picha"><span>' + aMeAv(u) + '</span><i>' + aIc('plus', 14) + '</i></button>'
+                + '<h3>' + esc(u.fullName || 'Admin') + '</h3><p><span class="au-adm">ADMIN</span></p></div>'
+                + '<div class="a-sh-body am-body">'
+                + '<div class="am-info"><div><small>Barua pepe</small><b>' + esc(u.email || '—') + '</b></div><div><small>Simu</small><b>' + esc(localPhone(u.phone) || '—') + '</b></div>'
+                + '<div><small>Alijiunga</small><b>' + esc(u.createdAt ? fmtDate(u.createdAt) : '—') + '</b></div><div><small>ID</small><b>#' + Number(u.id || 0) + '</b></div></div>'
+                + (st.users != null || st.revenue != null ? '<div class="am-kpi"><p><b>' + tzs(st.users || st.totalUsers || 0) + '</b><small>Watumiaji</small></p><p><b>' + tzs(st.revenue || 0) + '</b><small>Mapato (TZS)</small></p><p><b>' + tzs(aC.unread || 0) + '</b><small>Chat mpya</small></p></div>' : '')
+                + row('users', 'Hariri taarifa', 'Jina na namba ya simu', 'aClose();openProfileEdit()')
+                + row('plus', 'Badilisha picha', 'Piga au chagua picha mpya', 'aClose();openAvatarEdit()')
+                + row('shield', 'Badili nenosiri', 'Linda akaunti yako ya admin', "aClose();openAcctModal('chpw')")
+                + row('chat', 'Chat za wateja', aC.unread ? aC.unread + ' ujumbe mpya' : 'Hakuna ujumbe mpya', "aClose();adminShow('chat')")
+                + row('power', 'Toka', 'Ondoka kwenye akaunti', 'aClose();logoutUser()', 'out')
+                + '</div>');
+        }
+        setTimeout(aMePaint, 300);
