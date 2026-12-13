@@ -13,7 +13,7 @@
         if (!window.history || !history.pushState || !window.MutationObserver) return;
 
         var SID = 'kp' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-        var OV_SEL = '.modal-backdrop,.drawer-backdrop,.a-sheet-bg,.a-cf-bg,.oe-sheet-bg,.pk-ov,.dl-bg,.netpick,.thm-bg';
+        var OV_SEL = '.modal-backdrop,.drawer-backdrop,.a-sheet-bg,.a-cf-bg,.oe-sheet-bg,.pk-ov,.dl-bg,.netpick,.thm-bg,.kp-light';
         var layers = [];          // layers[i] <-> history entry yenye d = i + 1 (base ni d = 0)
         var silent = false, silentTok = 0, pruneTimer = null;
 
@@ -117,6 +117,7 @@
                     case 'oeSheetBg': oeCloseSheet(); break;
                     case 'pkOverlay': closePicker(); break;
                     case 'dlBackdrop': closeDl(); break;
+                    case 'chLight': chLightClose(); break;
                     default:
                         var dim = el.querySelector && el.querySelector('.netpick-dim');
                         if (dim) dim.click();

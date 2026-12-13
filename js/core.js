@@ -733,9 +733,17 @@
         function chLight(btn) {
             const im = btn.querySelector('img'); if (!im || !im.src || im.src.startsWith('data:image/gif')) return;
             let L = gid('chLight');
-            if (!L) { L = document.createElement('div'); L.id = 'chLight'; L.onclick = () => { L.style.display = 'none'; }; L.innerHTML = '<img alt=""><button type="button" aria-label="Funga">&times;</button>'; document.body.appendChild(L); }
-            L.querySelector('img').src = im.src; L.style.display = 'grid';
+            if (!L) {
+                L = document.createElement('div'); L.id = 'chLight'; L.className = 'kp-light';
+                L.onclick = chLightClose;
+                L.innerHTML = '<button type="button" class="kl-back">\u2039 Rudi</button><div class="kl-stage"><img alt="Picha"></div><button type="button" class="kl-close">\u2715 Funga</button>';
+                document.body.appendChild(L);
+                L.getBoundingClientRect();
+            }
+            L.querySelector('img').src = im.src;
+            setTimeout(() => L.classList.add('open'), 0);
         }
+        function chLightClose() { const L = gid('chLight'); if (L) L.classList.remove('open'); }
         function chImgToDataUrl(file, o) {
             return new Promise((res, rej) => {
                 const url = URL.createObjectURL(file), im = new Image();

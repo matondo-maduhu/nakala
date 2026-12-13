@@ -1262,7 +1262,7 @@
             const rows = aC.threads.filter(t => !q || (t.name || '').toLowerCase().includes(q) || String(t.phone || '').includes(q));
             return rows.map(t => {
                 const unread = t.unread > 0;
-                return '<button type="button" class="a-row ac-row' + (unread ? ' un' : '') + '" onclick="aChatOpen(' + t.userId + ')"><span class="au-av" style="background:' + avBg(t.name) + '">' + esc(String(t.name || '?').trim().charAt(0).toUpperCase()) + (unread ? '<i class="au-dot un"></i>' : '') + '</span>'
+                return '<button type="button" class="a-row ac-row' + (unread ? ' un' : '') + '" onclick="aChatOpen(' + t.userId + ')"><span class="au-av" style="background:' + avBg(t.name) + '">' + ((aC.av || {})[t.userId] ? '<img src="' + esc(aC.av[t.userId]) + '" alt="">' : esc(String(t.name || '?').trim().charAt(0).toUpperCase())) + (unread ? '<i class="au-dot un"></i>' : '') + '</span>'
                     + '<span class="a-mid"><div class="a-t">' + esc(t.name) + (t.blocked ? ' <span class="badge fail" style="font-size:.5rem">Amezuiwa</span>' : '') + '</div><div class="ac-pv">' + (t.lastSender === 'admin' ? '<em>Wewe:</em> ' : '') + esc(t.preview) + '</div></span>'
                     + '<span class="a-end"><span class="ac-time">' + esc(aShortTime(t.at)) + '</span>' + (unread ? '<span class="ac-un">' + t.unread + '</span>' : '') + '</span></button>';
             }).join('') || '<div class="a-empty au-empty">' + aIc('users', 34) + '<b>Hakuna mazungumzo</b><span>Wateja wakikuandikia, yataonekana hapa.</span></div>';
@@ -1273,7 +1273,9 @@
             $a('aList').innerHTML = aChatRows();
         }
         async function aChatLoadList() {
-            const d = await adminApi('/support/threads');
+            const av = aC.av || (aC.av = {});
+            const d = await adminApi('/support/threads?have=' + Object.keys(av).join(','));
+            (d.threads || []).forEach(t => { if (t.avatar !== undefined) av[t.userId] = t.avatar; });
             if (aCur !== 'chat' || aC.uid) return;
             aC.threads = d.threads || []; aC.total = d.totalUnread || 0; aChatBadge(aC.total); aChatListDraw();
         }
@@ -1290,6 +1292,7 @@
         function aChatMerge(list) { list.forEach(m => { if (!aC.msgs.some(x => x.id === m.id)) aC.msgs.push(m); }); aC.msgs.sort((a, b) => a.id - b.id); }
         function aChatHeader() {
             const u = aC.user; if (!u) return;
+            (aC.av || (aC.av = {}))[aC.uid] = u.avatar || '';
             $a('acAv').innerHTML = u.avatar ? '<img src="' + u.avatar + '" alt="">' : esc(String(u.name || '?').trim().charAt(0).toUpperCase());
             $a('acName').textContent = u.name || 'Mteja';
             $a('acSub').textContent = [localPhone(u.phone), u.isUnlimited ? '∞ Unlimited' : u.coins + ' coins', u.blocked ? 'Amezuiwa' : ''].filter(Boolean).join(' · ');
@@ -1319,7 +1322,7 @@
                 + '<div class="ch-body" id="acBody"><div class="ch-empty"><div class="a-spin"></div></div></div>'
                 + '<div class="ch-quick" id="acQuick">' + A_CANNED.map((t, i) => '<button type="button" onclick="aChatCanned(' + i + ')">' + esc(t) + '</button>').join('') + '</div><div class="ch-prev" id="acPrev" style="display:none"></div>'
                 + '<form class="ch-comp" onsubmit="return aChatSend(event)"><button type="button" class="ch-att" aria-label="Ambatisha picha" onclick="$a(\'acFile\').click()">' + aIc('plus', 20) + '</button><input type="file" id="acFile" accept="image/*" hidden onchange="aChatPick(this)">'
-                + '<textarea id="acIn" rows="1" maxlength="2000" placeholder="Andika jibu..." oninput="chGrow(this)" onkeydown="aChatKey(event)"></textarea><button type="submit" class="ch-send" aria-label="Tuma">' + aIc('next', 20) + '</button></form></div>';
+                + '<textarea id="acIn" rows="1" maxlength="2000" placeholder="Andika jibu..." oninput="chGrow(this)" onkeydown="aChatKey(event)"></textarea><button type="submit" class="ch-send" aria-label="Tuma"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12.9a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.2L4.2 11l9.3 1-9.3 1L2 19.2a1 1 0 0 0 1.4 1.2z"/></svg></button></form></div>';
             aRun(() => aChatPoll(true));
             aC.timer = setInterval(() => { aChatPoll(false).catch(() => {}); }, 4000);
         }
