@@ -23,8 +23,8 @@
     <link id="gfonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
-    <link rel="stylesheet" href="/css/app.css?v=eb1eaa8d">
-    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=82a60f99">')}}catch(e){}</script>
+    <link rel="stylesheet" href="/css/app.css?v=ae6bbc08">
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=4df8a468">')}}catch(e){}</script>
 </head>
 <body>
     <script>
@@ -414,6 +414,25 @@
         </div>
 
         
+        <div id="chat-panel" class="panel">
+            <div class="ch-wrap">
+                <header class="ch-head">
+                    <button type="button" class="ch-back" aria-label="Rudi" onclick="switchView('profile')">‹</button>
+                    <span class="ch-hav">K</span>
+                    <div class="ch-hd"><b>KarataPro Msaada</b><small>Ongea na admin moja kwa moja · tunajibu haraka</small></div>
+                </header>
+                <div class="ch-body" id="chBody"></div>
+                <div class="ch-quick" id="chQuick"></div>
+                <div class="ch-prev" id="chPrev" style="display:none"></div>
+                <form class="ch-comp" onsubmit="return chatSend(event)">
+                    <button type="button" class="ch-att" aria-label="Ambatisha picha" onclick="document.getElementById('chFile').click()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button>
+                    <input type="file" id="chFile" accept="image/*" hidden onchange="chatPick(this)">
+                    <textarea id="chIn" rows="1" maxlength="2000" placeholder="Andika ujumbe..." oninput="chGrow(this)" onkeydown="chatKey(event)"></textarea>
+                    <button type="submit" class="ch-send" aria-label="Tuma"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+                </form>
+            </div>
+        </div>
+
         <div id="notif-panel" class="panel">
             <div class="nf-head">
                 <button type="button" class="nf-back" aria-label="Rudi" onclick="switchView('home')">←</button>
@@ -448,8 +467,8 @@
             <div id="profileAuthed" style="display:none;">
                 <section class="pf-hero">
                     <div class="pf-who">
-                        <span class="pf-av" id="profAvatar" aria-hidden="true"></span>
-                        <div><h2 id="profName"></h2><p id="profEmail"></p></div>
+                        <div class="pf-avw"><button type="button" class="pf-av" id="profAvatar" aria-label="Badili picha ya profile" onclick="openAvatarEdit()"></button><button type="button" class="pf-cam" aria-label="Badili picha" onclick="openAvatarEdit()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button></div>
+                        <div><h2 id="profName"></h2><p id="profEmail"></p><div class="pf-chips" id="pfChips"></div></div>
                     </div>
                     <div class="pf-wallet">
                         <div><small>Salio lako</small><b><span class="mcoin"></span><span id="profBalance"></span></b></div>
@@ -457,6 +476,9 @@
                     </div>
                 </section>
 
+                <section class="pf-done" id="pfDone"></section>
+                <section id="pfStats"></section>
+                <section class="pf-help"><i>💬</i><div><h3>Msaada wa moja kwa moja</h3><p>Tatizo la malipo, coins au akaunti? Ongea na admin hapa hapa, hata kwa picha.</p></div><button type="button" onclick="switchView('chat')">Anza Chat<span id="pfChatBadge" class="pf-badge" style="display:none">0</span></button></section>
                 <section class="pf-info" aria-label="Taarifa binafsi">
                     <div class="pf-info-h"><h3>Taarifa binafsi</h3><button type="button" onclick="openProfileEdit()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Hariri</button></div>
                     <dl>
@@ -544,7 +566,8 @@
             <button data-atab="stats" onclick="adminShow('stats')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Muhtasari</span></button>
             <button data-atab="pay" onclick="adminShow('pay')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Miamala</span></button>
             <button data-atab="users" onclick="auF='';adminShow('users')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Watumiaji</span></button>
-            <button data-atab="ads" onclick="adminShow('ads')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Matangazo</button>
+            <button data-atab="chat" onclick="adminShow('chat')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><em class="a-tb" id="aChatBadge" style="display:none">0</em></button>
+            <button data-atab="ads" data-more="1" onclick="adminShow('ads')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Matangazo</button>
             <button data-atab="services" data-more="1" onclick="adminShow('services')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg><span>Huduma</span></button>
             <button data-atab="prices" data-more="1" onclick="adminShow('prices')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></svg><span>Bei</span></button>
             <button data-atab="offer" data-more="1" onclick="adminShow('offer')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Offer</span></button>
@@ -564,7 +587,7 @@
             <button class="bnav-btn" data-view="wallet" type="button" onclick="switchView('wallet')"><span class="mcoin" style="width:24px;height:24px"></span><span>Buy Coin</span></button>
             <button class="bnav-btn bnav-create" type="button" onclick="oeOpenSheet('create')" aria-label="Create"><span class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg></span><span>Create</span></button>
             <button class="bnav-btn" data-view="notif" onclick="switchView('notif')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span><span id="bnavNotifBadge" class="n-badge" style="display:none">0</span></button>
-            <button class="bnav-btn" data-view="profile" onclick="switchView('profile')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+            <button class="bnav-btn" id="bnavProfBtn" data-view="profile" onclick="switchView('profile')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span><span id="bnavProfBadge" class="n-badge" style="display:none">0</span></button>
         </div>
     </nav>
     <div class="oe-sheet-bg" id="oeSheetBg" onclick="if(event.target===this)oeCloseSheet()"><div class="oe-sheet" role="dialog" aria-modal="true" aria-labelledby="oeSheetT"><div class="oe-grab"></div><div class="oe-sheet-head"><div><h2 id="oeSheetT"></h2><p id="oeSheetS"></p></div><button type="button" class="oe-x" aria-label="Funga" onclick="oeCloseSheet()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><input id="oeSearchIn" class="oe-search" type="search" placeholder="Tafuta huduma..." autocomplete="off" oninput="oeRenderSheet()" style="display:none"><div id="oeSheetList"></div></div></div>
@@ -629,8 +652,20 @@
                 <div id="fgContactActions" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
 
+            <div id="acct-photo" class="acct-view">
+                <div class="ph-box"><div class="ph-av" id="phAv"></div></div>
+                <p class="acct-info" style="text-align:center">Chagua picha ya wazi. Itakatwa kuwa mraba na kupunguzwa ukubwa kiotomatiki.</p>
+                <input type="file" id="ph_file" accept="image/*" hidden onchange="avatarPick(this)">
+                <div class="ph-act">
+                    <button class="btn btn-gen" id="phSave" onclick="avatarSave(false)" style="display:none">Hifadhi picha</button>
+                    <button class="btn" style="background:#eef2ff;color:#3730a3" onclick="document.getElementById('ph_file').click()">Chagua / piga picha</button>
+                    <button class="btn" id="phRemove" style="background:#fff1f2;color:#be123c;display:none" onclick="avatarSave(true)">Ondoa picha</button>
+                </div>
+            </div>
+
+
             <div id="acct-edit" class="acct-view">
-                <div class="pe-av"><span id="pe_av">?</span><small>Taarifa zako zinaonekana kwenye akaunti yako tu.</small></div>
+                <div class="pe-av"><span id="pe_av" onclick="openAvatarEdit()" style="cursor:pointer;overflow:hidden">?</span><small>Taarifa zako zinaonekana kwenye akaunti yako tu.</small></div>
                 <div class="form-group"><label>Jina Kamili</label><input type="text" id="pe_name" maxlength="100" autocomplete="name" oninput="peChanged()"></div>
                 <div class="form-group"><label>Namba ya Simu</label><input type="tel" id="pe_phone" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0754123456" oninput="peChanged()"></div>
                 <div class="form-group"><label>Barua Pepe (Hiari)</label><input type="email" id="pe_email" maxlength="254" autocomplete="email" oninput="peChanged()"></div>
@@ -713,12 +748,12 @@
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-    <script src="/js/core.js?v=bc1da9fa"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=82a60f99";window.KP_ADMIN_SRC="/js/admin.js?v=cfe972fe";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
-<script src="/js/tail.js?v=afb6969e"></script>
+    <script src="/js/core.js?v=ab35afdf"></script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=4df8a468";window.KP_ADMIN_SRC="/js/admin.js?v=faf35c9b";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script src="/js/tail.js?v=d492b517"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 
-    <script src="/js/pwa.js?v=a21671b6"></script>
+    <script src="/js/pwa.js?v=c982806d"></script>
     <div id="dlBackdrop" class="dl-bg">
         <div class="dl-box">
             <div id="dlTitle" class="dl-title">Inaandaa faili...</div>

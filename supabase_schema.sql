@@ -537,3 +537,22 @@ grant execute on function public.admin_users_nobuy(text, text, integer, integer)
 grant execute on function public.admin_adjust_coins(bigint, integer, text, bigint, bigint, text) to service_role;
 grant execute on function public.admin_add_withdrawal(integer, integer, text, bigint, bigint) to service_role;
 grant execute on function public.admin_update_withdrawal(bigint, integer, integer, text, bigint) to service_role;
+
+-- ===== Profile picture + Chat ya msaada (mtumiaji <-> admin) (safe to re-run) =====
+alter table public.users add column if not exists avatar text;
+
+create table if not exists public.support_messages (
+  id bigint generated always as identity primary key,
+  user_id bigint not null references public.users(id) on delete cascade,
+  sender text not null check (sender in ('user', 'admin')),
+  body text not null default '',
+  image text,
+  has_image boolean not null default false,
+  read boolean not null default false,
+  created_at bigint not null
+);
+create index if not exists idx_support_user on public.support_messages(user_id, id);
+create index if not exists idx_support_unread on public.support_messages(sender, read);
+alter table public.support_messages enable row level security;
+grant select, insert, update, delete on table public.support_messages to service_role;
+grant usage, select on all sequences in schema public to service_role;

@@ -43,6 +43,10 @@ class AppRequest(Request):
     def max_content_length(self):
         if self.path.startswith('/api/admin/ads'):
             return 1024 * 1024
+        if self.path.startswith(('/api/support/', '/api/admin/support/')):
+            return 1536 * 1024          # chat: ujumbe + picha iliyobanwa
+        if self.path.startswith('/api/auth/avatar'):
+            return 320 * 1024           # picha ya profile (imebanwa kuwa ndogo)
         return app.config.get('MAX_CONTENT_LENGTH')
 
     @max_content_length.setter
@@ -615,6 +619,7 @@ def sanitize_user(row: dict):
         'freeBonusGranted': bool(row.get('free_bonus_granted')),
         'isAdmin': is_admin_row(row),
         'createdAt': int(row.get('created_at') or 0),
+        'avatar': row.get('avatar') or '',
         'isBlocked': bool(row.get('is_blocked')),
         'mustChangePassword': bool(row.get('must_change_password')),
     }
@@ -2337,6 +2342,326 @@ def api_update_profile():
         return service_unavailable(e)
     except Exception:
         return jsonify({'error': 'Imeshindwa kuhifadhi. Jaribu tena.'}), 500
+
+
+# ----------------------------------------------------------------------------
+# Picha ya profile + Chat ya msaada (mtumiaji <-> admin) + takwimu za profile
+# ----------------------------------------------------------------------------
+IMG_DATAURL_RE = re.compile(r'^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$')
+AVATAR_MAX_CHARS = 200_000
+CHAT_IMG_MAX_CHARS = 1_100_000
+CHAT_TEXT_MAX = 2000
+
+
+def parse_image_dataurl(raw, max_chars):
+    """Inarudisha (mime, bytes) kama ni picha halali ya jpeg/png/webp (inakagua na magic bytes), vinginevyo None."""
+    text = str(raw or '')
+    if not text or len(text) > max_chars:
+        return None
+    m = IMG_DATAURL_RE.match(text)
+    if not m:
+        return None
+    try:
+        data = base64.b64decode(m.group(2), validate=True)
+    except Exception:
+        return None
+    mime = 'image/' + m.group(1)
+    ok = ((mime == 'image/jpeg' and data[:3] == b'\xff\xd8\xff') or
+          (mime == 'image/png' and data[:8] == b'\x89PNG\r\n\x1a\n') or
+          (mime == 'image/webp' and data[:4] == b'RIFF' and data[8:12] == b'WEBP'))
+    return (mime, data) if ok else None
+
+
+@app.route('/api/auth/avatar', methods=['POST'])
+@require_auth
+def api_set_avatar():
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'avatar:user:{g.user_id}', 12, 10 * 60):
+        return too_many_requests()
+    data = get_json_dict()
+    value = ''
+    if not data.get('remove'):
+        parsed = parse_image_dataurl(data.get('image'), AVATAR_MAX_CHARS)
+        if not parsed:
+            return jsonify({'error': 'Picha si sahihi au ni kubwa mno. Jaribu picha nyingine.'}), 400
+        value = f'data:{parsed[0]};base64,' + base64.b64encode(parsed[1]).decode('ascii')
+    try:
+        sb_update('users', {'id': f'eq.{g.user_id}'}, {'avatar': value or None})
+        rows = sb_select('users', {'select': '*', 'id': f'eq.{g.user_id}', 'limit': '1'})
+        return jsonify({'ok': True, 'message': 'Picha imeondolewa.' if not value else 'Picha ya profile imehifadhiwa.',
+                        'user': sanitize_user(rows[0])})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Avatar] {e}', flush=True)
+        return jsonify({'error': 'Imeshindwa kuhifadhi picha. Hakikisha umeendesha SQL ya supabase_schema.sql.'}), 500
+
+
+@app.route('/api/auth/stats', methods=['GET'])
+@require_auth
+def api_profile_stats():
+    """Takwimu za mtumiaji kwa ukurasa wa Profile (hati alizotengeneza, alichotumia, n.k.)."""
+    try:
+        gens = sb_select('generations', {'select': 'doc_type,created_at', 'user_id': f'eq.{g.user_id}', 'order': 'created_at.desc', 'limit': '5000'})
+        pays = sb_select('payments', {'select': 'amount_tzs,created_at', 'user_id': f'eq.{g.user_id}', 'status': 'eq.completed', 'amount_tzs': 'gt.0', 'limit': '5000'})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Profile Stats] {e}', flush=True)
+        return jsonify({'docs': 0, 'byType': {}, 'spent': 0, 'purchases': 0, 'lastDocAt': 0})
+    by = {}
+    for x in gens:
+        by[x['doc_type']] = by.get(x['doc_type'], 0) + 1
+    return jsonify({'docs': len(gens), 'byType': by, 'spent': sum(int(x['amount_tzs']) for x in pays), 'purchases': len(pays),
+                    'lastDocAt': int(gens[0]['created_at']) if gens else 0})
+
+
+def _admin_user_ids():
+    emails = sorted(admin_emails())
+    if not emails:
+        return []
+    quoted = ','.join('"' + e.replace('"', '') + '"' for e in emails)
+    rows = sb_select('users', {'select': 'id', 'email': f'in.({quoted})', 'limit': '20'})
+    return [int(r['id']) for r in rows]
+
+
+def push_notify_user_ids(user_ids, title, body, url='/'):
+    """Arifa ya push kwa watumiaji maalum. Haivunji chochote ikishindwa (best effort)."""
+    try:
+        if not user_ids or not push_ready():
+            return
+        _pub, priv, subject = vapid_config()
+        ids = ','.join(str(int(i)) for i in user_ids)
+        subs = sb_select('push_subscriptions', {'select': 'id,endpoint,p256dh,auth', 'user_id': f'in.({ids})', 'limit': '40'})
+        if not subs:
+            return
+        payload = json.dumps({'title': title, 'body': body, 'url': safe_push_url(url), 'tag': 'karata-chat'}, ensure_ascii=False)
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(lambda sub: _push_one(sub, payload, priv, subject), subs))
+        gone = [s_['id'] for s_, r_ in zip(subs, results) if r_ == 'gone']
+        if gone:
+            sb_delete('push_subscriptions', {'id': f"in.({','.join(str(i) for i in gone)})"})
+    except Exception as e:
+        print(f'[Chat Push] {e}', flush=True)
+
+
+def _chat_preview(text, has_image):
+    t = (text or '').strip().replace('\n', ' ')
+    if has_image and not t:
+        return '📷 Picha'
+    return ('📷 ' if has_image else '') + t[:110]
+
+
+def _chat_json(r):
+    return {'id': int(r['id']), 'sender': r['sender'], 'body': r.get('body') or '', 'img': bool(r.get('has_image')),
+            'at': int(r['created_at']), 'read': bool(r.get('read'))}
+
+
+def _chat_payload(body_raw, image_raw):
+    """Inakagua ujumbe/picha kutoka kwa client. Inarudisha (body, image_dataurl|None, error|None)."""
+    body = ''.join(c for c in str(body_raw or '') if c.isprintable() or c == '\n').strip()[:CHAT_TEXT_MAX]
+    image = None
+    if image_raw:
+        parsed = parse_image_dataurl(image_raw, CHAT_IMG_MAX_CHARS)
+        if not parsed:
+            return '', None, 'Picha si sahihi au ni kubwa mno (kikomo ni takriban 800KB).'
+        image = f'data:{parsed[0]};base64,' + base64.b64encode(parsed[1]).decode('ascii')
+    if not body and not image:
+        return '', None, 'Andika ujumbe au chagua picha.'
+    return body, image, None
+
+
+def _chat_fetch(uid, after, viewer):
+    """Ujumbe wa mazungumzo ya mtumiaji `uid`. viewer = 'user' | 'admin' (anayesoma). Anaweka alama ya 'imesomwa' kwa ujumbe wa upande wa pili."""
+    cols = 'id,sender,body,has_image,read,created_at'
+    if after > 0:
+        rows = sb_select('support_messages', {'select': cols, 'user_id': f'eq.{uid}', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': '300'})
+    else:
+        rows = list(reversed(sb_select('support_messages', {'select': cols, 'user_id': f'eq.{uid}', 'order': 'id.desc', 'limit': '200'})))
+    other = 'admin' if viewer == 'user' else 'user'
+    if any(r['sender'] == other and not r.get('read') for r in rows):
+        sb_update('support_messages', {'user_id': f'eq.{uid}', 'sender': f'eq.{other}', 'read': 'eq.false'}, {'read': True})
+        for r in rows:
+            if r['sender'] == other:
+                r['read'] = True
+    mine = 'user' if viewer == 'user' else 'admin'
+    seen = sb_select('support_messages', {'select': 'id', 'user_id': f'eq.{uid}', 'sender': f'eq.{mine}', 'read': 'eq.true', 'order': 'id.desc', 'limit': '1'})
+    return [_chat_json(r) for r in rows], (int(seen[0]['id']) if seen else 0)
+
+
+def _chat_after():
+    try:
+        return max(0, int(request.args.get('after') or 0))
+    except ValueError:
+        return 0
+
+
+@app.route('/api/support/messages', methods=['GET'])
+@require_auth
+def api_support_messages():
+    if rate_limited(f'support_list:{g.user_id}', 90, 60):
+        return too_many_requests()
+    try:
+        msgs, seen = _chat_fetch(g.user_id, _chat_after(), 'user')
+        return jsonify({'messages': msgs, 'readUpTo': seen})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Support List] {e}', flush=True)
+        return jsonify({'error': 'Chat haijawashwa bado. Admin aendeshe SQL ya supabase_schema.sql.'}), 500
+
+
+@app.route('/api/support/send', methods=['POST'])
+@require_auth
+def api_support_send():
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'support_send:{g.user_id}', 40, 60 * 60) or rate_limited(f'support_send_min:{g.user_id}', 12, 60):
+        return too_many_requests('Unatuma ujumbe haraka mno. Subiri kidogo kisha ujaribu tena.')
+    d = get_json_dict()
+    body, image, err = _chat_payload(d.get('body'), d.get('image'))
+    if err:
+        return jsonify({'error': err}), 400
+    try:
+        row = sb_insert('support_messages', {'user_id': g.user_id, 'sender': 'user', 'body': body, 'image': image,
+                                             'has_image': bool(image), 'read': False, 'created_at': now_ms()})
+        name = (sb_select('users', {'select': 'full_name', 'id': f'eq.{g.user_id}', 'limit': '1'}) or [{}])[0].get('full_name') or 'Mteja'
+        push_notify_user_ids(_admin_user_ids(), f'💬 {name}', _chat_preview(body, bool(image)), '/')
+        return jsonify({'ok': True, 'message': _chat_json(row)})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Support Send] {e}', flush=True)
+        return jsonify({'error': 'Imeshindwa kutuma. Admin aendeshe SQL ya supabase_schema.sql.'}), 500
+
+
+@app.route('/api/support/unread', methods=['GET'])
+@require_auth
+def api_support_unread():
+    if rate_limited(f'support_unread:{g.user_id}', 120, 60):
+        return too_many_requests()
+    try:
+        return jsonify({'unread': sb_count('support_messages', {'user_id': f'eq.{g.user_id}', 'sender': 'eq.admin', 'read': 'eq.false'})})
+    except (RuntimeError, requests.HTTPError):
+        return jsonify({'unread': 0})
+
+
+@app.route('/api/support/image/<int:mid>', methods=['GET'])
+@require_auth
+def api_support_image(mid):
+    try:
+        rows = sb_select('support_messages', {'select': 'user_id,image', 'id': f'eq.{mid}', 'limit': '1'})
+    except (RuntimeError, requests.HTTPError):
+        abort(404)
+    if not rows or not rows[0].get('image'):
+        abort(404)
+    if not g.is_admin and int(rows[0]['user_id']) != int(g.user_id):
+        abort(403)
+    parsed = parse_image_dataurl(rows[0]['image'], CHAT_IMG_MAX_CHARS * 2)
+    if not parsed:
+        abort(404)
+    resp = Response(parsed[1], mimetype=parsed[0])
+    resp.headers['Cache-Control'] = 'private, max-age=86400'
+    resp.headers['X-Content-Type-Options'] = 'nosniff'
+    return resp
+
+
+@app.route('/api/admin/support/threads', methods=['GET'])
+@require_auth
+@require_admin
+def admin_support_threads():
+    q = _q('q').lower()
+    try:
+        rows = sb_select('support_messages', {'select': 'id,user_id,sender,body,has_image,read,created_at', 'order': 'id.desc', 'limit': '1500'})
+        threads = {}
+        for r in rows:
+            t = threads.setdefault(int(r['user_id']), {'userId': int(r['user_id']), 'last': r, 'unread': 0})
+            if r['sender'] == 'user' and not r.get('read'):
+                t['unread'] += 1
+        ids = list(threads)[:150]
+        users = {}
+        if ids:
+            for u in sb_select('users', {'select': 'id,full_name,phone,email,is_blocked', 'id': f"in.({','.join(str(i) for i in ids)})", 'limit': '150'}):
+                users[int(u['id'])] = u
+        out = []
+        for uid in ids:
+            u = users.get(uid)
+            if not u:
+                continue
+            if q and q not in (u.get('full_name') or '').lower() and q not in (u.get('phone') or '') and q not in (u.get('email') or '').lower():
+                continue
+            t = threads[uid]
+            out.append({'userId': uid, 'name': u.get('full_name') or '', 'phone': u.get('phone') or '', 'blocked': bool(u.get('is_blocked')),
+                        'unread': t['unread'], 'lastId': int(t['last']['id']), 'lastSender': t['last']['sender'],
+                        'preview': _chat_preview(t['last'].get('body'), bool(t['last'].get('has_image'))), 'at': int(t['last']['created_at'])})
+        out.sort(key=lambda x: (x['unread'] == 0, -x['lastId']))
+        return jsonify({'threads': out, 'totalUnread': sum(x['unread'] for x in out)})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Admin Threads] {e}', flush=True)
+        return jsonify({'error': 'Jedwali la chat halipo. Endesha SQL ya supabase_schema.sql kwenye Supabase.'}), 500
+
+
+@app.route('/api/admin/support/unread', methods=['GET'])
+@require_auth
+@require_admin
+def admin_support_unread():
+    try:
+        return jsonify({'unread': sb_count('support_messages', {'sender': 'eq.user', 'read': 'eq.false'})})
+    except (RuntimeError, requests.HTTPError):
+        return jsonify({'unread': 0})
+
+
+@app.route('/api/admin/support/thread/<int:uid>', methods=['GET'])
+@require_auth
+@require_admin
+def admin_support_thread(uid):
+    try:
+        after = _chat_after()
+        msgs, seen = _chat_fetch(uid, after, 'admin')
+        out = {'messages': msgs, 'readUpTo': seen}
+        if after == 0:
+            rows = sb_select('users', {'select': 'id,full_name,phone,email,avatar,coins,unlimited_until,is_blocked,created_at', 'id': f'eq.{uid}', 'limit': '1'})
+            if not rows:
+                return jsonify({'error': 'Mtumiaji hapatikani.'}), 404
+            u = rows[0]
+            out['user'] = {'id': uid, 'name': u.get('full_name') or '', 'phone': u.get('phone') or '', 'email': u.get('email') or '', 'avatar': u.get('avatar') or '',
+                           'coins': int(u.get('coins') or 0), 'isUnlimited': int(u.get('unlimited_until') or 0) > now_ms(),
+                           'blocked': bool(u.get('is_blocked')), 'createdAt': int(u.get('created_at') or 0)}
+        return jsonify(out)
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Admin Thread] {e}', flush=True)
+        return jsonify({'error': 'Jedwali la chat halipo. Endesha SQL ya supabase_schema.sql kwenye Supabase.'}), 500
+
+
+@app.route('/api/admin/support/thread/<int:uid>/send', methods=['POST'])
+@require_auth
+@require_admin
+def admin_support_reply(uid):
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'support_admin_send:{g.user_id}', 60, 60):
+        return too_many_requests()
+    d = get_json_dict()
+    body, image, err = _chat_payload(d.get('body'), d.get('image'))
+    if err:
+        return jsonify({'error': err}), 400
+    try:
+        if not sb_select('users', {'select': 'id', 'id': f'eq.{uid}', 'limit': '1'}):
+            return jsonify({'error': 'Mtumiaji hapatikani.'}), 404
+        row = sb_insert('support_messages', {'user_id': uid, 'sender': 'admin', 'body': body, 'image': image,
+                                             'has_image': bool(image), 'read': False, 'created_at': now_ms()})
+        push_notify_user_ids([uid], '💬 Jibu kutoka KarataPro', _chat_preview(body, bool(image)), '/?view=chat')
+        return jsonify({'ok': True, 'message': _chat_json(row)})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Admin Reply] {e}', flush=True)
+        return jsonify({'error': 'Imeshindwa kutuma. Endesha SQL ya supabase_schema.sql.'}), 500
 
 
 @app.route('/api/auth/delete-account', methods=['POST'])
