@@ -2584,6 +2584,13 @@ def admin_support_threads():
         if ids:
             for u in sb_select('users', {'select': 'id,full_name,phone,email,is_blocked', 'id': f"in.({','.join(str(i) for i in ids)})", 'limit': '150'}):
                 users[int(u['id'])] = u
+        # Picha za profile: tuma zile tu ambazo simu bado haina (hadi 30 kwa ombi moja).
+        have = set(_q('have').split(','))
+        need = [str(i) for i in ids if str(i) not in have][:30]
+        avatars = {}
+        if need:
+            for u in sb_select('users', {'select': 'id,avatar', 'id': f"in.({','.join(need)})", 'limit': '30'}):
+                avatars[int(u['id'])] = u.get('avatar') or ''
         out = []
         for uid in ids:
             u = users.get(uid)
@@ -2592,7 +2599,8 @@ def admin_support_threads():
             if q and q not in (u.get('full_name') or '').lower() and q not in (u.get('phone') or '') and q not in (u.get('email') or '').lower():
                 continue
             t = threads[uid]
-            out.append({'userId': uid, 'name': u.get('full_name') or '', 'phone': u.get('phone') or '', 'blocked': bool(u.get('is_blocked')),
+            extra = {'avatar': avatars[uid]} if uid in avatars else {}
+            out.append({**extra, 'userId': uid, 'name': u.get('full_name') or '', 'phone': u.get('phone') or '', 'blocked': bool(u.get('is_blocked')),
                         'unread': t['unread'], 'lastId': int(t['last']['id']), 'lastSender': t['last']['sender'],
                         'preview': _chat_preview(t['last'].get('body'), bool(t['last'].get('has_image'))), 'at': int(t['last']['created_at'])})
         out.sort(key=lambda x: (x['unread'] == 0, -x['lastId']))
