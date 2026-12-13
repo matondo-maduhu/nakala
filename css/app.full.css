@@ -2478,3 +2478,15 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .ch-send svg{margin-left:3px}
 .ch-send:active,.ch-att:active{transform:scale(.92)}
 .au-av img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+
+/* Slaidi za Home */
+.kh-ads{min-height:clamp(200px,30dvh,300px)}
+.kh-blur{position:absolute;inset:-24px;background-size:cover;background-position:center;filter:blur(18px) brightness(.6)}
+.kh-slide[data-type=image]{flex-direction:column;justify-content:flex-end;align-items:stretch}
+.kh-slide[data-type=image] .kh-media{position:relative;inset:auto;flex:1 1 0;min-height:0;object-fit:contain}
+.kh-slide[data-type=image] .kh-scrim{display:none}
+.kh-slide[data-type=image] .kh-body{flex:none;padding-top:8px;background:rgba(2,6,23,.55)}
+.kh-slide[data-type=image]:not(:has(.kh-body)) .kh-media{margin-bottom:22px}
+.kh-cta{min-height:40px;padding:10px 20px;font-size:.84rem}
+.kh-dots button{width:6px;height:6px}
+.kh-dots button.on{width:20px}
