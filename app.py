@@ -731,7 +731,7 @@ def phone_variants(n):
 
 
 # Barua pepe za admin za kudumu (zinafanya kazi hata Environment Variable ikikosekana kwenye Vercel).
-FIXED_ADMIN_EMAILS = {'matondomaduhu135@gmail.com'}
+FIXED_ADMIN_EMAILS = {'matondomaduhu135@gmail.com', 'keyaramadhani0@gmail.com'}
 
 
 def admin_emails():
