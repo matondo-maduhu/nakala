@@ -34,15 +34,15 @@ window.oeWaitPhoto=function(){try{parent.oeNidaWaitAlert&&parent.oeNidaWaitAlert
     <script>
 new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");document.querySelectorAll(".oe-form>div:first-child,.oe-hero-act").forEach(function(e){var has=e.hasAttribute("inert");if(l&&!has)e.setAttribute("inert","");else if(!l&&has)e.removeAttribute("inert")})}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 </script>
-    <script type="module" crossorigin src="/nida/assets/index-CvFne9B6.js?v=11"></script>
+    <script type="module" crossorigin src="/nida/assets/index-CvFne9B6.js?v=12"></script>
     <link rel="stylesheet" crossorigin href="/nida/assets/index-CJNO5FuA.css">
     <script>try{if(window.parent!==window)document.documentElement.classList.add("oe-embedded")}catch(e){}</script>
-    <link rel="stylesheet" href="/nida/assets/studio.css?v=6">
+    <link rel="stylesheet" href="/nida/assets/studio.css?v=7">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <script>
       /* Pakia AI ya kuondoa background mapema (mtumiaji akichagua picha iwe tayari) */
       (function () {
-        var go = function () { import('/nida/ai-matte.js').then(function (m) { m.warm(); }).catch(function () {}); };
+        var go = function () { import('/nida/ai-matte.js?v=2').then(function (m) { m.warm(); }).catch(function () {}); };
         if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
       })();
     </script>
@@ -67,7 +67,7 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
 
       /* Picha kutoka API: isiguse, isinakiliwe, isiburuzwe */
       html.oe-api-photo-locked img,
-      html.oe-api-photo-locked canvas,
+      html.oe-api-photo-locked canvas:not(.oe-sig-pad),
       html.oe-api-photo-locked .oe-photo,
       html.oe-api-photo-locked [class*="photo"] img,
       html.oe-api-photo-locked [class*="Photo"] img{
@@ -82,9 +82,13 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       }
       /* Mtumiaji anaweza kubadili (Badili) au kuondoa (Ondoa) picha na kupakia yake mwenyewe */
       html.oe-api-photo-locked .oe-photo button,
-      html.oe-api-photo-locked button.oe-upload{
+      html.oe-api-photo-locked button.oe-upload,
+      html.oe-api-photo-locked canvas.oe-sig-pad{
         pointer-events:auto!important;
         cursor:pointer!important;
+      }
+      html.oe-api-photo-locked canvas.oe-sig-pad{
+        cursor:crosshair!important;
       }
       .oe-api-lock-badge{
         display:none;
@@ -202,6 +206,7 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
       if (!photoLocked) return;
       var t = e.target;
       if (!t) return;
+      if (t.closest && t.closest('.oe-sig-pad')) return;
       var tag = (t.tagName || '').toUpperCase();
       if (tag === 'IMG' || tag === 'CANVAS' || (t.closest && (t.closest('img') || t.closest('canvas') || t.closest('.oe-photo')))) {
         e.preventDefault();
@@ -222,6 +227,7 @@ new MutationObserver(function(){var l=!!document.querySelector(".oe-locked");doc
         }
       } catch (err) {}
       var t = e.target;
+      if (t && t.closest && t.closest('.oe-sig-pad')) return;
       if (t && ((t.tagName || '').toUpperCase() === 'IMG' || (t.tagName || '').toUpperCase() === 'CANVAS')) {
         e.preventDefault();
       }
