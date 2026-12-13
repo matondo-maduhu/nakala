@@ -1497,7 +1497,7 @@
         let blReady = false;
         blImg.onload = () => { blReady = true; };
         blImg.onerror = () => { blReady = false; };
-        blImg.src = 'bl_template.png?v=4';
+        blImg.src = 'bl_template.png?v=5';
         const blEmblemImg = new Image();
         let blEmblemReady = false;
         blEmblemImg.decoding = 'sync';
