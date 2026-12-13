@@ -850,7 +850,7 @@
         /* ---------- Matangazo (Ads ya Home) ---------- */
         let aAdsList = [], aAdDraft = null, aAdIdx = -1;
         const AD_BGS = [['ocean', 'Bahari', 'linear-gradient(135deg,#0ea5e9,#2563eb)'], ['emerald', 'Kijani', 'linear-gradient(135deg,#10b981,#0f766e)'], ['sunset', 'Machweo', 'linear-gradient(135deg,#fb923c,#e11d48)'], ['berry', 'Zambarau', 'linear-gradient(135deg,#a855f7,#ec4899)'], ['night', 'Usiku', 'linear-gradient(135deg,#334155,#0f172a)'], ['gold', 'Dhahabu', 'linear-gradient(135deg,#fbbf24,#ea580c)']];
-        const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA']];
+        const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=chat', '💬 Chat na sisi moja kwa moja'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA']];
         const AD_TYPE_L = { text: 'Maandishi', image: 'Picha', video: 'Video' };
         const AD_MAX = 12;
 
@@ -949,7 +949,7 @@
                 + '<div class="a-field"><span>Kichwa</span><input maxlength="80" placeholder="Mfano: Punguzo la Sikukuu 🎉" value="' + esc(d.title || '') + '" oninput="aAdSet(\'title\',this.value)"></div>'
                 + '<div class="a-field"><span>Maelezo</span><textarea rows="3" maxlength="300" placeholder="Maelezo mafupi ya tangazo..." oninput="aAdSet(\'text\',this.value)">' + esc(d.text || '') + '</textarea></div>'
                 + '<div class="a-field"><span>Maandishi ya button (hiari)</span><input maxlength="24" placeholder="Mfano: Nunua sasa" value="' + esc(d.button || '') + '" oninput="aAdSet(\'button\',this.value)"></div>'
-                + '<div class="a-field"><span>Likipelekwa wapi mtu akibonyeza</span><select onchange="if(this.value){aAdSet(\'link\',this.value,1)}">' + dest + '</select>'
+                + '<div class="a-field"><span>Likipelekwa wapi mtu akibonyeza</span><select onchange="if(this.value){if(this.value===\'/?view=chat\'&&!aAdDraft.button)aAdDraft.button=\'Chat nasi\';aAdSet(\'link\',this.value,1)}">' + dest + '</select>'
                 + '<input id="adLink" placeholder="https://... au tel:+255... " value="' + esc(d.link || '') + '" oninput="aAdSet(\'link\',this.value)"></div>'
                 + (t === 'video' ? '' : '<div class="a-field"><span>Rangi ya nyuma' + (t === 'image' ? ' (ikikosa picha)' : '') + '</span></div>')
                 + (t === 'video' ? '' : '<div class="ad-sw">' + sw + '</div>')
@@ -1166,7 +1166,7 @@
 
         /* ---------- Arifa (Push) ---------- */
         let aPushBusy = false;
-        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=wallet', 'Nunua Coins (offer)'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License']];
+        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=chat', '💬 Chat na sisi'], ['/?view=wallet', 'Nunua Coins (offer)'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License']];
         async function aPushBroadcast(body, test, onProgress) {
             const segment = ($a('axSeg') || {}).value || '';
             let r = await adminApi('/push/send', 'POST', Object.assign({ test: !!test, segment }, body));
