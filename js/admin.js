@@ -77,44 +77,6 @@
         $a('aCfNo').onclick = () => aCfDone(false);
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
-        function refreshApp() { setTimeout(() => location.reload(), 350); }
-        (function () {
-            const el = document.getElementById('ptr'), MAX = 110, TRIG = 70;
-            let y0 = 0, x0 = 0, dy = 0, on = false, busy = false;
-            const blocked = t => !!(t && t.closest && (t.closest('.modal-backdrop.open, .a-sheet-bg.open, .pk-ov.open, .drawer-backdrop.open, canvas, .a-chips, .table-wrap') || (t.closest('input, textarea, select') && document.activeElement === t.closest('input, textarea, select'))));
-            const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
-            function draw(d) {
-                const p = Math.min(1, d / TRIG);
-                el.style.opacity = String(Math.min(1, p * 1.2));
-                el.style.transform = 'translateY(' + (d * 0.75 - 50) + 'px) rotate(' + (d * 3) + 'deg)';
-                el.classList.toggle('go', d >= TRIG);
-            }
-            document.addEventListener('touchstart', e => {
-                if (busy || e.touches.length !== 1 || !top() || blocked(e.target)) { on = false; return; }
-                y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = true; el.classList.remove('snap');
-            }, { passive: true });
-            document.addEventListener('touchmove', e => {
-                if (!on || busy) return;
-                const t = e.touches[0], d = t.clientY - y0;
-                if (d <= 0 || !top()) { if (dy) { dy = 0; draw(0); } return; }
-                if (Math.abs(t.clientX - x0) > Math.abs(d)) { on = false; draw(0); return; }
-                dy = Math.min(MAX, d * 0.5);
-                if (e.cancelable) e.preventDefault();
-                draw(dy);
-            }, { passive: false });
-            function end() {
-                if (!on) return; on = false;
-                el.classList.add('snap');
-                if (dy >= TRIG && !busy) {
-                    busy = true; el.classList.add('go', 'spin');
-                    el.style.opacity = '1'; el.style.transform = 'translateY(30px)';
-                    refreshApp();
-                } else { el.style.opacity = '0'; el.style.transform = 'translateY(-60px)'; }
-                dy = 0;
-            }
-            document.addEventListener('touchend', end, { passive: true });
-            document.addEventListener('touchcancel', end, { passive: true });
-        })();
         function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'services', 'prices', 'offer', 'ads', 'push', 'dalipay'].includes(t) ? t : 'stats'); }
         function adminShow(tab) {
             aCur = tab;
