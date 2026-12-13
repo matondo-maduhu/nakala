@@ -81,7 +81,7 @@
         (function () {
             const el = document.getElementById('ptr'), MAX = 110, TRIG = 70;
             let y0 = 0, x0 = 0, dy = 0, on = false, busy = false;
-            const blocked = t => !!(t && t.closest && t.closest('.modal-backdrop.open, .a-sheet-bg.open, .pk-ov.open, .drawer-backdrop.open, input, textarea, select, canvas, .a-chips, .table-wrap'));
+            const blocked = t => !!(t && t.closest && (t.closest('.modal-backdrop.open, .a-sheet-bg.open, .pk-ov.open, .drawer-backdrop.open, canvas, .a-chips, .table-wrap') || (t.closest('input, textarea, select') && document.activeElement === t.closest('input, textarea, select'))));
             const top = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
             function draw(d) {
                 const p = Math.min(1, d / TRIG);
@@ -485,7 +485,7 @@
         function aUsers() {
             $a('adminBody').innerHTML = '<section class="au-hero" id="auHero"></section><div class="a-search au-search">' + aIc('search', 18) + '<input id="auq" placeholder="Tafuta jina, simu au barua pepe..." oninput="clearTimeout(aT);aT=setTimeout(aUsersLoad,300)"></div><div id="aList" class="a-list">' + (aCache.users ? '' : aSkel(6)) + '</div>';
             aUsersHero(); aUserChips();
-            if (!aCache.stats) adminApi('/stats').then(d => { aCache.stats = d; aUsersHero(); aUserChips(); }).catch(() => {});
+            adminApi('/stats').then(d => { aCache.stats = d; if (aCur === 'users') { aUsersHero(); aUserChips(); } }).catch(() => {});
             if (aCache.users && !auF) { aUsrs = aCache.users; aUsersDraw(); }
             aUsersLoad();
         }
