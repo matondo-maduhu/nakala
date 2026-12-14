@@ -1,0 +1,30 @@
+/* Kuchagua sticker: onyesho kama stika halisi */
+#sticker-panel#sticker-panel :is(#stkStepType,#stkStepNet){background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
+#sticker-panel#sticker-panel :is(#stkStepType,#stkStepNet) .form-shell-head{border:0;background:none;padding:6px 4px 14px}
+#sticker-panel#sticker-panel .form-shell-head h2{font-size:1.25rem;font-weight:800;color:#0c1240}
+#sticker-panel#sticker-panel :is(#stkStepType,#stkStepNet,#stkStepForm) .form-shell-head{position:relative;margin-bottom:10px;padding-bottom:18px}
+#sticker-panel#sticker-panel :is(#stkStepType,#stkStepNet,#stkStepForm) .form-shell-head::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:5px;border-radius:9px;background:linear-gradient(90deg,#4f46e5 var(--p),#dfe3f5 0)}
+#sticker-panel#sticker-panel #stkStepType{--p:33.3%}
+#sticker-panel#sticker-panel #stkStepNet{--p:66.6%}
+#sticker-panel#sticker-panel #stkStepForm{--p:100%}
+#sticker-panel#sticker-panel .stk-grid{padding:0!important;gap:14px!important}
+#sticker-panel#sticker-panel .stk-card{--c:#4f46e5;--d:#1e1b4b;position:relative;overflow:hidden;gap:0;padding:0!important;border:0!important;border-radius:24px!important;background:#fff!important;box-shadow:0 20px 30px -22px var(--d);transition:transform .18s,box-shadow .18s;animation:stkIn .45s ease both}
+#sticker-panel#sticker-panel .stk-card:active{transform:scale(.97)}
+#sticker-panel#sticker-panel .stk-card:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#sticker-panel#sticker-panel .stk-card img{box-sizing:border-box;width:100%!important;height:178px!important;padding:16px 14px;border-radius:0!important;object-fit:contain;background:radial-gradient(circle at 50% 30%,rgba(255,255,255,.35),transparent 65%),linear-gradient(150deg,var(--c),var(--d))!important;filter:none}
+#sticker-panel#sticker-panel .stk-card>div{width:100%;box-sizing:border-box;padding:12px 12px 14px;text-align:left}
+#sticker-panel#sticker-panel .stk-card b{font-size:1rem;color:#0c1240}
+#sticker-panel#sticker-panel .stk-card span{display:block;margin-top:3px;font-size:.74rem;line-height:1.45;color:#64748b}
+#sticker-panel#sticker-panel .stk-card::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-70%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:stkShine 5s ease-in-out infinite;pointer-events:none}
+#stkTypeGrid#stkTypeGrid{grid-template-columns:1fr!important}
+#stkTypeGrid#stkTypeGrid>.stk-card{flex-direction:row;align-items:stretch;width:100%!important;min-height:178px;grid-column:auto!important}
+#stkTypeGrid#stkTypeGrid>.stk-card:nth-child(1){--c:#ef4444;--d:#7f1d1d}
+#stkTypeGrid#stkTypeGrid>.stk-card:nth-child(2){--c:#f97316;--d:#9f1239;animation-delay:.08s}
+#stkTypeGrid#stkTypeGrid>.stk-card:nth-child(3){--c:#3b82f6;--d:#172554;animation-delay:.16s}
+#stkTypeGrid#stkTypeGrid>.stk-card img{width:46%!important;height:auto!important;min-height:178px;max-height:190px;flex:none}
+#stkTypeGrid#stkTypeGrid>.stk-card>div{flex:1;display:flex;flex-direction:column;justify-content:center;padding:16px}
+#stkTypeGrid#stkTypeGrid>.stk-card b{font-size:1.15rem}
+#stkTypeGrid#stkTypeGrid>.stk-card>div::after{content:"Chagua";align-self:flex-start;margin-top:14px;padding:8px 18px;border-radius:12px;font-size:.76rem;font-weight:800;color:#fff;background:var(--d)}
+@keyframes stkIn{from{opacity:0;transform:translateY(16px)}}
+@keyframes stkShine{0%,65%{left:-70%}100%{left:140%}}
+@media (prefers-reduced-motion:reduce){#sticker-panel#sticker-panel .stk-card,#sticker-panel#sticker-panel .stk-card::after{animation:none!important}}

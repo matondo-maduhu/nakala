@@ -16,3 +16,23 @@ body:not(.is-admin) #profile-panel#profile-panel :is(.pf-done,.pf-info,.pf-list,
 body:not(.is-admin) #profile-panel#profile-panel .pf-row{min-height:64px}
 body:not(.is-admin) #profile-panel#profile-panel .pf-row i{border-radius:50%}
 body:not(.is-admin) #profile-panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
+
+/* Kadi hai */
+.pf-quick{display:none}
+body:not(.is-admin) #profile-panel#profile-panel .pf-hero{--x:0;--y:0;isolation:isolate;touch-action:pan-y;padding:24px 18px 18px;border:1px solid rgba(255,255,255,.22);background:#0a0f33;transform:perspective(800px) rotateX(calc(var(--y) * -9deg)) rotateY(calc(var(--x) * 11deg));transition:transform .18s ease-out;box-shadow:0 30px 44px -26px #4c2fa8}
+body:not(.is-admin) #profile-panel .pf-hero::before{content:"";position:absolute;inset:-60%;z-index:-2;background:conic-gradient(from 0deg,#0a0f33,#312e81,#7c3aed,#0e7490,#0a0f33 55%,#b45309 75%,#0a0f33);filter:blur(30px);animation:pfAura 14s linear infinite}
+body:not(.is-admin) #profile-panel .pf-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(240px circle at calc(50% + var(--x) * 100%) calc(50% + var(--y) * 100%),rgba(255,255,255,.28),transparent 70%),repeating-linear-gradient(115deg,transparent 0 13px,rgba(255,255,255,.045) 13px 14px)}
+body:not(.is-admin) #profile-panel .pf-avw{--p:100;padding:4px;border-radius:50%;background:conic-gradient(#fbbf24 calc(var(--p) * 1%),rgba(255,255,255,.2) 0)}
+body:not(.is-admin) #profile-panel#profile-panel .pf-av{box-shadow:0 0 0 3px #0a0f33}
+body:not(.is-admin) #profile-panel .pf-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+body:not(.is-admin) #profile-panel .pf-quick button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;font:inherit;font-size:.68rem;font-weight:800;color:#0c1240;cursor:pointer}
+body:not(.is-admin) #profile-panel .pf-quick i{display:grid;place-items:center;width:54px;height:54px;border-radius:19px;color:#fff;background:linear-gradient(145deg,#4f46e5,#1e1b4b);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 18px -12px #312e81;transition:transform .15s}
+body:not(.is-admin) #profile-panel .pf-quick button:active i{transform:scale(.88)}
+body:not(.is-admin) #profile-panel .pf-quick svg{width:22px;height:22px}
+body:not(.is-admin) #profile-panel .pf-tabs{--n:0;isolation:isolate}
+body:not(.is-admin) #profile-panel .pf-tabs::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:14px;background:#fff;box-shadow:0 6px 14px -8px rgba(30,27,75,.5);transform:translateX(calc(var(--n) * (100% + 4px)));transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+body:not(.is-admin) #profile-panel .pf-tabs [aria-selected=true]{background:none;box-shadow:none}
+body:not(.is-admin) #profileAuthed>:is(.pf-done,#pfStats,.pf-help,.pf-info,#pushCard,.pf-list,.history-grid){animation:pfIn .4s ease both}
+@keyframes pfAura{to{transform:rotate(360deg)}}
+@keyframes pfIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){body:not(.is-admin) #profile-panel#profile-panel *,body:not(.is-admin) #profile-panel#profile-panel .pf-hero::before{animation:none!important;transition:none!important}}
