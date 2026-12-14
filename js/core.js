@@ -1910,8 +1910,8 @@
         
         let offerData = null, offerSkew = 0, offerTimer = null;
         const STK_NETS = { mpesa: 'M-Pesa', mixx: 'Mixx by Yas', halopesa: 'HaloPesa', halotel: 'Halotel', airtel: 'Airtel Money', nmb: 'NMB Bank', crdb: 'CRDB Bank', nbc: 'NBC Bank', boa: 'Bank of Africa', azania: 'Azania Bank', equity: 'Equity Bank', dtb: 'DTB Bank', pbz: 'PBZ Bank' };
-        const STK_KINDS = { lipa: 'Lipa Namba', agent: 'Uwakala' };
-        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel', 'nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'] };
+        const STK_KINDS = { lipa: 'Lipa Namba', agent: 'Uwakala', bank: 'Lipa Benki' };
+        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'], bank: ['nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity'] };
         // Template za benki (800x1120): mpangilio mmoja kwa zote
         const BANK_QR = [220, 255, 360];
         const BANK_NUM = { cx: 400, cy: 795, px: 84, maxW: 600, color: '#000000', weight: '900', sw: 0.035 };
@@ -1927,14 +1927,14 @@
 'lipa:halopesa': { img: 'stickers/lipa_halopesa.png', maxNum: 12, card: [354, 348, 531, 531, 30], qr: [380, 374, 479],
                 row: { x0: 237, x1: 999, y: 1038, h: 81, w: 81, gap: 16, r: 10 }, digitPx: 60,
                 nameBar: [78, 1152, 1080, 96, 16], name: { cx: 618, cy: 1200, px: 56, maxW: 1010, color: '#000000', weight: '800', sw: 0.03 } },
-            'lipa:nmb': { img: 'stickers/lipa_nmb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:crdb': { img: 'stickers/lipa_crdb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:nbc': { img: 'stickers/lipa_nbc.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:boa': { img: 'stickers/lipa_boa.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:azania': { img: 'stickers/lipa_azania.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:equity': { img: 'stickers/lipa_equity.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:dtb': { img: 'stickers/lipa_dtb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'lipa:pbz': { img: 'stickers/lipa_pbz.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:nmb': { img: 'stickers/lipa_nmb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:crdb': { img: 'stickers/lipa_crdb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:nbc': { img: 'stickers/lipa_nbc.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:boa': { img: 'stickers/lipa_boa.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:azania': { img: 'stickers/lipa_azania.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:equity': { img: 'stickers/lipa_equity.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:dtb': { img: 'stickers/lipa_dtb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:pbz': { img: 'stickers/lipa_pbz.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
             'lipa:mixx': { img: 'stickers/lipa_mixx.png', maxNum: 12, qr: [243, 322, 310], num: { cx: 398, cy: 738, px: 48, maxW: 360, color: '#000000', weight: '900', sw: 0.035 }, name: { cx: 398, cy: 831, px: 40, maxW: 510, color: '#000000', weight: '800', sw: 0.03 } }
         };
 
@@ -1953,7 +1953,7 @@
             boa:    { psp: '01009', mcc: '5814', init: '11' },
             azania: { psp: '01031', mcc: '5812', init: '11' },
             equity: { psp: '01047', mcc: '7392', init: '11' }
-            // DTB na PBZ: weka psp ya benki hiyo hapa, kisha ongeza 'dtb', 'pbz' kwenye STK_AVAIL.lipa
+            // DTB na PBZ: weka psp ya benki hiyo hapa, kisha ongeza 'dtb', 'pbz' kwenye STK_AVAIL.bank
         };
         function stkTlv(tag, val) { return tag + String(val.length).padStart(2, '0') + val; }
         function stkCrc16(str) {
@@ -2030,7 +2030,8 @@
             g.textContent = '';
             g.append(
                 stkCard('Lipa Namba', 'Sticker yenye QR, namba na jina', 'stickers/lipa_mpesa.png', () => stkPickKind('lipa')),
-                stkCard('Uwakala', 'Namba ya wakala na jina la wakala', 'stickers/agent_mpesa.png', () => stkPickKind('agent'))
+                stkCard('Uwakala', 'Namba ya wakala na jina la wakala', 'stickers/agent_mpesa.png', () => stkPickKind('agent')),
+                stkCard('Lipa Benki', 'Sticker za benki: QR, namba na jina', 'stickers/lipa_nmb.png', () => stkPickKind('bank'))
             );
         }
 
@@ -2275,7 +2276,7 @@
             const nm = (stkEl('stk_name').value.trim() || 'STICKER').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40);
             const LONG = 200, r = LONG / Math.max(cv.width, cv.height);
             const wmm = Math.round(cv.width * r * 10) / 10, hmm = Math.round(cv.height * r * 10) / 10;
-            exportDoc(cv, type, 'STICKER_' + (stk.kind === 'lipa' ? 'LIPA' : 'WAKALA') + '_' + String(stk.net).toUpperCase() + '_' + nm, {
+            exportDoc(cv, type, 'STICKER_' + (stk.kind === 'lipa' ? 'LIPA' : stk.kind === 'bank' ? 'BENKI' : 'WAKALA') + '_' + String(stk.net).toUpperCase() + '_' + nm, {
                 pngWidth: cv.width, pdfWidth: Math.min(cv.width, 2400), pdfMm: [wmm, hmm]
             });
         }
