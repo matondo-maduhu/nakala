@@ -122,7 +122,7 @@
             if (_nidaPrefetched) return;
             _nidaPrefetched = true;
             const urls = [
-                '/nida/assets/index-CvFne9B6.js?v=14',
+                '/nida/assets/index-CvFne9B6.js?v=15',
                 '/nida/assets/index-CJNO5FuA.css',
                 '/nida/assets/studio.css?v=9',
                 '/nida/assets/html2canvas-BZZ_elea.js',
@@ -139,7 +139,7 @@
                     document.head.appendChild(l);
                 } catch (e) {}
             });
-            try { fetch('/nida/assets/index-CvFne9B6.js?v=14', { credentials: 'same-origin', mode: 'no-cors' }).catch(() => {}); } catch (e) {}
+            try { fetch('/nida/assets/index-CvFne9B6.js?v=15', { credentials: 'same-origin', mode: 'no-cors' }).catch(() => {}); } catch (e) {}
         }
 
         function switchView(view) {
