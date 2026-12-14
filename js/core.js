@@ -1911,7 +1911,7 @@
         let offerData = null, offerSkew = 0, offerTimer = null;
         const STK_NETS = { mpesa: 'M-Pesa', mixx: 'Mixx by Yas', halopesa: 'HaloPesa', halotel: 'Halotel', airtel: 'Airtel Money', nmb: 'NMB Bank', crdb: 'CRDB Bank', nbc: 'NBC Bank', boa: 'Bank of Africa', azania: 'Azania Bank', equity: 'Equity Bank', dtb: 'DTB Bank', pbz: 'PBZ Bank' };
         const STK_KINDS = { lipa: 'Lipa Namba', agent: 'Uwakala', bank: 'Lipa Benki' };
-        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'], bank: ['nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity'] };
+        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'], bank: ['nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity', 'dtb', 'pbz'] };
         // Template za benki (800x1120): mpangilio mmoja kwa zote
         const BANK_QR = [220, 255, 360];
         const BANK_NUM = { cx: 400, cy: 795, px: 84, maxW: 600, color: '#000000', weight: '900', sw: 0.035 };
@@ -1933,8 +1933,8 @@
             'bank:boa': { img: 'stickers/lipa_boa.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
             'bank:azania': { img: 'stickers/lipa_azania.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
             'bank:equity': { img: 'stickers/lipa_equity.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:dtb': { img: 'stickers/lipa_dtb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:pbz': { img: 'stickers/lipa_pbz.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:dtb': { img: 'stickers/lipa_dtb.png', maxNum: 12, num: BANK_NUM, name: BANK_NAME },
+            'bank:pbz': { img: 'stickers/lipa_pbz.png', maxNum: 12, num: BANK_NUM, name: BANK_NAME },
             'lipa:mixx': { img: 'stickers/lipa_mixx.png', maxNum: 12, qr: [243, 322, 310], num: { cx: 398, cy: 738, px: 48, maxW: 360, color: '#000000', weight: '900', sw: 0.035 }, name: { cx: 398, cy: 831, px: 40, maxW: 510, color: '#000000', weight: '800', sw: 0.03 } }
         };
 
@@ -2251,9 +2251,8 @@
                 stkBox(ctx, name, t.nameBox, t.nameBox[3] * 0.45, '#000000', '800', 0.03);
             } else {
                 const city = stkEl('stk_city') ? stkEl('stk_city').value.trim() : '';
-                const payload = stkTipsPayload(stk.net, num, name, { city });
                 if (t.card) { ctx.fillStyle = '#ffffff'; stkRound(ctx, t.card[0], t.card[1], t.card[2], t.card[3], t.card[4]); ctx.fill(); }
-                stkDrawQr(ctx, S, payload, t.qr);
+                if (t.qr) stkDrawQr(ctx, S, stkTipsPayload(stk.net, num, name, { city }), t.qr);   // DTB/PBZ: bila QR (logo ya benki imo kwenye template)
                 if (t.nameBar) { ctx.fillStyle = '#ffffff'; stkRound(ctx, t.nameBar[0], t.nameBar[1], t.nameBar[2], t.nameBar[3], t.nameBar[4]); ctx.fill(); }
                 if (t.row) {
                     const pos = stkNewBoxes(ctx, S, t.row, num.length);
