@@ -184,6 +184,20 @@
                     + '<b>' + n + '</b><span><small>' + (st[k] ? 'Imezimwa' : 'Imewashwa') + '</small><i></i></span></button>';
                 $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintBox"><h3>Washa / Zima huduma</h3><p>Gusa huduma kuizima wakati wa matengenezo</p><div>'
                     + [['tin', 'TIN Certificate', '#2563eb'], ['bl', 'Business License', '#05875f'], ['sticker', 'Sticker', '#d9480f'], ['nida', 'Copy ya NIDA', '#8b30e8']].map(tile).join('') + '</div></section>');
+                const oa = $a('kpMaintAll'); if (oa) oa.remove();
+                const all = !!st.all, hm = st.eta > Date.now() ? ' Inatarajiwa kuisha: ' + new Date(st.eta).toLocaleTimeString('sw-TZ', { hour: '2-digit', minute: '2-digit' }) + '.' : '';
+                $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintAll" class="kpma' + (all ? ' on' : '') + '"><div><b>Maintenance ya app nzima</b><small>' + (all ? 'Imewashwa. Watumiaji wa kawaida wanaona skrini ya matengenezo, wewe unaendelea kutumia app.' + hm : 'Ukiiwasha, watumiaji wote wa kawaida wanazuiwa. Admin pekee ndiye anaingia.') + '</small></div>'
+                    + (all ? '' : '<textarea id="kpmaMsg" maxlength="200" placeholder="Ujumbe kwa watumiaji (si lazima)">' + esc(st.message || '') + '</textarea><select id="kpmaEta"><option value="0">Muda haujulikani</option><option value="30">Dakika 30</option><option value="60">Saa 1</option><option value="120">Saa 2</option><option value="360">Saa 6</option><option value="1440">Saa 24</option></select>')
+                    + '<button type="button" onclick="aMaintAll(' + !all + ')">' + (all ? 'Zima maintenance' : 'Washa maintenance') + '</button></section>');
+            });
+        }
+        async function aMaintAll(on) {
+            if (on && !await aConfirm({ title: 'Washa maintenance?', msg: 'Watumiaji wote wa kawaida watazuiwa kutumia app hadi utakapoizima. Admin tu ndiye ataendelea.', ok: 'Washa', tone: 'red', icon: 'ban' })) return;
+            const m = on ? Number($a('kpmaEta').value) || 0 : 0, msg = on ? $a('kpmaMsg').value.trim() : '';
+            await aRun(async () => {
+                await adminApi('/maintenance', 'PUT', { all: on, message: msg, eta: on && m ? Date.now() + m * 60000 : 0 });
+                aToast(on ? 'Maintenance imewashwa.' : 'Maintenance imezimwa. App iko wazi tena.');
+                await aMaintCard();
             });
         }
         async function aMaintSet(service, on) {
