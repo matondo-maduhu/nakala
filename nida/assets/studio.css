@@ -30,7 +30,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif}
 .oe-form label,.oe-form .mb-1\.5{font-weight:600}
 
 /* ---------- Inputs ---------- */
-.oe-form input[type=text],.oe-form input[type=date]{height:52px;border-radius:14px;border:1.5px solid var(--oe-line);background:#f8fafc;font-size:16px;padding-inline:14px;transition:border-color .15s,box-shadow .15s,background .15s}
+.oe-form input[type=text],.oe-form input[type=date]{height:52px;border-radius:14px;border:1.5px solid var(--oe-line);background:#f8fafc;font-size:16px!important;padding-inline:14px;transition:border-color .15s,box-shadow .15s,background .15s}
 .oe-form input[type=text]:focus,.oe-form input[type=date]:focus{background:#fff;border-color:var(--oe-blue2);box-shadow:0 0 0 4px rgba(37,99,235,.12);outline:none}
 .oe-form .grid.h-11{height:52px;border-radius:14px;padding:4px}
 .oe-form .grid.h-11 button{border-radius:11px;font-size:15px}
@@ -141,11 +141,16 @@ html.oe-embedded .oe-steps li.done{background:#dcfce7;color:#166534}
 .oe-dob-cal:hover{background:#dbeafe;color:#1d4ed8}
 .oe-dob-cal input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;height:100%!important}
 .oe-sig-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:#eef2f9;margin-bottom:8px}
-.oe-sig-tabs button{height:34px;border-radius:9px;font-size:12.5px;font-weight:700;color:#64748b;transition:background .15s,color .15s}
+.oe-sig-tabs button{height:34px;border-radius:9px;font-size:12.5px;font-weight:700;color:#64748b;touch-action:manipulation;transition:background .15s,color .15s}
 .oe-sig-tabs button.on{background:#fff;color:var(--oe-blue);box-shadow:0 2px 6px rgba(15,23,42,.1)}
-.oe-sig-pad-wrap{position:relative;border-radius:12px;border:1.5px dashed #cbd5e1;background:#fff;overflow:hidden}
-.oe-sig-pad{display:block;width:100%;height:110px;touch-action:none;cursor:crosshair}
+.oe-sig-pad-wrap{position:relative;border-radius:12px;border:1.5px dashed #cbd5e1;background:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.oe-sig-pad{display:block;width:100%;height:auto;aspect-ratio:640/220;touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .oe-sig-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:12.5px;font-weight:500;color:#94a3b8;text-align:center;padding:8px}
+.oe-sig-vars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.oe-sig-vars button{height:34px;border-radius:9px;font-size:12px;font-weight:700;touch-action:manipulation}
+@media (max-width:420px){
+  .oe-sig-vars{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 
 /* ---------- Template Selector ---------- */
 .oe-tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
