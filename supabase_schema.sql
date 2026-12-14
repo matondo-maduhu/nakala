@@ -556,3 +556,8 @@ create index if not exists idx_support_unread on public.support_messages(sender,
 alter table public.support_messages enable row level security;
 grant select, insert, update, delete on table public.support_messages to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- ===== Akaunti za papo hapo (safe to re-run) =====
+alter table public.users add column if not exists is_instant boolean not null default false;
+-- jina la kuingia la akaunti ya papo hapo (full_name) haliwezi kujirudia
+create unique index if not exists users_instant_name_key on public.users (lower(full_name)) where is_instant;

@@ -61,6 +61,30 @@
 .kpsw.off i::after{left:3px}
 #oeHero .kh-track{position:absolute;inset:0;height:auto;min-height:0}
 </style>
+<style id="kp-welcome-css">
+#kpWelcome{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;color:#fff;background:#140a3d;overflow:hidden;font-family:inherit}
+#kpWelcome.open{display:flex;animation:kpWIn .35s ease both}
+@keyframes kpWIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+#kpWelcome::before{content:"";position:absolute;inset:-20% -30% auto -30%;height:70%;background:radial-gradient(60% 60% at 70% 30%,rgba(124,58,237,.75),transparent 70%),radial-gradient(45% 45% at 20% 60%,rgba(219,39,119,.38),transparent 70%);pointer-events:none}
+.kpw-top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0}
+.kpw-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;letter-spacing:-.01em}.kpw-brand img{width:34px;height:34px;border-radius:10px}
+.kpw-skip{border:0;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:.8rem;font-weight:700;padding:9px 16px;border-radius:99px}
+.kpw-track{position:relative;flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}.kpw-track::-webkit-scrollbar{display:none}
+.kpw-s{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;padding:8px 28px 0}
+.kpw-art{height:min(40vh,300px);display:grid;place-items:center;margin-bottom:22px}.kpw-art svg{width:min(78%,290px);height:100%;overflow:visible}
+.kpw-s h2{font-size:1.75rem;line-height:1.12;font-weight:800;letter-spacing:-.025em;margin:0 0 10px;max-width:15ch}
+.kpw-s p{font-size:.95rem;line-height:1.55;color:#cfc8f5;max-width:34ch;margin:0}
+.kpw-dots{position:relative;display:flex;gap:7px;padding:14px 28px 4px}.kpw-dots i{height:6px;width:6px;border-radius:9px;background:rgba(255,255,255,.3);transition:width .25s,background .25s}.kpw-dots i.on{width:24px;background:#fff}
+.kpw-act{position:relative;display:grid;gap:10px;padding:10px 20px calc(18px + env(safe-area-inset-bottom,0px))}
+.kpw-act button{font:inherit;border:0;border-radius:16px;min-height:52px;font-size:.95rem;font-weight:800;transition:transform .15s}.kpw-act button:active{transform:scale(.97)}
+.kpw-fast{background:#fff;color:#2a1275}.kpw-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpw-in{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28)!important}.kpw-up{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.kpw-fast[hidden]{display:none}
+.kpw-paper{animation:kpwFloat 5s ease-in-out infinite}@keyframes kpwFloat{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.kpw-paper,#kpWelcome.open{animation:none}}
+/* login/signup: kuonyesha nenosiri */
+.kp-pw{position:relative}.kp-pw input{padding-right:46px!important}.kp-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:#64748b;display:grid;place-items:center}
+</style>
 </head>
 <body>
     <script>
@@ -790,7 +814,7 @@
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
     <script src="/js/core.js?v=c7ca58a6"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=3fafa67b";window.KP_ADMIN_SRC="/js/admin.js?v=3b246964";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=3fafa67b";window.KP_ADMIN_SRC="/js/admin.js?v=52df2c9c";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=d492b517"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 
@@ -846,6 +870,185 @@ function wmLoading(on, title, sub) {
     if (on) { document.getElementById('wmLoadT').firstChild.nodeValue = title || 'Tafadhali subiri…'; document.getElementById('wmLoadS').textContent = sub || ''; }
     el.classList.toggle('on', !!on);
 }
+</script>
+<div id="kpWelcome" role="dialog" aria-modal="true" aria-label="Karibu KarataPro">
+  <div class="kpw-top"><div class="kpw-brand"><img src="/icons/icon-192.png" alt="">KarataPro</div><button class="kpw-skip" type="button" onclick="kpWelcomeClose()">Ruka</button></div>
+  <div class="kpw-track" id="kpwTrack">
+    <section class="kpw-s"><div class="kpw-art"><svg viewBox="0 0 280 240" aria-hidden="true"><g class="kpw-paper"><rect x="62" y="22" width="156" height="196" rx="14" fill="#fff" transform="rotate(-5 140 120)"/><g transform="rotate(-5 140 120)"><rect x="82" y="46" width="64" height="9" rx="4" fill="#2a1275"/><rect x="82" y="68" width="116" height="6" rx="3" fill="#d9d4f3"/><rect x="82" y="84" width="102" height="6" rx="3" fill="#d9d4f3"/><rect x="82" y="100" width="116" height="6" rx="3" fill="#d9d4f3"/><rect x="82" y="116" width="78" height="6" rx="3" fill="#d9d4f3"/><circle cx="168" cy="172" r="30" fill="none" stroke="#db2777" stroke-width="4"/><circle cx="168" cy="172" r="23" fill="none" stroke="#db2777" stroke-width="1.6"/><path d="M155 172l9 9 17-19" fill="none" stroke="#db2777" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></g></svg></div><h2>Hati zako tayari kwa dakika</h2><p>TIN, Business License, Sticker na Copy ya NIDA. Jaza taarifa, kisha pakua PDF.</p></section>
+    <section class="kpw-s"><div class="kpw-art"><svg viewBox="0 0 280 240" aria-hidden="true"><g class="kpw-paper"><ellipse cx="140" cy="186" rx="82" ry="16" fill="#0d0628"/><g fill="#f59e0b"><rect x="70" y="150" width="140" height="34" rx="17"/><rect x="82" y="118" width="116" height="34" rx="17" fill="#fbbf24"/><rect x="94" y="86" width="92" height="34" rx="17" fill="#fcd34d"/></g><circle cx="140" cy="68" r="38" fill="#fde68a"/><circle cx="140" cy="68" r="29" fill="none" stroke="#b45309" stroke-width="3"/><path d="M147 56c-2-4-12-4-12 3 0 9 14 5 14 14 0 7-11 8-15 2M141 50v6M141 80v6" fill="none" stroke="#b45309" stroke-width="4" stroke-linecap="round"/></g></svg></div><h2>Lipa unachotumia tu</h2><p>Nunua coins kwa simu yako. Zinabaki kwenye akaunti hadi utakapotengeneza hati.</p></section>
+    <section class="kpw-s"><div class="kpw-art"><svg viewBox="0 0 280 240" aria-hidden="true"><g class="kpw-paper"><rect x="84" y="14" width="112" height="212" rx="24" fill="#fff"/><rect x="94" y="30" width="92" height="180" rx="14" fill="#2a1275"/><circle cx="140" cy="86" r="20" fill="#a78bfa"/><path d="M104 148c4-18 16-26 36-26s32 8 36 26" fill="#a78bfa"/><rect x="108" y="166" width="64" height="9" rx="4.5" fill="#7c3aed"/><rect x="118" y="184" width="44" height="9" rx="4.5" fill="#db2777"/></g></svg></div><h2>Anza sasa hivi</h2><p>Fungua akaunti kwa sekunde 30, au ingia kama tayari unayo.</p></section>
+  </div>
+  <div class="kpw-dots" id="kpwDots"><i class="on"></i><i></i><i></i></div>
+  <div class="kpw-act">
+    <button type="button" class="kpw-fast" id="kpwFast" hidden onclick="kpWelcomeGo('instant')">Anza haraka</button>
+    <div class="kpw-row"><button type="button" class="kpw-in" onclick="kpWelcomeGo('login')">Ingia</button><button type="button" class="kpw-up" onclick="kpWelcomeGo('register')">Jisajili</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var KEY = 'kp_welcome', w = document.getElementById('kpWelcome');
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  window.kpWelcomeClose = function () { set(KEY, '1'); w.classList.remove('open'); };
+  window.kpWelcomeGo = function (a) {
+    kpWelcomeClose();
+    if (a === 'instant') { if (typeof kpInstantStart === 'function') kpInstantStart(); return; }
+    if (typeof openAuthModal === 'function') openAuthModal(a);
+  };
+  var tr = document.getElementById('kpwTrack'), dots = document.querySelectorAll('#kpwDots i');
+  tr.addEventListener('scroll', function () {
+    var i = Math.round(tr.scrollLeft / tr.clientWidth);
+    dots.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+  }, { passive: true });
+  document.getElementById('kpwFast').hidden = false;
+  if (!get('malimi_auth_token') && !get(KEY)) w.classList.add('open');
+  /* kuonyesha / kuficha nenosiri kwenye login na signup */
+  var p = document.getElementById('auth_pass');
+  if (p && !p.parentNode.classList.contains('kp-pw')) {
+    var box = document.createElement('div'); box.className = 'kp-pw';
+    p.parentNode.insertBefore(box, p); box.appendChild(p);
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Onyesha nenosiri');
+    var eye = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    var off = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-7 0-11-7-11-7a19.7 19.7 0 0 1 5-5.9M9.9 5.1A10.4 10.4 0 0 1 12 5c7 0 11 7 11 7a19.6 19.6 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+    b.innerHTML = eye; box.appendChild(b);
+    b.onclick = function () { var s = p.type === 'password'; p.type = s ? 'text' : 'password'; b.innerHTML = s ? off : eye; };
+  }
+})();
+</script>
+<style id="kp-instant-css">
+#kpCard{position:fixed;inset:0;z-index:320;display:none;align-items:flex-end;justify-content:center;background:rgba(20,10,61,.72);backdrop-filter:blur(6px)}
+#kpCard.open{display:flex}
+.kpc-box{width:min(460px,100%);background:#fff;border-radius:28px 28px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));animation:kpWIn .3s ease both;color:#140a3d}
+.kpc-box h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}.kpc-box>p{font-size:.84rem;line-height:1.5;color:#52506b;margin:0 0 14px}
+.kpc-row{display:flex;align-items:center;gap:10px;padding:11px 14px;margin-bottom:9px;border-radius:16px;background:#f4f1ff;border:1px solid #e3dcff}
+.kpc-row div{flex:1;min-width:0}.kpc-row small{display:block;font-size:.7rem;font-weight:700;color:#6b5fb0;margin-bottom:2px}
+.kpc-row b{display:block;font:700 1.18rem/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.02em;overflow-wrap:anywhere}
+.kpc-row button{flex:none;border:0;border-radius:11px;background:#2a1275;color:#fff;font:inherit;font-size:.74rem;font-weight:800;padding:9px 13px}
+.kpc-warn{display:flex;gap:9px;margin:4px 0 14px;padding:11px 13px;border-radius:14px;background:#fff4e5;color:#8a4b00;font-size:.78rem;line-height:1.45;font-weight:600}
+.kpc-btns{display:grid;gap:9px}.kpc-btns button{font:inherit;border:0;border-radius:15px;min-height:50px;font-size:.92rem;font-weight:800}
+.kpc-dl{background:#ece7ff;color:#2a1275}.kpc-ok{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff}
+.kp-upg{display:block;width:100%;margin-top:10px;padding:10px 12px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font:inherit;font-size:.8rem;font-weight:800}
+</style>
+<div id="kpCard" role="dialog" aria-modal="true" aria-label="Taarifa za akaunti yako">
+  <div class="kpc-box">
+    <h3>Akaunti yako iko tayari</h3>
+    <p>Hizi ndizo taarifa zako za kuingia. Zihifadhi sasa hivi.</p>
+    <div class="kpc-row"><div><small>Jina la kuingia</small><b id="kpcUser"></b></div><button type="button" onclick="kpCopy('kpcUser',this)">Nakili</button></div>
+    <div class="kpc-row"><div><small>Nenosiri</small><b id="kpcPass"></b></div><button type="button" onclick="kpCopy('kpcPass',this)">Nakili</button></div>
+    <div class="kpc-warn"><span>Huna simu wala barua pepe kwenye akaunti hii, kwa hiyo hatuwezi kurejesha nenosiri ukilipoteza. Unaweza kuongeza simu na barua pepe wakati wowote kupitia &quot;Boresha akaunti&quot;.</span></div>
+    <div class="kpc-btns"><button type="button" class="kpc-dl" onclick="kpCardPng()">Pakua kadi kama picha</button><button type="button" class="kpc-ok" onclick="kpCardClose()">Nimehifadhi, endelea</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var cred = null;
+  function $(i) { return document.getElementById(i); }
+  window.kpInstantStart = async function () {
+    if (typeof wmLoading === 'function') wmLoading(true);
+    try {
+      var dev = await getDeviceId();
+      var r = await fetch('/api/auth/instant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ deviceId: dev }) });
+      var d = await r.json();
+      if (!r.ok) { showNotice(d.error || 'Imeshindwa kufungua akaunti.', 'info'); return; }
+      saveSessionToken(d.token); currentUser = d.user; cacheUser(currentUser); updateUserUI(); refreshProfile();
+      cred = d.credentials; $('kpcUser').textContent = cred.username; $('kpcPass').textContent = cred.password;
+      $('kpCard').classList.add('open');
+    } catch (e) { showNotice('Imeshindwa. Angalia mtandao kisha jaribu tena.', 'info'); }
+    finally { if (typeof wmLoading === 'function') wmLoading(false); }
+  };
+  window.kpCardClose = function () { $('kpCard').classList.remove('open'); cred = null; $('kpcPass').textContent = ''; };
+  window.kpCopy = function (id, btn) {
+    var t = $(id).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { btn.textContent = 'Imenakiliwa'; setTimeout(function () { btn.textContent = 'Nakili'; }, 1600); }, function () { showNotice('Imeshindwa kunakili. Andika kwa mkono.', 'info'); });
+  };
+  window.kpCardPng = function () {
+    if (!cred) return;
+    var cv = document.createElement('canvas'); cv.width = 900; cv.height = 520; var x = cv.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 900, 520); g.addColorStop(0, '#3b1a9a'); g.addColorStop(1, '#140a3d'); x.fillStyle = g; x.fillRect(0, 0, 900, 520);
+    x.fillStyle = '#fff'; x.font = '800 38px sans-serif'; x.fillText('KarataPro', 54, 84);
+    x.fillStyle = '#b6abf0'; x.font = '600 24px sans-serif'; x.fillText('Jina la kuingia', 54, 188);
+    x.fillStyle = '#fff'; x.font = '700 58px monospace'; x.fillText(cred.username, 54, 254);
+    x.fillStyle = '#b6abf0'; x.font = '600 24px sans-serif'; x.fillText('Nenosiri', 54, 332);
+    x.fillStyle = '#fff'; x.font = '700 58px monospace'; x.fillText(cred.password, 54, 398);
+    x.fillStyle = '#8f83d6'; x.font = '500 21px sans-serif'; x.fillText('Weka kadi hii mahali salama. Nenosiri haliwezi kurejeshwa.', 54, 470);
+    cv.toBlob(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'karatapro-akaunti.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); });
+  };
+  /* kitufe cha "Boresha akaunti" kwenye menyu kwa akaunti ya papo hapo */
+  window.kpUpgradeOpen = function () {
+    openAuthModal('register');
+    $('abTitle').textContent = 'Boresha akaunti yako'; $('abSub').textContent = 'Coins na hati zako zote zinabaki';
+    $('authSubmitBtn').textContent = 'Boresha akaunti';
+  };
+  var _u = window.updateUserUI;
+  if (typeof _u === 'function') window.updateUserUI = function () {
+    _u.apply(this, arguments);
+    var box = $('drawerUserBox');
+    if (box && typeof currentUser !== 'undefined' && currentUser && currentUser.isInstant && !box.querySelector('.kp-upg')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'kp-upg'; b.textContent = 'Boresha akaunti'; b.onclick = kpUpgradeOpen; box.appendChild(b);
+    }
+  };
+})();
+</script>
+<style id="kp-maint-css">
+#kpMaint{position:fixed;inset:0;z-index:400;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 28px calc(28px + env(safe-area-inset-bottom,0px));background:#140a3d;color:#fff;overflow:hidden}
+#kpMaint.open{display:flex}
+#kpMaint::before{content:"";position:absolute;inset:-25% -30% auto -30%;height:75%;background:radial-gradient(60% 60% at 70% 35%,rgba(124,58,237,.7),transparent 70%),radial-gradient(45% 45% at 20% 65%,rgba(219,39,119,.3),transparent 70%)}
+#kpMaint>*{position:relative}
+.kpm-art{width:min(70%,240px);margin-bottom:26px}.kpm-art svg{width:100%;height:auto;overflow:visible}
+.kpm-g1{transform-origin:112px 112px;animation:kpmSpin 9s linear infinite}.kpm-g2{transform-origin:182px 158px;animation:kpmSpin 6s linear infinite reverse}
+@keyframes kpmSpin{to{transform:rotate(360deg)}}
+#kpMaint h2{font-size:1.6rem;font-weight:800;letter-spacing:-.025em;margin:0 0 10px}
+#kpMaint p{font-size:.95rem;line-height:1.55;color:#cfc8f5;max-width:32ch;margin:0 auto}
+#kpmEta{margin-top:16px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.12);font-size:.84rem;font-weight:700}#kpmEta:empty{display:none}
+.kpm-b{margin-top:26px;border:0;border-radius:15px;min-height:50px;padding:0 28px;background:#fff;color:#2a1275;font:inherit;font-size:.92rem;font-weight:800}
+.kpm-a{margin-top:14px;border:0;background:none;color:#a79bd8;font:inherit;font-size:.78rem;font-weight:600;text-decoration:underline;padding:8px}
+#kpMaintBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:250;display:none;padding:6px 14px;border-radius:99px;background:#b45309;color:#fff;font-size:.7rem;font-weight:800;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);white-space:nowrap}
+#kpMaintBar.open{display:block}
+@media (prefers-reduced-motion:reduce){.kpm-g1,.kpm-g2{animation:none}}
+.kpma{display:grid;gap:10px;margin:0 0 14px;padding:16px;border-radius:20px;background:#fff;border:1px solid #d0d7de}.kpma.on{background:#fff4e5;border-color:#f5c27a}
+.kpma b{display:block;font-size:.95rem;margin-bottom:3px}.kpma small{display:block;font-size:.76rem;line-height:1.45;color:#57606a}
+.kpma textarea,.kpma select{width:100%;padding:12px 14px;border:1.5px solid #d0d7de;border-radius:14px;font:inherit;font-size:.85rem;background:#f6f8fa}.kpma textarea{min-height:64px;resize:vertical}
+.kpma button{min-height:48px;border:0;border-radius:14px;font:inherit;font-size:.88rem;font-weight:800;color:#fff;background:#cf222e}.kpma.on button{background:#238636}
+</style>
+<div id="kpMaint" role="alert" aria-live="polite">
+  <div class="kpm-art"><svg viewBox="0 0 240 220" aria-hidden="true"><g class="kpm-g1"><circle cx="112" cy="112" r="56" fill="#7c3aed"/><circle cx="112" cy="112" r="22" fill="#140a3d"/><g fill="#7c3aed"><rect x="102" y="36" width="20" height="28" rx="5"/><rect x="102" y="160" width="20" height="28" rx="5"/><rect x="36" y="102" width="28" height="20" rx="5"/><rect x="160" y="102" width="28" height="20" rx="5"/><rect x="102" y="36" width="20" height="28" rx="5" transform="rotate(45 112 112)"/><rect x="102" y="160" width="20" height="28" rx="5" transform="rotate(45 112 112)"/><rect x="36" y="102" width="28" height="20" rx="5" transform="rotate(45 112 112)"/><rect x="160" y="102" width="28" height="20" rx="5" transform="rotate(45 112 112)"/></g></g><g class="kpm-g2"><circle cx="182" cy="158" r="30" fill="#db2777"/><circle cx="182" cy="158" r="12" fill="#140a3d"/><g fill="#db2777"><rect x="176" y="120" width="12" height="16" rx="4"/><rect x="176" y="180" width="12" height="16" rx="4"/><rect x="144" y="152" width="16" height="12" rx="4"/><rect x="204" y="152" width="16" height="12" rx="4"/></g></g></svg></div>
+  <h2>Tunaboresha KarataPro</h2>
+  <p id="kpmMsg">Tutarudi hivi punde. Asante kwa uvumilivu wako.</p>
+  <div id="kpmEta"></div>
+  <button type="button" class="kpm-b" onclick="kpMaintPoll(true)">Angalia tena</button>
+  <button type="button" class="kpm-a" onclick="kpMaintAdmin()">Ingia kama admin</button>
+</div>
+<div id="kpMaintBar">Maintenance imewashwa. Ni wewe tu unayeona app</div>
+<script>
+(function () {
+  var on = false, tm = null;
+  function $(i) { return document.getElementById(i); }
+  function isAdmin() { return typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin; }
+  function eta(ms) {
+    var e = $('kpmEta'); if (!ms || ms < Date.now()) { e.textContent = ''; return; }
+    e.textContent = 'Tunatarajia kurudi saa ' + new Date(ms).toLocaleTimeString('sw-TZ', { hour: '2-digit', minute: '2-digit' });
+  }
+  function apply(d) {
+    var all = !!(d && d.all), adm = isAdmin();
+    $('kpMaint').classList.toggle('open', all && !adm);
+    $('kpMaintBar').classList.toggle('open', all && adm);
+    if (all) { $('kpmMsg').textContent = d.message || 'Tutarudi hivi punde. Asante kwa uvumilivu wako.'; eta(d.eta); }
+    else if (on) { location.reload(); return; }  /* maintenance imeisha: pakia app upya */
+    on = all;
+  }
+  window.kpMaintPoll = function (manual) {
+    fetch('/api/maintenance', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(apply).catch(function () {});
+  };
+  window.kpMaintAdmin = function () {
+    $('kpMaint').classList.remove('open');
+    if (typeof openAuthModal === 'function') openAuthModal('login');
+    clearTimeout(tm); tm = setTimeout(function () { if (on && !isAdmin()) $('kpMaint').classList.add('open'); }, 60000);
+  };
+  window.kpMaintPoll();
+  setInterval(window.kpMaintPoll, 15000);
+  /* login ya mtumiaji wa kawaida ikikataliwa kwa sababu ya maintenance, rudisha skrini */
+  document.addEventListener('click', function () { setTimeout(function () { if (on && !isAdmin() && !$('authModal').classList.contains('open')) $('kpMaint').classList.add('open'); }, 400); });
+})();
 </script>
 </body>
 </html>

@@ -618,6 +618,7 @@ def sanitize_user(row: dict):
         'isUnlimited': unlimited_until > now_ms(),
         'freeBonusGranted': bool(row.get('free_bonus_granted')),
         'isAdmin': is_admin_row(row),
+        'isInstant': bool(row.get('is_instant')),
         'createdAt': int(row.get('created_at') or 0),
         'avatar': row.get('avatar') or '',
         'isBlocked': bool(row.get('is_blocked')),
@@ -802,9 +803,65 @@ def maintenance_reply(service):
     return jsonify({'ok': False, 'error': f'Huduma ya {name} ipo kwenye matengenezo. Tafadhali subiri.', 'maintenance': True}), 503
 
 
+_MAINT_CACHE = {'t': 0.0, 'v': {'on': False, 'message': '', 'eta': 0}}
+MAINT_OPEN_PATHS = {'/api/maintenance', '/api/auth/login', '/api/auth/logout',
+                    '/api/payments/dalipay/webhook', '/api/payments/dalipay/callback'}
+
+
+def _maint_from(m):
+    m = m if isinstance(m, dict) else {}
+    return {'on': bool(m.get('all')), 'message': str(m.get('message') or '')[:200], 'eta': int(m.get('eta') or 0)}
+
+
+def maintenance_global(force=False):
+    """Maintenance ya app nzima. Inakumbukwa sekunde 5 ili isiongeze ombi la database kwa kila API call."""
+    import time as _t
+    if not force and _t.time() - _MAINT_CACHE['t'] < 5:
+        return _MAINT_CACHE['v']
+    try:
+        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'eq.maintenance', 'limit': '1'})
+        _MAINT_CACHE['v'] = _maint_from(rows[0]['value'] if rows else {})
+    except Exception as e:
+        print(f'[Maintenance] {e}', flush=True)  # database ikikatika, tunabaki na hali ya awali
+    _MAINT_CACHE['t'] = _t.time()
+    return _MAINT_CACHE['v']
+
+
+def maintenance_all_reply(mt):
+    return jsonify({'ok': False, 'error': mt['message'] or 'Tunaboresha KarataPro. Tutarudi hivi punde.',
+                    'maintenance': True, 'all': True, 'eta': mt['eta']}), 503
+
+
+def _request_is_admin():
+    auth = request.headers.get('Authorization', '')
+    token = auth[7:].strip() if auth.startswith('Bearer ') else (request.cookies.get(SESSION_COOKIE_NAME, '') or '')
+    v = verify_token_full(token) if token else None
+    if not v:
+        return False
+    if now_ms() - _ADMIN_AUTH.get(v[0], 0) < ADMIN_AUTH_TTL_MS:
+        return True
+    try:
+        rows = sb_select('users', {'select': 'id,email,phone', 'id': f'eq.{v[0]}', 'limit': '1'})
+    except Exception:
+        return False
+    return bool(rows) and bool(is_admin_row(rows[0]))
+
+
+@app.before_request
+def maintenance_gate():
+    """Maintenance ya app nzima: watumiaji wa kawaida wanazuiwa, admin anaendelea."""
+    if not request.path.startswith('/api/') or request.path in MAINT_OPEN_PATHS or request.method == 'OPTIONS':
+        return None
+    mt = maintenance_global()
+    if mt['on'] and not _request_is_admin():
+        return maintenance_all_reply(mt)
+    return None
+
+
 @app.route('/api/maintenance', methods=['GET'])
 def api_maintenance():
-    resp = jsonify(maintenance_state(get_settings()))
+    st = get_settings()
+    resp = jsonify(dict(maintenance_state(st), **{'all': maintenance_global(True)['on'], 'message': _maint_from(st.get('maintenance'))['message'], 'eta': _maint_from(st.get('maintenance'))['eta']}))
     resp.headers['Cache-Control'] = 'no-store'
     return resp
 
@@ -814,14 +871,25 @@ def api_maintenance():
 @require_admin
 def admin_maintenance():
     data = get_json_dict()
-    service, on = data.get('service'), data.get('on')
-    if service not in MAINTENANCE_SERVICES or not isinstance(on, bool):
-        return jsonify({'error': 'Thamani si sahihi.'}), 400
     try:
-        state = maintenance_state(get_settings())
-        state[service] = on
-        save_setting('maintenance', state)
-        return jsonify({'ok': True, 'maintenance': state})
+        cur = get_settings().get('maintenance')
+        cur = dict(cur) if isinstance(cur, dict) else {}
+        if 'all' in data:  # maintenance ya app nzima
+            if not isinstance(data['all'], bool):
+                return jsonify({'error': 'Thamani si sahihi.'}), 400
+            try:
+                eta = max(0, int(data.get('eta') or 0))
+            except (TypeError, ValueError):
+                eta = 0
+            cur.update({'all': data['all'], 'message': clean_text(data.get('message', ''), 200), 'eta': eta})
+        else:
+            service, on = data.get('service'), data.get('on')
+            if service not in MAINTENANCE_SERVICES or not isinstance(on, bool):
+                return jsonify({'error': 'Thamani si sahihi.'}), 400
+            cur[service] = on
+        save_setting('maintenance', cur)
+        maintenance_global(True)
+        return jsonify({'ok': True, 'maintenance': dict(maintenance_state({'maintenance': cur}), **{'all': bool(cur.get('all'))})})
     except (RuntimeError, requests.RequestException) as e:
         return service_unavailable(e)
 
@@ -2858,6 +2926,16 @@ def api_register():
             if sb_select('device_claims', {'select': 'id', 'cookie_token': f'eq.{existing_cookie}', 'limit': '1'}):
                 already_claimed = True
 
+        inst, inst_token = _current_instant_row()
+        if inst:  # alikuwa ameingia na akaunti ya papo hapo: ibaki ile ile (coins, hati na historia vinabaki)
+            upd = {'full_name': full_name, 'email': email or None, 'phone': phone, 'password_hash': hash_password(password), 'is_instant': False}
+            sb_update('users', {'id': f'eq.{int(inst["id"])}'}, upd)
+            inst.update(upd)
+            resp = jsonify({'token': inst_token, 'user': sanitize_user(inst), 'bonusAwarded': False,
+                            'message': 'Akaunti yako imeboreshwa. Coins na hati zako zote zimebaki.'})
+            set_session_cookie(resp, inst_token)
+            return resp
+
         cookie_token = existing_cookie or secrets.token_hex(24)
         starting_coins = 0
         ts = now_ms()
@@ -2923,6 +3001,72 @@ def api_register():
     return resp
 
 
+_INSTANT_WORDS = ['Simba', 'Tai', 'Chui', 'Twiga', 'Pundamilia', 'Kifaru', 'Tembo', 'Duma', 'Nyati', 'Kiboko', 'Swala', 'Fisi', 'Kobe', 'Mamba',
+                  'Ngamia', 'Kuro', 'Korongo', 'Mbuni', 'Pweza', 'Papa', 'Nyangumi', 'Kasuku', 'Bundi', 'Mwewe', 'Sungura', 'Kenge', 'Nyoka', 'Digidigi', 'Kongoni', 'Kipepeo']
+_INSTANT_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'  # hakuna 0/O/1/I/L zinazochanganya
+
+
+def _instant_pick(n: int) -> str:
+    return ''.join(secrets.choice(_INSTANT_ALPHA) for _ in range(n))
+
+
+def _current_instant_row():
+    """(mstari, token) wa akaunti ya papo hapo iliyoingia sasa; vinginevyo (None, '')."""
+    auth = request.headers.get('Authorization', '')
+    token = auth[7:].strip() if auth.startswith('Bearer ') else (request.cookies.get(SESSION_COOKIE_NAME, '') or '')
+    v = verify_token_full(token) if token else None
+    if not v:
+        return None, ''
+    rows = sb_select('users', {'select': '*', 'id': f'eq.{v[0]}', 'limit': '1'})
+    r = rows[0] if rows else None
+    if not r or not r.get('is_instant') or r.get('is_blocked'):
+        return None, ''
+    if (r.get('session_id') or '') and r['session_id'] != v[1]:
+        return None, ''
+    return r, token
+
+
+@app.route('/api/auth/instant', methods=['POST'])
+def api_instant():
+    """Akaunti ya papo hapo: jina la kuingia (Simba-K7M2) na nenosiri vinatengenezwa na server."""
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    data = get_json_dict()
+    if rate_limited(f'instant:ip:{client_ip()}', 5, 60 * 60):
+        return too_many_requests('Akaunti nyingi mno zimefunguliwa kutoka mtandao huu. Jaribu tena baadaye.')
+    device_id = sanitize_identifier(data.get('deviceId') or data.get('device_id') or '')
+    cookie_token = sanitize_identifier(request.cookies.get(DEVICE_COOKIE_NAME, '')) or secrets.token_hex(24)
+    if rate_limited(f'instant:dev:{cookie_token}', 3, 24 * 60 * 60):
+        return too_many_requests('Umeshafungua akaunti nyingi leo kwenye kifaa hiki. Ingia kwa ile uliyonayo.')
+    raw_pw, ts, sid, user_row, name = _instant_pick(10), now_ms(), new_session_id(), None, ''
+    try:
+        for _ in range(8):  # jina likigongana (nadra sana), linajaribiwa tena
+            name = f'{secrets.choice(_INSTANT_WORDS)}-{_instant_pick(4)}'
+            try:
+                user_row = sb_insert('users', {'full_name': name, 'email': None, 'phone': '', 'password_hash': hash_password(raw_pw), 'coins': 0,
+                                               'unlimited_until': 0, 'free_bonus_granted': False, 'is_instant': True, 'session_id': sid, 'created_at': ts})
+                break
+            except requests.HTTPError as e:
+                if '23505' in str(e) or 'duplicate key' in str(e):
+                    continue
+                raise
+        if not user_row:
+            return jsonify({'error': 'Imeshindwa kutengeneza akaunti. Jaribu tena.'}), 500
+        sb_insert('device_claims', {'device_id': device_id or None, 'cookie_token': cookie_token, 'user_id': int(user_row['id']), 'created_at': ts})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except Exception as e:
+        print(f'[Instant Account Error] {e}', flush=True)
+        return jsonify({'error': 'Imeshindwa kufungua akaunti ya haraka. Jaribu tena baadaye.'}), 500
+    token = sign_token(int(user_row['id']), sid)
+    resp = jsonify({'token': token, 'user': sanitize_user(user_row),
+                    'credentials': {'username': name, 'password': f'{raw_pw[:5]}-{raw_pw[5:]}'}})
+    resp.status_code = 201
+    set_device_cookie(resp, cookie_token)
+    set_session_cookie(resp, token)
+    return resp
+
+
 @app.route('/api/auth/login', methods=['POST'])
 def api_login():
     if not verify_same_origin():
@@ -2951,7 +3095,8 @@ def api_login():
     # Always run scrypt, even for unknown ids, so response time doesn't reveal which accounts exist.
     if not candidates:
         verify_password(password, DUMMY_PASSWORD_HASH)
-    matches = [row for row in candidates if verify_password(password, row['password_hash'])]
+    pw_alt = re.sub(r'[\s-]', '', password).upper()  # akaunti ya papo hapo: nenosiri la XXXXX-XXXXX linakubali herufi ndogo/bila mstari
+    matches = [row for row in candidates if verify_password(password, row['password_hash']) or (row.get('is_instant') and pw_alt != password and verify_password(pw_alt, row['password_hash']))]
     if not matches:
         rl_record(email_key)
         rl_record(ip_key)
@@ -2962,6 +3107,10 @@ def api_login():
     rl_reset(email_key)
     if user_row.get('is_blocked'):
         return jsonify({'error': 'Akaunti yako imezuiwa. Tafadhali wasiliana na msaada.'}), 403
+
+    mt = maintenance_global()
+    if mt['on'] and not is_admin_row(user_row):
+        return maintenance_all_reply(mt)
 
     cookie_token = sanitize_identifier(request.cookies.get(DEVICE_COOKIE_NAME, '')) or secrets.token_hex(24)
     if device_id:
