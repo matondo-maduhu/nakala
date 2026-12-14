@@ -996,7 +996,7 @@ function wmLoading(on, title, sub) {
 @keyframes kpmSpin{to{transform:rotate(360deg)}}
 #kpMaint h2{font-size:1.6rem;font-weight:800;letter-spacing:-.025em;margin:0 0 10px}
 #kpMaint p{font-size:.95rem;line-height:1.55;color:#cfc8f5;max-width:32ch;margin:0 auto}
-#kpmEta{margin-top:16px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.12);font-size:.84rem;font-weight:700}#kpmEta:empty{display:none}
+#kpmEta{margin-top:16px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.12);font-size:.84rem;font-weight:700}#kpmEta{-webkit-tap-highlight-color:transparent;user-select:none;cursor:default}#kpmEta:empty{display:block;min-height:38px;min-width:220px;padding:0;background:none}
 .kpm-b{margin-top:26px;border:0;border-radius:15px;min-height:50px;padding:0 28px;background:#fff;color:#2a1275;font:inherit;font-size:.92rem;font-weight:800}
 .kpm-a{margin-top:14px;border:0;background:none;color:#a79bd8;font:inherit;font-size:.78rem;font-weight:600;text-decoration:underline;padding:8px}
 #kpMaintBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));z-index:250;display:none;padding:6px 14px;border-radius:99px;background:#b45309;color:#fff;font-size:.7rem;font-weight:800;box-shadow:0 8px 18px -8px rgba(0,0,0,.5);white-space:nowrap}
@@ -1013,7 +1013,6 @@ function wmLoading(on, title, sub) {
   <p id="kpmMsg">Tutarudi hivi punde. Asante kwa uvumilivu wako.</p>
   <div id="kpmEta"></div>
   <button type="button" class="kpm-b" onclick="kpMaintPoll(true)">Angalia tena</button>
-  <button type="button" class="kpm-a" onclick="kpMaintAdmin()">Ingia kama admin</button>
 </div>
 <div id="kpMaintBar">Maintenance imewashwa. Ni wewe tu unayeona app</div>
 <script>
@@ -1036,15 +1035,19 @@ function wmLoading(on, title, sub) {
   window.kpMaintPoll = function (manual) {
     fetch('/api/maintenance', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(apply).catch(function () {});
   };
-  window.kpMaintAdmin = function () {
+  function back() { var m = $('authModal'); if (m) m.classList.remove('open'); if (on && !isAdmin()) $('kpMaint').classList.add('open'); }
+  /* siri: kubonyeza kidonge cha "Tunatarajia kurudi saa..." kunafungua login ya admin */
+  $('kpmEta').addEventListener('click', function () {
     $('kpMaint').classList.remove('open');
     if (typeof openAuthModal === 'function') openAuthModal('login');
-    clearTimeout(tm); tm = setTimeout(function () { if (on && !isAdmin()) $('kpMaint').classList.add('open'); }, 60000);
-  };
+  });
+  /* details si za admin (au akifunga fomu): rudi kwenye skrini ya maintenance, bila ujumbe wowote */
+  var _sub = window.submitAuth;
+  if (typeof _sub === 'function') window.submitAuth = async function () { await _sub.apply(this, arguments); if (on && !isAdmin()) back(); else window.kpMaintPoll(); };
+  var _cl = window.closeAuthModal;
+  if (typeof _cl === 'function') window.closeAuthModal = function () { _cl.apply(this, arguments); if (on && !isAdmin()) $('kpMaint').classList.add('open'); };
   window.kpMaintPoll();
   setInterval(window.kpMaintPoll, 15000);
-  /* login ya mtumiaji wa kawaida ikikataliwa kwa sababu ya maintenance, rudisha skrini */
-  document.addEventListener('click', function () { setTimeout(function () { if (on && !isAdmin() && !$('authModal').classList.contains('open')) $('kpMaint').classList.add('open'); }, 400); });
 })();
 </script>
 <style id="kp-drawer-v2">
