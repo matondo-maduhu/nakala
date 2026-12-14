@@ -982,10 +982,7 @@ function wmLoading(on, title, sub) {
   var _u = window.updateUserUI;
   if (typeof _u === 'function') window.updateUserUI = function () {
     _u.apply(this, arguments);
-    var box = $('drawerUserBox');
-    if (box && typeof currentUser !== 'undefined' && currentUser && currentUser.isInstant && !box.querySelector('.kp-upg')) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'kp-upg'; b.textContent = 'Boresha akaunti'; b.onclick = kpUpgradeOpen; box.appendChild(b);
-    }
+    if (window.kdHero) kdHero();
   };
 })();
 </script>
@@ -1048,6 +1045,86 @@ function wmLoading(on, title, sub) {
   setInterval(window.kpMaintPoll, 15000);
   /* login ya mtumiaji wa kawaida ikikataliwa kwa sababu ya maintenance, rudisha skrini */
   document.addEventListener('click', function () { setTimeout(function () { if (on && !isAdmin() && !$('authModal').classList.contains('open')) $('kpMaint').classList.add('open'); }, 400); });
+})();
+</script>
+<style id="kp-drawer-v2">
+@keyframes kdUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes kdPop{0%{opacity:0;transform:translateY(14px) scale(.94)}60%{transform:translateY(-2px) scale(1.015)}100%{opacity:1;transform:none}}
+@keyframes kdOrb{50%{transform:translate(14px,10px) scale(1.12)}}
+.kp-menu{background:#f4f5ff;scrollbar-width:none}.kp-menu::-webkit-scrollbar{display:none}
+.kp-head{position:relative;overflow:visible;padding-bottom:0;background:linear-gradient(155deg,#0c1240 0%,#3326a8 52%,#9d1fa8 115%);border-radius:28px 0 0 0}
+.kp-head::before,.kp-head::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.kp-head::before{width:170px;height:170px;right:-50px;top:-40px;background:radial-gradient(circle,rgba(244,114,182,.55),transparent 68%);animation:kdOrb 9s ease-in-out infinite}
+.kp-head::after{width:130px;height:130px;left:-40px;bottom:-30px;background:radial-gradient(circle,rgba(96,165,250,.4),transparent 70%);animation:kdOrb 11s ease-in-out infinite reverse}
+.kp-head>*{position:relative;z-index:1}#drawerUserBox{flex:1;min-width:0}
+.kp-x{background:rgba(255,255,255,.16);backdrop-filter:blur(6px)}
+.kd-id{display:flex;align-items:center;gap:12px;padding-right:6px}
+.kd-av{flex:none;width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#f59e0b,#ef4444 55%,#db2777);box-shadow:0 0 0 3px rgba(255,255,255,.3),0 14px 22px -10px rgba(0,0,0,.6);overflow:hidden}.kd-av img{width:100%;height:100%;object-fit:cover}
+.kd-id b{display:block;font-size:1.04rem;font-weight:800;letter-spacing:-.01em;overflow-wrap:anywhere;line-height:1.2}
+.kd-chip{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);font-size:.66rem;font-weight:800;font-style:normal}
+.kd-chip.gold{background:rgba(251,191,36,.2);border-color:rgba(251,191,36,.5);color:#fde68a}
+.kd-up{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:10px 12px;border:1px solid rgba(255,255,255,.3);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.1));color:#fff;font:inherit;text-align:left;backdrop-filter:blur(8px)}
+.kd-up span{flex:1;min-width:0;font-size:.82rem;font-weight:800;line-height:1.25}.kd-up small{display:block;margin-top:2px;font-size:.68rem;font-weight:600;opacity:.82}
+.kd-up svg{flex:none;width:30px;height:30px;padding:7px;border-radius:10px;background:#fff;color:#7c3aed}
+.kd-bal{display:flex;align-items:center;gap:12px;margin:16px 0 -46px;padding:14px 16px;border-radius:22px;background:#fff;color:#0c1240;box-shadow:0 22px 34px -20px rgba(12,18,64,.75),0 0 0 1px rgba(255,255,255,.6);animation:kdPop .65s .08s cubic-bezier(.2,.8,.2,1) both}
+.kd-bal .mcoin{width:38px;height:38px;flex:none;margin:0}
+.kd-bal small{display:block;font-size:.68rem;font-weight:700;color:#64748b}
+.kd-bal strong{display:block;font:800 1.7rem/1.1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:-.03em}
+.kd-bal em{margin-left:auto;font-style:normal;font-size:.66rem;font-weight:800;color:#047857;background:#d1fae5;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.kp-head+h4{margin-top:64px}
+.kp-menu h4{display:flex;align-items:center;gap:8px;margin:20px 4px 10px;font-size:.78rem;font-weight:800;color:#334155}.kp-menu h4::before{content:"";width:4px;height:14px;border-radius:4px;background:linear-gradient(#6366f1,#db2777)}
+.kp-tile{position:relative;overflow:hidden;gap:14px;padding:16px 14px;border-radius:22px;font-size:.82rem;font-weight:800;box-shadow:0 14px 24px -20px rgba(12,18,64,.7);border:1px solid #eceefb;transition:transform .15s}
+.kp-tile::after{content:"";position:absolute;right:-16px;top:-16px;width:74px;height:74px;border-radius:50%;background:var(--tc,#6366f1);opacity:.1}
+.kp-tile:active,.kp-row:active{transform:scale(.97)}
+.kp-tile i{width:46px;height:46px;border-radius:16px;color:#fff!important;background:linear-gradient(135deg,var(--tc,#6366f1),var(--td,#4338ca))!important;box-shadow:0 12px 18px -10px var(--tc,#6366f1)}
+.kp-menu .c1{--tc:#6366f1;--td:#4338ca}.kp-menu .c2{--tc:#10b981;--td:#047857}.kp-menu .c3{--tc:#fb923c;--td:#c2410c}.kp-menu .c4{--tc:#a855f7;--td:#7e22ce}
+.kp-row{position:relative;padding:10px 12px;border-radius:20px;border:1px solid #eceefb;box-shadow:0 12px 22px -22px rgba(12,18,64,.8);transition:transform .15s}
+.kp-row::after{content:"";flex:none;margin-left:auto;width:8px;height:8px;border-top:2px solid #b8bcd9;border-right:2px solid #b8bcd9;transform:rotate(45deg)}
+.kp-row i{width:42px;height:42px;border-radius:14px}
+#drawerFoot{margin-top:16px;background:#fff1f2;border-color:#ffe0e4;color:#be123c}#drawerFoot i{background:#ffe0e4;color:#be123c}#drawerFoot::after{display:none}
+.kp-menu>h4,.kp-menu .kp-tile,.kp-menu>.kp-row{animation:kdUp .55s cubic-bezier(.2,.8,.2,1) both}
+.kp-menu>h4:nth-of-type(1){animation-delay:.14s}.kp-tile:nth-child(1){animation-delay:.18s}.kp-tile:nth-child(2){animation-delay:.23s}.kp-tile:nth-child(3){animation-delay:.28s}.kp-tile:nth-child(4){animation-delay:.33s}
+.kp-menu>h4:nth-of-type(2){animation-delay:.38s}.kp-menu>.kp-row:nth-of-type(1){animation-delay:.42s}.kp-menu>.kp-row:nth-of-type(2){animation-delay:.46s}.kp-menu>.kp-row:nth-of-type(3){animation-delay:.5s}.kp-menu>.kp-row:nth-of-type(4){animation-delay:.54s}.kp-menu>.kp-row:nth-of-type(5){animation-delay:.58s}
+@media (prefers-reduced-motion:reduce){.kp-head::before,.kp-head::after,.kp-menu>*,.kp-tile,.kd-bal{animation:none!important}}
+</style>
+<script>
+(function () {
+  function $(i) { return document.getElementById(i); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  window.kdHero = function () {
+    var box = $('drawerUserBox');
+    if (!box || typeof currentUser === 'undefined' || !currentUser) return;
+    var u = currentUser, nm = (u.fullName || '?').trim();
+    var st = u.isAdmin ? 'Admin' : u.isInstant ? 'Akaunti ya muda' : u.isUnlimited ? 'Unlimited' : 'Mwanachama';
+    var num = u.isAdmin || u.isUnlimited ? null : Number(u.coins) || 0;
+    box.textContent = '';
+    var id = el('div', 'kd-id'), av = el('span', 'kd-av');
+    if (u.avatar) { var im = document.createElement('img'); im.src = u.avatar; im.alt = ''; av.appendChild(im); } else av.textContent = nm.charAt(0).toUpperCase();
+    var tx = el('div'); tx.append(el('b', '', nm), el('em', 'kd-chip' + (u.isAdmin || u.isUnlimited ? ' gold' : ''), st));
+    id.append(av, tx); box.appendChild(id);
+    if (u.isInstant) {
+      var up = el('button', 'kd-up'); up.type = 'button'; up.onclick = function () { toggleDrawer(false); kpUpgradeOpen(); };
+      var s = el('span', '', 'Boresha akaunti'); s.appendChild(el('small', '', 'Linda hati na coins zako'));
+      up.appendChild(s);
+      up.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>');
+      box.appendChild(up);
+    }
+    var bal = el('div', 'kd-bal'), l = el('div');
+    if (num !== null) bal.appendChild(el('span', 'mcoin'));
+    var n = el('strong', 'kd-n', num === null ? (u.isAdmin ? 'Bure' : '∞') : '0'); if (num !== null) n.dataset.n = num;
+    l.append(el('small', '', 'Salio lako'), n); bal.appendChild(l);
+    if (num !== null) bal.appendChild(el('em', '', 'coins')); else bal.appendChild(el('em', '', u.isAdmin ? 'Bila kikomo' : 'Bila kikomo'));
+    box.appendChild(bal);
+    kdCount();
+  };
+  function kdCount() {
+    var n = document.querySelector('.kd-n[data-n]'); if (!n) return;
+    var t = Number(n.dataset.n) || 0, t0 = performance.now();
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || t === 0) { n.textContent = t; return; }
+    (function f(now) { var k = Math.min(1, (now - t0) / 800); n.textContent = Math.round(t * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+  var _t = window.toggleDrawer;
+  if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
 </body>
