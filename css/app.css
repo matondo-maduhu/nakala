@@ -913,6 +913,7 @@
         .home-cards { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
         .stk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; padding: 14px; }
         .stk-grid.two { grid-template-columns: repeat(2, 1fr); }
+        .stk-grid.two > :last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
         .stk-card { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 18px; background: #fff; cursor: pointer; text-align: center; font: inherit; color: inherit; transition: transform .15s, border-color .15s, box-shadow .15s; }
         .stk-card:hover { transform: translateY(-3px); border-color: var(--t3); box-shadow: 0 16px 30px -20px rgba(15, 118, 110, .55); }
         .stk-card img { width: 100%; height: 130px; object-fit: contain; border-radius: 10px; background: #f1f5f9; }
