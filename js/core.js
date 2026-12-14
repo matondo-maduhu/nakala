@@ -122,9 +122,10 @@
             if (_nidaPrefetched) return;
             _nidaPrefetched = true;
             const urls = [
-                '/nida/assets/index-CvFne9B6.js?v=15',
+                '/nida/assets/index-CvFne9B6.js?v=16',
                 '/nida/assets/index-CJNO5FuA.css',
                 '/nida/assets/studio.css?v=9',
+                '/nida/fonts/hand.css?v=1',
                 '/nida/assets/html2canvas-BZZ_elea.js',
                 '/nida/assets/index.es-8ZlK6F9C.js',
                 '/nida/assets/purify.es-BQJV6A36.js'
@@ -139,7 +140,7 @@
                     document.head.appendChild(l);
                 } catch (e) {}
             });
-            try { fetch('/nida/assets/index-CvFne9B6.js?v=15', { credentials: 'same-origin', mode: 'no-cors' }).catch(() => {}); } catch (e) {}
+            try { fetch('/nida/assets/index-CvFne9B6.js?v=16', { credentials: 'same-origin', mode: 'no-cors' }).catch(() => {}); } catch (e) {}
         }
 
         function switchView(view) {

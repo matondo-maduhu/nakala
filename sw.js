@@ -1,5 +1,5 @@
 /* KarataPro — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
-const VERSION = 'v62-karatapro';
+const VERSION = 'v63-karatapro';
 const CACHE = 'karatapro-shell-' + VERSION;
 const SHELL = [
   '/offline.html',
@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Template za hati: mtandao kwanza ili maboresho yaonekana mara moja
-  if (url.pathname === '/bl_template.png' || url.pathname === '/nida/assets/aistudio/image_246bcd76.png' || url.pathname === '/nida/assets/aistudio/nida_t2_front.png' || url.pathname === '/nida/assets/aistudio/nida_t2_back.png' || url.pathname === '/nida/assets/index-CvFne9B6.js' || url.pathname === '/nida/assets/studio.css' || url.pathname === '/nida/ai-matte.js') {
+  if (url.pathname === '/bl_template.png' || url.pathname === '/nida/assets/aistudio/image_246bcd76.png' || url.pathname === '/nida/assets/aistudio/nida_t2_front.png' || url.pathname === '/nida/assets/aistudio/nida_t2_back.png' || url.pathname === '/nida/assets/index-CvFne9B6.js' || url.pathname === '/nida/assets/studio.css' || url.pathname === '/nida/ai-matte.js' || url.pathname.startsWith('/nida/fonts/')) {
     event.respondWith(
       caches.open(CACHE).then((cache) =>
         fetch(req).then((res) => {
