@@ -180,10 +180,10 @@
                 const st = await r.json();
                 if (aCur !== 'services') return;
                 const old = $a('kpMaintBox'); if (old) old.remove();
-                const row = ([k, n]) => '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div style="flex:1"><b>' + n + '</b><br><small>' + (st[k] ? '🔴 Imezimwa' : '🟢 Inafanya kazi') + '</small></div>'
-                    + '<button type="button" class="a-btn ' + (st[k] ? 'v' : 'r') + '" onclick="aMaintSet(\'' + k + '\',' + !st[k] + ')">' + (st[k] ? 'WASHA' : 'ZIMA') + '</button></div>';
-                $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintBox" style="margin-bottom:14px;padding:16px;border-radius:14px;border:2px solid #94a3b8"><h3 style="margin:0">Maintenance ya huduma</h3>'
-                    + [['tin', 'TIN Certificate'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'Copy ya NIDA']].map(row).join('') + '</section>');
+                const tile = ([k, n, c]) => '<button type="button" class="kpsw' + (st[k] ? ' off' : '') + '" style="--c:' + c + '" role="switch" aria-checked="' + !st[k] + '" aria-label="' + n + '" onclick="aMaintSet(\'' + k + '\',' + !st[k] + ')">'
+                    + '<b>' + n + '</b><span><small>' + (st[k] ? 'Imezimwa' : 'Imewashwa') + '</small><i></i></span></button>';
+                $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintBox"><h3>Washa / Zima huduma</h3><p>Gusa huduma kuizima wakati wa matengenezo</p><div>'
+                    + [['tin', 'TIN Certificate', '#2563eb'], ['bl', 'Business License', '#05875f'], ['sticker', 'Sticker', '#d9480f'], ['nida', 'Copy ya NIDA', '#8b30e8']].map(tile).join('') + '</div></section>');
             });
         }
         async function aMaintSet(service, on) {
