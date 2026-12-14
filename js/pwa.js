@@ -257,30 +257,158 @@
             ['notifBadge', 'drawerNotifBadge', 'bnavNotifBadge'].forEach(id => { const el = $(id); if (el) { el.textContent = txt; el.style.display = n ? '' : 'none'; } });
             try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
         }
+        const READ_KEY = 'malimi_notif_read';
+        let loaded = false, failed = false, filter = 'all';
+        const openIds = new Set(), picked = new Set();
+        /* Arifa ni za wote, kwa hiyo "kufuta" kunazificha kwenye kifaa hiki tu. */
+        const DEL_KEY = 'malimi_notif_deleted';
+        let selecting = false, undo = null, undoTimer = null;
+        function deletedIds() { try { const a = JSON.parse(LS.get(DEL_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+        const shown = () => inbox.filter(m => filter === 'all' || (filter === 'unread' ? isUnread(m) : category(m) === filter));
+        function removeItems(ids) {
+            const gone = inbox.filter(m => ids.includes(+m.id)); if (!gone.length) return;
+            LS.set(DEL_KEY, JSON.stringify(deletedIds().concat(ids).slice(-300)));
+            inbox = inbox.filter(m => !ids.includes(+m.id));
+            selecting = false; picked.clear(); undo = gone;
+            clearTimeout(undoTimer); undoTimer = setTimeout(() => { undo = null; renderInbox(); }, 6000);
+            paintBadge();
+        }
+        function restore() {
+            if (!undo) return;
+            const ids = undo.map(m => +m.id);
+            LS.set(DEL_KEY, JSON.stringify(deletedIds().filter(id => !ids.includes(id))));
+            inbox = inbox.concat(undo).sort((a, b) => b.id - a.id);
+            undo = null; clearTimeout(undoTimer); paintBadge();
+        }
+        function paintTools() {
+            const el = $('nxTools'); if (!el) return;
+            const list = shown(), ids = list.map(m => +m.id);
+            [...picked].forEach(id => { if (!ids.includes(id)) picked.delete(id); });
+            const b = (act, text, off) => '<button type="button" data-act="' + act + '"' + (off ? ' disabled' : '') + '>' + text + '</button>';
+            el.innerHTML = (undo ? '<div class="nx-undo" role="status"><span>Umefuta arifa ' + undo.length + '</span>' + b('undo', 'Tendua') + '</div>' : '')
+                + (!list.length ? '' : selecting
+                    ? '<div class="nx-bar">' + b('all', picked.size === list.length ? 'Ondoa zote' : 'Chagua zote') + b('delete', 'Futa (' + picked.size + ')', !picked.size) + b('cancel', 'Ghairi') + '</div>'
+                    : '<div class="nx-bar end">' + b('select', 'Chagua') + '</div>');
+        }
+        /* "Imeonekana" (badge) ni tofauti na "imesomwa" (alama ya Mpya kwenye orodha). */
+        function readState() {
+            try { const r = JSON.parse(LS.get(READ_KEY)); if (r && Array.isArray(r.ids)) return r; } catch (e) {}
+            return { base: seenId(), ids: [] };
+        }
+        const saveRead = r => LS.set(READ_KEY, JSON.stringify(r));
+        const isUnread = m => { const r = readState(); return +m.id > r.base && !r.ids.includes(+m.id); };
+        function markRead(id) {
+            const r = readState();
+            if (+id > r.base && !r.ids.includes(+id)) { r.ids.push(+id); r.ids = r.ids.slice(-100); saveRead(r); }
+        }
+        const svg = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+        const CATS = {
+            offer: { label: 'Offer', cta: 'Tazama offer', icon: svg('<path d="M20 12v9H4v-9M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.500a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>') },
+            pay: { label: 'Malipo', cta: 'Fungua wallet', icon: svg('<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>') },
+            doc: { label: 'Huduma', cta: 'Fungua huduma', icon: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/>') },
+            info: { label: 'Taarifa', cta: 'Fungua', icon: svg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>') }
+        };
+        function category(m) {
+            const u = String(m.url || ''), t = (m.title + ' ' + m.body).toLowerCase();
+            if (/offer|punguzo|zawadi|bonus|bure/.test(t)) return 'offer';
+            if (/view=wallet/.test(u) || /malipo|lipa|salio|coin|wallet|pesa/.test(t)) return 'pay';
+            if (/view=(tin|bl|sticker|nida)/.test(u) || /\b(tin|leseni|license|sticker|nida)\b/.test(t)) return 'doc';
+            return 'info';
+        }
+        function dayGroup(ms) {
+            const start = new Date(); start.setHours(0, 0, 0, 0);
+            const t = +ms || 0, day = 86400000;
+            return t >= +start ? 'Leo' : t >= start - day ? 'Jana' : t >= start - 6 * day ? 'Siku 7 zilizopita' : 'Za zamani';
+        }
+        function itemHtml(m, i) {
+            const k = category(m), c = CATS[k], id = +m.id, un = isUnread(m), open = !selecting && openIds.has(id), on = picked.has(id);
+            const url = m.url || '/';
+            return '<article class="nx-item nx-' + k + (un ? ' unread' : '') + (open ? ' open' : '') + (selecting ? ' picking' : '') + (on ? ' picked' : '') + '" style="--i:' + Math.min(i, 8) + '">'
+                + '<button type="button" class="nx-head" data-id="' + id + '" ' + (selecting ? 'aria-pressed="' + on : 'aria-expanded="' + open) + '">'
+                + (selecting ? '<span class="nx-check">' + (on ? '✓' : '') + '</span>' : '')
+                + '<span class="nx-ico">' + c.icon + '</span><span class="nx-main">'
+                + '<span class="nx-meta"><em>' + c.label + '</em><time>' + esc(ago(m.created_at)) + '</time></span>'
+                + '<b>' + esc(m.title) + '</b><span class="nx-body">' + esc(m.body) + '</span></span>'
+                + (un ? '<span class="nx-new">Mpya</span>' : '') + '</button>'
+                + (open && url !== '/' ? '<button type="button" class="nx-cta" data-url="' + esc(url) + '">' + c.cta + '</button>' : '')
+                + (selecting ? '' : '<button type="button" class="nx-del" data-del="' + id + '" aria-label="Futa arifa hii">' + svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>') + '</button>')
+                + '</article>';
+        }
+        const stateHtml = (title, text, btn) => '<div class="nx-state">' + CATS.info.icon + '<h3>' + title + '</h3><p>' + text + '</p>' + (btn || '') + '</div>';
         function renderInbox() {
             const box = $('notifList'); if (!box) return;
-            if (!inbox.length) { box.innerHTML = '<div class="card notif-empty">Hakuna arifa bado. Offer na taarifa mpya zitaonekana hapa.</div>'; return; }
-            const s = seenId();
-            box.innerHTML = inbox.map(m => '<button type="button" class="card notif-item' + (m.id > s ? ' unread' : '') + '" data-url="' + esc(m.url || '/') + '"><span class="ni-dot"></span><span class="ni-main"><b>' + esc(m.title) + '</b><span>' + esc(m.body) + '</span><small>' + esc(ago(m.created_at)) + '</small></span></button>').join('');
+            const unread = inbox.filter(isUnread).length;
+            const sum = $('nxSummary'), all = $('nxAll'), bar = $('nxFilters');
+            if (sum) sum.textContent = !loaded ? 'Inapakia...' : unread ? 'Una arifa ' + unread + ' ambazo hujasoma' : 'Umesoma arifa zote';
+            if (all) all.disabled = !unread;
+            if (bar) {
+                bar.hidden = !inbox.length;
+                const count = { all: inbox.length, unread: unread, offer: 0, pay: 0 };
+                inbox.forEach(m => { const k = category(m); if (k in count) count[k]++; });
+                bar.querySelectorAll('button').forEach(b => {
+                    const f = b.dataset.f;
+                    b.setAttribute('aria-pressed', String(f === filter));
+                    b.querySelector('i').textContent = count[f];
+                });
+            }
+            paintTools();
+            if (!inbox.length) {
+                box.innerHTML = failed ? stateHtml('Arifa hazijapakia', 'Angalia mtandao wako kisha ujaribu tena.', '<button type="button" class="nx-cta" data-retry>Jaribu tena</button>')
+                    : !loaded ? '<div class="nx-skel"></div><div class="nx-skel"></div><div class="nx-skel"></div>'
+                    : stateHtml('Hakuna arifa bado', 'Offer na taarifa mpya zitaonekana hapa.');
+                return;
+            }
+            const list = shown();
+            if (!list.length) { box.innerHTML = stateHtml('Hakuna kitu hapa', filter === 'unread' ? 'Umesoma arifa zote.' : 'Hakuna arifa za aina hii kwa sasa.'); return; }
+            let last = '';
+            box.innerHTML = list.map((m, i) => {
+                const g = dayGroup(m.created_at), h = g !== last ? '<h3 class="nx-day">' + g + '</h3>' : '';
+                last = g;
+                return h + itemHtml(m, i);
+            }).join('');
         }
         function markAllSeen() { if (inbox.length) LS.set(SEEN_KEY, String(maxId())); paintBadge(); }
         async function loadInbox() {
             try {
                 const r = await fetch('/api/notifications', { cache: 'no-store' });
-                if (!r.ok) return;
+                if (!r.ok) throw new Error(r.status);
                 const d = await r.json();
-                inbox = Array.isArray(d.items) ? d.items : [];
+                const del = deletedIds();
+                inbox = (Array.isArray(d.items) ? d.items : []).filter(m => !del.includes(+m.id));
+                loaded = true; failed = false;
                 if (LS.get(SEEN_KEY) === null && inbox.length) LS.set(SEEN_KEY, String(maxId()));
+                if (LS.get(READ_KEY) === null && inbox.length) saveRead(readState());
                 paintBadge(); renderInbox();
                 if (panelOpen()) markAllSeen();
-            } catch (e) {}
+            } catch (e) { failed = true; renderInbox(); }
         }
         window.notifReload = loadInbox;
-        window.notifOpened = function () { renderInbox(); markAllSeen(); loadInbox(); };
-        window.notifMarkAll = function () { markAllSeen(); renderInbox(); };
+        window.notifOpened = function () {
+            const p = $('notif-panel'); if (p) { p.classList.add('nx-enter'); setTimeout(() => p.classList.remove('nx-enter'), 800); }
+            selecting = false; picked.clear(); renderInbox(); markAllSeen(); loadInbox();
+        };
+        window.notifMarkAll = function () { if (inbox.length) saveRead({ base: maxId(), ids: [] }); markAllSeen(); renderInbox(); };
         document.addEventListener('click', e => {
-            const it = e.target.closest && e.target.closest('.notif-item');
-            if (it) goTo(it.getAttribute('data-url') || '/');
+            const t = e.target.closest && e.target.closest('#notif-panel .nx-head, #notif-panel .nx-cta, #notif-panel .nx-del, #nxTools button, #nxFilters button');
+            if (!t) return;
+            const act = t.dataset.act;
+            if (act === 'select') { selecting = true; picked.clear(); }
+            else if (act === 'cancel') { selecting = false; picked.clear(); }
+            else if (act === 'all') { const l = shown(); if (picked.size === l.length) picked.clear(); else l.forEach(m => picked.add(+m.id)); }
+            else if (act === 'delete') removeItems([...picked]);
+            else if (act === 'undo') restore();
+            else if (t.dataset.del) removeItems([+t.dataset.del]);
+            else if (t.dataset.f) { filter = t.dataset.f; picked.clear(); }
+            else if (t.hasAttribute('data-retry')) { failed = false; loadInbox(); }
+            else if (t.dataset.url) { goTo(t.dataset.url); return; }
+            else {
+                const id = +t.dataset.id;
+                if (selecting) { if (picked.has(id)) picked.delete(id); else picked.add(id); }
+                else { if (openIds.has(id)) openIds.delete(id); else openIds.add(id); markRead(id); }
+            }
+            const id = t.dataset.id;
+            renderInbox();
+            if (id) { const n = document.querySelector('.nx-head[data-id="' + +id + '"]'); if (n) n.focus({ preventScroll: true }); }
         });
         setInterval(() => { if (!document.hidden) loadInbox(); }, 60000);
 

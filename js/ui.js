@@ -120,7 +120,12 @@
                     s.appendChild(v);
                     if (!opt.preview) {
                         const mb = khEl('button', 'kh-mute'); mb.type = 'button'; mb.setAttribute('aria-label', 'Sauti'); mb.innerHTML = KH_ICON_MUTE;
-                        mb.addEventListener('click', () => { v.muted = !v.muted; mb.classList.toggle('on', !v.muted); });
+                        mb.addEventListener('click', () => {
+                            v.muted = !v.muted; mb.classList.toggle('on', !v.muted);
+                            v.loop = v.muted;
+                            if (!v.muted) { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+                        });
+                        v.addEventListener('ended', () => v.dispatchEvent(new CustomEvent('kh:done', { bubbles: true })));
                         s.appendChild(mb);
                     } else {
                         const pb = khEl('span', 'kh-play'); pb.innerHTML = KH_ICON_PLAY; s.appendChild(pb);
@@ -157,6 +162,17 @@
                 idx = i;
                 dots.querySelectorAll('button').forEach((d, n) => d.classList.toggle('on', n === i));
                 if (khFrameOn) khStopFrames();
+                track.querySelectorAll('.kh-slide').forEach((s, n) => { if (n !== i) silence(s.querySelector('video.kh-media')); });
+            }
+            function silence(v) {
+                if (!v) return;
+                v.muted = true; v.loop = true;
+                const b = v.parentNode.querySelector('.kh-mute'); if (b) b.classList.remove('on');
+            }
+            /* Video yenye sauti imeisha: irudi kimya, kisha nenda tangazo linalofuata */
+            function listening() {
+                const s = track.children[idx], v = s && s.querySelector('video.kh-media');
+                return !!(v && !v.muted && !v.ended && !v.error);
             }
             function go(i) { track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' }); }
             function schedule() {
@@ -165,7 +181,7 @@
                 const cur = list[idx] || {};
                 timer = setTimeout(() => {
                     const visible = track.offsetParent !== null && !document.hidden;
-                    if (visible && !khFrameOn && Date.now() > hold) go((idx + 1) % list.length);
+                    if (visible && !khFrameOn && !listening() && Date.now() > hold) go((idx + 1) % list.length);
                     schedule();
                 }, cur.type === 'video' ? 12000 : 5500);
             }
@@ -192,6 +208,11 @@
                 dots.style.display = items.length > 1 ? 'flex' : 'none';
                 track.scrollLeft = 0; mark(0); observe(); schedule();
             }
+            track.addEventListener('kh:done', e => {
+                const v = e.target; silence(v);
+                if (list.length > 1) { hold = 0; go((idx + 1) % list.length); }
+                else { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+            });
             track.addEventListener('scroll', () => {
                 const w = track.clientWidth; if (!w) return;
                 const i = Math.round(track.scrollLeft / w);
