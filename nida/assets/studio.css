@@ -146,3 +146,20 @@ html.oe-embedded .oe-steps li.done{background:#dcfce7;color:#166534}
 .oe-sig-pad-wrap{position:relative;border-radius:12px;border:1.5px dashed #cbd5e1;background:#fff;overflow:hidden}
 .oe-sig-pad{display:block;width:100%;height:110px;touch-action:none;cursor:crosshair}
 .oe-sig-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:12.5px;font-weight:500;color:#94a3b8;text-align:center;padding:8px}
+
+/* ---------- Template Selector ---------- */
+.oe-tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oe-tpl-btn{position:relative;display:flex;flex-direction:column;gap:7px;padding:8px;border-radius:14px;border:1.5px solid var(--oe-line);background:#f8fafc;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s,transform .1s}
+.oe-tpl-btn:hover{border-color:#93c5fd;background:#fff}
+.oe-tpl-btn:active{transform:scale(.985)}
+.oe-tpl-btn.on{border-color:var(--oe-blue2);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+.oe-tpl-thumb{display:block;width:100%;aspect-ratio:16/10;border-radius:9px;overflow:hidden;background:#e2e8f0;border:1px solid rgba(15,23,42,.08);pointer-events:none}
+.oe-tpl-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.oe-tpl-thumb.t1 img{object-position:50% 6%;transform:scale(1.16)}
+.oe-tpl-meta{display:flex;flex-direction:column;gap:1px;padding:0 2px;pointer-events:none}
+.oe-tpl-meta strong{font-size:13px;font-weight:800;color:var(--oe-ink);line-height:1.2}
+.oe-tpl-meta small{font-size:11px;font-weight:500;color:var(--oe-mut);line-height:1.25}
+.oe-tpl-btn.on .oe-tpl-meta strong{color:var(--oe-blue)}
+.oe-tpl-chk{position:absolute;top:12px;right:12px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.92);color:transparent;border:1.5px solid #cbd5e1;pointer-events:none;transition:background .15s,border-color .15s,color .15s}
+.oe-tpl-btn.on .oe-tpl-chk{background:var(--oe-blue2);border-color:var(--oe-blue2);color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.35)}
+

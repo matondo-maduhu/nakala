@@ -108,8 +108,15 @@ const DALIPAY_FIELDS = [
 // ----------------------------------------------------------------------------
 // In-Memory Store (replaces external database for standalone Node.js runtime)
 // ----------------------------------------------------------------------------
+const MAINTENANCE_SERVICES = {
+  tin: 'TIN Certificate',
+  bl: 'Business License',
+  sticker: 'Sticker',
+  nida: 'Copy ya NIDA',
+};
+
 const db = {
-  seq: { users: 1, device_claims: 1, payments: 1, generations: 1, withdrawals: 1, push_messages: 1 },
+  seq: { users: 1, device_claims: 1, payments: 1, generations: 1, withdrawals: 1, push_messages: 1, support_messages: 1 },
   users: [],
   deviceClaims: [],
   payments: [],
@@ -117,6 +124,7 @@ const db = {
   withdrawals: [],
   pushSubscriptions: new Map(),
   pushMessages: [],
+  supportMessages: [],
   settings: new Map(),
 };
 
@@ -365,6 +373,7 @@ function sanitizeUser(row) {
     isUnlimited: unlimitedUntil > nowMs(),
     freeBonusGranted: Boolean(row.free_bonus_granted),
     isAdmin: isAdminRow(row),
+    avatar: row.avatar || '',
     createdAt: Number(row.created_at || 0),
     isBlocked: Boolean(row.is_blocked),
     mustChangePassword: Boolean(row.must_change_password),
@@ -650,7 +659,7 @@ app.use((req, res, next) => {
 // Preserve rawBody for webhook HMAC verification
 app.use(
   express.json({
-    limit: '1mb',
+    limit: '2mb',
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     },
@@ -988,6 +997,60 @@ app.post('/api/auth/update-profile', requireAuth, (req, res) => {
   res.json({ ok: true, message: 'Profile yako imehifadhiwa.', user: sanitizeUser(req.user) });
 });
 
+function parseImageDataUrl(raw, maxChars = 1000000) {
+  if (typeof raw !== 'string') return null;
+  const s = raw.trim();
+  if (!s || s.length > maxChars) return null;
+  const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(s);
+  if (!m) return null;
+  try {
+    const buf = Buffer.from(m[2], 'base64');
+    const mime = `image/${m[1]}`;
+    const ok =
+      (mime === 'image/jpeg' && buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) ||
+      (mime === 'image/png' && buf.length >= 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) ||
+      (mime === 'image/webp' && buf.length >= 12 && buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP');
+    return ok ? { mime, buf, dataUrl: `data:${mime};base64,${buf.toString('base64')}` } : null;
+  } catch {
+    return null;
+  }
+}
+
+app.post('/api/auth/avatar', requireAuth, (req, res) => {
+  if (rateLimited(`avatar:user:${req.userId}`, 12, 600)) {
+    return res.status(429).json({ error: 'Maombi mengi mno. Subiri kidogo.' });
+  }
+  const data = req.body || {};
+  let value = '';
+  if (!data.remove) {
+    const parsed = parseImageDataUrl(data.image, 260000);
+    if (!parsed) {
+      return res.status(400).json({ error: 'Picha si sahihi au ni kubwa mno. Jaribu picha nyingine.' });
+    }
+    value = parsed.dataUrl;
+  }
+  req.user.avatar = value;
+  res.json({
+    ok: true,
+    message: value ? 'Picha ya profile imehifadhiwa.' : 'Picha imeondolewa.',
+    user: sanitizeUser(req.user),
+  });
+});
+
+app.get('/api/auth/stats', requireAuth, (req, res) => {
+  const gens = db.generations.filter((g) => g.user_id === req.userId).sort((a, b) => b.created_at - a.created_at);
+  const pays = db.payments.filter((p) => p.user_id === req.userId && p.status === 'completed' && p.amount_tzs > 0);
+  const byType = {};
+  for (const g of gens) byType[g.doc_type] = (byType[g.doc_type] || 0) + 1;
+  res.json({
+    docs: gens.length,
+    byType,
+    spent: pays.reduce((s, p) => s + Number(p.amount_tzs || 0), 0),
+    purchases: pays.length,
+    lastDocAt: gens.length ? Number(gens[0].created_at) : 0,
+  });
+});
+
 app.post('/api/auth/delete-account', (req, res) => {
   const data = req.body || {};
   const identifier = String(data.identifier || '').trim().toLowerCase().slice(0, 254);
@@ -1012,12 +1075,39 @@ app.post('/api/auth/delete-account', (req, res) => {
   db.users = db.users.filter((u) => u.id !== uid);
   db.payments = db.payments.filter((p) => p.user_id !== uid);
   db.generations = db.generations.filter((g) => g.user_id !== uid);
+  db.supportMessages = db.supportMessages.filter((m) => m.user_id !== uid);
   for (const c of db.deviceClaims) {
     if (c.user_id === uid) c.user_id = null;
   }
   rlReset(idKey);
   clearSessionCookie(req, res);
   res.json({ ok: true, message: 'Akaunti yako na data zimefutwa.' });
+});
+
+function maintenanceState() {
+  const m = db.settings.get('maintenance') || {};
+  return {
+    tin: Boolean(m.tin),
+    bl: Boolean(m.bl),
+    sticker: Boolean(m.sticker),
+    nida: Boolean(m.nida),
+  };
+}
+
+app.get('/api/maintenance', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(maintenanceState());
+});
+
+app.put('/api/admin/maintenance', requireAuth, requireAdmin, (req, res) => {
+  const { service, on } = req.body || {};
+  if (!(service in MAINTENANCE_SERVICES) || typeof on !== 'boolean') {
+    return res.status(400).json({ error: 'Thamani si sahihi.' });
+  }
+  const state = maintenanceState();
+  state[service] = on;
+  db.settings.set('maintenance', state);
+  res.json({ ok: true, maintenance: state });
 });
 
 // ----------------------------------------------------------------------------
@@ -1029,6 +1119,13 @@ app.post('/api/documents/generate', requireAuth, (req, res) => {
   if (!GEN_TYPES.includes(docType)) return res.status(400).json({ error: 'Aina ya hati si sahihi.' });
   if (rateLimited(`generate:user:${req.userId}`, 30, 60)) {
     return res.status(429).json({ error: 'Maombi mengi mno. Tafadhali subiri kidogo kisha ujaribu tena.' });
+  }
+  if (!req.isAdmin && maintenanceState()[docType]) {
+    return res.status(503).json({
+      ok: false,
+      error: `Huduma ya ${MAINTENANCE_SERVICES[docType]} ipo kwenye matengenezo. Tafadhali subiri.`,
+      maintenance: true,
+    });
   }
   const defaults = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'NIDA Copy' };
   const docLabel = cleanText(data.docLabel || defaults[docType], 120) || defaults[docType];
@@ -1483,6 +1580,187 @@ app.get('/api/notifications', (req, res) => {
 });
 
 // ----------------------------------------------------------------------------
+// Support Chat API Routes
+// ----------------------------------------------------------------------------
+function chatJson(m) {
+  return {
+    id: m.id,
+    sender: m.sender,
+    body: m.body || '',
+    img: Boolean(m.has_image),
+    at: m.created_at,
+    read: Boolean(m.read),
+  };
+}
+
+function chatPreview(body, hasImage) {
+  const t = String(body || '').trim().replace(/\n/g, ' ');
+  if (hasImage && !t) return '📷 Picha';
+  return (hasImage ? '📷 ' : '') + t.slice(0, 110);
+}
+
+function parseChatPayload(bodyRaw, imageRaw) {
+  const body = cleanMultiline(bodyRaw || '', 2000);
+  let image = null;
+  if (imageRaw) {
+    const parsed = parseImageDataUrl(imageRaw, 1200000);
+    if (!parsed) return { error: 'Picha si sahihi au ni kubwa mno (kikomo ni takriban 800KB).' };
+    image = parsed.dataUrl;
+  }
+  if (!body && !image) return { error: 'Andika ujumbe au chagua picha.' };
+  return { body, image };
+}
+
+function fetchChatThread(uid, after, viewer) {
+  const other = viewer === 'user' ? 'admin' : 'user';
+  const mine = viewer === 'user' ? 'user' : 'admin';
+  const rows = db.supportMessages
+    .filter((m) => m.user_id === uid && (after > 0 ? m.id > after : true))
+    .sort((a, b) => a.id - b.id)
+    .slice(after > 0 ? 0 : -200);
+  for (const m of rows) {
+    if (m.sender === other && !m.read) m.read = true;
+  }
+  const myRead = db.supportMessages.filter((m) => m.user_id === uid && m.sender === mine && m.read);
+  const readUpTo = myRead.length ? myRead[myRead.length - 1].id : 0;
+  return { messages: rows.map(chatJson), readUpTo };
+}
+
+app.get('/api/support/messages', requireAuth, (req, res) => {
+  const after = Math.max(0, Number.parseInt(String(req.query.after || '0'), 10) || 0);
+  res.json(fetchChatThread(req.userId, after, 'user'));
+});
+
+app.post('/api/support/send', requireAuth, (req, res) => {
+  if (rateLimited(`support_send:${req.userId}`, 40, 3600) || rateLimited(`support_send_min:${req.userId}`, 12, 60)) {
+    return res.status(429).json({ error: 'Unatuma ujumbe haraka mno. Subiri kidogo kisha ujaribu tena.' });
+  }
+  const d = req.body || {};
+  const parsed = parseChatPayload(d.body, d.image);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  const msg = {
+    id: db.seq.support_messages++,
+    user_id: req.userId,
+    sender: 'user',
+    body: parsed.body,
+    image: parsed.image,
+    has_image: Boolean(parsed.image),
+    read: false,
+    created_at: nowMs(),
+  };
+  db.supportMessages.push(msg);
+  res.json({ ok: true, message: chatJson(msg) });
+});
+
+app.get('/api/support/unread', requireAuth, (req, res) => {
+  const unread = db.supportMessages.filter((m) => m.user_id === req.userId && m.sender === 'admin' && !m.read).length;
+  res.json({ unread });
+});
+
+app.get('/api/support/image/:mid', requireAuth, (req, res) => {
+  const mid = Number.parseInt(req.params.mid, 10);
+  const msg = db.supportMessages.find((m) => m.id === mid);
+  if (!msg || !msg.image) return res.status(404).end();
+  if (!req.isAdmin && msg.user_id !== req.userId) return res.status(403).end();
+  const parsed = parseImageDataUrl(msg.image, 2400000);
+  if (!parsed) return res.status(404).end();
+  res.setHeader('Content-Type', parsed.mime);
+  res.setHeader('Cache-Control', 'private, max-age=86400');
+  res.send(parsed.buf);
+});
+
+app.get('/api/admin/support/threads', requireAuth, requireAdmin, (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const have = new Set(String(req.query.have || '').split(',').filter(Boolean));
+  const threads = new Map();
+  for (let i = db.supportMessages.length - 1; i >= 0; i--) {
+    const r = db.supportMessages[i];
+    let t = threads.get(r.user_id);
+    if (!t) {
+      t = { userId: r.user_id, last: r, unread: 0 };
+      threads.set(r.user_id, t);
+    }
+    if (r.sender === 'user' && !r.read) t.unread++;
+  }
+  const out = [];
+  for (const [uid, t] of threads.entries()) {
+    const u = db.users.find((x) => x.id === uid);
+    if (!u) continue;
+    if (
+      q &&
+      !(u.full_name || '').toLowerCase().includes(q) &&
+      !(u.phone || '').includes(q) &&
+      !(u.email || '').toLowerCase().includes(q)
+    ) {
+      continue;
+    }
+    const item = {
+      userId: uid,
+      name: u.full_name || '',
+      phone: u.phone || '',
+      blocked: Boolean(u.is_blocked),
+      unread: t.unread,
+      lastId: t.last.id,
+      lastSender: t.last.sender,
+      preview: chatPreview(t.last.body, t.last.has_image),
+      at: t.last.created_at,
+    };
+    if (!have.has(String(uid))) item.avatar = u.avatar || '';
+    out.push(item);
+  }
+  out.sort((a, b) => (a.unread === 0) - (b.unread === 0) || b.lastId - a.lastId);
+  res.json({ threads: out, totalUnread: out.reduce((s, x) => s + x.unread, 0) });
+});
+
+app.get('/api/admin/support/unread', requireAuth, requireAdmin, (_req, res) => {
+  const unread = db.supportMessages.filter((m) => m.sender === 'user' && !m.read).length;
+  res.json({ unread });
+});
+
+app.get('/api/admin/support/thread/:uid', requireAuth, requireAdmin, (req, res) => {
+  const uid = Number.parseInt(req.params.uid, 10);
+  const after = Math.max(0, Number.parseInt(String(req.query.after || '0'), 10) || 0);
+  const out = fetchChatThread(uid, after, 'admin');
+  if (after === 0) {
+    const u = db.users.find((x) => x.id === uid);
+    if (!u) return res.status(404).json({ error: 'Mtumiaji hapatikani.' });
+    out.user = {
+      id: uid,
+      name: u.full_name || '',
+      phone: u.phone || '',
+      email: u.email || '',
+      avatar: u.avatar || '',
+      coins: Number(u.coins || 0),
+      isUnlimited: Number(u.unlimited_until || 0) > nowMs(),
+      blocked: Boolean(u.is_blocked),
+      createdAt: Number(u.created_at || 0),
+    };
+  }
+  res.json(out);
+});
+
+app.post('/api/admin/support/thread/:uid/send', requireAuth, requireAdmin, (req, res) => {
+  const uid = Number.parseInt(req.params.uid, 10);
+  const u = db.users.find((x) => x.id === uid);
+  if (!u) return res.status(404).json({ error: 'Mtumiaji hapatikani.' });
+  const d = req.body || {};
+  const parsed = parseChatPayload(d.body, d.image);
+  if (parsed.error) return res.status(400).json({ error: parsed.error });
+  const msg = {
+    id: db.seq.support_messages++,
+    user_id: uid,
+    sender: 'admin',
+    body: parsed.body,
+    image: parsed.image,
+    has_image: Boolean(parsed.image),
+    read: false,
+    created_at: nowMs(),
+  };
+  db.supportMessages.push(msg);
+  res.json({ ok: true, message: chatJson(msg) });
+});
+
+// ----------------------------------------------------------------------------
 // Admin API Routes
 // ----------------------------------------------------------------------------
 function isTrashed(p, cut = nowMs() - TRASH_AFTER_MS) {
@@ -1508,24 +1786,54 @@ app.put('/api/admin/costs', requireAuth, requireAdmin, (req, res) => {
 });
 
 app.get('/api/admin/withdrawals', requireAuth, requireAdmin, (_req, res) => {
-  const items = [...db.withdrawals].sort((a, b) => b.created_at - a.created_at);
+  const items = [...db.withdrawals]
+    .sort((a, b) => (b.at || b.created_at) - (a.at || a.created_at) || b.id - a.id);
   res.json({ items });
 });
 
 app.post('/api/admin/withdrawals', requireAuth, requireAdmin, (req, res) => {
-  const amt = Number.parseInt((req.body || {}).amount, 10) || 0;
+  const d = req.body || {};
+  const amt = Number.parseInt(d.amount, 10) || 0;
+  const fee = Math.max(0, Number.parseInt(d.fee, 10) || 0);
   if (amt <= 0 || amt > 1_000_000_000) return res.status(400).json({ error: 'Weka kiasi sahihi.' });
+  if (fee > amt) return res.status(400).json({ error: 'Ada haiwezi kuzidi kiasi.' });
   const withdrawn = db.withdrawals.reduce((s, r) => s + Number(r.amount_tzs), 0);
   const avail =
     db.payments.filter((x) => x.status === 'completed' && x.amount_tzs > 0).reduce((s, x) => s + x.amount_tzs, 0) -
     withdrawn;
   if (amt > avail) return res.status(400).json({ error: `Kiasi kinazidi salio lililopo (TZS ${Math.max(0, avail).toLocaleString()}).` });
-  db.withdrawals.push({
+  const ts = nowMs();
+  const at = Number.isFinite(Number(d.at)) && Number(d.at) > 0 ? Number(d.at) : ts;
+  const row = {
     id: db.seq.withdrawals++,
     amount_tzs: amt,
-    note: cleanText((req.body || {}).note, 120),
-    created_at: nowMs(),
-  });
+    fee_tzs: fee,
+    note: cleanText(d.note, 120),
+    created_at: ts,
+    at,
+  };
+  db.withdrawals.push(row);
+  res.json({ ok: true, id: row.id });
+});
+
+app.patch('/api/admin/withdrawals/:wid', requireAuth, requireAdmin, (req, res) => {
+  const wid = Number.parseInt(req.params.wid, 10);
+  const row = db.withdrawals.find((w) => w.id === wid);
+  if (!row) return res.status(404).json({ error: 'Rekodi haipatikani.' });
+  const d = req.body || {};
+  const amt = Number.parseInt(d.amount, 10) || 0;
+  const fee = Math.max(0, Number.parseInt(d.fee, 10) || 0);
+  if (amt <= 0 || amt > 1_000_000_000) return res.status(400).json({ error: 'Weka kiasi sahihi.' });
+  if (fee > amt) return res.status(400).json({ error: 'Ada haiwezi kuzidi kiasi.' });
+  const otherWithdrawn = db.withdrawals.filter((w) => w.id !== wid).reduce((s, r) => s + Number(r.amount_tzs), 0);
+  const avail =
+    db.payments.filter((x) => x.status === 'completed' && x.amount_tzs > 0).reduce((s, x) => s + x.amount_tzs, 0) -
+    otherWithdrawn;
+  if (amt > avail) return res.status(400).json({ error: `Kiasi kinazidi salio lililopo (TZS ${Math.max(0, avail).toLocaleString()}).` });
+  row.amount_tzs = amt;
+  row.fee_tzs = fee;
+  if ('note' in d) row.note = cleanText(d.note, 120);
+  if (Number.isFinite(Number(d.at)) && Number(d.at) > 0) row.at = Number(d.at);
   res.json({ ok: true });
 });
 
@@ -1643,8 +1951,9 @@ app.delete('/api/admin/payments/:reference', requireAuth, requireAdmin, (req, re
 
 app.delete('/api/admin/trash', requireAuth, requireAdmin, (_req, res) => {
   const cut = nowMs() - TRASH_AFTER_MS;
+  const before = db.payments.length;
   db.payments = db.payments.filter((p) => !isTrashed(p, cut));
-  res.json({ ok: true });
+  res.json({ ok: true, deleted: before - db.payments.length, kept: 0 });
 });
 
 app.post('/api/admin/payments/:reference/settle', requireAuth, requireAdmin, (req, res) => {
