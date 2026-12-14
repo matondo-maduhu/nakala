@@ -171,6 +171,27 @@
             $a('adminBody').innerHTML = '<div class="as"><section class="as-h"><h2>Huduma zote</h2><p>Tengeneza hati yoyote moja kwa moja kutoka hapa. Admin hakatwi coin yoyote.</p></section>'
                 + it('tin', 'TIN Certificate', 'Cheti cha TIN', '#2563eb', 'doc') + it('bl', 'Business License', 'Leseni ya biashara', '#05875f', 'doc')
                 + it('sticker', 'Sticker', 'Lipa namba / wakala', '#d9480f', 'doc') + it('nida', 'Copy ya NIDA', 'Kitambulisho cha taifa', '#8b30e8', 'doc') + '</div>';
+            aMaintCard();
+        }
+        async function aMaintCard() {
+            await aRun(async () => {
+                const r = await fetch('/api/maintenance', { cache: 'no-store' });
+                if (!r.ok) throw new Error('Imeshindwa kusoma hali ya maintenance.');
+                const st = await r.json();
+                if (aCur !== 'services') return;
+                const old = $a('kpMaintBox'); if (old) old.remove();
+                const row = ([k, n]) => '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div style="flex:1"><b>' + n + '</b><br><small>' + (st[k] ? '🔴 Imezimwa' : '🟢 Inafanya kazi') + '</small></div>'
+                    + '<button type="button" class="a-btn ' + (st[k] ? 'v' : 'r') + '" onclick="aMaintSet(\'' + k + '\',' + !st[k] + ')">' + (st[k] ? 'WASHA' : 'ZIMA') + '</button></div>';
+                $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintBox" style="margin-bottom:14px;padding:16px;border-radius:14px;border:2px solid #94a3b8"><h3 style="margin:0">Maintenance ya huduma</h3>'
+                    + [['tin', 'TIN Certificate'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'Copy ya NIDA']].map(row).join('') + '</section>');
+            });
+        }
+        async function aMaintSet(service, on) {
+            await aRun(async () => {
+                await adminApi('/maintenance', 'PUT', { service, on });
+                aToast(on ? 'Huduma imezimwa kwa matengenezo.' : 'Huduma imewashwa.');
+                await aMaintCard();
+            });
         }
         function admSvcOpen(view) {
             window._admSvc = true;

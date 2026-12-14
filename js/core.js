@@ -155,10 +155,30 @@
             document.body.classList.toggle('in-chat', view === 'chat');
             if (view === 'chat') chatOpen(); else chatClose();
             if (view === 'profile') pfStatsLoad();
+            kpMaintWatch(['tin', 'bl', 'sticker', 'nida'].includes(view));
             if (view === 'nida') { prefetchNidaAssets(); openNidaStudio(); setTimeout(fitNidaFrame, 50); setTimeout(fitNidaFrame, 400); }
         }
 
         window._nidaPaid = false;
+        /* Matengenezo ya Sticker: ujumbe unaziba huduma iliyozimwa tu; admin haathiriki */
+        function kpMaintWatch(on) {
+            clearInterval(window._kpMaintTimer);
+            if (!on) return;
+            kpMaintCheck();
+            window._kpMaintTimer = setInterval(kpMaintCheck, 15000);
+        }
+        async function kpMaintCheck() {
+            try {
+                const r = await fetch('/api/maintenance', { cache: 'no-store' });
+                if (!r.ok) return;
+                const d = await r.json();
+                const admin = typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin;
+                ['tin', 'bl', 'sticker', 'nida'].forEach(k => {
+                    document.getElementById(k + '-panel').classList.toggle('kp-maint', !!d[k] && !admin);
+                });
+            } catch (e) {}
+        }
+
         window.oeNidaBtnLabel = function () {
             return (typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin) ? 'Generate (Bure)' : (typeof currentUser !== 'undefined' && currentUser && currentUser.isUnlimited) ? 'Generate (Unlimited)' : 'Generate (' + kpMinus('nida') + ')';
         };
@@ -1565,6 +1585,7 @@
             });
             const data = await res.json();
             if (!res.ok) {
+                if (data.maintenance) kpMaintCheck();
                 showNotice(data.error || 'Salio halitoshi.', 'error');
                 if (res.status === 402) switchView('wallet');
                 return;
