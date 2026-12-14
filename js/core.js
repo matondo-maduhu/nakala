@@ -156,28 +156,42 @@
             document.body.classList.toggle('in-chat', view === 'chat');
             if (view === 'chat') chatOpen(); else chatClose();
             if (view === 'profile') pfStatsLoad();
-            kpMaintWatch(['tin', 'bl', 'sticker', 'nida'].includes(view));
+            document.body.removeAttribute('data-v');
+            if (KP_SVC.includes(view)) {
+                const c = kpMaintCached();
+                if (c) kpMaintApply(c);   // tumia hali iliyohifadhiwa papo hapo, kisha thibitisha na seva
+                else { const pn = document.getElementById(view + '-panel'); pn.classList.add('kp-mwait'); setTimeout(() => pn.classList.remove('kp-mwait'), 1500); }
+            }
+            kpMaintWatch(KP_SVC.includes(view));
             if (view === 'nida') { prefetchNidaAssets(); openNidaStudio(); setTimeout(fitNidaFrame, 50); setTimeout(fitNidaFrame, 400); }
         }
 
         window._nidaPaid = false;
-        /* Matengenezo ya Sticker: ujumbe unaziba huduma iliyozimwa tu; admin haathiriki */
+        /* Matengenezo: hali inahifadhiwa (cache) ili ukurasa uonekane sahihi mara moja, bila kuonyesha fomu kwanza */
+        const KP_SVC = ['tin', 'bl', 'sticker', 'nida'];
+        function kpMaintCached() { try { return JSON.parse(localStorage.getItem('kp_maint') || 'null'); } catch (e) { return null; } }
+        function kpMaintApply(d) {
+            const admin = typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin;
+            KP_SVC.forEach(k => {
+                const p = document.getElementById(k + '-panel');
+                if (p) p.classList.toggle('kp-maint', !!(d && d[k]) && !admin);
+            });
+            document.body.removeAttribute('data-m');
+        }
         function kpMaintWatch(on) {
             clearInterval(window._kpMaintTimer);
             if (!on) return;
             kpMaintCheck();
             window._kpMaintTimer = setInterval(kpMaintCheck, 15000);
         }
-        async function kpMaintCheck() {
-            try {
-                const r = await fetch('/api/maintenance', { cache: 'no-store' });
-                if (!r.ok) return;
-                const d = await r.json();
-                const admin = typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin;
-                ['tin', 'bl', 'sticker', 'nida'].forEach(k => {
-                    document.getElementById(k + '-panel').classList.toggle('kp-maint', !!d[k] && !admin);
-                });
-            } catch (e) {}
+        function kpMaintCheck() {
+            return fetch('/api/maintenance', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+                if (!d) return;
+                try { localStorage.setItem('kp_maint', JSON.stringify(d)); } catch (e) {}
+                kpMaintApply(d);
+            }).catch(() => {}).then(() => {
+                document.querySelectorAll('.kp-mwait').forEach(p => p.classList.remove('kp-mwait'));
+            });
         }
 
         window.oeNidaBtnLabel = function () {

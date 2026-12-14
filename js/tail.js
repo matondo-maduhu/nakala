@@ -62,4 +62,20 @@
         setTimeout(chBadgePoll, 2500);
         setAuthMode('register');
         if (/^\/(delete-account|futa-akaunti)\/?$/.test(location.pathname)) openAcctModal('delete');
+
+        /* Ondoa pazia la mwanzo: hali ya matengenezo + fonti vimeshajulikana (au muda umeisha) */
+        (function () {
+            const boot = document.getElementById('kpBoot');
+            if (!boot) return;
+            const done = () => {
+                document.body.removeAttribute('data-v');
+                boot.classList.add('out');
+                setTimeout(() => { if (boot.parentNode) boot.parentNode.removeChild(boot); }, 300);
+            };
+            const cap = ms => new Promise(r => setTimeout(r, ms));
+            const needM = (() => { try { const v = sessionStorage.getItem(VIEW_KEY); return KP_SVC.includes(v) && currentUser; } catch (e) { return false; } })();
+            const waits = [Promise.race([window.kpFontsReady || Promise.resolve(), cap(1200)])];
+            if (needM) waits.push(Promise.race([kpMaintCheck(), cap(1200)]));
+            Promise.all(waits).then(() => requestAnimationFrame(done), done);
+        })();
     
