@@ -1,0 +1,18 @@
+/* Profile: tabs na mwonekano mpya (watumiaji wa kawaida) */
+.pf-tabs{display:none}
+body:not(.is-admin) #profile-panel#profile-panel .pf-hero{position:relative;overflow:hidden;padding:22px 18px 18px;border-radius:24px;background:linear-gradient(120deg,#0b1240,#28277a 70%,#4c2fa8);box-shadow:0 20px 32px -22px #1e1b4b}
+body:not(.is-admin) #profile-panel#profile-panel .pf-av{width:72px;height:72px;box-shadow:0 0 0 3px #28277a,0 0 0 5px #fbbf24}
+body:not(.is-admin) #profile-panel#profile-panel .pf-wallet{border-radius:18px;background:#fff;border:0;color:#0c1240}
+body:not(.is-admin) #profile-panel#profile-panel .pf-wallet small{color:#64748b}
+body:not(.is-admin) #profile-panel#profile-panel .pf-wallet button{min-height:42px;border-radius:12px;color:#fff;background:#312e81}
+body:not(.is-admin) #profile-panel .pf-tabs{position:sticky;top:8px;z-index:5;display:flex;gap:4px;margin:14px 0 2px;padding:4px;border-radius:18px;background:#e4e8f6}
+body:not(.is-admin) #profile-panel .pf-tabs button{flex:1;min-height:42px;border:0;border-radius:14px;background:none;font:inherit;font-size:.78rem;font-weight:800;color:#475569;cursor:pointer}
+body:not(.is-admin) #profile-panel .pf-tabs [aria-selected=true]{background:#fff;color:#0c1240;box-shadow:0 6px 14px -8px rgba(30,27,75,.5)}
+body:not(.is-admin) #profileAuthed[data-pt=home]>:is(.pf-info,#pushCard,.pf-list,.pf-title,.history-grid),
+body:not(.is-admin) #profileAuthed[data-pt=acct]>:is(.pf-done,#pfStats,.pf-help,.history-grid,.pf-title.hist),
+body:not(.is-admin) #profileAuthed[data-pt=hist]>:is(.pf-done,#pfStats,.pf-help,.pf-info,#pushCard,.pf-list,.pf-title){display:none!important}
+body:not(.is-admin) #profileAuthed[data-pt=hist]>.history-grid{margin-top:12px!important}
+body:not(.is-admin) #profile-panel#profile-panel :is(.pf-done,.pf-info,.pf-list,.pf-split,.table-card){border:1px solid #e8ebf8;border-radius:20px;box-shadow:0 14px 24px -22px #1e1b4b}
+body:not(.is-admin) #profile-panel#profile-panel .pf-row{min-height:64px}
+body:not(.is-admin) #profile-panel#profile-panel .pf-row i{border-radius:50%}
+body:not(.is-admin) #profile-panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}

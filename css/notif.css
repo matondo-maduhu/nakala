@@ -1,0 +1,58 @@
+/* Sehemu ya Arifa */
+#notif-panel#notif-panel .nf-head{position:sticky;top:8px;z-index:5;border-radius:24px;background:linear-gradient(120deg,#0b1240,#28277a 70%,#4c2fa8);box-shadow:0 18px 30px -20px #1e1b4b}
+#notif-panel#notif-panel .nf-head p{font-size:.74rem}
+#notif-panel#notif-panel .nf-all:disabled{opacity:.45;cursor:default}
+#notif-panel#notif-panel .nx-filters{display:flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:18px;background:#e4e8f6}
+#notif-panel#notif-panel .nx-filters[hidden]{display:none}
+#notif-panel#notif-panel .nx-filters button{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;min-height:40px;padding:0 4px;border:0;border-radius:14px;background:none;font:inherit;font-size:.76rem;font-weight:700;color:#475569;cursor:pointer}
+#notif-panel#notif-panel .nx-filters i{font-style:normal;font-size:.64rem;min-width:18px;padding:1px 5px;border-radius:99px;background:rgba(15,23,66,.08)}
+#notif-panel#notif-panel .nx-filters [aria-pressed=true]{background:#fff;color:#0c1240;box-shadow:0 6px 14px -8px rgba(30,27,75,.5)}
+#notif-panel#notif-panel .nx-filters [aria-pressed=true] i{background:#312e81;color:#fff}
+#notif-panel#notif-panel .nx-day{margin:18px 6px 8px;font-size:.78rem;font-weight:700;color:#64748b}
+#notif-panel#notif-panel .nx-item{--c:#4f46e5;--s:#eef2ff;position:relative;margin-bottom:8px;border:1px solid #e8ebf8;border-radius:20px;background:#fff;overflow:hidden}
+#notif-panel#notif-panel .nx-offer{--c:#b45309;--s:#fef3c7}
+#notif-panel#notif-panel .nx-pay{--c:#047857;--s:#d1fae5}
+#notif-panel#notif-panel .nx-doc{--c:#1d4ed8;--s:#dbeafe}
+#notif-panel#notif-panel .nx-item.unread{border-color:color-mix(in srgb,var(--c) 35%,#fff);background:linear-gradient(105deg,var(--s),#fff 65%);box-shadow:0 14px 24px -20px var(--c)}
+#notif-panel#notif-panel .nx-item.unread::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--c)}
+#notif-panel#notif-panel .nx-head{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px;border:0;background:none;font:inherit;text-align:left;color:inherit;cursor:pointer}
+#notif-panel#notif-panel .nx-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--c);background:var(--s)}
+#notif-panel#notif-panel .nx-ico svg{width:21px;height:21px}
+#notif-panel#notif-panel .unread .nx-ico{color:#fff;background:var(--c)}
+#notif-panel#notif-panel .nx-main{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+#notif-panel#notif-panel .nx-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:.66rem;color:#64748b}
+#notif-panel#notif-panel .nx-meta em{font-style:normal;font-weight:800;color:var(--c)}
+#notif-panel#notif-panel .nx-main b{font-size:.9rem;line-height:1.35;color:#0c1240}
+#notif-panel#notif-panel .nx-body{font-size:.78rem;line-height:1.5;color:#475569;white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#notif-panel#notif-panel .open .nx-body{display:block}
+#notif-panel#notif-panel .nx-new{flex:none;padding:3px 8px;border-radius:99px;font-size:.6rem;font-weight:800;color:#fff;background:var(--c)}
+#notif-panel#notif-panel .nx-cta{display:block;margin:0 14px 14px 70px;padding:10px 18px;border:0;border-radius:12px;font:inherit;font-size:.76rem;font-weight:800;color:#fff;background:var(--c,#312e81);cursor:pointer}
+#notif-panel#notif-panel button:focus-visible{outline:3px solid #f59e0b;outline-offset:-3px}
+#notif-panel#notif-panel .nx-state{padding:42px 24px;border:1px dashed #c7d0ee;border-radius:24px;text-align:center;background:#fff}
+#notif-panel#notif-panel .nx-state>svg{width:44px;height:44px;color:#4f46e5}
+#notif-panel#notif-panel .nx-state h3{margin:12px 0 4px;font-size:1rem;color:#0c1240}
+#notif-panel#notif-panel .nx-state p{font-size:.8rem;color:#64748b}
+#notif-panel#notif-panel .nx-state .nx-cta{margin:16px auto 0}
+#notif-panel#notif-panel .nx-skel{height:92px;margin-bottom:8px;border-radius:20px;background:linear-gradient(100deg,#fff 30%,#e9edfa 50%,#fff 70%) 0 0/300% 100%;animation:nxShine 1.3s linear infinite}
+#notif-panel#notif-panel.nx-enter .nx-item{animation:nxIn .35s ease both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes nxShine{to{background-position:-150% 0}}
+@keyframes nxIn{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#notif-panel#notif-panel .nx-item,#notif-panel#notif-panel .nx-skel{animation:none!important}}
+#notif-panel#notif-panel .nx-bar{display:flex;gap:8px;margin-bottom:10px}
+#notif-panel#notif-panel .nx-bar.end{justify-content:flex-end}
+#notif-panel#notif-panel .nx-bar button,#notif-panel#notif-panel .nx-undo button{min-height:38px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:.76rem;font-weight:800;color:#312e81;background:#e4e8f6;cursor:pointer}
+#notif-panel#notif-panel .nx-bar:not(.end) button{flex:1}
+#notif-panel#notif-panel .nx-bar [data-act=delete]{background:#dc2626;color:#fff}
+#notif-panel#notif-panel .nx-bar button:disabled{opacity:.45}
+#notif-panel#notif-panel .nx-undo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;padding:6px 6px 6px 16px;border-radius:16px;background:#0c1240;color:#fff;font-size:.8rem}
+#notif-panel#notif-panel .nx-head{padding-bottom:30px}
+#notif-panel#notif-panel .nx-del{position:absolute;right:6px;top:auto;bottom:6px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:none;color:#94a3b8;cursor:pointer}
+#notif-panel#notif-panel .nx-item.open .nx-del{bottom:12px}
+#notif-panel#notif-panel .nx-item.open .nx-head{padding-bottom:14px}
+#notif-panel#notif-panel .nx-item.open .nx-cta{margin-right:52px}
+#notif-panel#notif-panel .nx-item.open{min-height:100px}
+#notif-panel#notif-panel .nx-del svg{width:17px;height:17px}
+#notif-panel#notif-panel .nx-check{flex:none;align-self:center;display:grid;place-items:center;width:22px;height:22px;border:2px solid #a5b4fc;border-radius:7px;font-size:.8rem;font-weight:800;color:#fff}
+#notif-panel#notif-panel .picked .nx-check{background:#4f46e5;border-color:#4f46e5}
+#notif-panel#notif-panel .nx-item.picked{border-color:#4f46e5;background:#eef2ff}
+#notif-panel#notif-panel .picking .nx-head{padding-bottom:14px}
