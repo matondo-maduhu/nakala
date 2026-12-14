@@ -25,6 +25,25 @@
     <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
     <link rel="stylesheet" href="/css/app.css?v=d396a142">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=3fafa67b">')}}catch(e){}</script>
+<style>
+.kp-maint-msg{display:none;text-align:center;color:#fff;border-radius:24px;padding:38px 22px 26px;margin:8px auto;max-width:520px;background:linear-gradient(150deg,#0f172a,#1e3a8a 55%,#0f766e);box-shadow:0 18px 40px rgba(15,23,42,.3)}
+.panel.kp-maint>:not(.sub-header):not(.kp-maint-msg){display:none!important}
+.panel.kp-maint>.kp-maint-msg{display:block;animation:kpmIn .5s ease both}
+.kpm-ico{position:relative;width:104px;height:104px;margin:0 auto 18px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center}
+.kpm-ico span{font-size:3.4rem;line-height:1;animation:kpmSpin 6s linear infinite}
+.kpm-ico b{position:absolute;right:-4px;bottom:0;font-size:2rem}
+.kp-maint-msg em{display:inline-block;font-style:normal;font-weight:800;font-size:.7rem;letter-spacing:.08em;background:#fbbf24;color:#422006;padding:5px 12px;border-radius:99px}
+.kp-maint-msg h2{margin:14px 0 8px;font-size:1.5rem;color:#fff}
+.kp-maint-msg p{margin:0 auto;max-width:340px;color:#dbeafe;line-height:1.55}
+.kpm-bar{height:8px;margin:22px auto 16px;max-width:280px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.kpm-bar i{display:block;width:40%;height:100%;border-radius:99px;background:linear-gradient(90deg,#fbbf24,#34d399);animation:kpmBar 1.8s ease-in-out infinite}
+.kp-maint-msg small{display:block;color:#a7f3d0;font-weight:600}
+.kp-maint-msg button{margin-top:20px;border:0;border-radius:14px;padding:13px 22px;font-weight:800;font-size:.95rem;font-family:inherit;background:#fff;color:#1e3a8a;cursor:pointer}
+@keyframes kpmSpin{to{transform:rotate(360deg)}}
+@keyframes kpmBar{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@keyframes kpmIn{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.kp-maint-msg,.kpm-ico span,.kpm-bar i{animation:none!important}}
+</style>
 </head>
 <body>
     <script>
@@ -129,6 +148,7 @@
                 <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="tin" data-ct="TIN Certificate · {c}">TIN Certificate · 1 Coin</span>
             </div>
 
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>TIN Certificate itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <section id="tinFormSection" class="form-shell">
                 <div class="form-shell-head">
                     <h2>Jaza Taarifa za TIN</h2>
@@ -181,6 +201,7 @@
                 <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="bl" data-ct="Business License · {c}">Business License · 2 Coins</span>
             </div>
 
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Business License itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <section id="blFormSection" class="form-shell">
                 <div class="form-shell-head">
                     <h2>Jaza Taarifa za Leseni</h2>
@@ -232,6 +253,7 @@
             </div>
 
             
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Copy ya NIDA itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <section id="nidaFormSection" class="form-shell">
                 <div class="form-shell-head">
                     <h2>Copy ya NIDA</h2>
@@ -283,6 +305,7 @@
                 <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="sticker" data-ct="Sticker · {c}">Sticker · 1 Coin</span>
             </div>
 
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Sticker itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <section id="stkStepType" class="form-shell">
                 <div class="form-shell-head"><h2>Chagua aina ya Sticker</h2></div>
                 <div class="stk-grid two" id="stkTypeGrid"></div>
@@ -749,8 +772,8 @@
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-    <script src="/js/core.js?v=d5289706"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=3fafa67b";window.KP_ADMIN_SRC="/js/admin.js?v=ba57d35a";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+    <script src="/js/core.js?v=c7ca58a6"></script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=3fafa67b";window.KP_ADMIN_SRC="/js/admin.js?v=0a1e1b6e";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=d492b517"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 

@@ -767,7 +767,7 @@ def sb_delete(table, params):
 
 def get_settings():
     try:
-        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,offers,costs)'})
+        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,offers,costs,maintenance)'})
         return {r_['key']: r_['value'] for r_ in rows}
     except Exception as e:
         print(f'[Settings] {e}', flush=True)
@@ -787,6 +787,43 @@ def base_costs(st):
     """Bei ya kila huduma (coins): ya admin ikiwepo, la sivyo ya kawaida."""
     stored = st.get('costs') if isinstance(st.get('costs'), dict) else {}
     return {k: int(stored.get(k) or GENERATION_COSTS.get(k, GENERATION_COIN_COST)) for k in ('tin', 'bl', 'sticker', 'nida')}
+
+
+MAINTENANCE_SERVICES = {'tin': 'TIN Certificate', 'bl': 'Business License', 'sticker': 'Sticker', 'nida': 'Copy ya NIDA'}
+
+
+def maintenance_state(st):
+    m = st.get('maintenance') if isinstance(st.get('maintenance'), dict) else {}
+    return {k: bool(m.get(k)) for k in MAINTENANCE_SERVICES}
+
+
+def maintenance_reply(service):
+    name = MAINTENANCE_SERVICES[service]
+    return jsonify({'ok': False, 'error': f'Huduma ya {name} ipo kwenye matengenezo. Tafadhali subiri.', 'maintenance': True}), 503
+
+
+@app.route('/api/maintenance', methods=['GET'])
+def api_maintenance():
+    resp = jsonify(maintenance_state(get_settings()))
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+@app.route('/api/admin/maintenance', methods=['PUT'])
+@require_auth
+@require_admin
+def admin_maintenance():
+    data = get_json_dict()
+    service, on = data.get('service'), data.get('on')
+    if service not in MAINTENANCE_SERVICES or not isinstance(on, bool):
+        return jsonify({'error': 'Thamani si sahihi.'}), 400
+    try:
+        state = maintenance_state(get_settings())
+        state[service] = on
+        save_setting('maintenance', state)
+        return jsonify({'ok': True, 'maintenance': state})
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
 
 
 @app.route('/api/admin/costs', methods=['GET', 'PUT'])
@@ -3024,6 +3061,8 @@ def api_generate_document():
             return jsonify({'error': 'Akaunti haipatikani.'}), 404
         return jsonify({'ok': True, 'coinsSpent': 0, 'user': sanitize_user(rows[0]),
                         'message': 'Admin: huduma hii ni BURE (coin 0 zimekatwa).'})
+    if maintenance_state(get_settings())[doc_type]:
+        return maintenance_reply(doc_type)
     try:
         result = sb_rpc(
             'deduct_generation_coins',
@@ -3059,6 +3098,9 @@ def api_generate_document():
 @require_auth
 def api_nida_photo():
     """Proxy salama kwenda NIDA Photo API. Funguo zinabaki kwenye server."""
+    if not g.is_admin and maintenance_state(get_settings())['nida']:
+        return maintenance_reply('nida')
+
     data = get_json_dict()
     nida = str(data.get('nida') or data.get('nidaNumber') or '').strip()
     # Ruhusu herufi na dash kisha toa non-digits
