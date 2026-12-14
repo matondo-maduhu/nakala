@@ -1909,9 +1909,13 @@
 
         
         let offerData = null, offerSkew = 0, offerTimer = null;
-        const STK_NETS = { mpesa: 'M-Pesa', mixx: 'Mixx by Yas', halopesa: 'HaloPesa', halotel: 'Halotel', airtel: 'Airtel Money' };
+        const STK_NETS = { mpesa: 'M-Pesa', mixx: 'Mixx by Yas', halopesa: 'HaloPesa', halotel: 'Halotel', airtel: 'Airtel Money', nmb: 'NMB Bank', crdb: 'CRDB Bank', nbc: 'NBC Bank', boa: 'Bank of Africa', azania: 'Azania Bank', equity: 'Equity Bank', dtb: 'DTB Bank', pbz: 'PBZ Bank' };
         const STK_KINDS = { lipa: 'Lipa Namba', agent: 'Uwakala' };
-        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'] };
+        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel', 'nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'] };
+        // Template za benki (800x1120): mpangilio mmoja kwa zote
+        const BANK_QR = [220, 255, 360];
+        const BANK_NUM = { cx: 400, cy: 795, px: 84, maxW: 600, color: '#000000', weight: '900', sw: 0.035 };
+        const BANK_NAME = { cx: 400, cy: 925, px: 46, maxW: 620, color: '#000000', weight: '800', sw: 0.03 };
         const STK_TEMPLATES = {
             'agent:mpesa': { img: 'stickers/agent_mpesa.png', digits: 6, row: { x0: 421, x1: 1199, y: 213, h: 130, w: 122, gap: 10, r: 22, shadow: true, mS: 10, mT: 5, mB: 16, sT: 7, sB: 19 }, boxes: [[421, 213, 121, 130], [552, 213, 121, 130], [683, 213, 124, 130], [816, 213, 121, 130], [947, 213, 121, 130], [1077, 213, 122, 130]], nameBox: [424, 429, 780, 122] },
             'agent:mixx': { img: 'stickers/agent_mixx.png', maxNum: 10, numBox: [188, 320, 904, 146], nameBox: [188, 567, 904, 146] },
@@ -1923,6 +1927,14 @@
 'lipa:halopesa': { img: 'stickers/lipa_halopesa.png', maxNum: 12, card: [354, 348, 531, 531, 30], qr: [380, 374, 479],
                 row: { x0: 237, x1: 999, y: 1038, h: 81, w: 81, gap: 16, r: 10 }, digitPx: 60,
                 nameBar: [78, 1152, 1080, 96, 16], name: { cx: 618, cy: 1200, px: 56, maxW: 1010, color: '#000000', weight: '800', sw: 0.03 } },
+            'lipa:nmb': { img: 'stickers/lipa_nmb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:crdb': { img: 'stickers/lipa_crdb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:nbc': { img: 'stickers/lipa_nbc.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:boa': { img: 'stickers/lipa_boa.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:azania': { img: 'stickers/lipa_azania.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:equity': { img: 'stickers/lipa_equity.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:dtb': { img: 'stickers/lipa_dtb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'lipa:pbz': { img: 'stickers/lipa_pbz.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
             'lipa:mixx': { img: 'stickers/lipa_mixx.png', maxNum: 12, qr: [243, 322, 310], num: { cx: 398, cy: 738, px: 48, maxW: 360, color: '#000000', weight: '900', sw: 0.035 }, name: { cx: 398, cy: 831, px: 40, maxW: 510, color: '#000000', weight: '800', sw: 0.03 } }
         };
 
@@ -1933,7 +1945,15 @@
             mpesa:  { psp: '02503', mcc: '0000', init: '11' },
             mixx:   { psp: '02501', mcc: '4131', init: '12' },
             airtel: { psp: '02504', mcc: '0000', init: '11' },
-            halopesa: { psp: '02506', mcc: '0000', init: '11', ref: 'MER' }
+            halopesa: { psp: '02506', mcc: '0000', init: '11', ref: 'MER' },
+            // Benki: PSP na MCC zimesomwa kutoka kwenye sticker halisi za benki husika
+            nmb:    { psp: '01016', mcc: '5812', init: '11' },
+            crdb:   { psp: '01003', mcc: '5949', init: '11' },
+            nbc:    { psp: '01015', mcc: '4900', init: '11' },
+            boa:    { psp: '01009', mcc: '5814', init: '11' },
+            azania: { psp: '01031', mcc: '5812', init: '11' },
+            equity: { psp: '01047', mcc: '7392', init: '11' }
+            // DTB na PBZ: weka psp ya benki hiyo hapa, kisha ongeza 'dtb', 'pbz' kwenye STK_AVAIL.lipa
         };
         function stkTlv(tag, val) { return tag + String(val.length).padStart(2, '0') + val; }
         function stkCrc16(str) {
