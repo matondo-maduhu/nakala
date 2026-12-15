@@ -1,18 +1,16 @@
 /* Tangazo la picha/video: picha yote inaonekana juu, maandishi chini bila kuifunika */
-#oeHero .kh-slide.is-media{--ad-bg:#0f172a;--ad-title:#fff;--ad-text:#e2e8f0;--ad-btn:#fff;flex-direction:column;justify-content:flex-end;align-items:stretch;background:var(--ad-bg);transition:background .4s}
-#oeHero .kh-slide.is-media .kh-media{position:relative;inset:auto;flex:1 1 0;min-height:0;width:100%;object-fit:contain;z-index:1}
-#oeHero .kh-slide.is-media .kh-blur{opacity:.55}
-#oeHero .kh-slide.is-media .kh-scrim{display:none}
-#oeHero .kh-slide.is-media .kh-body{flex:none;gap:3px;padding:10px 16px 28px;background:var(--ad-bg);z-index:2}
-#oeHero .kh-slide.is-media .kh-body h2{color:var(--ad-title);text-shadow:none}
-#oeHero .kh-slide.is-media .kh-body p{color:var(--ad-text);text-shadow:none}
-#oeHero .kh-slide.is-media .kh-cta{background:var(--ad-btn);color:var(--ad-bg);min-height:36px;padding:8px 18px}
-#oeHero .kh-slide.is-media:not(:has(.kh-body)) .kh-media{margin-bottom:22px}
+#oeHero .kh-slide[data-type=image]{--ad-bg:#0f172a;--ad-title:#fff;--ad-text:#e2e8f0;--ad-btn:#fff;flex-direction:column;justify-content:flex-end;align-items:stretch;background:var(--ad-bg);transition:background .4s}
+#oeHero .kh-slide[data-type=image] .kh-media{position:relative;inset:auto;flex:1 1 0;min-height:0;width:100%;object-fit:contain;z-index:1}
+#oeHero .kh-slide[data-type=image] .kh-blur{opacity:.55}
+#oeHero .kh-slide[data-type=image] .kh-scrim{display:none}
+#oeHero .kh-slide[data-type=image] .kh-body{flex:none;gap:3px;padding:10px 16px 28px;background:var(--ad-bg);z-index:2}
+#oeHero .kh-slide[data-type=image] .kh-body h2{color:var(--ad-title);text-shadow:none}
+#oeHero .kh-slide[data-type=image] .kh-body p{color:var(--ad-text);text-shadow:none}
+#oeHero .kh-slide[data-type=image] .kh-cta{background:var(--ad-btn);color:var(--ad-bg);min-height:36px;padding:8px 18px}
+#oeHero .kh-slide[data-type=image]:not(:has(.kh-body)) .kh-media{margin-bottom:22px}
 /* Picha ya mraba au ndefu: picha kushoto, maandishi kulia, ndani ya ukubwa ule ule */
 #oeHero .kh-slide.kh-side{flex-direction:row;align-items:stretch}
 #oeHero .kh-slide.kh-side .kh-media{flex:0 0 52%;width:52%;height:100%;padding:8px 0 22px 8px;box-sizing:border-box}
 #oeHero .kh-slide.kh-side .kh-body{flex:1;min-width:0;width:auto;justify-content:center;padding:12px 12px 26px;background:transparent}
 #oeHero .kh-slide.kh-side .kh-body h2{font-size:1rem;-webkit-line-clamp:3}
 #oeHero .kh-slide.kh-side .kh-body p{font-size:.74rem;-webkit-line-clamp:4}
-#oeHero .kh-slide.kh-side[data-type=video] .kh-body{padding-right:12px}
-#oeHero .kh-slide.kh-side .kh-play{left:26%;right:auto;transform:translate(-50%,-50%)}
