@@ -25,19 +25,20 @@
     }
     function paint(slide, media) {
         const w = media.naturalWidth || media.videoWidth, h = media.naturalHeight || media.videoHeight;
-        if (w && h && w / h < 1.25 && slide.querySelector('.kh-body')) slide.classList.add('kh-side');
+        if (slide.dataset.type === 'image' && w && h && w / h < 1.25 && slide.querySelector('.kh-body')) slide.classList.add('kh-side');
         try {
             const c = mainColor(media);
-            if (!c) return;
+            if (!c) return false;
             const set = (name, s, l) => slide.style.setProperty(name, 'hsl(' + c.h + ',' + s + '%,' + l + '%)');
             set('--ad-bg', c.s, 13);
             set('--ad-title', 95, 82);
             set('--ad-text', 35, 93);
             set('--ad-btn', 95, 78);
+            return true;
         } catch (e) { /* picha ya tovuti nyingine isiyoruhusu kusomwa */ }
     }
     function scan() {
-        track.querySelectorAll('.kh-slide[data-type=image]').forEach(slide => {
+        track.querySelectorAll('.kh-slide.is-media').forEach(slide => {
             const m = slide.querySelector('.kh-media');
             if (!m || m.dataset.tinted) return;
             m.dataset.tinted = '1';
@@ -45,8 +46,15 @@
                 const go = () => paint(slide, m);
                 if (m.complete && m.naturalWidth) go(); else m.addEventListener('load', go, { once: true });
             } else {
-                if (m.poster) { const i = new Image(); i.onload = () => paint(slide, i); i.src = m.poster; }
-                else m.addEventListener('loadeddata', () => paint(slide, m), { once: true });
+                if (m.poster) { const i = new Image(); i.onload = () => paint(slide, i); i.src = m.poster; return; }
+                /* Fremu za mwanzo huwa nyeusi: jaribu tena video inapoendelea kucheza */
+                let tries = 0, last = -1;
+                const sample = () => {
+                    if (m.readyState < 2 || Math.abs(m.currentTime - last) < 1) return;
+                    last = m.currentTime;
+                    if (paint(slide, m) || ++tries > 8) m.removeEventListener('timeupdate', sample);
+                };
+                m.addEventListener('timeupdate', sample);
             }
         });
     }
