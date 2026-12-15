@@ -994,7 +994,8 @@ def public_offer(st, offers):
         return None
     first = min(offers, key=lambda o: o['liveEnd'])
     return {'title': first['title'], 'description': first.get('description', ''), 'endsAt': first['liveEnd'],
-            'list': [{k: o.get(k) for k in ('id', 'type', 'title', 'description', 'coins')} for o in offers]}
+            'list': [dict({k: o.get(k) for k in ('id', 'type', 'title', 'description', 'coins', 'percent', 'bonus', 'days', 'amountTzs', 'docType', 'cost')},
+                          endsAt=o['liveEnd']) for o in offers]}
 
 
 def effective_packages(st, user_id=None, offers=None):
