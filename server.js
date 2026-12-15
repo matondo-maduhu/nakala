@@ -373,6 +373,7 @@ function sanitizeUser(row) {
     isUnlimited: unlimitedUntil > nowMs(),
     freeBonusGranted: Boolean(row.free_bonus_granted),
     isAdmin: isAdminRow(row),
+    isInstant: Boolean(row.is_instant),
     avatar: row.avatar || '',
     createdAt: Number(row.created_at || 0),
     isBlocked: Boolean(row.is_blocked),
@@ -742,6 +743,36 @@ function requireAdmin(req, res, next) {
   next();
 }
 
+const MAINT_OPEN_PATHS = new Set([
+  '/api/maintenance',
+  '/api/auth/login',
+  '/api/auth/logout',
+  '/api/payments/dalipay/webhook',
+  '/api/payments/dalipay/callback',
+]);
+
+app.use((req, res, next) => {
+  if (!req.path.startsWith('/api/') || MAINT_OPEN_PATHS.has(req.path) || req.method === 'OPTIONS') {
+    return next();
+  }
+  const m = db.settings.get('maintenance') || {};
+  if (m.all) {
+    const token = getTokenFromReq(req);
+    const verified = token ? verifyTokenFull(token) : null;
+    const user = verified ? db.users.find((u) => u.id === verified[0]) : null;
+    if (!isAdminRow(user)) {
+      return res.status(503).json({
+        ok: false,
+        error: String(m.message || '').slice(0, 200) || 'Tunaboresha KarataPro. Tutarudi hivi punde.',
+        maintenance: true,
+        all: true,
+        eta: Number(m.eta || 0),
+      });
+    }
+  }
+  next();
+});
+
 // ----------------------------------------------------------------------------
 // Public & Auth API Routes
 // ----------------------------------------------------------------------------
@@ -766,20 +797,56 @@ app.get('/api/packages', (req, res) => {
   });
 });
 
+const INSTANT_WORDS = [
+  'Simba', 'Tai', 'Chui', 'Twiga', 'Pundamilia', 'Kifaru', 'Tembo', 'Duma', 'Nyati', 'Kiboko',
+  'Swala', 'Fisi', 'Kobe', 'Mamba', 'Ngamia', 'Kuro', 'Korongo', 'Mbuni', 'Pweza', 'Papa',
+  'Nyangumi', 'Kasuku', 'Bundi', 'Mwewe', 'Sungura', 'Kenge', 'Nyoka', 'Digidigi', 'Kongoni', 'Kipepeo',
+];
+const INSTANT_TAGS = [
+  'black', 'big', 'boss', 'king', 'star', 'gold', 'blue', 'red', 'fire',
+  'cool', 'pro', 'max', 'fast', 'smart', 'hero', 'chief', 'don', 'jr',
+];
+
+function generateInstantName() {
+  const base = INSTANT_WORDS[crypto.randomInt(INSTANT_WORDS.length)] + INSTANT_TAGS[crypto.randomInt(INSTANT_TAGS.length)];
+  return crypto.randomInt(2) ? `${base}${10 + crypto.randomInt(990)}` : base;
+}
+
+function generateInstantPassword() {
+  const cons = 'bdfghjkmnprstvwz';
+  const vow = 'aeiou';
+  let w = '';
+  for (let i = 0; i < 3; i++) {
+    w += cons[crypto.randomInt(cons.length)] + vow[crypto.randomInt(vow.length)];
+  }
+  return w[0].toUpperCase() + w.slice(1) + String(10 + crypto.randomInt(90));
+}
+
+function getCurrentInstantUser(req) {
+  const token = getTokenFromReq(req);
+  const verified = token ? verifyTokenFull(token) : null;
+  if (!verified) return [null, ''];
+  const [uid, tokenSid] = verified;
+  const row = db.users.find((u) => u.id === uid);
+  if (!row || !row.is_instant || row.is_blocked) return [null, ''];
+  if (row.session_id && row.session_id !== tokenSid) return [null, ''];
+  return [row, token];
+}
+
 app.post('/api/auth/register', (req, res) => {
   if (rateLimited(`register:ip:${clientIp(req)}`, 10, 3600)) {
     return res.status(429).json({ error: 'Usajili mwingi mno kutoka mtandao huu. Jaribu tena baadaye.' });
   }
   const data = req.body || {};
-  const fullName = cleanText(data.fullName || '', 100);
+  let fullName = cleanText(data.fullName || '', 100);
   const email = String(data.email || '').trim().toLowerCase();
   const phoneN = normalizePhoneTz(String(data.phone || '').slice(0, 32));
   const phone = phoneN ? toLocalTzPhone(phoneN) : '';
   const password = String(data.password || '');
   const deviceId = sanitizeIdentifier(data.deviceId || data.device_id || '');
 
-  if (fullName.length < 2) return res.status(400).json({ error: 'Jaza jina kamili.' });
   if (!phoneN) return res.status(400).json({ error: 'Weka namba sahihi ya simu ya Tanzania (mfano 0754123456).' });
+  if (fullName.length < 2) fullName = `Mteja ${phoneN.slice(-4)}`;
   if (email && (email.length > 254 || !EMAIL_RE.test(email))) {
     return res.status(400).json({ error: 'Barua pepe si sahihi.' });
   }
@@ -793,6 +860,22 @@ app.post('/api/auth/register', (req, res) => {
   }
   if (email && db.users.some((u) => (u.email || '').toLowerCase() === email)) {
     return res.status(409).json({ error: 'Barua pepe hii tayari imesajiliwa. Tafadhali ingia.' });
+  }
+
+  const [instRow, instToken] = getCurrentInstantUser(req);
+  if (instRow) {
+    instRow.full_name = fullName;
+    instRow.email = email || null;
+    instRow.phone = phone;
+    instRow.password_hash = hashPassword(password);
+    instRow.is_instant = false;
+    setSessionCookie(req, res, instToken);
+    return res.json({
+      token: instToken,
+      user: sanitizeUser(instRow),
+      bonusAwarded: false,
+      message: 'Akaunti yako imeboreshwa. Coins na hati zako zote zimebaki.',
+    });
   }
 
   const cookies = parseCookies(req);
@@ -810,6 +893,7 @@ app.post('/api/auth/register', (req, res) => {
     coins: FREE_SIGNUP_COINS,
     unlimited_until: 0,
     free_bonus_granted: false,
+    is_instant: false,
     is_blocked: false,
     session_id: sid,
     must_change_password: false,
@@ -839,6 +923,94 @@ app.post('/api/auth/register', (req, res) => {
     bonusAwarded: false,
     message: 'Karibu! Akaunti yako imeundwa. Nunua coins ili uanze kutengeneza hati.',
   });
+});
+
+app.post('/api/auth/instant', (req, res) => {
+  if (rateLimited(`instant:ip:${clientIp(req)}`, 5, 3600)) {
+    return res.status(429).json({ error: 'Akaunti nyingi mno zimefunguliwa kutoka mtandao huu. Jaribu tena baadaye.' });
+  }
+  const data = req.body || {};
+  const deviceId = sanitizeIdentifier(data.deviceId || data.device_id || '');
+  const cookies = parseCookies(req);
+  const cookieToken = sanitizeIdentifier(cookies[DEVICE_COOKIE_NAME] || '') || crypto.randomBytes(24).toString('hex');
+  if (rateLimited(`instant:dev:${cookieToken}`, 3, 24 * 3600)) {
+    return res.status(429).json({ error: 'Umeshafungua akaunti nyingi leo kwenye kifaa hiki. Ingia kwa ile uliyonayo.' });
+  }
+
+  let name = '';
+  for (let i = 0; i < 8; i++) {
+    const candidate = generateInstantName();
+    if (!db.users.some((u) => (u.full_name || '').toLowerCase() === candidate.toLowerCase())) {
+      name = candidate;
+      break;
+    }
+  }
+  if (!name) {
+    return res.status(500).json({ error: 'Imeshindwa kutengeneza akaunti. Jaribu tena.' });
+  }
+
+  const rawPw = generateInstantPassword();
+  const ts = nowMs();
+  const sid = newSessionId();
+  const userRow = {
+    id: db.seq.users++,
+    full_name: name,
+    email: null,
+    phone: '',
+    password_hash: hashPassword(rawPw),
+    coins: 0,
+    unlimited_until: 0,
+    free_bonus_granted: false,
+    is_instant: true,
+    is_blocked: false,
+    session_id: sid,
+    must_change_password: false,
+    reset_fails: 0,
+    reset_locked_until: 0,
+    last_login_at: ts,
+    last_seen_at: ts,
+    login_count: 1,
+    admin_note: '',
+    created_at: ts,
+  };
+  db.users.push(userRow);
+  db.deviceClaims.push({
+    id: db.seq.device_claims++,
+    device_id: deviceId || null,
+    cookie_token: cookieToken,
+    user_id: userRow.id,
+    created_at: ts,
+  });
+
+  const token = signToken(userRow.id, sid);
+  setDeviceCookie(req, res, cookieToken);
+  setSessionCookie(req, res, token);
+  res.status(201).json({
+    token,
+    user: sanitizeUser(userRow),
+    credentials: { username: name, password: rawPw },
+  });
+});
+
+app.post('/api/auth/instant/rename', (req, res) => {
+  const [row] = getCurrentInstantUser(req);
+  if (!row || nowMs() - Number(row.created_at || 0) > 30 * 60 * 1000) {
+    return res.status(403).json({ error: 'Huwezi kubadilisha jina kwa sasa.' });
+  }
+  if (rateLimited(`instant:rename:${row.id}`, 20, 3600)) {
+    return res.status(429).json({ error: 'Umebadilisha jina mara nyingi. Tumia ulilonalo.' });
+  }
+  let name = '';
+  for (let i = 0; i < 8; i++) {
+    const candidate = generateInstantName();
+    if (!db.users.some((u) => (u.full_name || '').toLowerCase() === candidate.toLowerCase())) {
+      name = candidate;
+      break;
+    }
+  }
+  if (!name) return res.status(500).json({ error: 'Imeshindwa kubadilisha jina. Jaribu tena.' });
+  row.full_name = name;
+  res.json({ username: name, user: sanitizeUser(row) });
 });
 
 app.post('/api/auth/login', (req, res) => {
@@ -1096,18 +1268,44 @@ function maintenanceState() {
 
 app.get('/api/maintenance', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json(maintenanceState());
+  const m = db.settings.get('maintenance') || {};
+  res.json({
+    ...maintenanceState(),
+    all: Boolean(m.all),
+    message: String(m.message || '').slice(0, 200),
+    eta: Number(m.eta || 0),
+  });
 });
 
 app.put('/api/admin/maintenance', requireAuth, requireAdmin, (req, res) => {
-  const { service, on } = req.body || {};
-  if (!(service in MAINTENANCE_SERVICES) || typeof on !== 'boolean') {
-    return res.status(400).json({ error: 'Thamani si sahihi.' });
+  const body = req.body || {};
+  const cur = { ...(db.settings.get('maintenance') || {}) };
+  if ('all' in body) {
+    if (typeof body.all !== 'boolean') {
+      return res.status(400).json({ error: 'Thamani si sahihi.' });
+    }
+    const parsedEta = Number.parseInt(String(body.eta || 0), 10);
+    cur.all = body.all;
+    cur.message = cleanText(body.message || '', 200);
+    cur.eta = Number.isFinite(parsedEta) && parsedEta > 0 ? parsedEta : 0;
+  } else {
+    const { service, on } = body;
+    if (!(service in MAINTENANCE_SERVICES) || typeof on !== 'boolean') {
+      return res.status(400).json({ error: 'Thamani si sahihi.' });
+    }
+    cur[service] = on;
   }
-  const state = maintenanceState();
-  state[service] = on;
-  db.settings.set('maintenance', state);
-  res.json({ ok: true, maintenance: state });
+  db.settings.set('maintenance', cur);
+  res.json({
+    ok: true,
+    maintenance: {
+      tin: Boolean(cur.tin),
+      bl: Boolean(cur.bl),
+      sticker: Boolean(cur.sticker),
+      nida: Boolean(cur.nida),
+      all: Boolean(cur.all),
+    },
+  });
 });
 
 // ----------------------------------------------------------------------------

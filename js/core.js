@@ -1800,8 +1800,8 @@
             if (document.fonts) {
                 try {
                     await Promise.all([
-                        document.fonts.load('600 12.5px "Open Sans"'),
-                        document.fonts.load('600 13.5px "Open Sans"')
+                        document.fonts.load('700 15.5px "Open Sans"'),
+                        document.fonts.load('700 16px "Open Sans"')
                     ]);
                     await document.fonts.ready;
                 } catch (e) {}
@@ -1844,9 +1844,18 @@
                 });
             }
 
+            const BL_CROP_X = 12;
+            const BL_CROP_Y = 17;
+            const BL_CROP_W = 696;
+            const BL_CROP_H = 916;
+            blCanvas.width = 2160;
+            blCanvas.height = Math.round(2160 * BL_CROP_H / BL_CROP_W);
+            const blScale = blCanvas.width / BL_CROP_W;
+
             blCtx.setTransform(1, 0, 0, 1, 0, 0);
-            blCtx.clearRect(0, 0, blCanvas.width, blCanvas.height);
-            blCtx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
+            blCtx.fillStyle = '#FFFFFF';
+            blCtx.fillRect(0, 0, blCanvas.width, blCanvas.height);
+            blCtx.setTransform(blScale, 0, 0, blScale, -BL_CROP_X * blScale, -BL_CROP_Y * blScale);
             blCtx.imageSmoothingEnabled = true;
             blCtx.imageSmoothingQuality = 'high';
             blCtx.drawImage(blImg, 0, 0, 720, 1010);
@@ -1855,34 +1864,43 @@
             if (blNo) {
                 blCtx.textAlign = 'center';
                 blCtx.fillStyle = '#2C8CB3';
-                blCtx.font = `600 13.5px ${fontFamily}`;
+                blCtx.font = `700 15.5px ${fontFamily}`;
                 blCtx.fillText(`B.L. NO : ${blNo.toUpperCase()}`, 360, 222);
             }
 
             blCtx.textBaseline = 'alphabetic';
             blCtx.textAlign = 'left';
-            function put(text, x, y, maxW = 415, keepCase) {
-                if (!text) return;
-                text = keepCase ? text : text.toUpperCase();
-                blCtx.fillStyle = '#000000';
-                let fs = 12.5;
-                blCtx.font = `600 ${fs}px ${fontFamily}`;
-                while (blCtx.measureText(text).width > maxW && fs > 9.0) { fs -= 0.4; blCtx.font = `600 ${fs}px ${fontFamily}`; }
-                blCtx.fillText(text, x, y);
-            }
-            put(office, 255, 323.5);
-            put(tin, 255, 354.5);
-            put(name, 255, 385.5);
-            put(business, 255, 418.5);
-            put(type, 255, 450.5);
-            put(issue, 255, 478.5);
-            put(exp, 255, 509.5);
-            put(principal, 255, 537.5);
             const capWords = v => v.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ÿ])/g, (m, pre, ch) => pre + ch.toUpperCase());
-            put(capWords(region), 255, 612.5, 175, true);
-            put(capWords(ward), 255, 644.5, 175, true);
-            put(capWords(street), 255, 675.5, 175, true);
-            put(fee, 255, 740.5, 175);
+            const blFields = [
+                { text: office, x: 248, y: 324.5, maxW: 434 },
+                { text: tin, x: 248, y: 355.5, maxW: 434 },
+                { text: name, x: 248, y: 386.5, maxW: 434 },
+                { text: business, x: 248, y: 419.5, maxW: 434 },
+                { text: type, x: 248, y: 451.5, maxW: 434 },
+                { text: issue, x: 248, y: 479.5, maxW: 434 },
+                { text: exp, x: 248, y: 510.5, maxW: 434 },
+                { text: principal, x: 248, y: 538.5, maxW: 434 },
+                { text: capWords(region), x: 248, y: 613.5, maxW: 184, keepCase: true },
+                { text: capWords(ward), x: 248, y: 645.5, maxW: 184, keepCase: true },
+                { text: capWords(street), x: 248, y: 676.5, maxW: 184, keepCase: true },
+                { text: fee, x: 248, y: 741.5, maxW: 184 },
+            ].filter(f => f.text).map(f => ({ ...f, out: f.keepCase ? f.text : f.text.toUpperCase() }));
+
+            let fs = 15.5;
+            blCtx.font = `700 ${fs}px ${fontFamily}`;
+            while (fs > 12.5 && blFields.some(f => blCtx.measureText(f.out).width > f.maxW)) {
+                fs -= 0.25;
+                blCtx.font = `700 ${fs}px ${fontFamily}`;
+            }
+            blCtx.fillStyle = '#000000';
+            blCtx.font = `700 ${fs}px ${fontFamily}`;
+            for (const f of blFields) {
+                if (blCtx.measureText(f.out).width > f.maxW) {
+                    blCtx.fillText(f.out, f.x, f.y, f.maxW);
+                } else {
+                    blCtx.fillText(f.out, f.x, f.y);
+                }
+            }
 
             if (window.QRCode && window.QRCode.toCanvas) {
                 try {
@@ -1918,7 +1936,14 @@
 
         function downloadBL(type) {
             const name = (document.getElementById('bl_name').value.trim() || 'BusinessLicense').replace(/\s+/g, '_');
-            exportDoc(blCanvas, type, `Business_License_${name}`, { pngWidth: 2160, pdfWidth: 2160 });
+            const wmm = 148;
+            const hmm = Math.round((blCanvas.height / blCanvas.width) * wmm * 10) / 10;
+            exportDoc(blCanvas, type, `Business_License_${name}`, {
+                pngWidth: 2160,
+                pdfWidth: 2160,
+                pdfMm: [wmm, hmm],
+                pdfQuality: 0.95
+            });
         }
 
         

@@ -135,14 +135,14 @@
                 mime = 'image/png';
             } else {
                 const c = scaledCanvas(srcCanvas, opts.pdfWidth || DL_PDF_WIDTH);
-                const jpg = c.toDataURL('image/jpeg', DL_JPEG_Q);
+                const jpg = c.toDataURL('image/jpeg', opts.pdfQuality || DL_JPEG_Q);
                 await window.kpLoadJsPdf();
                 const { jsPDF } = window.jspdf;
                 const pm = opts.pdfMm;
                 const pdf = new jsPDF(pm
                     ? { orientation: pm[0] > pm[1] ? 'landscape' : 'portrait', unit: 'mm', format: [Math.min(pm[0], pm[1]), Math.max(pm[0], pm[1])], compress: true }
                     : { orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
-                pdf.addImage(jpg, 'JPEG', 0, 0, pm ? pm[0] : 210, pm ? pm[1] : 297, undefined, 'FAST');
+                pdf.addImage(jpg, 'JPEG', 0, 0, pm ? pm[0] : 210, pm ? pm[1] : 297, undefined, opts.pdfQuality ? 'MEDIUM' : 'FAST');
                 blob = pdf.output('blob');
                 fname = base + '.pdf';
                 mime = 'application/pdf';
