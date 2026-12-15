@@ -627,7 +627,6 @@
             const errEl = document.getElementById('authErrorMsg');
             errEl.style.display = 'none';
             if (authMode === 'register' && document.getElementById('auth_phone').value.replace(/\D/g, '').length < 9) { errEl.textContent = 'Weka namba ya simu (lazima).'; errEl.style.display = 'block'; return; }
-            if (authMode === 'register' && document.getElementById('auth_name').value.trim().length < 2) { errEl.textContent = 'Weka jina lako.'; errEl.style.display = 'block'; return; }
             if (authMode === 'register' && document.getElementById('auth_pass').value.length < 8) { errEl.textContent = 'Nenosiri liwe na angalau herufi 8.'; errEl.style.display = 'block'; return; }
             wmLoading(true, authMode === 'register' ? 'Inafungua akaunti…' : 'Inaingia…', 'Subiri kidogo');
             const devId = await getDeviceId();
@@ -1516,6 +1515,7 @@
         async function startDalipayPayment() {
             if (payBusy) return;
             if (!currentUser) { openAuthModal('register'); return; }
+            if (currentUser.isInstant && window.kpGuardPay) { kpGuardPay(); return; }
             payBusy = true;
             const pb = document.getElementById('dalipayBtn'); if (pb) pb.disabled = true;
             wmLoading(true, 'Inatuma ombi la malipo…', 'Usibonyeze tena, subiri ujumbe kwenye simu yako');
