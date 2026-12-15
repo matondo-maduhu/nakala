@@ -1,0 +1,25 @@
+/* Dirisha la Offer */
+#offerModal>.modal-box{display:none}
+#offerModal .ox{width:min(400px,100%);max-height:88vh;overflow-y:auto;border-radius:28px;background:#f5f6fd;color:#0c1240;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);animation:oxIn .35s cubic-bezier(.2,1.2,.4,1) both}
+#offerModal .ox-head{position:relative;padding:24px 20px 20px;text-align:center;color:#fff;background:radial-gradient(circle at 80% 0,rgba(251,191,36,.45),transparent 55%),linear-gradient(135deg,#0b1240,#312e81 65%,#6d28d9)}
+#offerModal .ox-x{position:absolute;right:12px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:1rem;cursor:pointer}
+#offerModal .ox-emoji{font-size:2.6rem;line-height:1}
+#offerModal .ox-head h3{margin:8px 24px 4px;font-size:1.3rem;font-weight:800;line-height:1.2}
+#offerModal .ox-head p{margin:0;font-size:.82rem;line-height:1.5;color:#dfe3ff;white-space:pre-wrap}
+#offerModal .ox-clock{display:flex;justify-content:center;gap:8px;margin-top:16px}
+#offerModal .ox-clock span{min-width:58px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2)}
+#offerModal .ox-clock b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;color:#fde68a}
+#offerModal .ox-clock small{font-size:.62rem;font-weight:700;color:#c7d2fe}
+#offerModal .ox-list{display:grid;gap:10px;padding:14px}
+#offerModal .ox-card{--c:#4338ca;padding:16px;border-radius:20px;background:#fff;border:1px solid #e5e8f8;border-left:5px solid var(--c)}
+#offerModal .ox-card.ox-gift{--c:#047857}
+#offerModal .ox-card.ox-service{--c:#1d4ed8}
+#offerModal .ox-card.ox-special,#offerModal .ox-card.ox-happy{--c:#b45309}
+#offerModal .ox-card small{font-size:.68rem;font-weight:800;color:var(--c)}
+#offerModal .ox-card strong{display:block;margin-top:3px;font-size:1.2rem;line-height:1.25}
+#offerModal .ox-card h4{margin:6px 0 0;font-size:.82rem}
+#offerModal .ox-card p{margin:4px 0 0;font-size:.76rem;line-height:1.5;color:#64748b}
+#offerModal .ox-cta{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:14px;background:var(--c);color:#fff;font:inherit;font-size:.86rem;font-weight:800;cursor:pointer}
+#offerModal .ox-share{display:block;width:100%;padding:4px 0 18px;border:0;background:none;color:#4338ca;font:inherit;font-size:.8rem;font-weight:800;text-decoration:underline;cursor:pointer}
+@keyframes oxIn{from{opacity:0;transform:translateY(30px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){#offerModal .ox{animation:none}}
