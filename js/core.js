@@ -1923,9 +1923,9 @@
 
         
         let offerData = null, offerSkew = 0, offerTimer = null;
-        const STK_NETS = { mpesa: 'M-Pesa', mixx: 'Mixx by Yas', halopesa: 'HaloPesa', halotel: 'Halotel', airtel: 'Airtel Money', nmb: 'NMB Bank', crdb: 'CRDB Bank', nbc: 'NBC Bank', boa: 'Bank of Africa', azania: 'Azania Bank', equity: 'Equity Bank', dtb: 'DTB Bank', pbz: 'PBZ Bank' };
+        const STK_NETS = { mpesa: 'M-Pesa', mixx: 'Mixx by Yas', halopesa: 'HaloPesa', halotel: 'Halotel', airtel: 'Airtel Money', nmb: 'NMB Bank', crdb: 'CRDB Bank', nbc: 'NBC Bank', boa: 'Bank of Africa', azania: 'Azania Bank', equity: 'Equity Bank', dtb: 'DTB Bank', pbz: 'PBZ Bank', selcom: 'Selcom' };
         const STK_KINDS = { lipa: 'Lipa Namba', agent: 'Uwakala', bank: 'Lipa Benki' };
-        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'], bank: ['nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity', 'dtb', 'pbz'] };
+        const STK_AVAIL = { lipa: ['mpesa', 'mixx', 'halopesa', 'airtel'], agent: ['mpesa', 'mixx', 'halopesa', 'airtel'], bank: ['nmb', 'crdb', 'nbc', 'boa', 'azania', 'equity', 'dtb', 'pbz', 'selcom'] };
         // Template za benki (800x1120): mpangilio mmoja kwa zote
         const BANK_QR = [220, 255, 360];
         const BANK_NUM = { cx: 400, cy: 795, px: 84, maxW: 600, color: '#000000', weight: '900', sw: 0.035 };
@@ -1941,14 +1941,17 @@
 'lipa:halopesa': { img: 'stickers/lipa_halopesa.png', maxNum: 12, card: [354, 348, 531, 531, 30], qr: [380, 374, 479],
                 row: { x0: 237, x1: 999, y: 1038, h: 81, w: 81, gap: 16, r: 10 }, digitPx: 60,
                 nameBar: [78, 1152, 1080, 96, 16], name: { cx: 618, cy: 1200, px: 56, maxW: 1010, color: '#000000', weight: '800', sw: 0.03 } },
-            'bank:nmb': { img: 'stickers/lipa_nmb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:crdb': { img: 'stickers/lipa_crdb.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:nbc': { img: 'stickers/lipa_nbc.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:boa': { img: 'stickers/lipa_boa.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:azania': { img: 'stickers/lipa_azania.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:equity': { img: 'stickers/lipa_equity.png', maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
-            'bank:dtb': { img: 'stickers/lipa_dtb.png', maxNum: 12, num: BANK_NUM, name: BANK_NAME },
-            'bank:pbz': { img: 'stickers/lipa_pbz.png', maxNum: 12, num: BANK_NUM, name: BANK_NAME },
+            'bank:nmb': { img: 'stickers/lipa_nmb.png', lw: 800, maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:crdb': { img: 'stickers/lipa_crdb.png', lw: 800, maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:nbc': { img: 'stickers/lipa_nbc.png', lw: 800, maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:boa': { img: 'stickers/lipa_boa.png', lw: 800, maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:azania': { img: 'stickers/lipa_azania.png', lw: 800, maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:equity': { img: 'stickers/lipa_equity.png', lw: 800, maxNum: 12, qr: BANK_QR, num: BANK_NUM, name: BANK_NAME },
+            'bank:dtb': { img: 'stickers/lipa_dtb.png', lw: 800, maxNum: 12, num: BANK_NUM, name: BANK_NAME },
+            'bank:pbz': { img: 'stickers/lipa_pbz.png', lw: 800, maxNum: 12, num: BANK_NUM, name: BANK_NAME },
+            'bank:selcom': { img: 'stickers/lipa_selcom.png', lw: 800, maxNum: 12, qr: [68, 209, 669],
+                num: { cx: 402, cy: 1031, px: 62, maxW: 650, color: '#000000', weight: '900', sw: 0.035 },
+                name: { cx: 402, cy: 966, px: 34, maxW: 670, color: '#000000', weight: '800', sw: 0.03 } },
             'lipa:mixx': { img: 'stickers/lipa_mixx.png', maxNum: 12, qr: [243, 322, 310], num: { cx: 398, cy: 738, px: 48, maxW: 360, color: '#000000', weight: '900', sw: 0.035 }, name: { cx: 398, cy: 831, px: 40, maxW: 510, color: '#000000', weight: '800', sw: 0.03 } }
         };
 
@@ -1966,7 +1969,9 @@
             nbc:    { psp: '01015', mcc: '4900', init: '11' },
             boa:    { psp: '01009', mcc: '5814', init: '11' },
             azania: { psp: '01031', mcc: '5812', init: '11' },
-            equity: { psp: '01047', mcc: '7392', init: '11' }
+            equity: { psp: '01047', mcc: '7392', init: '11' },
+            // Selcom: PSP, MCC na kiungo cha selcompay.me vimesomwa kutoka kwenye QR ya sticker halisi ya Selcom
+            selcom: { psp: '03998', mcc: '5999', init: '11', selcom: true }
             // DTB na PBZ: weka psp ya benki hiyo hapa, kisha ongeza 'dtb', 'pbz' kwenye STK_AVAIL.bank
         };
         function stkTlv(tag, val) { return tag + String(val.length).padStart(2, '0') + val; }
@@ -1991,7 +1996,9 @@
             let p = stkTlv('00', '01') + stkTlv('01', T.init) + stkTlv('26', acct) + stkTlv('52', T.mcc) + stkTlv('53', '834') + stkTlv('58', 'TZ')
                   + stkTlv('59', clean(name, 40)) + stkTlv('60', clean(o.city, 15) || 'TANZANIA');
             if (o.postal) p += stkTlv('61', clean(o.postal, 10));
-            p += stkTlv('62', extra) + '6304';
+            p += stkTlv('62', extra);
+            if (T.selcom) p += stkTlv('81', stkTlv('00', 'tz.co.selcom') + stkTlv('01', ' https://selcompay.me/' + till + ' '));
+            p += '6304';
             return p + stkCrc16(p);
         }
         const STK_MAX_DIGITS = 20; // kikomo cha usalama tu; template hazimlazimishi idadi ya tarakimu
@@ -2235,7 +2242,8 @@
             if (!t) return;
             const img = await stkLoadImg(t.img);
             await stkLoadFonts();
-            const S = 2, cv = document.createElement('canvas'), outCv = stkEl('stkCanvas');
+            const L = t.lw || img.naturalWidth, ppu = img.naturalWidth / L;   // pikseli kwa kipimo cha mantiki
+            const S = t.lw ? ppu * 1.5 : 2, cv = document.createElement('canvas'), outCv = stkEl('stkCanvas');
             const num = stkEl('stk_num').value.trim();
             const name = stkEl('stk_name').value.trim().toUpperCase();
             const ink = '#111111';
@@ -2246,7 +2254,7 @@
             oc.getContext('2d').drawImage(img, 0, 0);
             if (partial) stkErase(oc, t.row);
 
-            cv.width = img.naturalWidth * S; cv.height = img.naturalHeight * S;
+            cv.width = Math.round(L * S); cv.height = Math.round(img.naturalHeight / ppu * S);
             const ctx = cv.getContext('2d');
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.clearRect(0, 0, cv.width, cv.height);
