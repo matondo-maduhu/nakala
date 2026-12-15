@@ -1797,15 +1797,6 @@
             }
             if (!blReady) return;
             if (window.kpFontsReady) await window.kpFontsReady;
-            if (document.fonts) {
-                try {
-                    await Promise.all([
-                        document.fonts.load('700 15.5px "Open Sans"'),
-                        document.fonts.load('700 16px "Open Sans"')
-                    ]);
-                    await document.fonts.ready;
-                } catch (e) {}
-            }
 
             const blNo = document.getElementById('bl_no').value.trim();
             const officeRaw = document.getElementById('bl_office').value.trim().toUpperCase().replace(/\s+/g, ' ').replace(/\s*DISTRICT\s*COUNCIL\s*$/, '').trim();
@@ -1844,56 +1835,49 @@
                 });
             }
 
-            const BL_CROP_X = 12;
-            const BL_CROP_Y = 17;
-            const BL_CROP_W = 696;
-            const BL_CROP_H = 916;
             blCanvas.width = 2160;
-            blCanvas.height = Math.round(2160 * BL_CROP_H / BL_CROP_W);
-            const blScale = blCanvas.width / BL_CROP_W;
-
+            blCanvas.height = 3030;
             blCtx.setTransform(1, 0, 0, 1, 0, 0);
-            blCtx.fillStyle = '#FFFFFF';
-            blCtx.fillRect(0, 0, blCanvas.width, blCanvas.height);
-            blCtx.setTransform(blScale, 0, 0, blScale, -BL_CROP_X * blScale, -BL_CROP_Y * blScale);
+            blCtx.clearRect(0, 0, blCanvas.width, blCanvas.height);
+            blCtx.setTransform(RENDER_SCALE, 0, 0, RENDER_SCALE, 0, 0);
             blCtx.imageSmoothingEnabled = true;
             blCtx.imageSmoothingQuality = 'high';
             blCtx.drawImage(blImg, 0, 0, 720, 1010);
 
-            const fontFamily = '"Open Sans", "Noto Sans", Arial, Helvetica, sans-serif';
+            const fontFamily = 'Arial, Helvetica, "Noto Sans", sans-serif';
             if (blNo) {
                 blCtx.textAlign = 'center';
                 blCtx.fillStyle = '#2C8CB3';
-                blCtx.font = `700 15.5px ${fontFamily}`;
-                blCtx.fillText(`B.L. NO : ${blNo.toUpperCase()}`, 360, 222);
+                blCtx.font = `500 13.5px ${fontFamily}`;
+                blCtx.fillText(`B.L. NO : ${blNo.toUpperCase()}`, 360, 226);
             }
 
             blCtx.textBaseline = 'alphabetic';
             blCtx.textAlign = 'left';
             const capWords = v => v.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ÿ])/g, (m, pre, ch) => pre + ch.toUpperCase());
             const blFields = [
-                { text: office, x: 248, y: 323.0, maxW: 434 },
-                { text: tin, x: 248, y: 354.0, maxW: 434 },
-                { text: name, x: 248, y: 385.0, maxW: 434 },
-                { text: business, x: 248, y: 418.0, maxW: 434 },
-                { text: type, x: 248, y: 450.0, maxW: 434 },
-                { text: issue, x: 248, y: 478.0, maxW: 434 },
-                { text: exp, x: 248, y: 509.0, maxW: 434 },
-                { text: principal, x: 248, y: 537.0, maxW: 434 },
-                { text: capWords(region), x: 248, y: 612.0, maxW: 184, keepCase: true },
-                { text: capWords(ward), x: 248, y: 644.0, maxW: 184, keepCase: true },
-                { text: capWords(street), x: 248, y: 675.0, maxW: 184, keepCase: true },
-                { text: fee, x: 248, y: 740.0, maxW: 184 },
+                { text: office, x: 255, y: 322.7, maxW: 425 },
+                { text: tin, x: 255, y: 353.7, maxW: 425 },
+                { text: name, x: 255, y: 384.7, maxW: 425 },
+                { text: business, x: 255, y: 417.7, maxW: 425 },
+                { text: type, x: 255, y: 449.7, maxW: 425 },
+                { text: issue, x: 255, y: 477.7, maxW: 425 },
+                { text: exp, x: 255, y: 509.0, maxW: 425 },
+                { text: principal, x: 255, y: 536.7, maxW: 425 },
+                { text: capWords(region), x: 255, y: 611.7, maxW: 178, keepCase: true },
+                { text: capWords(ward), x: 255, y: 643.7, maxW: 178, keepCase: true },
+                { text: capWords(street), x: 255, y: 674.7, maxW: 178, keepCase: true },
+                { text: fee, x: 255, y: 739.7, maxW: 178 },
             ].filter(f => f.text).map(f => ({ ...f, out: f.keepCase ? f.text : f.text.toUpperCase() }));
 
-            let fs = 15.5;
-            blCtx.font = `700 ${fs}px ${fontFamily}`;
-            while (fs > 12.5 && blFields.some(f => blCtx.measureText(f.out).width > f.maxW)) {
+            let fs = 12.5;
+            blCtx.font = `500 ${fs}px ${fontFamily}`;
+            while (fs > 9.5 && blFields.some(f => blCtx.measureText(f.out).width > f.maxW)) {
                 fs -= 0.25;
-                blCtx.font = `700 ${fs}px ${fontFamily}`;
+                blCtx.font = `500 ${fs}px ${fontFamily}`;
             }
             blCtx.fillStyle = '#000000';
-            blCtx.font = `700 ${fs}px ${fontFamily}`;
+            blCtx.font = `500 ${fs}px ${fontFamily}`;
             for (const f of blFields) {
                 if (blCtx.measureText(f.out).width > f.maxW) {
                     blCtx.fillText(f.out, f.x, f.y, f.maxW);
