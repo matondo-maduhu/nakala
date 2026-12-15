@@ -24,6 +24,8 @@
         return { h: Math.round((Math.atan2(top.y, top.x) * 180 / Math.PI + 360) % 360), s: Math.round(Math.min(.85, top.s / top.w) * 100) };
     }
     function paint(slide, media) {
+        const w = media.naturalWidth || media.videoWidth, h = media.naturalHeight || media.videoHeight;
+        if (w && h && w / h < 1.25 && slide.querySelector('.kh-body')) slide.classList.add('kh-side');
         try {
             const c = mainColor(media);
             if (!c) return;
