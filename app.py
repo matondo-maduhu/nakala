@@ -2900,10 +2900,10 @@ def api_register():
     password = str(data.get('password', ''))
     device_id = sanitize_identifier(data.get('deviceId') or data.get('device_id') or '')
 
-    if len(full_name) < 2:
-        return jsonify({'error': 'Jaza jina kamili.'}), 400
     if not phone_n:
         return jsonify({'error': 'Weka namba sahihi ya simu ya Tanzania (mfano 0754123456).'}), 400
+    if len(full_name) < 2:   # jina si lazima: tunatumia tarakimu za mwisho za simu
+        full_name = 'Mteja ' + phone_n[-4:]
     if email and (len(email) > 254 or not EMAIL_RE.match(email)):
         return jsonify({'error': 'Barua pepe si sahihi.'}), 400
     if len(password) < MIN_PASSWORD_LEN or len(password) > MAX_PASSWORD_LEN:
