@@ -1767,7 +1767,7 @@
         let blReady = false;
         blImg.onload = () => { blReady = true; };
         blImg.onerror = () => { blReady = false; };
-        blImg.src = 'bl_template.png?v=5';
+        blImg.src = 'bl_template.png?v=6';
         const blEmblemImg = new Image();
         let blEmblemReady = false;
         blEmblemImg.decoding = 'sync';
@@ -1872,18 +1872,18 @@
             blCtx.textAlign = 'left';
             const capWords = v => v.toLowerCase().replace(/(^|[\s\-\/(])([a-zà-ÿ])/g, (m, pre, ch) => pre + ch.toUpperCase());
             const blFields = [
-                { text: office, x: 248, y: 324.5, maxW: 434 },
-                { text: tin, x: 248, y: 355.5, maxW: 434 },
-                { text: name, x: 248, y: 386.5, maxW: 434 },
-                { text: business, x: 248, y: 419.5, maxW: 434 },
-                { text: type, x: 248, y: 451.5, maxW: 434 },
-                { text: issue, x: 248, y: 479.5, maxW: 434 },
-                { text: exp, x: 248, y: 510.5, maxW: 434 },
-                { text: principal, x: 248, y: 538.5, maxW: 434 },
-                { text: capWords(region), x: 248, y: 613.5, maxW: 184, keepCase: true },
-                { text: capWords(ward), x: 248, y: 645.5, maxW: 184, keepCase: true },
-                { text: capWords(street), x: 248, y: 676.5, maxW: 184, keepCase: true },
-                { text: fee, x: 248, y: 741.5, maxW: 184 },
+                { text: office, x: 248, y: 323.0, maxW: 434 },
+                { text: tin, x: 248, y: 354.0, maxW: 434 },
+                { text: name, x: 248, y: 385.0, maxW: 434 },
+                { text: business, x: 248, y: 418.0, maxW: 434 },
+                { text: type, x: 248, y: 450.0, maxW: 434 },
+                { text: issue, x: 248, y: 478.0, maxW: 434 },
+                { text: exp, x: 248, y: 509.0, maxW: 434 },
+                { text: principal, x: 248, y: 537.0, maxW: 434 },
+                { text: capWords(region), x: 248, y: 612.0, maxW: 184, keepCase: true },
+                { text: capWords(ward), x: 248, y: 644.0, maxW: 184, keepCase: true },
+                { text: capWords(street), x: 248, y: 675.0, maxW: 184, keepCase: true },
+                { text: fee, x: 248, y: 740.0, maxW: 184 },
             ].filter(f => f.text).map(f => ({ ...f, out: f.keepCase ? f.text : f.text.toUpperCase() }));
 
             let fs = 15.5;
