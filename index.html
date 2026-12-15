@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="/css/notif.css?v=2">
     <link rel="stylesheet" href="/css/profile.css?v=2">
     <link rel="stylesheet" href="/css/sticker.css?v=1">
-    <link rel="stylesheet" href="/css/drawer.css?v=1">
+    <link rel="stylesheet" href="/css/drawer.css?v=2">
     <link rel="stylesheet" href="/css/ads.css?v=4">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank2">')}}catch(e){}</script>
 <style id="kpBootCss">
@@ -969,7 +969,7 @@ function wmLoading(on, title, sub) {
   <div class="kpc-box">
     <h3>Akaunti yako iko tayari</h3>
     <p>Hizi ndizo taarifa zako za kuingia. Zihifadhi sasa hivi.</p>
-    <div class="kpc-row"><div><small>Jina la kuingia</small><b id="kpcUser"></b></div><button type="button" onclick="kpCopy('kpcUser',this)">Nakili</button></div>
+    <div class="kpc-row"><div><small>Jina la kuingia</small><b id="kpcUser"></b></div><button type="button" onclick="kpNewName(this)" aria-label="Pata jina lingine">↻ Jina lingine</button><button type="button" onclick="kpCopy('kpcUser',this)">Nakili</button></div>
     <div class="kpc-row"><div><small>Nenosiri</small><b id="kpcPass"></b></div><button type="button" onclick="kpCopy('kpcPass',this)">Nakili</button></div>
     <div class="kpc-warn"><span>Huna simu wala barua pepe kwenye akaunti hii, kwa hiyo hatuwezi kurejesha nenosiri ukilipoteza. Unaweza kuongeza simu na barua pepe wakati wowote kupitia &quot;Boresha akaunti&quot;.</span></div>
     <div class="kpc-btns"><button type="button" class="kpc-dl" onclick="kpCardPng()">Pakua kadi kama picha</button><button type="button" class="kpc-ok" onclick="kpCardClose()">Nimehifadhi, endelea</button></div>
@@ -991,6 +991,18 @@ function wmLoading(on, title, sub) {
       $('kpCard').classList.add('open');
     } catch (e) { showNotice('Imeshindwa. Angalia mtandao kisha jaribu tena.', 'info'); }
     finally { if (typeof wmLoading === 'function') wmLoading(false); }
+  };
+  window.kpNewName = async function (btn) {
+    if (!cred) return;
+    btn.disabled = true;
+    try {
+      var r = await fetch('/api/auth/instant/rename', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: '{}' });
+      var d = await r.json();
+      if (!r.ok) { showNotice(d.error || 'Imeshindwa.', 'info'); return; }
+      cred.username = d.username; $('kpcUser').textContent = d.username;
+      currentUser = d.user; cacheUser(currentUser); updateUserUI(); refreshProfile();
+    } catch (e) { showNotice('Imeshindwa. Angalia mtandao kisha jaribu tena.', 'info'); }
+    finally { btn.disabled = false; }
   };
   window.kpCardClose = function () { $('kpCard').classList.remove('open'); cred = null; $('kpcPass').textContent = ''; };
   window.kpCopy = function (id, btn) {

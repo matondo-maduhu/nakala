@@ -3003,11 +3003,19 @@ def api_register():
 
 _INSTANT_WORDS = ['Simba', 'Tai', 'Chui', 'Twiga', 'Pundamilia', 'Kifaru', 'Tembo', 'Duma', 'Nyati', 'Kiboko', 'Swala', 'Fisi', 'Kobe', 'Mamba',
                   'Ngamia', 'Kuro', 'Korongo', 'Mbuni', 'Pweza', 'Papa', 'Nyangumi', 'Kasuku', 'Bundi', 'Mwewe', 'Sungura', 'Kenge', 'Nyoka', 'Digidigi', 'Kongoni', 'Kipepeo']
-_INSTANT_ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'  # hakuna 0/O/1/I/L zinazochanganya
+_INSTANT_TAGS = ['black', 'big', 'boss', 'king', 'star', 'gold', 'blue', 'red', 'fire', 'cool', 'pro', 'max', 'fast', 'smart', 'hero', 'chief', 'don', 'jr']
 
 
-def _instant_pick(n: int) -> str:
-    return ''.join(secrets.choice(_INSTANT_ALPHA) for _ in range(n))
+def _instant_name() -> str:
+    """Mfano: Nyokablack au Dumabig245."""
+    name = secrets.choice(_INSTANT_WORDS) + secrets.choice(_INSTANT_TAGS)
+    return name + str(10 + secrets.randbelow(990)) if secrets.randbelow(2) else name
+
+
+def _instant_password() -> str:
+    """Mfano: Dutoza17 (silabi tatu zinazotamkika + namba mbili)."""
+    word = ''.join(secrets.choice('bdfghjkmnprstvwz') + secrets.choice('aeiou') for _ in range(3))
+    return word.capitalize() + str(10 + secrets.randbelow(90))
 
 
 def _current_instant_row():
@@ -3028,7 +3036,7 @@ def _current_instant_row():
 
 @app.route('/api/auth/instant', methods=['POST'])
 def api_instant():
-    """Akaunti ya papo hapo: jina la kuingia (Simba-K7M2) na nenosiri vinatengenezwa na server."""
+    """Akaunti ya papo hapo: jina la kuingia (Dumabig245) na nenosiri vinatengenezwa na server."""
     if not verify_same_origin():
         return jsonify({'error': 'Invalid request origin.'}), 403
     data = get_json_dict()
@@ -3038,10 +3046,10 @@ def api_instant():
     cookie_token = sanitize_identifier(request.cookies.get(DEVICE_COOKIE_NAME, '')) or secrets.token_hex(24)
     if rate_limited(f'instant:dev:{cookie_token}', 3, 24 * 60 * 60):
         return too_many_requests('Umeshafungua akaunti nyingi leo kwenye kifaa hiki. Ingia kwa ile uliyonayo.')
-    raw_pw, ts, sid, user_row, name = _instant_pick(10), now_ms(), new_session_id(), None, ''
+    raw_pw, ts, sid, user_row, name = _instant_password(), now_ms(), new_session_id(), None, ''
     try:
         for _ in range(8):  # jina likigongana (nadra sana), linajaribiwa tena
-            name = f'{secrets.choice(_INSTANT_WORDS)}-{_instant_pick(4)}'
+            name = _instant_name()
             try:
                 user_row = sb_insert('users', {'full_name': name, 'email': None, 'phone': '', 'password_hash': hash_password(raw_pw), 'coins': 0,
                                                'unlimited_until': 0, 'free_bonus_granted': False, 'is_instant': True, 'session_id': sid, 'created_at': ts})
@@ -3060,11 +3068,40 @@ def api_instant():
         return jsonify({'error': 'Imeshindwa kufungua akaunti ya haraka. Jaribu tena baadaye.'}), 500
     token = sign_token(int(user_row['id']), sid)
     resp = jsonify({'token': token, 'user': sanitize_user(user_row),
-                    'credentials': {'username': name, 'password': f'{raw_pw[:5]}-{raw_pw[5:]}'}})
+                    'credentials': {'username': name, 'password': raw_pw}})
     resp.status_code = 201
     set_device_cookie(resp, cookie_token)
     set_session_cookie(resp, token)
     return resp
+
+
+@app.route('/api/auth/instant/rename', methods=['POST'])
+def api_instant_rename():
+    """Jina lingine kwa akaunti mpya ya papo hapo (ndani ya dakika 30 tangu ifunguliwe)."""
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    try:
+        row, _ = _current_instant_row()
+        if not row or now_ms() - int(row.get('created_at') or 0) > 30 * 60 * 1000:
+            return jsonify({'error': 'Huwezi kubadilisha jina kwa sasa.'}), 403
+        if rate_limited(f"instant:rename:{row['id']}", 20, 60 * 60):
+            return too_many_requests('Umebadilisha jina mara nyingi. Tumia ulilonalo.')
+        for _ in range(8):
+            name = _instant_name()
+            try:
+                updated = sb_update('users', {'id': f"eq.{int(row['id'])}", 'is_instant': 'eq.true'}, {'full_name': name})
+            except requests.HTTPError as e:
+                if '23505' in str(e) or 'duplicate key' in str(e):
+                    continue
+                raise
+            if updated:
+                return jsonify({'username': name, 'user': sanitize_user(updated[0])})
+            break
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except Exception as e:
+        print(f'[Instant Rename Error] {e}', flush=True)
+    return jsonify({'error': 'Imeshindwa kubadilisha jina. Jaribu tena.'}), 500
 
 
 @app.route('/api/auth/login', methods=['POST'])
@@ -3095,8 +3132,10 @@ def api_login():
     # Always run scrypt, even for unknown ids, so response time doesn't reveal which accounts exist.
     if not candidates:
         verify_password(password, DUMMY_PASSWORD_HASH)
-    pw_alt = re.sub(r'[\s-]', '', password).upper()  # akaunti ya papo hapo: nenosiri la XXXXX-XXXXX linakubali herufi ndogo/bila mstari
-    matches = [row for row in candidates if verify_password(password, row['password_hash']) or (row.get('is_instant') and pw_alt != password and verify_password(pw_alt, row['password_hash']))]
+    # akaunti ya papo hapo: herufi ndogo/kubwa zisimsumbue (nenosiri la zamani XXXXX-XXXXX bado linakubaliwa)
+    bare = re.sub(r'[\s-]', '', password)
+    alts = {bare.upper(), bare.capitalize()} - {password}
+    matches = [row for row in candidates if verify_password(password, row['password_hash']) or (row.get('is_instant') and any(verify_password(p, row['password_hash']) for p in alts))]
     if not matches:
         rl_record(email_key)
         rl_record(ip_key)
