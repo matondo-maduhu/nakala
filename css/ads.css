@@ -1,0 +1,11 @@
+/* Tangazo la picha/video: picha yote inaonekana juu, maandishi chini bila kuifunika */
+#oeHero#oeHero:has(.kh-slide.is-media){height:clamp(380px,132vw,510px)!important;min-height:0!important;aspect-ratio:auto!important;max-height:none!important}
+#oeHero .kh-slide.is-media{--ad-bg:#0f172a;--ad-title:#fff;--ad-text:#e2e8f0;--ad-btn:#fff;flex-direction:column;justify-content:flex-end;align-items:stretch;background:var(--ad-bg);transition:background .4s}
+#oeHero .kh-slide.is-media .kh-media{position:relative;inset:auto;flex:1 1 0;min-height:0;width:100%;object-fit:contain;z-index:1}
+#oeHero .kh-slide.is-media .kh-blur{opacity:.55}
+#oeHero .kh-slide.is-media .kh-scrim{display:none}
+#oeHero .kh-slide.is-media .kh-body{flex:none;gap:3px;padding:10px 16px 28px;background:var(--ad-bg);z-index:2}
+#oeHero .kh-slide.is-media .kh-body h2{color:var(--ad-title);text-shadow:none}
+#oeHero .kh-slide.is-media .kh-body p{color:var(--ad-text);text-shadow:none}
+#oeHero .kh-slide.is-media .kh-cta{background:var(--ad-btn);color:var(--ad-bg);min-height:36px;padding:8px 18px}
+#oeHero .kh-slide.is-media:not(:has(.kh-body)) .kh-media{margin-bottom:22px}
