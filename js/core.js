@@ -1848,7 +1848,7 @@
             if (blNo) {
                 blCtx.textAlign = 'center';
                 blCtx.fillStyle = '#2C8CB3';
-                blCtx.font = `500 13.5px ${fontFamily}`;
+                blCtx.font = `700 13.5px ${fontFamily}`;
                 blCtx.fillText(`B.L. NO : ${blNo.toUpperCase()}`, 360, 226);
             }
 
@@ -1871,13 +1871,13 @@
             ].filter(f => f.text).map(f => ({ ...f, out: f.keepCase ? f.text : f.text.toUpperCase() }));
 
             let fs = 12.5;
-            blCtx.font = `500 ${fs}px ${fontFamily}`;
+            blCtx.font = `700 ${fs}px ${fontFamily}`;
             while (fs > 9.5 && blFields.some(f => blCtx.measureText(f.out).width > f.maxW)) {
                 fs -= 0.25;
-                blCtx.font = `500 ${fs}px ${fontFamily}`;
+                blCtx.font = `700 ${fs}px ${fontFamily}`;
             }
             blCtx.fillStyle = '#000000';
-            blCtx.font = `500 ${fs}px ${fontFamily}`;
+            blCtx.font = `700 ${fs}px ${fontFamily}`;
             for (const f of blFields) {
                 if (blCtx.measureText(f.out).width > f.maxW) {
                     blCtx.fillText(f.out, f.x, f.y, f.maxW);
