@@ -37,7 +37,7 @@
         } catch (e) { /* picha ya tovuti nyingine isiyoruhusu kusomwa */ }
     }
     function scan() {
-        track.querySelectorAll('.kh-slide.is-media').forEach(slide => {
+        track.querySelectorAll('.kh-slide[data-type=image]').forEach(slide => {
             const m = slide.querySelector('.kh-media');
             if (!m || m.dataset.tinted) return;
             m.dataset.tinted = '1';
