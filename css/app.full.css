@@ -1950,6 +1950,7 @@ body.adm-svc #admBack{display:flex}body.adm-svc{padding-top:44px}body.adm-svc .t
 .dp-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.dp-top b{font-size:.84rem;color:#0f172a}.dp-env{font-size:.62rem;font-weight:700;color:#94a3b8;font-family:ui-monospace,monospace}
 .dp-card input{width:100%;padding:11px 12px;border:1.5px solid #d6dee8;border-radius:12px;font:inherit;font-size:.85rem;outline:none;background:#fff}.dp-card input:focus{border-color:#7c3aed;box-shadow:0 0 0 4px rgba(124,58,237,.12)}.dp-card .dp-tools{margin-top:0}
 .dp-st{padding:2px 9px;border-radius:99px;font-size:.62rem;font-weight:800}.dp-st.ok{background:#dcfce7;color:#166534}.dp-st.no{background:#ffe4e6;color:#be123c}.dp-st.neutral{background:#eef2ff;color:#3730a3}
+.dp-sec{display:grid;gap:10px;margin-top:4px}.dp-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 0}.dp-sec-h h4{margin:0;font-size:.86rem;font-weight:900;color:#0f172a}
 .ad-head{padding:16px;border-radius:22px;color:#fff;margin:0 0 14px;background:radial-gradient(200px 130px at 100% 0,rgba(251,191,36,.35),transparent),linear-gradient(135deg,#0c1240,#3730a3 58%,#a21caf);box-shadow:0 20px 30px -22px #312e81}
 .ad-head h3{color:#fde68a}.ad-head p{color:#c7d2fe;max-width:none}
 .ad-card{border-radius:22px;border:1px solid #e8eaf7;box-shadow:0 18px 28px -22px rgba(49,46,129,.55)}

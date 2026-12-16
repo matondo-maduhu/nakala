@@ -671,6 +671,14 @@ DALIPAY_FIELDS = (
     ('base_url', 'DALIPAY_BASE_URL'),
 )
 
+VAPID_FIELDS = (
+    ('vapid_public_key', 'VAPID_PUBLIC_KEY'),
+    ('vapid_private_key', 'VAPID_PRIVATE_KEY'),
+    ('vapid_subject', 'VAPID_SUBJECT'),
+)
+
+ADMIN_ENV_FIELDS = DALIPAY_FIELDS + VAPID_FIELDS
+
 
 def _stored_dalipay():
     """Keys zilizowekwa kupitia Admin Panel (app_settings.key = 'dalipay'). Hazirushi error."""
@@ -688,6 +696,16 @@ def get_dalipay_config():
     stored = _stored_dalipay()
     cfg = {}
     for field, env_name in DALIPAY_FIELDS:
+        v = str(stored.get(field) or '').strip()
+        cfg[field] = v or os.environ.get(env_name, '').strip()
+    return cfg
+
+
+def get_vapid_settings():
+    """Thamani ghafi za VAPID kutoka Admin Panel au Environment Variable."""
+    stored = _stored_dalipay()
+    cfg = {}
+    for field, env_name in VAPID_FIELDS:
         v = str(stored.get(field) or '').strip()
         cfg[field] = v or os.environ.get(env_name, '').strip()
     return cfg
@@ -2020,15 +2038,15 @@ def _mask_secret(v):
 def _dalipay_admin_view():
     stored = _stored_dalipay()
     out = {}
-    for field, env_name in DALIPAY_FIELDS:
+    for field, env_name in ADMIN_ENV_FIELDS:
         sv = str(stored.get(field) or '').strip()
         ev = os.environ.get(env_name, '').strip()
         val = sv or ev
         out[field] = {
             'set': bool(val),
             'source': 'admin' if sv else ('env' if ev else 'none'),
-            # base_url si siri; keys zinaonyeshwa kwa mask tu (herufi 4 za mwisho)
-            'preview': val if field == 'base_url' else _mask_secret(val),
+            # base_url na vapid_subject si siri; keys zinaonyeshwa kwa mask tu (herufi 4 za mwisho)
+            'preview': val if field in ('base_url', 'vapid_subject') else _mask_secret(val),
         }
     return out
 
@@ -2039,11 +2057,12 @@ def _dalipay_admin_view():
 def admin_dalipay_reveal():
     """Thamani kamili ya field moja, kwa admin tu, pale anapobonyeza jicho au kunakili."""
     field = get_json_dict().get('field')
-    if field not in dict(DALIPAY_FIELDS):
+    if field not in dict(ADMIN_ENV_FIELDS):
         return jsonify({'error': 'Field si sahihi.'}), 400
     if rate_limited(f'dpreveal:user:{g.user_id}', 20, 60):
         return too_many_requests()
-    resp = jsonify({'value': get_dalipay_config().get(field, '')})
+    val = get_dalipay_config().get(field, '') if field in dict(DALIPAY_FIELDS) else get_vapid_settings().get(field, '')
+    resp = jsonify({'value': val})
     resp.headers['Cache-Control'] = 'no-store'
     return resp
 
@@ -2061,7 +2080,7 @@ def admin_dalipay():
             return jsonify({'ok': True, 'dalipay': _dalipay_admin_view()})
         d = get_json_dict()
         stored = dict(_stored_dalipay())
-        for field, _ in DALIPAY_FIELDS:
+        for field, _ in ADMIN_ENV_FIELDS:
             if field not in d:
                 continue
             v = str(d.get(field) or '').strip()
@@ -2071,8 +2090,11 @@ def admin_dalipay():
                 stored[field] = v           # tupu = acha ilivyo (usifute)
         if str(stored.get('base_url') or '') and not str(stored['base_url']).startswith(('http://', 'https://')):
             return jsonify({'error': 'Base URL ianze na https://'}), 400
+        vsub = str(stored.get('vapid_subject') or '')
+        if vsub and not vsub.startswith(('mailto:', 'https://')) and '@' not in vsub:
+            return jsonify({'error': 'VAPID_SUBJECT ianze na mailto: au https://'}), 400
         for field in (d.get('clear') or []):
-            if field in dict(DALIPAY_FIELDS):
+            if field in dict(ADMIN_ENV_FIELDS):
                 stored.pop(field, None)
         save_setting('dalipay', stored)
         return jsonify({'ok': True, 'dalipay': _dalipay_admin_view()})
@@ -2095,9 +2117,10 @@ PUSH_HOST_SUFFIXES = ('fcm.googleapis.com', 'android.googleapis.com', 'push.serv
 
 
 def vapid_config():
-    pub = os.environ.get('VAPID_PUBLIC_KEY', '').strip()
-    priv = os.environ.get('VAPID_PRIVATE_KEY', '').strip()
-    subject = os.environ.get('VAPID_SUBJECT', '').strip()
+    cfg = get_vapid_settings()
+    pub = cfg['vapid_public_key']
+    priv = cfg['vapid_private_key']
+    subject = cfg['vapid_subject']
     if not subject:
         first = next(iter(sorted(admin_emails())), '')
         subject = first or 'admin@example.com'

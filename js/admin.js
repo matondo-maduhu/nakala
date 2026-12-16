@@ -1129,32 +1129,45 @@
             await aRun(async () => { await adminApi('/offer', action === 'delete' ? 'DELETE' : 'PATCH', { id, action }); aOffer(); loadPackages(); });
         }
 
-        /* ---------- Dalipay (keys za malipo) ---------- */
+        /* ---------- Dalipay & VAPID (keys za malipo na arifa) ---------- */
         const A_DP = [
             ['public_key', 'Public Key', 'DALIPAY_PUBLIC_KEY', 1],
             ['secret_key', 'Secret Key', 'DALIPAY_SECRET_KEY', 1],
             ['callback_secret', 'Callback / Webhook Secret', 'DALIPAY_CALLBACK_SECRET', 1],
             ['base_url', 'Base URL', 'DALIPAY_BASE_URL', 0]
         ];
+        const A_VP = [
+            ['vapid_public_key', 'VAPID Public Key', 'VAPID_PUBLIC_KEY', 1],
+            ['vapid_private_key', 'VAPID Private Key', 'VAPID_PRIVATE_KEY', 1],
+            ['vapid_subject', 'VAPID Subject', 'VAPID_SUBJECT', 0]
+        ];
+        const A_DP_ALL = A_DP.concat(A_VP);
+        function aDpCard(r, f, ph) {
+            const v = r.dalipay[f[0]] || {};
+            const src = { admin: 'Admin', env: 'Env', none: 'Haijawekwa' };
+            const st = v.set ? '<span class="dp-st ok">● ' + src[v.source] + (v.preview ? ' · ' + esc(v.preview) : '') + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
+            return '<div class="dp-card' + (v.set ? ' set' : '') + '"><div class="dp-top"><b>' + f[1] + '</b>' + st + '</div><small class="dp-env">' + f[2] + '</small>'
+                + '<input id="dp_' + f[0] + '" type="' + (f[3] ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="' + (v.set ? 'Acha tupu kubakiza ilivyo' : ph) + '">'
+                + (v.set ? '<div class="dp-tools"><code id="dpv_' + f[0] + '">••••••••••••</code><button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aDpEye(\'' + f[0] + '\',this)">👁</button><button type="button" onclick="aDpCopy(\'' + f[0] + '\')">Nakili</button></div>' : '') + '</div>';
+        }
         async function aDalipay() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
                 const r = await adminApi('/dalipay');
                 if (aCur !== 'dalipay') return;
-                const src = { admin: 'Admin', env: 'Env', none: 'Haijawekwa' };
-                const setN = A_DP.filter(f => (r.dalipay[f[0]] || {}).set).length, ready = setN === A_DP.length;
-                const rows = A_DP.map(f => {
-                    const v = r.dalipay[f[0]] || {};
-                    const st = v.set ? '<span class="dp-st ok">● ' + src[v.source] + (v.preview ? ' · ' + esc(v.preview) : '') + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
-                    return '<div class="dp-card' + (v.set ? ' set' : '') + '"><div class="dp-top"><b>' + f[1] + '</b>' + st + '</div><small class="dp-env">' + f[2] + '</small>'
-                        + '<input id="dp_' + f[0] + '" type="' + (f[3] ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="' + (v.set ? 'Acha tupu kubakiza ilivyo' : (f[0] === 'base_url' ? 'https://app.dalipay.co.tz' : 'Bandika hapa')) + '">'
-                        + (v.set ? '<div class="dp-tools"><code id="dpv_' + f[0] + '">••••••••••••</code><button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aDpEye(\'' + f[0] + '\',this)">👁</button><button type="button" onclick="aDpCopy(\'' + f[0] + '\')">Nakili</button></div>' : '') + '</div>';
-                }).join('');
+                const setN = A_DP.filter(f => (r.dalipay[f[0]] || {}).set).length;
+                const vpN = A_VP.filter(f => (r.dalipay[f[0]] || {}).set).length;
+                const ready = setN === A_DP.length && vpN === A_VP.length;
+                const dpRows = A_DP.map(f => aDpCard(r, f, f[0] === 'base_url' ? 'https://app.dalipay.co.tz' : 'Bandika hapa')).join('');
+                const vpRows = A_VP.map(f => aDpCard(r, f, f[0] === 'vapid_subject' ? 'mailto:admin@example.com' : 'Bandika hapa')).join('');
                 const url = location.origin + (r.webhookPath || '/api/payments/dalipay/webhook');
-                $a('adminBody').innerHTML = '<div class="dp"><section class="dp-hero ' + (ready ? 'ok' : 'no') + '"><i>' + aIc('cash', 24) + '</i><div><h3>Dalipay (Malipo)</h3><p>' + (ready ? 'Mipangilio yote imekamilika · malipo yako tayari' : 'Imekamilika ' + setN + '/' + A_DP.length + ' · jaza zilizobaki') + '</p></div></section>'
+                $a('adminBody').innerHTML = '<div class="dp"><section class="dp-hero ' + (ready ? 'ok' : 'no') + '"><i>' + aIc('cash', 24) + '</i><div><h3>Dalipay & Arifa (VAPID)</h3><p>Dalipay: ' + setN + '/' + A_DP.length + ' · VAPID: ' + vpN + '/' + A_VP.length + (ready ? ' · mipangilio yote tayari' : ' · jaza zilizobaki') + '</p></div></section>'
                     + '<p class="dp-note">Thamani ukiweka hapa inashinda Environment Variable. Ukiacha tupu au ukifuta, app inatumia Env.</p>'
-                    + rows
-                    + '<div class="dp-card"><div class="dp-top"><b>Webhook URL</b><span class="dp-st neutral">Weka Dalipay</span></div><div class="dp-tools"><code>' + esc(url) + '</code><button type="button" onclick="aDpUrlCopy()">Nakili</button></div><input id="dp_url" type="hidden" value="' + esc(url) + '"></div>'
+                    + '<section class="dp-sec"><div class="dp-sec-h"><h4>1. Dalipay (Malipo)</h4><span class="dp-st ' + (setN === A_DP.length ? 'ok' : 'no') + '">' + setN + '/' + A_DP.length + '</span></div>'
+                    + dpRows
+                    + '<div class="dp-card"><div class="dp-top"><b>Webhook URL</b><span class="dp-st neutral">Weka Dalipay</span></div><div class="dp-tools"><code>' + esc(url) + '</code><button type="button" onclick="aDpUrlCopy()">Nakili</button></div><input id="dp_url" type="hidden" value="' + esc(url) + '"></div></section>'
+                    + '<section class="dp-sec"><div class="dp-sec-h"><h4>2. Arifa za Push (VAPID)</h4><span class="dp-st ' + (vpN === A_VP.length ? 'ok' : 'no') + '">' + vpN + '/' + A_VP.length + '</span></div>'
+                    + vpRows + '</section>'
                     + '<button class="a-btn v" style="width:100%" onclick="aDalipaySave()">' + aIc('ok', 16) + 'Hifadhi</button>'
                     + '<button class="a-btn s" style="width:100%;margin-top:8px" onclick="aDalipayReset()">' + aIc('power', 16) + 'Futa za Admin (tumia Env)</button></div>';
             });
@@ -1188,7 +1201,7 @@
         async function aDalipaySave() {
             await aRun(async () => {
                 const body = {};
-                A_DP.forEach(f => { const v = $a('dp_' + f[0]).value.trim(); if (v) body[f[0]] = v; });
+                A_DP_ALL.forEach(f => { const v = $a('dp_' + f[0]).value.trim(); if (v) body[f[0]] = v; });
                 if (!Object.keys(body).length) { aToast('Hujaingiza kitu kipya.', 1); return; }
                 await adminApi('/dalipay', 'PUT', body);
                 aToast('Imehifadhiwa.'); aDalipay();

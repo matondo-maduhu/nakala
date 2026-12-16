@@ -105,6 +105,14 @@ const DALIPAY_FIELDS = [
   ['base_url', 'DALIPAY_BASE_URL'],
 ];
 
+const VAPID_FIELDS = [
+  ['vapid_public_key', 'VAPID_PUBLIC_KEY'],
+  ['vapid_private_key', 'VAPID_PRIVATE_KEY'],
+  ['vapid_subject', 'VAPID_SUBJECT'],
+];
+
+const ADMIN_ENV_FIELDS = [...DALIPAY_FIELDS, ...VAPID_FIELDS];
+
 // ----------------------------------------------------------------------------
 // In-Memory Store (replaces external database for standalone Node.js runtime)
 // ----------------------------------------------------------------------------
@@ -399,6 +407,16 @@ function getDalipayConfig() {
   const stored = db.settings.get('dalipay') || {};
   const cfg = {};
   for (const [field, envName] of DALIPAY_FIELDS) {
+    const sv = String(stored[field] || '').trim();
+    cfg[field] = sv || String(process.env[envName] || '').trim();
+  }
+  return cfg;
+}
+
+function getVapidConfig() {
+  const stored = db.settings.get('dalipay') || {};
+  const cfg = {};
+  for (const [field, envName] of VAPID_FIELDS) {
     const sv = String(stored[field] || '').trim();
     cfg[field] = sv || String(process.env[envName] || '').trim();
   }
@@ -1713,8 +1731,9 @@ app.get('/media/ad/:aid', (req, res) => {
 });
 
 app.get('/api/push/key', (_req, res) => {
-  const pub = String(process.env.VAPID_PUBLIC_KEY || '').trim();
-  const priv = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+  const vp = getVapidConfig();
+  const pub = vp.vapid_public_key;
+  const priv = vp.vapid_private_key;
   const ready = Boolean(pub && priv);
   res.json({ configured: ready, publicKey: ready ? pub : '' });
 });
@@ -2671,7 +2690,7 @@ app.post('/api/admin/ads/upload-url', requireAuth, requireAdmin, (_req, res) => 
 function dalipayAdminView() {
   const stored = db.settings.get('dalipay') || {};
   const out = {};
-  for (const [field, envName] of DALIPAY_FIELDS) {
+  for (const [field, envName] of ADMIN_ENV_FIELDS) {
     const sv = String(stored[field] || '').trim();
     const ev = String(process.env[envName] || '').trim();
     const val = sv || ev;
@@ -2679,7 +2698,7 @@ function dalipayAdminView() {
     out[field] = {
       set: Boolean(val),
       source: sv ? 'admin' : ev ? 'env' : 'none',
-      preview: field === 'base_url' ? val : masked,
+      preview: field === 'base_url' || field === 'vapid_subject' ? val : masked,
     };
   }
   return out;
@@ -2692,7 +2711,7 @@ app.get('/api/admin/dalipay', requireAuth, requireAdmin, (_req, res) => {
 app.put('/api/admin/dalipay', requireAuth, requireAdmin, (req, res) => {
   const d = req.body || {};
   const stored = { ...(db.settings.get('dalipay') || {}) };
-  for (const [field] of DALIPAY_FIELDS) {
+  for (const [field] of ADMIN_ENV_FIELDS) {
     if (!(field in d)) continue;
     const v = String(d[field] || '').trim();
     if (v.length > 500) return res.status(400).json({ error: 'Thamani si sahihi.' });
@@ -2701,7 +2720,12 @@ app.put('/api/admin/dalipay', requireAuth, requireAdmin, (req, res) => {
   if (stored.base_url && !/^https?:\/\//i.test(stored.base_url)) {
     return res.status(400).json({ error: 'Base URL ianze na https://' });
   }
-  for (const f of d.clear || []) delete stored[f];
+  if (stored.vapid_subject && !/^(mailto:|https:\/\/)/i.test(stored.vapid_subject) && !stored.vapid_subject.includes('@')) {
+    return res.status(400).json({ error: 'VAPID_SUBJECT ianze na mailto: au https://' });
+  }
+  for (const f of d.clear || []) {
+    if (ADMIN_ENV_FIELDS.some(([name]) => name === f)) delete stored[f];
+  }
   db.settings.set('dalipay', stored);
   res.json({ ok: true, dalipay: dalipayAdminView() });
 });
@@ -2713,15 +2737,17 @@ app.delete('/api/admin/dalipay', requireAuth, requireAdmin, (_req, res) => {
 
 app.post('/api/admin/dalipay/reveal', requireAuth, requireAdmin, (req, res) => {
   const field = (req.body || {}).field;
-  if (!DALIPAY_FIELDS.some(([f]) => f === field)) {
+  if (!ADMIN_ENV_FIELDS.some(([f]) => f === field)) {
     return res.status(400).json({ error: 'Field si sahihi.' });
   }
-  res.json({ value: getDalipayConfig()[field] || '' });
+  const value = DALIPAY_FIELDS.some(([f]) => f === field) ? getDalipayConfig()[field] || '' : getVapidConfig()[field] || '';
+  res.json({ value });
 });
 
 app.get('/api/admin/push/stats', requireAuth, requireAdmin, (req, res) => {
-  const pub = String(process.env.VAPID_PUBLIC_KEY || '').trim();
-  const priv = String(process.env.VAPID_PRIVATE_KEY || '').trim();
+  const vp = getVapidConfig();
+  const pub = vp.vapid_public_key;
+  const priv = vp.vapid_private_key;
   const subs = [...db.pushSubscriptions.values()];
   res.json({
     configured: Boolean(pub && priv),
