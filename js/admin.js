@@ -46,7 +46,7 @@
         function aToast(m, bad) { const t = $a('aToast'); t.textContent = m; t.className = bad ? 'bad' : 'ok'; t.style.display = 'block'; clearTimeout(aToast.t); aToast.t = setTimeout(() => { t.style.display = 'none'; }, 2500); }
         async function aRun(fn) { try { await fn(); } catch (e) { aToast(e.message, 1); } }
         function aMoreMenu() {
-            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], dalipay: ['Dalipay', 'Mipangilio ya malipo', 160] };
+            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], dalipay: ['Env', 'Mipangilio yote ya app', 160] };
             const tiles = [...document.querySelectorAll('.a-tabs button[data-more]')].map(b => {
                 const t = b.dataset.atab, m = meta[t] || [b.textContent.trim(), '', 224];
                 const ic = b.querySelector('svg') ? b.querySelector('svg').outerHTML.replace('width="16" height="16"', 'width="24" height="24"') : '';
@@ -1129,47 +1129,42 @@
             await aRun(async () => { await adminApi('/offer', action === 'delete' ? 'DELETE' : 'PATCH', { id, action }); aOffer(); loadPackages(); });
         }
 
-        /* ---------- Dalipay & VAPID (keys za malipo na arifa) ---------- */
-        const A_DP = [
-            ['public_key', 'Public Key', 'DALIPAY_PUBLIC_KEY', 1],
-            ['secret_key', 'Secret Key', 'DALIPAY_SECRET_KEY', 1],
-            ['callback_secret', 'Callback / Webhook Secret', 'DALIPAY_CALLBACK_SECRET', 1],
-            ['base_url', 'Base URL', 'DALIPAY_BASE_URL', 0]
-        ];
-        const A_VP = [
-            ['vapid_public_key', 'VAPID Public Key', 'VAPID_PUBLIC_KEY', 1],
-            ['vapid_private_key', 'VAPID Private Key', 'VAPID_PRIVATE_KEY', 1],
-            ['vapid_subject', 'VAPID Subject', 'VAPID_SUBJECT', 0]
-        ];
-        const A_DP_ALL = A_DP.concat(A_VP);
-        function aDpCard(r, f, ph) {
-            const v = r.dalipay[f[0]] || {};
-            const src = { admin: 'Admin', env: 'Env', none: 'Haijawekwa' };
-            const st = v.set ? '<span class="dp-st ok">● ' + src[v.source] + (v.preview ? ' · ' + esc(v.preview) : '') + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
-            return '<div class="dp-card' + (v.set ? ' set' : '') + '"><div class="dp-top"><b>' + f[1] + '</b>' + st + '</div><small class="dp-env">' + f[2] + '</small>'
-                + '<input id="dp_' + f[0] + '" type="' + (f[3] ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="500" placeholder="' + (v.set ? 'Acha tupu kubakiza ilivyo' : ph) + '">'
-                + (v.set ? '<div class="dp-tools"><code id="dpv_' + f[0] + '">••••••••••••</code><button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aDpEye(\'' + f[0] + '\',this)">👁</button><button type="button" onclick="aDpCopy(\'' + f[0] + '\')">Nakili</button></div>' : '') + '</div>';
+        /* ---------- Env: mipangilio yote (Admin kwanza, kisha Vercel) ---------- */
+        function aEnvCard(f) {
+            const src = { admin: 'Admin', env: 'Vercel', none: 'Haijawekwa' };
+            const st = f.set ? '<span class="dp-st ok">● ' + src[f.source] + (f.preview ? ' · ' + esc(f.preview) : '') + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
+            return '<div class="dp-card' + (f.set ? ' set' : '') + '"><div class="dp-top"><b>' + esc(f.label) + '</b>' + st + '</div><small class="dp-env">' + esc(f.name) + '</small>'
+                + '<input data-env="' + esc(f.name) + '" type="' + (f.secret ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="' + esc(f.set ? 'Acha tupu kubakiza ilivyo' : f.placeholder) + '">'
+                + (f.set ? '<div class="dp-tools"><code id="dpv_' + esc(f.name) + '">••••••••••••</code>'
+                    + '<button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aEnvEye(\'' + esc(f.name) + '\',this)">👁</button>'
+                    + '<button type="button" onclick="aEnvCopy(\'' + esc(f.name) + '\')">Nakili</button>'
+                    + (f.source === 'admin' ? '<button type="button" aria-label="Futa ya admin" onclick="aEnvClear(\'' + esc(f.name) + '\')">✕</button>' : '') + '</div>' : '') + '</div>';
         }
         async function aDalipay() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
-                const r = await adminApi('/dalipay');
+                const r = await adminApi('/env');
                 if (aCur !== 'dalipay') return;
-                const setN = A_DP.filter(f => (r.dalipay[f[0]] || {}).set).length;
-                const vpN = A_VP.filter(f => (r.dalipay[f[0]] || {}).set).length;
-                const ready = setN === A_DP.length && vpN === A_VP.length;
-                const dpRows = A_DP.map(f => aDpCard(r, f, f[0] === 'base_url' ? 'https://app.dalipay.co.tz' : 'Bandika hapa')).join('');
-                const vpRows = A_VP.map(f => aDpCard(r, f, f[0] === 'vapid_subject' ? 'mailto:admin@example.com' : 'Bandika hapa')).join('');
+                const all = r.groups.flatMap(g => g.items);
+                const setN = all.filter(f => f.set).length;
                 const url = location.origin + (r.webhookPath || '/api/payments/dalipay/webhook');
-                $a('adminBody').innerHTML = '<div class="dp"><section class="dp-hero ' + (ready ? 'ok' : 'no') + '"><i>' + aIc('cash', 24) + '</i><div><h3>Dalipay & Arifa (VAPID)</h3><p>Dalipay: ' + setN + '/' + A_DP.length + ' · VAPID: ' + vpN + '/' + A_VP.length + (ready ? ' · mipangilio yote tayari' : ' · jaza zilizobaki') + '</p></div></section>'
-                    + '<p class="dp-note">Thamani ukiweka hapa inashinda Environment Variable. Ukiacha tupu au ukifuta, app inatumia Env.</p>'
-                    + '<section class="dp-sec"><div class="dp-sec-h"><h4>1. Dalipay (Malipo)</h4><span class="dp-st ' + (setN === A_DP.length ? 'ok' : 'no') + '">' + setN + '/' + A_DP.length + '</span></div>'
-                    + dpRows
-                    + '<div class="dp-card"><div class="dp-top"><b>Webhook URL</b><span class="dp-st neutral">Weka Dalipay</span></div><div class="dp-tools"><code>' + esc(url) + '</code><button type="button" onclick="aDpUrlCopy()">Nakili</button></div><input id="dp_url" type="hidden" value="' + esc(url) + '"></div></section>'
-                    + '<section class="dp-sec"><div class="dp-sec-h"><h4>2. Arifa za Push (VAPID)</h4><span class="dp-st ' + (vpN === A_VP.length ? 'ok' : 'no') + '">' + vpN + '/' + A_VP.length + '</span></div>'
-                    + vpRows + '</section>'
-                    + '<button class="a-btn v" style="width:100%" onclick="aDalipaySave()">' + aIc('ok', 16) + 'Hifadhi</button>'
-                    + '<button class="a-btn s" style="width:100%;margin-top:8px" onclick="aDalipayReset()">' + aIc('power', 16) + 'Futa za Admin (tumia Env)</button></div>';
+                const secs = r.groups.map((g, i) => {
+                    const n = g.items.filter(f => f.set).length;
+                    return '<section class="dp-sec"><div class="dp-sec-h"><h4>' + (i + 1) + '. ' + esc(g.title) + '</h4><span class="dp-st ' + (n === g.items.length ? 'ok' : 'no') + '">' + n + '/' + g.items.length + '</span></div>'
+                        + g.items.map(aEnvCard).join('')
+                        + (g.id === 'pay' ? '<div class="dp-card"><div class="dp-top"><b>Webhook URL</b><span class="dp-st neutral">Weka Dalipay</span></div><div class="dp-tools"><code>' + esc(url) + '</code><button type="button" onclick="aDpUrlCopy()">Nakili</button></div><input id="dp_url" type="hidden" value="' + esc(url) + '"></div>' : '')
+                        + '</section>';
+                }).join('');
+                const locked = '<section class="dp-sec"><div class="dp-sec-h"><h4>Vercel tu</h4><span class="dp-st neutral">Si za admin</span></div>'
+                    + '<p class="dp-note">Hizi app inazihitaji kabla database haijafunguka, kwa hiyo ziwekwe Vercel tu.</p>'
+                    + r.locked.map(l => '<div class="dp-card' + (l.set ? ' set' : '') + '"><div class="dp-top"><b>' + esc(l.label) + '</b><span class="dp-st ' + (l.set ? 'ok' : 'no') + '">● ' + (l.set ? 'Imewekwa' : 'Haijawekwa') + '</span></div><small class="dp-env">' + esc(l.name) + '</small></div>').join('')
+                    + '</section>';
+                $a('adminBody').innerHTML = '<div class="dp"><section class="dp-hero ' + (setN === all.length ? 'ok' : 'no') + '"><i>' + aIc('cash', 24) + '</i><div><h3>Env (Mipangilio)</h3><p>' + setN + '/' + all.length + ' zimewekwa · Admin kwanza, kisha Vercel</p></div></section>'
+                    + '<p class="dp-note">Ukiweka hapa inashinda Vercel. Ukiacha tupu au ukifuta, app inatumia ya Vercel. Mabadiliko yanaonekana ndani ya sekunde 30.</p>'
+                    + secs
+                    + '<button class="a-btn v" style="width:100%" onclick="aEnvSave()">' + aIc('ok', 16) + 'Hifadhi</button>'
+                    + '<button class="a-btn s" style="width:100%;margin-top:8px" onclick="aEnvReset()">' + aIc('power', 16) + 'Futa za Admin (tumia Vercel)</button>'
+                    + locked + '</div>';
             });
         }
         function aDpUrlCopy() {
@@ -1177,18 +1172,18 @@
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => aToast('Imenakiliwa.'), () => aToast('Imeshindwa kunakili.', 1));
             else aToast('Nakili mwenyewe.', 1);
         }
-        async function aDpValue(field) { return (await adminApi('/dalipay/reveal', 'POST', { field })).value; }
-        async function aDpEye(field, btn) {
+        async function aEnvValue(name) { return (await adminApi('/env/reveal', 'POST', { name })).value; }
+        async function aEnvEye(name, btn) {
             await aRun(async () => {
-                const box = $a('dpv_' + field), show = btn.getAttribute('aria-pressed') !== 'true';
-                box.textContent = show ? await aDpValue(field) : '••••••••••••';
+                const box = $a('dpv_' + name), show = btn.getAttribute('aria-pressed') !== 'true';
+                box.textContent = show ? await aEnvValue(name) : '••••••••••••';
                 btn.setAttribute('aria-pressed', String(show));
                 btn.textContent = show ? '🙈' : '👁';
             });
         }
-        async function aDpCopy(field) {
+        async function aEnvCopy(name) {
             await aRun(async () => {
-                const v = await aDpValue(field);
+                const v = await aEnvValue(name);
                 try { await navigator.clipboard.writeText(v); }
                 catch (e) {
                     const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select();
@@ -1198,18 +1193,22 @@
                 aToast('Imenakiliwa.');
             });
         }
-        async function aDalipaySave() {
+        async function aEnvSave() {
             await aRun(async () => {
-                const body = {};
-                A_DP_ALL.forEach(f => { const v = $a('dp_' + f[0]).value.trim(); if (v) body[f[0]] = v; });
-                if (!Object.keys(body).length) { aToast('Hujaingiza kitu kipya.', 1); return; }
-                await adminApi('/dalipay', 'PUT', body);
+                const values = {};
+                document.querySelectorAll('#adminBody input[data-env]').forEach(i => { const v = i.value.trim(); if (v) values[i.getAttribute('data-env')] = v; });
+                if (!Object.keys(values).length) { aToast('Hujaingiza kitu kipya.', 1); return; }
+                await adminApi('/env', 'PUT', { values });
                 aToast('Imehifadhiwa.'); aDalipay();
             });
         }
-        async function aDalipayReset() {
-            if (!await aConfirm({ title: 'Futa keys za Admin?', msg: 'App itarudi kutumia Environment Variables za Vercel.', ok: 'Futa', tone: 'red', icon: 'power' })) return;
-            await aRun(async () => { await adminApi('/dalipay', 'DELETE'); aToast('Imefutwa.'); aDalipay(); });
+        async function aEnvClear(name) {
+            if (!await aConfirm({ title: 'Futa ya Admin?', msg: name + ' itarudi kutumia thamani ya Vercel (kama ipo).', ok: 'Futa', tone: 'red', icon: 'power' })) return;
+            await aRun(async () => { await adminApi('/env', 'PUT', { clear: [name] }); aToast('Imefutwa.'); aDalipay(); });
+        }
+        async function aEnvReset() {
+            if (!await aConfirm({ title: 'Futa zote za Admin?', msg: 'App itarudi kutumia Environment Variables za Vercel pekee.', ok: 'Futa', tone: 'red', icon: 'power' })) return;
+            await aRun(async () => { await adminApi('/env', 'DELETE'); aToast('Imefutwa.'); aDalipay(); });
         }
 
         /* ---------- Arifa (Push) ---------- */
