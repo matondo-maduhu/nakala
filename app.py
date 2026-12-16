@@ -3304,19 +3304,22 @@ def api_nida_photo():
     api_key = os.environ.get('NIDA_PHOTO_API_KEY', '').strip()
     system_id = os.environ.get('NIDA_PHOTO_SYSTEM_ID', '').strip()
 
-    if not api_key or not system_id:
-        return jsonify({'ok': False, 'error': 'NIDA Photo API haijasanidiwa kwenye server (funguo/system id).'}), 503
+    if not api_key:
+        return jsonify({'ok': False, 'error': 'NIDA Photo API haijasanidiwa kwenye server (NIDA_PHOTO_API_KEY).'}), 503
+
+    req_headers = {
+        'Content-Type': 'application/json',
+        'X-API-Key': api_key,
+    }
+    if system_id:
+        req_headers['X-System-Id'] = system_id
 
     try:
         r = requests.post(
             api_url,
-            headers={
-                'Content-Type': 'application/json',
-                'X-API-Key': api_key,
-                'X-System-Id': system_id,
-            },
+            headers=req_headers,
             json={'nida': nida_digits},
-            timeout=200,
+            timeout=180,
         )
     except requests.Timeout:
         return jsonify({'ok': False, 'error': 'Muda umeisha. Jaribu tena (picha inaweza kuchukua dakika 2–3).'}), 504
@@ -3331,9 +3334,11 @@ def api_nida_photo():
     if r.status_code == 200 and payload.get('ok'):
         photo = payload.get('photo') or {}
         b64 = (
-            photo.get('base64Png')
+            photo.get('rawBase64')
+            or photo.get('base64Png')
             or photo.get('base64')
             or photo.get('data')
+            or payload.get('rawBase64')
             or payload.get('base64Png')
             or ''
         )
@@ -3347,7 +3352,7 @@ def api_nida_photo():
         b64 = ''.join(b64.split())  # remove whitespace/newlines
         if not b64:
             return jsonify({'ok': False, 'error': 'API haikurudisha data ya picha.'}), 502
-        return jsonify({
+        out = {
             'ok': True,
             'nida': payload.get('nida', nida_digits),
             'photo': {
@@ -3355,14 +3360,17 @@ def api_nida_photo():
                 'base64Png': b64,
                 'dataUrl': 'data:image/png;base64,' + b64,
             },
-        })
+        }
+        if payload.get('quota') is not None:
+            out['quota'] = payload.get('quota')
+        return jsonify(out)
 
     error_map = {
         400: 'Namba ya NIDA haipo au si sahihi.',
         401: 'Funguo ya API si sahihi (wasiliana na admin).',
-        403: 'System ID si sahihi au funguo inatumika mahali pengine.',
+        403: 'System ID si sahihi au funguo inatumika mahali pengine.' if system_id else 'Ruhusa imekataliwa au kikomo kimefikiwa.',
         422: 'Hakuna picha kwa namba hiyo ya NIDA.',
-        429: 'Maombi mengi mno. Subiri kidogo.',
+        429: 'Maombi mengi mno au kikomo cha leo kimefikiwa. Subiri kidogo.',
     }
     msg = error_map.get(r.status_code) or payload.get('error') or ('Hitilafu %s' % r.status_code)
     status = r.status_code if r.status_code >= 400 else 502

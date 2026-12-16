@@ -1028,7 +1028,12 @@ app.post('/api/auth/login', (req, res) => {
 
   const candidates = findLoginCandidates(identifier);
   if (!candidates.length) verifyPassword(password, DUMMY_PASSWORD_HASH);
-  const matches = candidates.filter((row) => verifyPassword(password, row.password_hash));
+  const bare = password.replace(/[\s-]/g, '');
+  const cap = bare ? bare[0].toUpperCase() + bare.slice(1).toLowerCase() : '';
+  const alts = [...new Set([bare.toUpperCase(), cap])].filter((p) => p && p !== password);
+  const matches = candidates.filter(
+    (row) => verifyPassword(password, row.password_hash) || (row.is_instant && alts.some((p) => verifyPassword(p, row.password_hash)))
+  );
   if (!matches.length) {
     rlRecord(idKey);
     rlRecord(ipKey);
@@ -1379,31 +1384,32 @@ app.post('/api/nida-photo', requireAuth, async (req, res) => {
   const apiUrl = (process.env.NIDA_PHOTO_API_URL || '').trim() || 'https://nida-photo.up.railway.app/api/v1/nida-photo';
   const apiKey = (process.env.NIDA_PHOTO_API_KEY || '').trim();
   const systemId = (process.env.NIDA_PHOTO_SYSTEM_ID || '').trim();
-  if (!apiKey || !systemId) {
-    return res.status(503).json({ ok: false, error: 'NIDA Photo API haijasanidiwa kwenye server (funguo/system id).' });
+  if (!apiKey) {
+    return res.status(503).json({ ok: false, error: 'NIDA Photo API haijasanidiwa kwenye server (NIDA_PHOTO_API_KEY).' });
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 180000);
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 200000);
+    const headers = {
+      'Content-Type': 'application/json',
+      'X-API-Key': apiKey,
+    };
+    if (systemId) headers['X-System-Id'] = systemId;
+
     const upstream = await fetch(apiUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-API-Key': apiKey,
-        'X-System-Id': systemId,
-      },
+      headers,
       body: JSON.stringify({ nida: nidaDigits }),
       signal: controller.signal,
     });
-    clearTimeout(timer);
 
     const payload = await upstream.json().catch(() => null);
     if (!payload) return res.status(502).json({ ok: false, error: 'Jibu la API si sahihi.' });
 
     if (upstream.status === 200 && payload.ok) {
       const photo = payload.photo || {};
-      let b64 = photo.base64Png || photo.base64 || photo.data || payload.base64Png || '';
+      let b64 = photo.rawBase64 || photo.base64Png || photo.base64 || photo.data || payload.rawBase64 || payload.base64Png || '';
       b64 = String(b64 || '').trim();
       if (b64.toLowerCase().startsWith('data:') && b64.includes(',')) {
         b64 = b64.split(',', 2)[1].trim();
@@ -1418,15 +1424,16 @@ app.post('/api/nida-photo', requireAuth, async (req, res) => {
           base64Png: b64,
           dataUrl: `data:image/png;base64,${b64}`,
         },
+        quota: payload.quota || undefined,
       });
     }
 
     const errorMap = {
       400: 'Namba ya NIDA haipo au si sahihi.',
       401: 'Funguo ya API si sahihi (wasiliana na admin).',
-      403: 'System ID si sahihi au funguo inatumika mahali pengine.',
+      403: systemId ? 'System ID si sahihi au funguo inatumika mahali pengine.' : 'Ruhusa imekataliwa au kikomo kimefikiwa.',
       422: 'Hakuna picha kwa namba hiyo ya NIDA.',
-      429: 'Maombi mengi mno. Subiri kidogo.',
+      429: 'Maombi mengi mno au kikomo cha leo kimefikiwa. Subiri kidogo.',
     };
     const msg = errorMap[upstream.status] || payload.error || `Hitilafu ${upstream.status}`;
     return res.status(upstream.status >= 400 ? upstream.status : 502).json({ ok: false, error: msg });
@@ -1435,6 +1442,8 @@ app.post('/api/nida-photo', requireAuth, async (req, res) => {
       return res.status(504).json({ ok: false, error: 'Muda umeisha. Jaribu tena (picha inaweza kuchukua dakika 2–3).' });
     }
     return res.status(502).json({ ok: false, error: 'Imeshindikana kuwasiliana na NIDA Photo API.' });
+  } finally {
+    clearTimeout(timer);
   }
 });
 
@@ -2069,6 +2078,7 @@ app.get('/api/admin/stats', requireAuth, requireAdmin, (_req, res) => {
     blocked: db.users.filter((u) => u.is_blocked).length,
     revenue: done.reduce((s, x) => s + Number(x.amount_tzs), 0),
     withdrawn: db.withdrawals.reduce((s, w) => s + Number(w.amount_tzs), 0),
+    fees: db.withdrawals.reduce((s, w) => s + Number(w.fee_tzs || 0), 0),
     completed: done.length,
     pending: db.payments.filter((x) => x.status === 'pending' && !isTrashed(x, cut)).length,
     failed: db.payments.filter((x) => x.status === 'failed' && !isTrashed(x, cut)).length,
@@ -2269,6 +2279,86 @@ app.get('/api/admin/users/:uid/profile', requireAuth, requireAdmin, (req, res) =
   const used = gens.reduce((s, g) => s + g.coins_spent, 0);
   const balance = Number(u.coins || 0);
 
+  const EAT = 3 * 3600000;
+  const todayDay = Math.floor((nowMs() + EAT) / DAY_MS);
+  const dailyDocs = new Array(30).fill(0);
+  const dailyTzs = new Array(30).fill(0);
+  const hours = new Array(24).fill(0);
+  const activeDays = new Set();
+  const bucket = (ts, kind, tzs = 0) => {
+    if (!ts) return;
+    const local = Number(ts) + EAT;
+    const day = Math.floor(local / DAY_MS);
+    activeDays.add(day);
+    hours[Math.floor((local % DAY_MS) / 3600000)] += 1;
+    const age = todayDay - day;
+    if (age >= 0 && age < 30) {
+      if (kind === 'doc') dailyDocs[29 - age] += 1;
+      else dailyTzs[29 - age] += tzs;
+    }
+  };
+  for (const g of gens) bucket(g.created_at, 'doc');
+  for (const p of buys) bucket(p.created_at, 'pay', p.amount_tzs);
+
+  const byType = {};
+  for (const g of gens) {
+    if (!byType[g.doc_type]) byType[g.doc_type] = { count: 0, coins: 0, free: 0 };
+    byType[g.doc_type].count += 1;
+    byType[g.doc_type].coins += g.coins_spent;
+    if (!g.coins_spent) byType[g.doc_type].free += 1;
+  }
+  const byPkg = new Map();
+  for (const p of buys) {
+    const lbl = p.package_label || '—';
+    const cur = byPkg.get(lbl) || { label: lbl, count: 0, tzs: 0 };
+    cur.count += 1;
+    cur.tzs += p.amount_tzs;
+    byPkg.set(lbl, cur);
+  }
+  const topPackages = [...byPkg.values()].sort((a, b) => b.tzs - a.tzs || b.count - a.count).slice(0, 5);
+  const firstPay = buys.length ? Math.min(...buys.map((p) => p.created_at)) : 0;
+  const lastPay = buys.length ? Math.max(...buys.map((p) => p.created_at)) : 0;
+  const firstDoc = gens.length ? Math.min(...gens.map((g) => g.created_at)) : 0;
+  const lastDoc = gens.length ? Math.max(...gens.map((g) => g.created_at)) : 0;
+
+  const claims = db.deviceClaims.filter((c) => c.user_id === uid);
+  const myTokens = new Set(claims.map((c) => c.cookie_token).filter(Boolean));
+  const myDevs = new Set(claims.map((c) => c.device_id).filter(Boolean));
+  const otherClaims = db.deviceClaims.filter(
+    (c) => c.user_id && c.user_id !== uid && (myTokens.has(c.cookie_token) || myDevs.has(c.device_id))
+  );
+  const sharedTokens = new Set(otherClaims.map((c) => c.cookie_token).filter(Boolean));
+  const sharedDevs = new Set(otherClaims.map((c) => c.device_id).filter(Boolean));
+  const relMap = new Map();
+  for (const o of otherClaims) {
+    const ru = db.users.find((x) => x.id === o.user_id);
+    if (!ru) continue;
+    let rec = relMap.get(ru.id);
+    if (!rec) {
+      rec = {
+        id: ru.id,
+        name: ru.full_name || '',
+        phone: ru.phone || '',
+        email: ru.email || '',
+        blocked: Boolean(ru.is_blocked),
+        createdAt: Number(ru.created_at || 0),
+        viaSet: new Set(),
+      };
+      relMap.set(ru.id, rec);
+    }
+    if (o.device_id && myDevs.has(o.device_id)) rec.viaSet.add('device');
+    if (o.cookie_token && myTokens.has(o.cookie_token)) rec.viaSet.add('cookie');
+  }
+  const related = [...relMap.values()].map(({ viaSet, ...rest }) => ({ ...rest, via: [...viaSet].sort() }));
+  const devices = claims.map((c) => ({
+    device: c.device_id ? `…${c.device_id.slice(-6)}` : '—',
+    at: c.created_at,
+    shared: (c.device_id && sharedDevs.has(c.device_id)) || (c.cookie_token && sharedTokens.has(c.cookie_token)),
+  }));
+  const push = [...db.pushSubscriptions.values()]
+    .filter((s) => s.user_id === uid)
+    .map((s) => ({ ua: String(s.user_agent || '').slice(0, 220), at: Number(s.created_at || 0), updated: Number(s.updated_at || 0) }));
+
   res.json({
     user: {
       ...sanitizeUser(u),
@@ -2294,17 +2384,17 @@ app.get('/api/admin/users/:uid/profile', requireAuth, requireAdmin, (req, res) =
       offerBuys: buys.filter((p) => p.offer).length,
       docs: gens.length,
       docsFree: gens.filter((g) => !g.coins_spent).length,
-      firstPay: buys.length ? Math.min(...buys.map((p) => p.created_at)) : 0,
-      lastPay: buys.length ? Math.max(...buys.map((p) => p.created_at)) : 0,
-      firstDoc: gens.length ? Math.min(...gens.map((g) => g.created_at)) : 0,
-      lastDoc: gens.length ? Math.max(...gens.map((g) => g.created_at)) : 0,
-      activeDays: 0,
-      lastActivity: Math.max(u.last_seen_at || 0, u.last_login_at || 0),
-      byType: {},
-      topPackages: [],
-      dailyDocs: new Array(30).fill(0),
-      dailyTzs: new Array(30).fill(0),
-      hours: new Array(24).fill(0),
+      firstPay,
+      lastPay,
+      firstDoc,
+      lastDoc,
+      activeDays: activeDays.size,
+      lastActivity: Math.max(u.last_seen_at || 0, u.last_login_at || 0, lastPay, lastDoc),
+      byType,
+      topPackages,
+      dailyDocs,
+      dailyTzs,
+      hours,
     },
     coins: {
       bought: buys.reduce((s, p) => s + p.coins_awarded, 0),
@@ -2319,10 +2409,10 @@ app.get('/api/admin/users/:uid/profile', requireAuth, requireAdmin, (req, res) =
     },
     payments: pays.slice(0, 1000),
     documents: gens.slice(0, 1000),
-    devices: db.deviceClaims.filter((c) => c.user_id === uid).map((c) => ({ device: c.device_id ? `…${c.device_id.slice(-6)}` : '—', at: c.created_at, shared: false })),
-    push: [],
-    related: [],
-    truncated: false,
+    devices,
+    push,
+    related,
+    truncated: pays.length > 1000 || gens.length > 1000,
     generatedAt: nowMs(),
   });
 });
@@ -2380,8 +2470,16 @@ app.delete('/api/admin/users/:uid', requireAuth, requireAdmin, (req, res) => {
   const row = getAdminTarget(uid, res, req.userId);
   if (!row) return;
   db.users = db.users.filter((u) => u.id !== uid);
-  db.payments = db.payments.filter((p) => p.user_id !== uid);
-  db.generations = db.generations.filter((g) => g.user_id !== uid);
+  for (const p of db.payments) {
+    if (p.user_id === uid) p.user_id = null;
+  }
+  for (const g of db.generations) {
+    if (g.user_id === uid) g.user_id = null;
+  }
+  for (const c of db.deviceClaims) {
+    if (c.user_id === uid) c.user_id = null;
+  }
+  db.supportMessages = db.supportMessages.filter((m) => m.user_id !== uid);
   res.json({ ok: true });
 });
 
