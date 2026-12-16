@@ -225,7 +225,10 @@ def now_ms():
 # ----------------------------------------------------------------------------
 # Security helpers
 # ----------------------------------------------------------------------------
-VERBOSE_ERRORS = os.environ.get('VERBOSE_ERRORS', '').strip() == '1'  # dev only
+def verbose_errors() -> bool:  # dev only (Admin > Env au Vercel)
+    return get_setting('VERBOSE_ERRORS') == '1'
+
+
 MIN_PASSWORD_LEN = 8
 MAX_PASSWORD_LEN = 128  # stops huge passwords being used to burn CPU in scrypt
 LOGIN_WINDOW_SEC = 15 * 60
@@ -509,7 +512,7 @@ def clear_session_cookie(response):
 
 
 def _allowed_origins() -> set:
-    raw = os.environ.get('ALLOWED_ORIGINS', '')
+    raw = get_setting('ALLOWED_ORIGINS')
     return {o.strip().rstrip('/').lower() for o in raw.split(',') if o.strip()}
 
 
@@ -550,7 +553,7 @@ def add_security_headers(resp):
     resp.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
     resp.headers.setdefault('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
     # Set FRAME_ANCESTORS (e.g. "'self' https://your-site.com") if this app must be embedded in an iframe.
-    frame_ancestors = os.environ.get('FRAME_ANCESTORS', '').strip() or "'self'"
+    frame_ancestors = get_setting('FRAME_ANCESTORS') or "'self'"
     resp.headers.setdefault(
         'Content-Security-Policy',
         f"frame-ancestors {frame_ancestors}; base-uri 'self'; object-src 'none'",
@@ -681,7 +684,7 @@ ADMIN_ENV_FIELDS = DALIPAY_FIELDS + VAPID_FIELDS
 
 
 def _stored_dalipay():
-    """Keys zilizowekwa kupitia Admin Panel (app_settings.key = 'dalipay'). Hazirushi error."""
+    """Mipangilio ya zamani (app_settings.key = 'dalipay'). Bado inasomwa ili isipotee. Hairushi error."""
     try:
         rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.dalipay', 'limit': '1'})
         v = rows[0].get('value') if rows else {}
@@ -691,29 +694,122 @@ def _stored_dalipay():
         return {}
 
 
+# ----------------------------------------------------------------------------
+# Env / Settings: Admin (database) -> Vercel Environment Variable -> default
+# Kila kitu kinachohitajika baada ya database kufunguka kinasomwa kupitia get_setting().
+# ----------------------------------------------------------------------------
+_ENV_TTL_SEC = 30          # seva nyingine za Vercel zinaona mabadiliko ndani ya sekunde 30 (hii inaona papo hapo)
+_ENV_CACHE = {'at': 0.0, 'data': {}}
+
+# (id, kichwa, [(NAME, maelezo, siri?, mfano)])
+ENV_GROUPS = (
+    ('pay', 'Malipo (Dalipay)', (
+        ('DALIPAY_PUBLIC_KEY', 'Public Key', True, 'Bandika hapa'),
+        ('DALIPAY_SECRET_KEY', 'Secret Key', True, 'Bandika hapa'),
+        ('DALIPAY_CALLBACK_SECRET', 'Callback / Webhook Secret', True, 'Bandika hapa'),
+        ('DALIPAY_BASE_URL', 'Base URL', False, 'https://app.dalipay.co.tz'),
+        ('DALIPAY_API_URL', 'API URL (hiari, inabadilisha collections URL)', False, 'https://.../api/v1/collections'),
+    )),
+    ('push', 'Arifa za Push (VAPID)', (
+        ('VAPID_PUBLIC_KEY', 'VAPID Public Key', True, 'Bandika hapa'),
+        ('VAPID_PRIVATE_KEY', 'VAPID Private Key', True, 'Bandika hapa'),
+        ('VAPID_SUBJECT', 'VAPID Subject', False, 'mailto:admin@example.com'),
+        ('PUSH_ALLOWED_HOSTS', 'Push hosts za ziada (tenganisha kwa koma)', False, 'push.example.com'),
+    )),
+    ('nida', 'NIDA Photo API', (
+        ('NIDA_PHOTO_API_URL', 'API URL', False, 'https://nida-photo.up.railway.app/api/v1/nida-photo'),
+        ('NIDA_PHOTO_API_KEY', 'API Key', True, 'Bandika hapa'),
+        ('NIDA_PHOTO_SYSTEM_ID', 'System ID', False, 'Bandika hapa'),
+    )),
+    ('contact', 'Mawasiliano', (
+        ('CONTACT_PHONE', 'Namba ya simu', False, '0754123456'),
+        ('CONTACT_WHATSAPP', 'Namba ya WhatsApp', False, '255754123456'),
+        ('CONTACT_WHATSAPP_GROUP', 'Link ya WhatsApp Group', False, 'https://chat.whatsapp.com/...'),
+    )),
+    ('security', 'Usalama na Msimamizi', (
+        ('ADMIN_EMAILS', 'Barua pepe za admin (tenganisha kwa koma)', False, 'admin@example.com'),
+        ('ALLOWED_ORIGINS', 'Origins zinazoruhusiwa (koma)', False, 'https://example.com'),
+        ('FRAME_ANCESTORS', 'Frame ancestors (iframe)', False, "'self' https://example.com"),
+        ('VERBOSE_ERRORS', 'Maelezo ya makosa ya developer (1 = washa)', False, '0'),
+    )),
+)
+ENV_EDITABLE = {item[0]: item for _g, _t, items in ENV_GROUPS for item in items}
+
+# Hizi lazima ziwe Vercel tu: app inazihitaji kabla database haijafunguka au wakati seva inaanza.
+ENV_VERCEL_ONLY = (
+    ('SUPABASE_URL', 'Anwani ya database'),
+    ('SUPABASE_SERVICE_ROLE_KEY', 'Key ya database'),
+    ('SESSION_SECRET', 'Siri ya session'),
+    ('SESSION_MAX_AGE_DAYS', 'Siku za session'),
+)
+
+
+def _env_store_raw():
+    """Inasoma mipangilio yote mara moja: ya zamani ('dalipay') kisha mpya ('env'); mpya inashinda."""
+    url, key = get_supabase_config()
+    resp = _http.get(f'{url}/rest/v1/app_settings', headers=sb_headers(key),
+                     params={'select': 'key,value', 'key': 'in.(env,dalipay)'}, timeout=5)
+    if not resp.ok:
+        raise requests.HTTPError(f'env settings read failed ({resp.status_code})', response=resp)
+    by = {r.get('key'): r.get('value') for r in resp.json()}
+    legacy = by.get('dalipay') if isinstance(by.get('dalipay'), dict) else {}
+    cur = by.get('env') if isinstance(by.get('env'), dict) else {}
+    return legacy, cur
+
+
+def _load_env_store(force=False):
+    now = time.time()
+    if not force and now - _ENV_CACHE['at'] < _ENV_TTL_SEC:
+        return _ENV_CACHE['data']
+    try:
+        legacy, cur = _env_store_raw()
+        data = {}
+        for field, env_name in ADMIN_ENV_FIELDS:
+            v = str(legacy.get(field) or '').strip()
+            if v:
+                data[env_name] = v
+        for k, v in cur.items():
+            v = str(v or '').strip()
+            if k in ENV_EDITABLE and v:
+                data[k] = v
+    except RuntimeError:
+        data = _ENV_CACHE['data']      # Supabase bado haijawekwa: tumia Vercel env tu
+    except Exception as e:
+        print(f'[Env settings] {e}', flush=True)
+        data = _ENV_CACHE['data']      # database imekwama: tumia thamani ya mwisho inayojulikana
+    _ENV_CACHE['at'] = now
+    _ENV_CACHE['data'] = data
+    return data
+
+
+def get_setting(name, default=''):
+    """Admin kwanza, kisha Vercel env, kisha default. Haitoi error."""
+    v = _load_env_store().get(name)
+    if v:
+        return v
+    v = os.environ.get(name, '').strip()
+    return v or default
+
+
+def setting_source(name):
+    if _load_env_store().get(name):
+        return 'admin'
+    return 'env' if os.environ.get(name, '').strip() else 'none'
+
+
 def get_dalipay_config():
     """Admin Panel ikiwa na thamani inashinda; vinginevyo inatumia Environment Variable."""
-    stored = _stored_dalipay()
-    cfg = {}
-    for field, env_name in DALIPAY_FIELDS:
-        v = str(stored.get(field) or '').strip()
-        cfg[field] = v or os.environ.get(env_name, '').strip()
-    return cfg
+    return {field: get_setting(env_name) for field, env_name in DALIPAY_FIELDS}
 
 
 def get_vapid_settings():
     """Thamani ghafi za VAPID kutoka Admin Panel au Environment Variable."""
-    stored = _stored_dalipay()
-    cfg = {}
-    for field, env_name in VAPID_FIELDS:
-        v = str(stored.get(field) or '').strip()
-        cfg[field] = v or os.environ.get(env_name, '').strip()
-    return cfg
+    return {field: get_setting(env_name) for field, env_name in VAPID_FIELDS}
 
 
 def resolve_dalipay_urls(cfg=None):
     cfg = cfg or get_dalipay_config()
-    explicit_api = os.environ.get('DALIPAY_API_URL', '').strip().rstrip('/')
+    explicit_api = get_setting('DALIPAY_API_URL').rstrip('/')
     raw_base = (cfg.get('base_url') or 'https://app.dalipay.co.tz').strip().rstrip('/')
     if not raw_base.startswith(('http://', 'https://')):
         raw_base = f'https://{raw_base}'
@@ -726,14 +822,14 @@ def resolve_dalipay_urls(cfg=None):
 
 
 def get_contact_config():
-    raw_wa = os.environ.get('CONTACT_WHATSAPP', '').strip()
-    raw_phone = os.environ.get('CONTACT_PHONE', '').strip()
+    raw_wa = get_setting('CONTACT_WHATSAPP')
+    raw_phone = get_setting('CONTACT_PHONE')
     wa_digits_raw = ''.join(ch for ch in raw_wa if ch.isdigit())
     wa_digits = normalize_phone_tz(raw_wa) or (wa_digits_raw if len(wa_digits_raw) >= 9 else '')
     phone_clean = ''.join(ch for ch in raw_phone if ch.isdigit() or ch == '+')
     phone_href = f'tel:{phone_clean}' if phone_clean else ''
     # Group la WhatsApp linatoka Vercel (CONTACT_WHATSAPP_GROUP). Linakubaliwa tu kama ni link halali ya WhatsApp.
-    raw_group = os.environ.get('CONTACT_WHATSAPP_GROUP', '').strip() or 'https://chat.whatsapp.com/KHQxXKYYv7K9CBm7vYCvqJ?s=cl&p=a&iam=2'
+    raw_group = get_setting('CONTACT_WHATSAPP_GROUP') or 'https://chat.whatsapp.com/KHQxXKYYv7K9CBm7vYCvqJ?s=cl&p=a&iam=2'
     if raw_group and '://' not in raw_group:
         raw_group = 'https://' + raw_group
     group_ok = raw_group.lower().startswith(('https://chat.whatsapp.com/', 'https://whatsapp.com/channel/', 'https://www.whatsapp.com/channel/'))
@@ -755,7 +851,7 @@ def phone_variants(n):
 
 
 def admin_emails():
-    raw = os.environ.get('ADMIN_EMAILS', '').replace('"', '').replace("'", '')
+    raw = get_setting('ADMIN_EMAILS').replace('"', '').replace("'", '')
     return {e.strip().lower() for e in re.split(r'[,;\s]+', raw) if e.strip()}
 
 
@@ -2035,69 +2131,110 @@ def _mask_secret(v):
     return ('•' * 8 + v[-4:]) if len(v) > 8 else '•' * len(v)
 
 
-def _dalipay_admin_view():
-    stored = _stored_dalipay()
-    out = {}
-    for field, env_name in ADMIN_ENV_FIELDS:
-        sv = str(stored.get(field) or '').strip()
-        ev = os.environ.get(env_name, '').strip()
-        val = sv or ev
-        out[field] = {
-            'set': bool(val),
-            'source': 'admin' if sv else ('env' if ev else 'none'),
-            # base_url na vapid_subject si siri; keys zinaonyeshwa kwa mask tu (herufi 4 za mwisho)
-            'preview': val if field in ('base_url', 'vapid_subject') else _mask_secret(val),
-        }
-    return out
+def _env_admin_view():
+    store = _load_env_store(force=True)
+    groups = []
+    for gid, title, items in ENV_GROUPS:
+        rows = []
+        for name, label, secret, ph in items:
+            sv = store.get(name, '')
+            ev = os.environ.get(name, '').strip()
+            val = sv or ev
+            rows.append({
+                'name': name, 'label': label, 'secret': secret, 'placeholder': ph,
+                'set': bool(val), 'source': 'admin' if sv else ('env' if ev else 'none'),
+                'preview': _mask_secret(val) if secret else val[:200],
+            })
+        groups.append({'id': gid, 'title': title, 'items': rows})
+    locked = [{'name': n, 'label': lb,
+               'set': bool(os.environ.get(n, '').strip()
+                           or (n == 'SUPABASE_SERVICE_ROLE_KEY' and os.environ.get('SUPABASE_SECRET_KEY', '').strip()))}
+              for n, lb in ENV_VERCEL_ONLY]
+    return {'groups': groups, 'locked': locked}
 
 
-@app.route('/api/admin/dalipay/reveal', methods=['POST'])
+def _validate_env_value(name, v, current_email):
+    if len(v) > 2000 or any(ord(c) < 32 for c in v):
+        return 'Thamani si sahihi.'
+    if name in ('DALIPAY_BASE_URL', 'DALIPAY_API_URL', 'NIDA_PHOTO_API_URL') and not v.startswith(('http://', 'https://')):
+        return f'{name} ianze na https://'
+    if name == 'VAPID_SUBJECT' and not v.startswith(('mailto:', 'https://')) and '@' not in v:
+        return 'VAPID_SUBJECT ianze na mailto: au https://'
+    if name == 'FRAME_ANCESTORS' and any(c in v for c in ';,'):
+        return 'FRAME_ANCESTORS isiwe na ; au , (tenganisha kwa nafasi).'
+    if name == 'VERBOSE_ERRORS' and v not in ('0', '1'):
+        return 'VERBOSE_ERRORS iwe 0 au 1.'
+    if name == 'ADMIN_EMAILS':
+        emails = {e.strip().lower() for e in re.split(r'[,;\s]+', v.replace('"', '').replace("'", '')) if e.strip()}
+        if not emails or (current_email and current_email.lower() not in emails):
+            return 'ADMIN_EMAILS lazima iwe na barua pepe yako mwenyewe, la sivyo utajifungia nje.'
+    return ''
+
+
+@app.route('/api/admin/env/reveal', methods=['POST'])
 @require_auth
 @require_admin
-def admin_dalipay_reveal():
-    """Thamani kamili ya field moja, kwa admin tu, pale anapobonyeza jicho au kunakili."""
-    field = get_json_dict().get('field')
-    if field not in dict(ADMIN_ENV_FIELDS):
-        return jsonify({'error': 'Field si sahihi.'}), 400
-    if rate_limited(f'dpreveal:user:{g.user_id}', 20, 60):
+def admin_env_reveal():
+    """Thamani kamili ya env moja, kwa admin tu, pale anapobonyeza jicho au kunakili."""
+    name = get_json_dict().get('name')
+    if name not in ENV_EDITABLE:
+        return jsonify({'error': 'Jina si sahihi.'}), 400
+    if rate_limited(f'envreveal:user:{g.user_id}', 20, 60):
         return too_many_requests()
-    val = get_dalipay_config().get(field, '') if field in dict(DALIPAY_FIELDS) else get_vapid_settings().get(field, '')
-    resp = jsonify({'value': val})
+    resp = jsonify({'value': get_setting(name)})
     resp.headers['Cache-Control'] = 'no-store'
     return resp
 
 
-@app.route('/api/admin/dalipay', methods=['GET', 'PUT', 'DELETE'])
+@app.route('/api/admin/env', methods=['GET', 'PUT', 'DELETE'])
 @require_auth
 @require_admin
-def admin_dalipay():
+def admin_env():
     try:
         if request.method == 'GET':
-            return jsonify({'dalipay': _dalipay_admin_view(),
-                            'webhookPath': '/api/payments/dalipay/webhook'})
+            return jsonify({**_env_admin_view(), 'webhookPath': '/api/payments/dalipay/webhook'})
         if request.method == 'DELETE':
-            save_setting('dalipay', {})   # inarudi kutumia Environment Variables
-            return jsonify({'ok': True, 'dalipay': _dalipay_admin_view()})
+            save_setting('env', {})
+            save_setting('dalipay', {})    # inarudi kutumia Environment Variables za Vercel
+            _ENV_CACHE['at'] = 0.0
+            return jsonify({'ok': True, **_env_admin_view()})
         d = get_json_dict()
-        stored = dict(_stored_dalipay())
-        for field, _ in ADMIN_ENV_FIELDS:
-            if field not in d:
+        values = d.get('values') if isinstance(d.get('values'), dict) else {}
+        clear = [n for n in (d.get('clear') or []) if n in ENV_EDITABLE] if isinstance(d.get('clear'), list) else []
+        legacy, cur = _env_store_raw()
+        cur = dict(cur)
+        email = ''
+        if 'ADMIN_EMAILS' in values:
+            rows = sb_select('users', {'select': 'email', 'id': f'eq.{g.user_id}', 'limit': '1'})
+            email = str((rows[0].get('email') if rows else '') or '').strip()
+        for name, raw in values.items():
+            if name not in ENV_EDITABLE:
                 continue
-            v = str(d.get(field) or '').strip()
-            if len(v) > 500 or any(ord(c) < 32 for c in v):
-                return jsonify({'error': 'Thamani si sahihi.'}), 400
-            if v:
-                stored[field] = v           # tupu = acha ilivyo (usifute)
-        if str(stored.get('base_url') or '') and not str(stored['base_url']).startswith(('http://', 'https://')):
-            return jsonify({'error': 'Base URL ianze na https://'}), 400
-        vsub = str(stored.get('vapid_subject') or '')
-        if vsub and not vsub.startswith(('mailto:', 'https://')) and '@' not in vsub:
-            return jsonify({'error': 'VAPID_SUBJECT ianze na mailto: au https://'}), 400
-        for field in (d.get('clear') or []):
-            if field in dict(ADMIN_ENV_FIELDS):
-                stored.pop(field, None)
-        save_setting('dalipay', stored)
-        return jsonify({'ok': True, 'dalipay': _dalipay_admin_view()})
+            v = str(raw or '').strip()
+            if not v:
+                continue                    # tupu = acha ilivyo (usifute)
+            err = _validate_env_value(name, v, email)
+            if err:
+                return jsonify({'error': err}), 400
+            cur[name] = v
+        legacy_by_env = {env_name: field for field, env_name in ADMIN_ENV_FIELDS}
+        legacy = dict(legacy)
+        legacy_changed = False
+        for name in clear:
+            cur.pop(name, None)
+            if name in legacy_by_env and legacy.pop(legacy_by_env[name], None) is not None:
+                legacy_changed = True
+        # Ikiwa imewekwa upya kupitia 'env', ya zamani isiwahi kurudi baadaye
+        for name in values:
+            f = legacy_by_env.get(name)
+            if f and name in cur and f in legacy:
+                legacy.pop(f, None)
+                legacy_changed = True
+        save_setting('env', cur)
+        if legacy_changed:
+            save_setting('dalipay', legacy)
+        _ENV_CACHE['at'] = 0.0
+        return jsonify({'ok': True, **_env_admin_view()})
     except (ValueError, TypeError):
         return jsonify({'error': 'Taarifa si sahihi.'}), 400
     except RuntimeError as e:
@@ -2142,7 +2279,7 @@ def push_host_allowed(endpoint: str) -> bool:
     host = (u.hostname or '').lower()
     if u.scheme != 'https' or not host:
         return False
-    extra = tuple(h.strip().lower() for h in os.environ.get('PUSH_ALLOWED_HOSTS', '').split(',') if h.strip())
+    extra = tuple(h.strip().lower() for h in get_setting('PUSH_ALLOWED_HOSTS').split(',') if h.strip())
     return any(host == suf or host.endswith('.' + suf) for suf in PUSH_HOST_SUFFIXES + extra)
 
 
@@ -2997,7 +3134,7 @@ def api_register():
         detail = str(e)
         if '23505' in detail or 'duplicate key' in detail:
             return jsonify({'error': 'Barua pepe hii tayari imesajiliwa. Tafadhali ingia.'}), 409
-        if VERBOSE_ERRORS:  # developer hints: only shown when VERBOSE_ERRORS=1
+        if verbose_errors():  # developer hints: only shown when VERBOSE_ERRORS=1
             if '42501' in detail or 'permission denied' in detail:
                 return jsonify({'error': 'Ruhusa ya Supabase (42501) imekataliwa kwa service_role. Endesha supabase_schema.sql mpya (yenye GRANT ... TO service_role) kwenye SQL Editor.'}), 500
             if '42P01' in detail or 'Could not find the table' in detail:
@@ -3323,9 +3460,9 @@ def api_nida_photo():
     if rate_limited(f'nida-photo:user:{g.user_id}', 8, 60):
         return too_many_requests('Umefanya maombi mengi ya picha. Subiri kidogo.')
 
-    api_url = os.environ.get('NIDA_PHOTO_API_URL', '').strip() or 'https://nida-photo.up.railway.app/api/v1/nida-photo'
-    api_key = os.environ.get('NIDA_PHOTO_API_KEY', '').strip()
-    system_id = os.environ.get('NIDA_PHOTO_SYSTEM_ID', '').strip()
+    api_url = get_setting('NIDA_PHOTO_API_URL') or 'https://nida-photo.up.railway.app/api/v1/nida-photo'
+    api_key = get_setting('NIDA_PHOTO_API_KEY')
+    system_id = get_setting('NIDA_PHOTO_SYSTEM_ID')
 
     if not api_key:
         return jsonify({'ok': False, 'error': 'NIDA Photo API haijasanidiwa kwenye server (NIDA_PHOTO_API_KEY).'}), 503
