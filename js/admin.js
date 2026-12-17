@@ -1132,11 +1132,11 @@
         /* ---------- Env: mipangilio yote (Admin kwanza, kisha Vercel) ---------- */
         function aEnvCard(f) {
             const src = { admin: 'Admin', env: 'Vercel', none: 'Haijawekwa' };
-            const st = f.set ? '<span class="dp-st ok">● ' + src[f.source] + (f.preview ? ' · ' + esc(f.preview) : '') + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
+            const st = f.set ? '<span class="dp-st ok">● ' + src[f.source] + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
             return '<div class="dp-card' + (f.set ? ' set' : '') + '"><div class="dp-top"><b>' + esc(f.label) + '</b>' + st + '</div><small class="dp-env">' + esc(f.name) + '</small>'
                 + '<input data-env="' + esc(f.name) + '" type="' + (f.secret ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="' + esc(f.set ? 'Acha tupu kubakiza ilivyo' : f.placeholder) + '">'
-                + (f.set ? '<div class="dp-tools"><code id="dpv_' + esc(f.name) + '">••••••••••••</code>'
-                    + '<button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aEnvEye(\'' + esc(f.name) + '\',this)">👁</button>'
+                + (f.set ? '<div class="dp-tools"><code id="dpv_' + esc(f.name) + '">' + (f.secret ? '••••••••••••' : esc(f.preview)) + '</code>'
+                    + (f.secret ? '<button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aEnvEye(\'' + esc(f.name) + '\',this)">👁</button>' : '')
                     + '<button type="button" onclick="aEnvCopy(\'' + esc(f.name) + '\')">Nakili</button>'
                     + (f.source === 'admin' ? '<button type="button" aria-label="Futa ya admin" onclick="aEnvClear(\'' + esc(f.name) + '\')">✕</button>' : '') + '</div>' : '') + '</div>';
         }
