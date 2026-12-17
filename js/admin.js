@@ -1343,29 +1343,45 @@
             $a('sdWho').innerHTML = h;
             $a('sdUsers').style.display = aSd.who === 'users' ? 'grid' : 'none';
         }
-        function aSdSetWho(w) { aSd.who = w; aSdWho(); aSdPicks(); aSdRecount(); }
+        function aSdSetWho(w) { aSd.who = w; aSdWho(); aSdPicks(); aSdRecount(); if (w === 'users' && !aSd.found.length && !aSd.loading) aSdLoad(true); }
         function aSdSetSeg(sg) { aSd.seg = sg; aSdWho(); aSdRecount(); }
         let aSdT = 0;
         function aSdSearch(v) {
             clearTimeout(aSdT);
             aSd.q = (v || '').trim();
-            if (aSd.q.length < 2) { aSd.found = []; aSdRes(); return; }
-            aSdT = setTimeout(async () => {
-                const q = aSd.q;
-                try {
-                    const r = await adminApi('/users?q=' + encodeURIComponent(q));
-                    if (!aSdOn() || q !== aSd.q) return;
-                    aSd.found = (r.users || []).slice(0, 12); aSdRes();
-                } catch (e) { aToast(e.message, 1); }
-            }, 300);
+            aSdT = setTimeout(() => aSdLoad(true), 300);
         }
+        async function aSdLoad(reset) {
+            if (reset) { aSd.found = []; aSd.off = 0; aSd.more = false; }
+            const q = aSd.q, off = aSd.off, tok = ++aSd.ltok;
+            aSd.loading = true; aSdRes();
+            try {
+                const r = await adminApi('/users?q=' + encodeURIComponent(q) + (off ? '&offset=' + off : ''));
+                if (!aSdOn() || tok !== aSd.ltok) return;
+                const rows = r.users || [];
+                aSd.found = aSd.found.concat(rows); aSd.off = off + rows.length; aSd.more = rows.length >= 100;
+            } catch (e) { aToast(e.message, 1); }
+            if (aSdOn() && tok === aSd.ltok) { aSd.loading = false; aSdRes(); }
+        }
+        function aSdAll() {
+            let add = 0;
+            aSd.found.forEach(u => {
+                if (u.is_blocked || aSd.picked.some(x => x.id === u.id) || aSd.picked.length >= 500) return;
+                aSd.picked.push({ id: u.id, name: u.full_name || u.email || ('#' + u.id) }); add++;
+            });
+            if (aSd.picked.length >= 500) aToast('Unaweza kuchagua hadi watu 500.', 1);
+            aSdRes(); aSdPicks(); aSdRecount();
+        }
+        function aSdNone() { aSd.picked = []; aSdRes(); aSdPicks(); aSdRecount(); }
         function aSdRes() {
             const box = $a('sdRes'); if (!box) return;
-            if (!aSd.found.length) { box.innerHTML = aSd.q.length >= 2 ? '<p class="ev-hint">Hakuna aliyepatikana.</p>' : ''; return; }
-            box.innerHTML = aSd.found.map(u => {
-                const on = aSd.picked.some(x => x.id === u.id), blocked = u.is_blocked;
-                return '<button type="button" class="sd-u' + (on ? ' on' : '') + '"' + (blocked ? ' disabled style="opacity:.5"' : '') + ' onclick="aSdPick(' + u.id + ')"><span class="sd-chk">' + (on ? aIc('ok', 14) : '') + '</span><span><b>' + esc(u.full_name || u.email || ('#' + u.id)) + '</b><small>' + esc(u.phone || u.email || '') + (blocked ? ' · Amezuiwa' : '') + '</small></span></button>';
-            }).join('');
+            if (!aSd.found.length) { box.innerHTML = aSd.loading ? '<p class="ev-hint">Inapakia…</p>' : '<p class="ev-hint">Hakuna aliyepatikana.</p>'; return; }
+            box.innerHTML = '<div class="sd-bar"><small>' + aSd.found.length + (aSd.more ? '+' : '') + ' wanaonekana · ' + aSd.picked.length + ' wamechaguliwa</small><span><button type="button" onclick="aSdAll()">Chagua wote hapa</button>' + (aSd.picked.length ? '<button type="button" onclick="aSdNone()">Ondoa wote</button>' : '') + '</span></div>'
+                + '<div class="sd-list">' + aSd.found.map(u => {
+                    const on = aSd.picked.some(x => x.id === u.id), blocked = u.is_blocked;
+                    return '<button type="button" class="sd-u' + (on ? ' on' : '') + '"' + (blocked ? ' disabled style="opacity:.5"' : '') + ' onclick="aSdPick(' + u.id + ')"><span class="sd-chk">' + (on ? aIc('ok', 14) : '') + '</span><span><b>' + esc(u.full_name || u.email || ('#' + u.id)) + '</b><small>' + esc(u.phone || u.email || '') + (blocked ? ' · Amezuiwa' : '') + '</small></span></button>';
+                }).join('') + '</div>'
+                + (aSd.more ? '<button type="button" class="sd-sec" ' + (aSd.loading ? 'disabled' : '') + ' onclick="aSdLoad(false)">' + (aSd.loading ? 'Inapakia…' : 'Pakia zaidi') + '</button>' : '');
         }
         function aSdPick(id) {
             const i = aSd.picked.findIndex(x => x.id === id);
@@ -1380,7 +1396,7 @@
         }
         function aSdPicks() {
             const box = $a('sdPicks'); if (!box) return;
-            box.innerHTML = aSd.picked.length ? '<div class="sd-ch">' + aSd.picked.map(u => '<span class="sd-pk">' + esc(u.name) + '<button type="button" aria-label="Ondoa" onclick="aSdPick(' + u.id + ')">✕</button></span>').join('') + '</div>' : '<p class="ev-hint">Tafuta kwa jina, namba au barua pepe kisha ubonyeze kuchagua.</p>';
+            box.innerHTML = aSd.picked.length ? '<div class="sd-ch">' + aSd.picked.map(u => '<span class="sd-pk">' + esc(u.name) + '<button type="button" aria-label="Ondoa" onclick="aSdPick(' + u.id + ')">✕</button></span>').join('') + '</div>' : '<p class="ev-hint">Bonyeza majina kwenye orodha kuchagua. Waliochaguliwa wataonekana hapa.</p>';
         }
         async function aSdRecount() {
             const tok = ++aSd.tok;
@@ -1462,7 +1478,7 @@
                 + (s.state === 'done' ? '<button type="button" class="sd-sec" onclick="aSdReset()">Tuma nyingine</button>' : '');
         }
         function aSdStop() { if (aSd.run && aSd.run.state === 'run') { aSd.run.state = 'stop'; aSdRunUI(); } }
-        function aSdReset() { aSd.run = null; aSd.body = ''; aSd.coins = ''; aSd.reason = ''; aSd.gift = false; aSd.picked = []; aSd.found = []; aSd.q = ''; aSdShell(); }
+        function aSdReset() { aSd.run = null; aSd.body = ''; aSd.coins = ''; aSd.reason = ''; aSd.gift = false; aSd.picked = []; aSd.found = []; aSd.q = ''; aSd.off = 0; aSd.more = false; aSdShell(); }
         async function aSdHist() {
             try {
                 const r = await adminApi('/send/history');
@@ -1473,8 +1489,8 @@
         }
         function aSdShell() {
             $a('adminBody').innerHTML = '<div class="sd"><section class="ev-hero"><i class="sd-hi-ic">' + aIc('send', 26) + '</i><div><h3>Tuma kwa wengi</h3><p>Ujumbe unaingia kwenye chat ya kila mpokeaji, na anapata notification. Zawadi ya coins inaongezwa papo hapo.</p></div></section>'
-                + '<section class="sd-c"><h4>1. Nani apokee?</h4><div id="sdWho"></div><div id="sdUsers" style="display:none;gap:10px;grid-template-columns:minmax(0,1fr)"><input id="sdQ" type="search" autocomplete="off" placeholder="Tafuta jina, namba au barua pepe…" oninput="aSdSearch(this.value)"><div class="sd-res" id="sdRes"></div><div id="sdPicks"></div></div></section>'
-                + '<section class="sd-c"><h4>2. Utume nini?</h4><textarea id="sdBody" maxlength="2000" placeholder="Andika ujumbe… Tumia {jina} kuweka jina la mpokeaji." oninput="aSdInp(\'body\',this)"></textarea><div id="sdGift" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"></div></section>'
+                + '<section class="sd-c"><h4>1. Nani apokee?</h4><div id="sdWho"></div><div id="sdUsers" style="display:none;gap:10px;grid-template-columns:minmax(0,1fr)"><input id="sdQ" type="search" autocomplete="off" placeholder="Tafuta jina, namba au barua pepe (acha tupu kuona wote)…" oninput="aSdSearch(this.value)"><div class="sd-res" id="sdRes"></div><div id="sdPicks"></div></div></section>'
+                + '<section class="sd-c"><h4>2. Utume nini?</h4><textarea id="sdBody" maxlength="2000" placeholder="Andika ujumbe hapa…" oninput="aSdInp(\'body\',this)"></textarea><div id="sdGift" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"></div></section>'
                 + '<section class="sd-c"><h4>3. Hakiki na tuma</h4><div id="sdRev" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)"></div></section>'
                 + '<section class="sd-c" id="sdRun" style="display:none"></section>'
                 + '<section class="sd-c"><h4>Historia ya hivi karibuni</h4><div id="sdHist" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"><p class="ev-hint">Inapakia…</p></div></section></div>';
@@ -1482,7 +1498,7 @@
             aSdWho(); aSdPicks(); aSdRes(); aSdGiftUI(); aSdRunUI(); aSdRecount(); aSdHist();
         }
         function aSend() {
-            if (!aSd || !aSd.run) aSd = { who: 'all', seg: 'new7', picked: [], found: [], q: '', body: '', gift: false, coins: '', reason: '', count: null, tok: 0, run: null };
+            if (!aSd || !aSd.run) aSd = { who: 'all', seg: 'new7', picked: [], found: [], q: '', off: 0, more: false, loading: false, ltok: 0, body: '', gift: false, coins: '', reason: '', count: null, tok: 0, run: null };
             aSdShell();
         }
 
