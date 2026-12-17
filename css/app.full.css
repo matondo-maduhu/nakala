@@ -2573,3 +2573,7 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .sd-st{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:#475569;font-weight:700}.sd-st .bad{color:#be123c}
 .sd-hi{display:flex;gap:10px;padding:10px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e8edf3}.sd-hi>i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#ede9fe;color:#5b21b6;flex:none}
 .sd-hi>div{min-width:0}.sd-hi b{display:block;font-size:.8rem}.sd-hi small{display:block;font-size:.68rem;color:#64748b}.sd-hi p{margin:4px 0 0;font-size:.74rem;color:#334155;overflow-wrap:anywhere}
+
+.sd-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}.sd-bar small{font-size:.7rem;font-weight:800;color:#475569}
+.sd-bar span{display:flex;gap:6px}.sd-bar button{min-height:32px;padding:0 11px;border:0;border-radius:10px;background:#ede9fe;color:#5b21b6;font-size:.7rem;font-weight:800}
+.sd-list{display:grid;gap:6px;max-height:340px;overflow:auto;padding-right:2px}
