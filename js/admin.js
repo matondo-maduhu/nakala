@@ -1130,85 +1130,196 @@
         }
 
         /* ---------- Env: mipangilio yote (Admin kwanza, kisha Vercel) ---------- */
-        function aEnvCard(f) {
-            const src = { admin: 'Admin', env: 'Vercel', none: 'Haijawekwa' };
-            const st = f.set ? '<span class="dp-st ok">● ' + src[f.source] + '</span>' : '<span class="dp-st no">● Haijawekwa</span>';
-            return '<div class="dp-card' + (f.set ? ' set' : '') + '"><div class="dp-top"><b>' + esc(f.label) + '</b>' + st + '</div><small class="dp-env">' + esc(f.name) + '</small>'
-                + '<input data-env="' + esc(f.name) + '" type="' + (f.secret ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" placeholder="' + esc(f.set ? 'Acha tupu kubakiza ilivyo' : f.placeholder) + '">'
-                + (f.set ? '<div class="dp-tools"><code id="dpv_' + esc(f.name) + '">' + (f.secret ? '••••••••••••' : esc(f.preview)) + '</code>'
-                    + (f.secret ? '<button type="button" aria-label="Onyesha au ficha" aria-pressed="false" onclick="aEnvEye(\'' + esc(f.name) + '\',this)">👁</button>' : '')
-                    + '<button type="button" onclick="aEnvCopy(\'' + esc(f.name) + '\')">Nakili</button>'
-                    + (f.source === 'admin' ? '<button type="button" aria-label="Futa ya admin" onclick="aEnvClear(\'' + esc(f.name) + '\')">✕</button>' : '') + '</div>' : '') + '</div>';
+        const EV_META = {
+            pay: ['card', '#7c3aed', '#db2777'], push: ['bell', '#2563eb', '#0e7490'], nida: ['idc', '#d9480f', '#a3114a'],
+            contact: ['phone', '#059669', '#064e45'], security: ['shield', '#4c1493', '#8b30e8'], locked: ['unlock', '#475569', '#0f172a']
+        };
+        const EV_SRC = { admin: 'Admin', env: 'Vercel', none: 'Haijawekwa' };
+        const EV_GEN = { DALIPAY_CALLBACK_SECRET: 'Weka thamani hiyo hiyo kwenye dashboard ya Dalipay.' };
+        let aEv = null;
+        const aEvOn = () => aEv && aCur === 'dalipay' && $a('evList');
+        const aEvAll = () => aEv.data.groups.flatMap(g => g.items);
+        const aEvEdits = () => Object.keys(aEv.edits).filter(k => (aEv.edits[k] || '').trim());
+        function aEvCheck(n, v) {
+            v = (v || '').trim();
+            if (!v) return '';
+            if (v.length > 2000) return 'Ni ndefu mno.';
+            if (/[\u0000-\u001f]/.test(v)) return 'Ina herufi zisizoruhusiwa.';
+            if (/^(DALIPAY_BASE_URL|DALIPAY_API_URL|NIDA_PHOTO_API_URL)$/.test(n) && !/^https?:\/\//.test(v)) return 'Ianze na https://';
+            if (n === 'VAPID_SUBJECT' && !/^(mailto:|https:\/\/)/.test(v) && v.indexOf('@') < 0) return 'Ianze na mailto: au https://';
+            if (n === 'FRAME_ANCESTORS' && /[;,]/.test(v)) return 'Isiwe na ; au , (tenganisha kwa nafasi).';
+            if (n === 'VERBOSE_ERRORS' && v !== '0' && v !== '1') return 'Iwe 0 au 1.';
+            if (n === 'ADMIN_EMAILS' && v.split(/[,;\s]+/).filter(Boolean).some(e => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))) return 'Weka barua pepe halali, tenganisha kwa koma.';
+            return '';
+        }
+        function aEvHero() {
+            const all = aEvAll(), t = all.length, n = all.filter(f => f.set).length;
+            const adm = all.filter(f => f.source === 'admin').length, vc = all.filter(f => f.source === 'env').length;
+            const C = 2 * Math.PI * 28, off = C * (1 - (t ? n / t : 0));
+            const h = $a('evHero');
+            h.className = 'ev-hero' + (n === t ? ' ok' : '');
+            h.innerHTML = '<div class="ev-ring"><svg width="68" height="68" viewBox="0 0 68 68"><circle cx="34" cy="34" r="28" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="7"/><circle cx="34" cy="34" r="28" fill="none" stroke="#fde68a" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/></svg><b>' + (t ? Math.round(n / t * 100) : 0) + '%</b></div>'
+                + '<div><h3>Env (Mipangilio)</h3><p>Admin inashinda Vercel. Ukifuta ya Admin, app inarudi kutumia ya Vercel.</p><div class="ev-stats"><span>' + n + '/' + t + ' zimewekwa</span><span>Admin ' + adm + '</span><span>Vercel ' + vc + '</span></div></div>';
+        }
+        function aEvChips() {
+            const all = aEvAll(), c = {
+                all: all.length, admin: all.filter(f => f.source === 'admin').length, env: all.filter(f => f.source === 'env').length,
+                none: all.filter(f => !f.set).length, edit: aEvEdits().length
+            };
+            const L = [['all', 'Zote'], ['admin', 'Admin'], ['env', 'Vercel'], ['none', 'Hazijawekwa'], ['edit', 'Zilizobadilishwa']];
+            $a('evChips').innerHTML = L.map(x => '<button type="button" class="' + (aEv.f === x[0] ? 'on' : '') + '" onclick="aEvFilter(\'' + x[0] + '\')">' + x[1] + '<em>' + c[x[0]] + '</em></button>').join('');
+        }
+        function aEvBar() {
+            const n = aEvEdits().length, b = $a('evBar');
+            b.className = 'ev-bar' + (n ? ' on' : '');
+            b.innerHTML = '<span>' + n + ' ' + (n === 1 ? 'badiliko' : 'mabadiliko') + ' hayajahifadhiwa</span><button type="button" class="ds" onclick="aEvDiscard()">Tupa</button><button type="button" class="sv" ' + (aEv.busy ? 'disabled' : '') + ' onclick="aEvSave()">' + aIc('save', 15) + (aEv.busy ? 'Inahifadhi…' : 'Hifadhi') + '</button>';
+        }
+        function aEvField(f) {
+            const n = f.name, ed = aEv.edits[n] || '', ch = !!ed.trim(), er = aEvCheck(n, ed);
+            const open = !f.set || aEv.editing[n] || ch;
+            const shown = aEv.shown[n];
+            let val;
+            if (!f.set) val = '<span class="ev-val nv">Haijawekwa</span>';
+            else if (f.secret) val = '<span class="ev-val" id="evv_' + n + '">' + (shown !== undefined ? esc(shown) : '••••••••••••') + '</span>';
+            else val = '<span class="ev-val" id="evv_' + n + '">' + esc(f.preview) + '</span>';
+            const btns = [];
+            if (f.set && f.secret) btns.push('<button type="button" onclick="aEvEye(\'' + n + '\')">' + (shown !== undefined ? 'Ficha' : 'Onyesha') + '</button>');
+            if (f.set) btns.push('<button type="button" onclick="aEvCopy(\'' + n + '\')">Nakili</button>');
+            if (f.set) btns.push('<button type="button" onclick="aEvEdit(\'' + n + '\')">' + (open ? 'Funga' : 'Hariri') + '</button>');
+            if (f.source === 'admin') btns.push('<button type="button" class="wa" onclick="aEvClear(\'' + n + '\')">Futa ya Admin</button>');
+            const inp = open ? '<div class="ev-in"><input data-env="' + n + '" class="' + (er ? 'bad' : '') + '" type="' + (f.secret && !aEv.vis[n] ? 'password' : 'text') + '" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="2000" value="' + esc(ed) + '" placeholder="' + esc(f.set ? 'Thamani mpya (acha tupu kubakiza)' : (f.placeholder || 'Weka thamani')) + '" oninput="aEvInput(this)"></div>'
+                + '<div class="ev-btns">' + (EV_GEN[n] ? '<button type="button" class="gn" onclick="aEvGen(\'' + n + '\')">Tengeneza</button>' : '') + '<button type="button" onclick="aEvPaste(\'' + n + '\')">Bandika</button></div>'
+                + '<p class="ev-er" id="eve_' + n + '"' + (er ? '' : ' hidden') + '>' + esc(er) + '</p>'
+                + (EV_GEN[n] ? '<p class="ev-hint">' + esc(EV_GEN[n]) + '</p>' : '') : '';
+            return '<div class="ev-f' + (f.set ? ' set' : '') + (ch ? ' changed' : '') + '" id="evf_' + n + '"><div class="ev-fh"><div class="ev-fn"><b>' + esc(f.label) + '</b><code>' + n + '</code></div><span class="ev-src ' + f.source + '">' + EV_SRC[f.source] + '</span></div>'
+                + val + (btns.length ? '<div class="ev-btns">' + btns.join('') + '</div>' : '') + inp + (ch ? '<span class="ev-tag">● Imebadilishwa, bonyeza Hifadhi</span>' : '') + '</div>';
+        }
+        const aEvOpen = id => !!(aEv.open[id] || aEv.q || aEv.f !== 'all');
+        function aEvList() {
+            if (!aEvOn()) return;
+            const q = aEv.q;
+            const match = f => {
+                if (q && (f.name + ' ' + f.label).toLowerCase().indexOf(q) < 0) return false;
+                if (aEv.f === 'admin') return f.source === 'admin';
+                if (aEv.f === 'env') return f.source === 'env';
+                if (aEv.f === 'none') return !f.set;
+                if (aEv.f === 'edit') return !!(aEv.edits[f.name] || '').trim();
+                return true;
+            };
+            const url = location.origin + (aEv.data.webhookPath || '/api/payments/dalipay/webhook');
+            let out = '';
+            aEv.data.groups.forEach(g => {
+                const items = g.items.filter(match);
+                if (!items.length) return;
+                const set = g.items.filter(f => f.set).length, m = EV_META[g.id] || EV_META.locked, open = aEvOpen(g.id);
+                out += '<section class="ev-g' + (open ? ' open' : '') + '"><button type="button" class="ev-gh" aria-expanded="' + open + '" onclick="aEvToggle(\'' + g.id + '\')"><i class="ev-gi" style="--a:' + m[1] + ';--b:' + m[2] + '">' + aIc(m[0], 20) + '</i><span class="ev-gt"><b>' + esc(g.title) + '</b><small>' + set + '/' + g.items.length + ' zimewekwa' + (set < g.items.length ? ' · ' + (g.items.length - set) + ' zinakosekana' : '') + '</small><span class="ev-pb"><i style="width:' + Math.round(set / g.items.length * 100) + '%"></i></span></span><span class="ev-chev">' + aIc('next', 18) + '</span></button>'
+                    + '<div class="ev-gb">' + items.map(aEvField).join('')
+                    + (g.id === 'pay' && !q && aEv.f === 'all' ? '<div class="ev-url"><b>Webhook URL (weka kwenye Dalipay)</b><span class="ev-val">' + esc(url) + '</span><div class="ev-btns"><button type="button" onclick="aEvCopyUrl()">Nakili URL</button></div></div>' : '') + '</div></section>';
+            });
+            if (!out) out = '<div class="ev-empty">Hakuna kilichopatikana.</div>';
+            if (!q && aEv.f === 'all') {
+                const lo = aEv.open.locked;
+                out += '<section class="ev-g' + (lo ? ' open' : '') + '"><button type="button" class="ev-gh" aria-expanded="' + !!lo + '" onclick="aEvToggle(\'locked\')"><i class="ev-gi" style="--a:' + EV_META.locked[1] + ';--b:' + EV_META.locked[2] + '">' + aIc('unlock', 20) + '</i><span class="ev-gt"><b>Vercel tu</b><small>Si za admin · ' + aEv.data.locked.filter(l => l.set).length + '/' + aEv.data.locked.length + ' zimewekwa</small></span><span class="ev-chev">' + aIc('next', 18) + '</span></button>'
+                    + '<div class="ev-gb"><p class="ev-hint">Hizi app inazihitaji kabla database haijafunguka, kwa hiyo ziwekwe Vercel tu.</p>'
+                    + aEv.data.locked.map(l => '<div class="ev-lk"><div><b>' + esc(l.label) + '</b><code>' + esc(l.name) + '</code></div><span class="ev-src ' + (l.set ? 'env' : 'none') + '">' + (l.set ? 'Imewekwa' : 'Haijawekwa') + '</span></div>').join('') + '</div></section>'
+                    + '<button type="button" class="ev-reset" onclick="aEvReset()">' + aIc('power', 16) + 'Futa za Admin zote (tumia Vercel)</button>';
+            }
+            $a('evList').innerHTML = out;
+        }
+        function aEvRefresh() { aEvHero(); aEvChips(); aEvList(); aEvBar(); }
+        function aEvShell() {
+            $a('adminBody').innerHTML = '<div class="ev"><div id="evHero" class="ev-hero"></div>'
+                + '<div class="ev-search"><i>' + aIc('search', 18) + '</i><input id="evQ" type="search" autocomplete="off" placeholder="Tafuta env (jina au maelezo)…" oninput="aEvSearch(this.value)"></div>'
+                + '<div class="ev-chips" id="evChips"></div><div id="evList" style="display:grid;gap:12px;grid-template-columns:minmax(0,1fr)"></div><div class="ev-bar" id="evBar"></div></div>';
+            aEvRefresh();
         }
         async function aDalipay() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
                 const r = await adminApi('/env');
                 if (aCur !== 'dalipay') return;
-                const all = r.groups.flatMap(g => g.items);
-                const setN = all.filter(f => f.set).length;
-                const url = location.origin + (r.webhookPath || '/api/payments/dalipay/webhook');
-                const secs = r.groups.map((g, i) => {
-                    const n = g.items.filter(f => f.set).length;
-                    return '<section class="dp-sec"><div class="dp-sec-h"><h4>' + (i + 1) + '. ' + esc(g.title) + '</h4><span class="dp-st ' + (n === g.items.length ? 'ok' : 'no') + '">' + n + '/' + g.items.length + '</span></div>'
-                        + g.items.map(aEnvCard).join('')
-                        + (g.id === 'pay' ? '<div class="dp-card"><div class="dp-top"><b>Webhook URL</b><span class="dp-st neutral">Weka Dalipay</span></div><div class="dp-tools"><code>' + esc(url) + '</code><button type="button" onclick="aDpUrlCopy()">Nakili</button></div><input id="dp_url" type="hidden" value="' + esc(url) + '"></div>' : '')
-                        + '</section>';
-                }).join('');
-                const locked = '<section class="dp-sec"><div class="dp-sec-h"><h4>Vercel tu</h4><span class="dp-st neutral">Si za admin</span></div>'
-                    + '<p class="dp-note">Hizi app inazihitaji kabla database haijafunguka, kwa hiyo ziwekwe Vercel tu.</p>'
-                    + r.locked.map(l => '<div class="dp-card' + (l.set ? ' set' : '') + '"><div class="dp-top"><b>' + esc(l.label) + '</b><span class="dp-st ' + (l.set ? 'ok' : 'no') + '">● ' + (l.set ? 'Imewekwa' : 'Haijawekwa') + '</span></div><small class="dp-env">' + esc(l.name) + '</small></div>').join('')
-                    + '</section>';
-                $a('adminBody').innerHTML = '<div class="dp"><section class="dp-hero ' + (setN === all.length ? 'ok' : 'no') + '"><i>' + aIc('cash', 24) + '</i><div><h3>Env (Mipangilio)</h3><p>' + setN + '/' + all.length + ' zimewekwa · Admin kwanza, kisha Vercel</p></div></section>'
-                    + '<p class="dp-note">Ukiweka hapa inashinda Vercel. Ukiacha tupu au ukifuta, app inatumia ya Vercel. Mabadiliko yanaonekana ndani ya sekunde 30.</p>'
-                    + secs
-                    + '<button class="a-btn v" style="width:100%" onclick="aEnvSave()">' + aIc('ok', 16) + 'Hifadhi</button>'
-                    + '<button class="a-btn s" style="width:100%;margin-top:8px" onclick="aEnvReset()">' + aIc('power', 16) + 'Futa za Admin (tumia Vercel)</button>'
-                    + locked + '</div>';
+                aEv = { data: r, q: '', f: 'all', open: { pay: true }, edits: {}, editing: {}, shown: {}, vis: {}, busy: false };
+                aEvShell();
             });
         }
-        function aDpUrlCopy() {
-            const v = $a('dp_url').value;
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => aToast('Imenakiliwa.'), () => aToast('Imeshindwa kunakili.', 1));
-            else aToast('Nakili mwenyewe.', 1);
+        function aEvSearch(v) { if (!aEv) return; aEv.q = (v || '').trim().toLowerCase(); aEvList(); }
+        function aEvFilter(k) { if (!aEv) return; aEv.f = k; aEvChips(); aEvList(); }
+        function aEvToggle(id) { if (!aEv) return; aEv.open[id] = !aEvOpen(id); aEvList(); }
+        function aEvInput(el) {
+            const n = el.getAttribute('data-env'), v = el.value;
+            aEv.edits[n] = v;
+            const er = aEvCheck(n, v), box = $a('eve_' + n), card = $a('evf_' + n);
+            el.classList.toggle('bad', !!er);
+            if (box) { box.textContent = er; box.hidden = !er; }
+            if (card) card.classList.toggle('changed', !!v.trim());
+            aEvChips(); aEvBar();
         }
-        async function aEnvValue(name) { return (await adminApi('/env/reveal', 'POST', { name })).value; }
-        async function aEnvEye(name, btn) {
+        async function aEvValue(n) { return (await adminApi('/env/reveal', 'POST', { name: n })).value; }
+        async function aEvEye(n) {
             await aRun(async () => {
-                const box = $a('dpv_' + name), show = btn.getAttribute('aria-pressed') !== 'true';
-                box.textContent = show ? await aEnvValue(name) : '••••••••••••';
-                btn.setAttribute('aria-pressed', String(show));
-                btn.textContent = show ? '🙈' : '👁';
+                if (aEv.shown[n] !== undefined) delete aEv.shown[n]; else aEv.shown[n] = await aEvValue(n);
+                aEvList();
             });
         }
-        async function aEnvCopy(name) {
+        async function aEvCopy(n) {
             await aRun(async () => {
-                const v = await aEnvValue(name);
+                const v = await aEvValue(n);
                 try { await navigator.clipboard.writeText(v); }
                 catch (e) {
                     const t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select();
                     const ok = document.execCommand('copy'); t.remove();
-                    if (!ok) throw new Error('Imeshindwa kunakili. Bonyeza jicho kisha unakili kwa mkono.');
+                    if (!ok) throw new Error('Imeshindwa kunakili. Bonyeza Onyesha kisha unakili kwa mkono.');
                 }
                 aToast('Imenakiliwa.');
             });
         }
-        async function aEnvSave() {
+        function aEvCopyUrl() {
+            const v = location.origin + (aEv.data.webhookPath || '/api/payments/dalipay/webhook');
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => aToast('Imenakiliwa.'), () => aToast('Imeshindwa kunakili.', 1));
+            else aToast('Nakili mwenyewe.', 1);
+        }
+        function aEvEdit(n) {
+            const closing = aEv.editing[n] || (aEv.edits[n] || '').trim();
+            if (closing) { delete aEv.editing[n]; delete aEv.edits[n]; delete aEv.vis[n]; } else aEv.editing[n] = true;
+            aEvRefresh();
+        }
+        function aEvGen(n) {
+            const b = new Uint8Array(24); crypto.getRandomValues(b);
+            aEv.edits[n] = Array.from(b, x => ('0' + x.toString(16)).slice(-2)).join('');
+            aEv.vis[n] = true; aEvRefresh();
+        }
+        async function aEvPaste(n) {
+            try { aEv.edits[n] = (await navigator.clipboard.readText()).trim(); aEvRefresh(); }
+            catch (e) { aToast('Ruhusa ya kubandika imekataliwa. Bandika kwa mkono kwenye kisanduku.', 1); }
+        }
+        function aEvDiscard() { aEv.edits = {}; aEv.editing = {}; aEv.vis = {}; aEvRefresh(); }
+        async function aEvApply(body, method) {
+            const r = await adminApi('/env', method || 'PUT', body);
+            if (!aEvOn()) return;
+            aEv.data = Object.assign({}, aEv.data, r); aEv.shown = {};
+        }
+        async function aEvSave() {
+            if (aEv.busy) return;
+            const values = {}; let bad = '';
+            aEvEdits().forEach(n => { const v = aEv.edits[n].trim(), e = aEvCheck(n, v); if (e && !bad) bad = n + ': ' + e; values[n] = v; });
+            if (bad) { aToast(bad, 1); return; }
+            if (!Object.keys(values).length) { aToast('Hujabadilisha kitu.', 1); return; }
+            aEv.busy = true; aEvBar();
             await aRun(async () => {
-                const values = {};
-                document.querySelectorAll('#adminBody input[data-env]').forEach(i => { const v = i.value.trim(); if (v) values[i.getAttribute('data-env')] = v; });
-                if (!Object.keys(values).length) { aToast('Hujaingiza kitu kipya.', 1); return; }
-                await adminApi('/env', 'PUT', { values });
-                aToast('Imehifadhiwa.'); aDalipay();
+                try { await aEvApply({ values }); } finally { if (aEv) aEv.busy = false; }
+                if (!aEvOn()) return;
+                aEv.edits = {}; aEv.editing = {}; aEv.vis = {};
+                aEvRefresh(); aToast('Imehifadhiwa.');
             });
+            if (aEvOn()) aEvBar();
         }
-        async function aEnvClear(name) {
-            if (!await aConfirm({ title: 'Futa ya Admin?', msg: name + ' itarudi kutumia thamani ya Vercel (kama ipo).', ok: 'Futa', tone: 'red', icon: 'power' })) return;
-            await aRun(async () => { await adminApi('/env', 'PUT', { clear: [name] }); aToast('Imefutwa.'); aDalipay(); });
+        async function aEvClear(n) {
+            if (!await aConfirm({ title: 'Futa ya Admin?', msg: n + ' itarudi kutumia thamani ya Vercel (kama ipo).', ok: 'Futa', tone: 'red', icon: 'power' })) return;
+            await aRun(async () => { await aEvApply({ clear: [n] }); aEvRefresh(); aToast('Imefutwa.'); });
         }
-        async function aEnvReset() {
+        async function aEvReset() {
             if (!await aConfirm({ title: 'Futa zote za Admin?', msg: 'App itarudi kutumia Environment Variables za Vercel pekee.', ok: 'Futa', tone: 'red', icon: 'power' })) return;
-            await aRun(async () => { await adminApi('/env', 'DELETE'); aToast('Imefutwa.'); aDalipay(); });
+            await aRun(async () => { await aEvApply(null, 'DELETE'); if (aEvOn()) { aEv.edits = {}; aEv.editing = {}; aEvRefresh(); } aToast('Imefutwa.'); });
         }
 
         /* ---------- Arifa (Push) ---------- */
