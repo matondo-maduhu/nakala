@@ -2135,3 +2135,12 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .kh-cta{min-height:40px;padding:10px 20px;font-size:.84rem}
 .kh-dots button{width:6px;height:6px}
 .kh-dots button.on{width:20px}
+
+/* Env tab: zuia kadi kupanuka zaidi ya skrini */
+.dp{grid-template-columns:minmax(0,1fr);width:100%}
+.dp-sec,.dp-card{grid-template-columns:minmax(0,1fr);min-width:0}
+.dp-top{flex-wrap:wrap}.dp-top b{min-width:0;overflow-wrap:anywhere}
+.dp-st{max-width:100%;white-space:nowrap}
+.dp-tools{flex-wrap:wrap}.dp-tools code{flex:1 1 140px;overflow-wrap:anywhere;word-break:break-all}
+.dp-tools button{min-width:40px;padding:0 10px}
+.dp-env{overflow-wrap:anywhere}
