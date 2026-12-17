@@ -2938,6 +2938,224 @@ def admin_support_reply(uid):
         return jsonify({'error': 'Imeshindwa kutuma. Endesha SQL ya supabase_schema.sql.'}), 500
 
 
+# ----------------------------------------------------------------------------
+# Tuma kwa wengi: ujumbe wa chat na/au zawadi ya coins (wote / kundi / watu waliochaguliwa)
+# Inatumia chat ya msaada na admin_adjust_coins zilizopo: hakuna SQL mpya.
+# Client inaiita mara kwa mara (kipande kimoja kila mara) hadi `done`; batchId inazuia zawadi mara mbili.
+# ----------------------------------------------------------------------------
+SEND_CHUNK = 20
+SEND_MAX_PICKED = 500
+SEND_GIFT_MAX = 100000
+SEND_SEGMENTS = ('all', 'buyers', 'never', 'inactive', 'new7')
+SEND_HISTORY_KEY = 'send_history'
+
+
+def _send_audience_cfg(d):
+    """Inahakiki walengwa. Inarudisha (mode, segment, ids) au inatoa ValueError yenye ujumbe wa Kiswahili."""
+    mode = d.get('mode')
+    if mode == 'users':
+        raw = d.get('ids')
+        if not isinstance(raw, list):
+            raise ValueError('Chagua watu.')
+        ids = set()
+        for x in raw[:SEND_MAX_PICKED * 2]:
+            try:
+                i = int(x)
+            except (TypeError, ValueError):
+                continue
+            if i > 0:
+                ids.add(i)
+        if not ids:
+            raise ValueError('Chagua angalau mtu mmoja.')
+        if len(ids) > SEND_MAX_PICKED:
+            raise ValueError(f'Chagua watu wasiozidi {SEND_MAX_PICKED}.')
+        return 'users', '', sorted(ids)
+    if mode == 'segment':
+        seg = d.get('segment')
+        if seg not in SEND_SEGMENTS:
+            raise ValueError('Kundi si sahihi.')
+        return 'segment', seg, []
+    raise ValueError('Chagua walengwa.')
+
+
+def _send_keep(segment):
+    if segment == 'new7':
+        cut = now_ms() - 7 * DAY_MS
+        return lambda u: int(u.get('created_at') or 0) > cut
+    keep = segment_filter(segment if segment in ('buyers', 'never', 'inactive') else None)
+    return lambda u: keep(u['id'])
+
+
+def _send_next_chunk(mode, segment, ids, after, limit, me):
+    """Watu wanaofuata (id kubwa kuliko `after`). Inarudisha (rows, nextAfter, done). Waliozuiwa hawapati."""
+    cols = 'id,full_name,created_at,is_blocked'
+    if mode == 'users':
+        left = [i for i in ids if i > after]
+        take = left[:limit]
+        rows = sb_select('users', {'select': cols, 'id': f"in.({','.join(str(i) for i in take)})", 'order': 'id.asc'}) if take else []
+        return [u for u in rows if not u.get('is_blocked')], (take[-1] if take else after), len(left) <= limit
+    keep = _send_keep(segment)
+    out, cursor = [], after
+    while True:
+        page = sb_select('users', {'select': cols, 'is_blocked': 'eq.false', 'id': f'gt.{cursor}', 'order': 'id.asc', 'limit': '200'})
+        for u in page:
+            cursor = u['id']
+            if u['id'] != me and keep(u):
+                out.append(u)
+                if len(out) >= limit:
+                    return out, cursor, False
+        if len(page) < 200:
+            return out, cursor, True
+
+
+def _send_to_user(u, body, coins, reason, batch, admin_id):
+    """'ok' | 'dup' (zawadi ya batch hii ilishatolewa) | 'fail'. Inakimbia kwenye thread: isitumie `g`."""
+    uid = int(u['id'])
+    try:
+        if coins:
+            res = sb_rpc('admin_adjust_coins', {'p_user_id': uid, 'p_delta': coins, 'p_reason': reason, 'p_admin_id': admin_id,
+                                                'p_now_ms': now_ms(), 'p_ref': f'GIFT-{batch}-{uid}'})
+            if not isinstance(res, dict) or not res.get('ok'):
+                return 'fail'
+        name = (str(u.get('full_name') or '').strip().split() or [''])[0][:30] or 'rafiki'
+        lines = []
+        if coins:
+            lines.append(f'🎁 Umepewa zawadi ya coins {coins}.')
+        if body:
+            lines.append(body.replace('{jina}', name))
+        sb_insert('support_messages', {'user_id': uid, 'sender': 'admin', 'body': '\n'.join(lines), 'image': None,
+                                       'has_image': False, 'read': False, 'created_at': now_ms()})
+        return 'ok'
+    except requests.HTTPError as e:
+        code = getattr(getattr(e, 'response', None), 'status_code', None)
+        if coins and code == 409:
+            return 'dup'
+        print(f'[Admin Send] {e}', flush=True)
+        return 'fail'
+    except Exception as e:
+        print(f'[Admin Send] {e}', flush=True)
+        return 'fail'
+
+
+def _send_history_read():
+    rows = sb_select('app_settings', {'select': 'value', 'key': f'eq.{SEND_HISTORY_KEY}', 'limit': '1'})
+    v = rows[0].get('value') if rows else []
+    return v if isinstance(v, list) else []
+
+
+def _send_history_apply(batch, create, stat, done):
+    """Best effort: isivunje kutuma ikishindwa."""
+    try:
+        items = _send_history_read()
+        cur = next((x for x in items if x.get('id') == batch), None)
+        if cur is None:
+            if not create:
+                return
+            cur = dict(create, id=batch, at=now_ms(), sent=0, failed=0, dup=0, done=False)
+            items.insert(0, cur)
+        for k in ('sent', 'failed', 'dup'):
+            cur[k] = int(cur.get(k) or 0) + int(stat.get(k) or 0)
+        if done:
+            cur['done'] = True
+        save_setting(SEND_HISTORY_KEY, items[:40])
+    except Exception as e:
+        print(f'[Send history] {e}', flush=True)
+
+
+@app.route('/api/admin/send/count', methods=['POST'])
+@require_auth
+@require_admin
+def admin_send_count():
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'admin_send_count:{g.user_id}', 120, 60):
+        return too_many_requests()
+    try:
+        mode, segment, ids = _send_audience_cfg(get_json_dict())
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    try:
+        if mode == 'users':
+            return jsonify({'count': len(ids)})
+        keep = _send_keep(segment)
+        rows = sb_select_all('users', {'select': 'id,created_at', 'is_blocked': 'eq.false'})
+        return jsonify({'count': sum(1 for u in rows if u['id'] != g.user_id and keep(u))})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kuhesabu walengwa.')
+
+
+@app.route('/api/admin/send/history', methods=['GET'])
+@require_auth
+@require_admin
+def admin_send_history():
+    try:
+        return jsonify({'items': _send_history_read()[:40]})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kusoma historia.')
+
+
+@app.route('/api/admin/send', methods=['POST'])
+@require_auth
+@require_admin
+def admin_send():
+    """Kipande kimoja cha kutuma. Client inarudia na afterId = nextAfterId hadi done=true."""
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'admin_send:{g.user_id}', 1500, 3600):
+        return too_many_requests()
+    d = get_json_dict()
+    try:
+        mode, segment, ids = _send_audience_cfg(d)
+    except ValueError as e:
+        return jsonify({'error': str(e)}), 400
+    try:
+        after = max(0, int(d.get('afterId') or 0))
+        coins = int(d.get('coins') or 0)
+        total = max(0, int(d.get('total') or 0))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Taarifa si sahihi.'}), 400
+    if not 0 <= coins <= SEND_GIFT_MAX:
+        return jsonify({'error': f'Coins ziwe 0 hadi {SEND_GIFT_MAX}.'}), 400
+    body, _img, err = _chat_payload(d.get('body'), None)
+    if err:
+        return jsonify({'error': err}), 400
+    if not body and not coins:
+        return jsonify({'error': 'Andika ujumbe au weka coins.'}), 400
+    if d.get('confirm') is not True:
+        return jsonify({'error': 'Thibitisha kwanza.'}), 400
+    batch = re.sub(r'[^a-z0-9]', '', str(d.get('batchId') or '').lower())[:24]
+    if len(batch) < 8:
+        return jsonify({'error': 'batchId si sahihi.'}), 400
+    reason = ('Zawadi: ' + (clean_text(d.get('reason'), 60) or 'kutoka KarataPro'))[:80]
+    try:
+        admin_id = g.user_id
+        rows, nxt, done = _send_next_chunk(mode, segment, ids, after, SEND_CHUNK, admin_id)
+        results = []
+        if rows:
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(lambda u: _send_to_user(u, body, coins, reason, batch, admin_id), rows))
+        okids = [int(u['id']) for u, r in zip(rows, results) if r == 'ok']
+        title = f'🎁 Umepewa coins {coins}' if coins else '💬 Ujumbe kutoka KarataPro'
+        preview = _chat_preview(body.replace('{jina}', 'rafiki'), False) or 'Fungua app uone zawadi yako.'
+        for i in range(0, len(okids), 10):
+            push_notify_user_ids(okids[i:i + 10], title, preview, '/?view=chat')
+        stat = {'sent': results.count('ok'), 'dup': results.count('dup'), 'failed': results.count('fail')}
+        _send_history_apply(batch, {
+            'kind': 'both' if (coins and body) else ('gift' if coins else 'message'),
+            'audience': clean_text(d.get('audienceLabel'), 60) or 'Walengwa', 'total': total, 'coins': coins,
+            'text': body[:140],
+        } if after == 0 else None, stat, done)
+        return jsonify({'ok': True, 'processed': len(rows), **stat, 'done': done, 'nextAfterId': None if done else nxt})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kutuma. Bonyeza Endelea kujaribu tena.')
+
+
 @app.route('/api/auth/delete-account', methods=['POST'])
 def api_delete_account():
     """Permanent account + data deletion. Works logged in (in-app) or logged out (public
