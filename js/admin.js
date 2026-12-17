@@ -46,7 +46,7 @@
         function aToast(m, bad) { const t = $a('aToast'); t.textContent = m; t.className = bad ? 'bad' : 'ok'; t.style.display = 'block'; clearTimeout(aToast.t); aToast.t = setTimeout(() => { t.style.display = 'none'; }, 2500); }
         async function aRun(fn) { try { await fn(); } catch (e) { aToast(e.message, 1); } }
         function aMoreMenu() {
-            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], dalipay: ['Env', 'Mipangilio yote ya app', 160] };
+            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Env', 'Mipangilio yote ya app', 160] };
             const tiles = [...document.querySelectorAll('.a-tabs button[data-more]')].map(b => {
                 const t = b.dataset.atab, m = meta[t] || [b.textContent.trim(), '', 224];
                 const ic = b.querySelector('svg') ? b.querySelector('svg').outerHTML.replace('width="16" height="16"', 'width="24" height="24"') : '';
@@ -77,7 +77,7 @@
         $a('aCfNo').onclick = () => aCfDone(false);
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
-        function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'ads', 'push', 'dalipay'].includes(t) ? t : 'stats'); }
+        function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'ads', 'push', 'send', 'dalipay'].includes(t) ? t : 'stats'); }
         function adminShow(tab) {
             aCur = tab;
             try { sessionStorage.setItem('malimi_admin_tab', tab); } catch (e) {}
@@ -85,7 +85,7 @@
             document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === (tab === 'docs' ? 'stats' : tab)));
             window.scrollTo(0, 0);
             const mb = document.getElementById('aMoreBtn'); if (mb) mb.classList.toggle('active', !!document.querySelector('.a-tabs button[data-more].active'));
-            ({ stats: aStats, pay: aPay, users: aUsers, chat: aChat, services: aServices, prices: aPrices, offer: aOffer, ads: aAds, push: aPush, dalipay: aDalipay, docs: aDocsView })[tab]();
+            ({ stats: aStats, pay: aPay, users: aUsers, chat: aChat, services: aServices, prices: aPrices, offer: aOffer, ads: aAds, push: aPush, send: aSend, dalipay: aDalipay, docs: aDocsView })[tab]();
         }
 
         /* ---------- Muhtasari ---------- */
@@ -1320,6 +1320,170 @@
         async function aEvReset() {
             if (!await aConfirm({ title: 'Futa zote za Admin?', msg: 'App itarudi kutumia Environment Variables za Vercel pekee.', ok: 'Futa', tone: 'red', icon: 'power' })) return;
             await aRun(async () => { await aEvApply(null, 'DELETE'); if (aEvOn()) { aEv.edits = {}; aEv.editing = {}; aEvRefresh(); } aToast('Imefutwa.'); });
+        }
+
+        /* ---------- Tuma kwa wengi: ujumbe wa chat na/au zawadi ya coins ---------- */
+        const SD_SEGS = [['new7', 'Wapya (siku 7)'], ['never', 'Hawajawahi kununua'], ['buyers', 'Walionunua'], ['inactive', 'Hawajanunua siku 30']];
+        let aSd = null;
+        const aSdOn = () => aSd && aCur === 'send' && $a('sdRev');
+        function aSdAud() {
+            if (aSd.who === 'users') return { mode: 'users', ids: aSd.picked.map(u => u.id) };
+            return { mode: 'segment', segment: aSd.who === 'all' ? 'all' : aSd.seg };
+        }
+        function aSdLabel() {
+            if (aSd.who === 'users') return aSd.picked.length + ' waliochaguliwa';
+            if (aSd.who === 'all') return 'Watu wote';
+            return (SD_SEGS.find(x => x[0] === aSd.seg) || [0, ''])[1];
+        }
+        const aSdCoins = () => { const n = parseInt(aSd.coins, 10); return aSd.gift && n > 0 ? n : 0; };
+        function aSdWho() {
+            const W = [['all', 'Wote'], ['seg', 'Kundi'], ['users', 'Watu maalum']];
+            let h = '<div class="sd-ch">' + W.map(x => '<button type="button" class="' + (aSd.who === x[0] ? 'on' : '') + '" onclick="aSdSetWho(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>';
+            if (aSd.who === 'seg') h += '<div class="sd-ch">' + SD_SEGS.map(x => '<button type="button" class="' + (aSd.seg === x[0] ? 'on' : '') + '" onclick="aSdSetSeg(\'' + x[0] + '\')">' + x[1] + '</button>').join('') + '</div>';
+            $a('sdWho').innerHTML = h;
+            $a('sdUsers').style.display = aSd.who === 'users' ? 'grid' : 'none';
+        }
+        function aSdSetWho(w) { aSd.who = w; aSdWho(); aSdPicks(); aSdRecount(); }
+        function aSdSetSeg(sg) { aSd.seg = sg; aSdWho(); aSdRecount(); }
+        let aSdT = 0;
+        function aSdSearch(v) {
+            clearTimeout(aSdT);
+            aSd.q = (v || '').trim();
+            if (aSd.q.length < 2) { aSd.found = []; aSdRes(); return; }
+            aSdT = setTimeout(async () => {
+                const q = aSd.q;
+                try {
+                    const r = await adminApi('/users?q=' + encodeURIComponent(q));
+                    if (!aSdOn() || q !== aSd.q) return;
+                    aSd.found = (r.users || []).slice(0, 12); aSdRes();
+                } catch (e) { aToast(e.message, 1); }
+            }, 300);
+        }
+        function aSdRes() {
+            const box = $a('sdRes'); if (!box) return;
+            if (!aSd.found.length) { box.innerHTML = aSd.q.length >= 2 ? '<p class="ev-hint">Hakuna aliyepatikana.</p>' : ''; return; }
+            box.innerHTML = aSd.found.map(u => {
+                const on = aSd.picked.some(x => x.id === u.id), blocked = u.is_blocked;
+                return '<button type="button" class="sd-u' + (on ? ' on' : '') + '"' + (blocked ? ' disabled style="opacity:.5"' : '') + ' onclick="aSdPick(' + u.id + ')"><span class="sd-chk">' + (on ? aIc('ok', 14) : '') + '</span><span><b>' + esc(u.full_name || u.email || ('#' + u.id)) + '</b><small>' + esc(u.phone || u.email || '') + (blocked ? ' · Amezuiwa' : '') + '</small></span></button>';
+            }).join('');
+        }
+        function aSdPick(id) {
+            const i = aSd.picked.findIndex(x => x.id === id);
+            if (i >= 0) aSd.picked.splice(i, 1);
+            else {
+                const u = aSd.found.find(x => x.id === id);
+                if (!u) return;
+                if (aSd.picked.length >= 500) { aToast('Unaweza kuchagua hadi watu 500.', 1); return; }
+                aSd.picked.push({ id: u.id, name: u.full_name || u.email || ('#' + u.id) });
+            }
+            aSdRes(); aSdPicks(); aSdRecount();
+        }
+        function aSdPicks() {
+            const box = $a('sdPicks'); if (!box) return;
+            box.innerHTML = aSd.picked.length ? '<div class="sd-ch">' + aSd.picked.map(u => '<span class="sd-pk">' + esc(u.name) + '<button type="button" aria-label="Ondoa" onclick="aSdPick(' + u.id + ')">✕</button></span>').join('') + '</div>' : '<p class="ev-hint">Tafuta kwa jina, namba au barua pepe kisha ubonyeze kuchagua.</p>';
+        }
+        async function aSdRecount() {
+            const tok = ++aSd.tok;
+            if (aSd.who === 'users') { aSd.count = aSd.picked.length; aSdRev(); return; }
+            aSd.count = null; aSdRev();
+            try {
+                const r = await adminApi('/send/count', 'POST', aSdAud());
+                if (!aSdOn() || tok !== aSd.tok) return;
+                aSd.count = r.count; aSdRev();
+            } catch (e) { if (aSdOn() && tok === aSd.tok) { aSd.count = -1; aSdRev(); } }
+        }
+        function aSdGiftUI() {
+            const box = $a('sdGift'); if (!box) return;
+            let h = '<button type="button" class="sd-tg' + (aSd.gift ? ' on' : '') + '" aria-pressed="' + aSd.gift + '" onclick="aSdToggleGift()"><i>' + aIc('gift', 16) + '</i><span>Ongeza zawadi ya coins</span><em></em></button>';
+            if (aSd.gift) {
+                h += '<div class="sd-ch">' + [10, 50, 100, 500, 1000].map(n => '<button type="button" onclick="aSdQuick(' + n + ')">' + n + '</button>').join('') + '</div>'
+                    + '<input id="sdCoins" type="number" inputmode="numeric" min="1" max="100000" placeholder="Coins kwa kila mtu" value="' + esc(aSd.coins) + '" oninput="aSdInp(\'coins\',this)">'
+                    + '<input id="sdReason" type="text" maxlength="60" placeholder="Sababu (mfano: Krismasi njema)" value="' + esc(aSd.reason) + '" oninput="aSdInp(\'reason\',this)">';
+            }
+            box.innerHTML = h;
+        }
+        function aSdToggleGift() { aSd.gift = !aSd.gift; aSdGiftUI(); aSdRev(); }
+        function aSdQuick(n) { aSd.coins = String(n); const i = $a('sdCoins'); if (i) i.value = n; aSdRev(); }
+        function aSdInp(k, el) { aSd[k] = el.value; aSdRev(); }
+        function aSdRev() {
+            const box = $a('sdRev'); if (!box || aSd.run) return;
+            const coins = aSdCoins(), body = aSd.body.trim(), n = aSd.count;
+            let err = '';
+            if (!body && !coins) err = 'Andika ujumbe au weka coins.';
+            else if (aSd.gift && !coins) err = 'Weka coins kati ya 1 na 100000.';
+            else if (aSd.gift && parseInt(aSd.coins, 10) > 100000) err = 'Coins zisizidi 100000 kwa mtu.';
+            else if (aSd.who === 'users' && !aSd.picked.length) err = 'Chagua angalau mtu mmoja.';
+            else if (n === 0) err = 'Hakuna walengwa kwenye kundi hili.';
+            const lines = [];
+            const people = n == null ? '…' : (n < 0 ? '?' : n);
+            lines.push('<div><small>Walengwa</small><b>' + esc(aSdLabel()) + ' · ' + people + '</b></div>');
+            if (coins) lines.push('<div><small>Zawadi</small><b>🎁 ' + coins + ' kila mmoja' + (n > 0 ? ' · jumla ' + (coins * n).toLocaleString('en-US') : '') + '</b></div>');
+            const text = ((coins ? '🎁 Umepewa zawadi ya coins ' + coins + '.\n' : '') + body.replace(/\{jina\}/g, 'Juma')).trim();
+            box.innerHTML = '<div class="sd-sum">' + lines.join('') + '</div>'
+                + (text ? '<small class="ev-hint">Hivi ndivyo mpokeaji atakavyoona kwenye chat yake:</small><div class="sd-bub">' + esc(text) + '</div>' : '')
+                + (err ? '<p class="ev-er">' + esc(err) + '</p>' : '')
+                + '<button type="button" class="sd-go" ' + (err || n == null || n < 0 ? 'disabled' : '') + ' onclick="aSdStart()">' + aIc('send', 17) + 'Tuma sasa</button>';
+        }
+        async function aSdStart() {
+            const coins = aSdCoins(), n = aSd.count;
+            if (!n || n < 1) return;
+            const what = (coins ? 'coins ' + coins + ' kwa kila mmoja (jumla ' + (coins * n).toLocaleString('en-US') + ')' : 'ujumbe') + (coins && aSd.body.trim() ? ' na ujumbe' : '');
+            if (!await aConfirm({ title: 'Tuma kwa watu ' + n + '?', msg: 'Watapokea ' + what + '. Hii haiwezi kutenguliwa kwa kubonyeza kitufe kimoja.', ok: 'Tuma sasa', tone: coins ? 'orange' : 'green', icon: 'send' })) return;
+            const b = new Uint8Array(10); crypto.getRandomValues(b);
+            aSd.run = { state: 'run', batch: Array.from(b, x => ('0' + x.toString(16)).slice(-2)).join(''), after: 0, total: n, done: 0, sent: 0, dup: 0, failed: 0, err: '', aud: aSdAud(), body: aSd.body.trim(), coins, reason: aSd.reason.trim(), label: aSdLabel() };
+            aSdRunUI(); aSdLoop();
+        }
+        async function aSdLoop() {
+            const s = aSd && aSd.run;
+            if (!s) return;
+            s.state = 'run'; s.err = ''; aSdRunUI();
+            while (s.state === 'run') {
+                let j;
+                try {
+                    j = await adminApi('/send', 'POST', Object.assign({}, s.aud, { body: s.body, coins: s.coins, reason: s.reason, total: s.total, audienceLabel: s.label, afterId: s.after, batchId: s.batch, confirm: true }));
+                } catch (e) { s.state = 'err'; s.err = e.message; break; }
+                s.sent += j.sent; s.dup += j.dup; s.failed += j.failed; s.done += j.processed;
+                if (j.done) { s.state = 'done'; break; }
+                s.after = j.nextAfterId; aSdRunUI();
+            }
+            aSdRunUI(); if (aSdOn() || $a('sdHist')) aSdHist();
+        }
+        function aSdRunUI() {
+            const box = $a('sdRun'), s = aSd && aSd.run; if (!box) return;
+            if (!s) { box.style.display = 'none'; return; }
+            box.style.display = 'grid';
+            const pct = s.total ? Math.min(100, Math.round(s.done / s.total * 100)) : 0;
+            const st = { run: 'Inatuma… usifunge ukurasa', stop: 'Imesimamishwa', err: 'Imekatika', done: 'Imekamilika' }[s.state];
+            box.innerHTML = '<h4>' + (s.state === 'done' ? '✅ ' : '') + st + '</h4><div class="sd-pb"><i style="width:' + (s.state === 'done' ? 100 : pct) + '%"></i></div>'
+                + '<div class="sd-st"><span>✓ Wamepokea <b>' + s.sent + '</b></span>' + (s.dup ? '<span>↺ Walishapata <b>' + s.dup + '</b></span>' : '') + (s.failed ? '<span class="bad">✕ Wameshindwa <b>' + s.failed + '</b></span>' : '') + '<span>' + s.done + '/' + s.total + '</span></div>'
+                + (s.err ? '<p class="ev-er">' + esc(s.err) + '</p>' : '')
+                + (s.state === 'run' ? '<button type="button" class="sd-sec" onclick="aSdStop()">Simamisha</button>' : '')
+                + ((s.state === 'stop' || s.state === 'err') ? '<button type="button" class="sd-go" onclick="aSdLoop()">Endelea kutuma</button>' : '')
+                + (s.state === 'done' ? '<button type="button" class="sd-sec" onclick="aSdReset()">Tuma nyingine</button>' : '');
+        }
+        function aSdStop() { if (aSd.run && aSd.run.state === 'run') { aSd.run.state = 'stop'; aSdRunUI(); } }
+        function aSdReset() { aSd.run = null; aSd.body = ''; aSd.coins = ''; aSd.reason = ''; aSd.gift = false; aSd.picked = []; aSd.found = []; aSd.q = ''; aSdShell(); }
+        async function aSdHist() {
+            try {
+                const r = await adminApi('/send/history');
+                const box = $a('sdHist'); if (!box) return;
+                const f = ms => { try { return new Date(ms).toLocaleString('sw-TZ', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+                box.innerHTML = (r.items || []).length ? r.items.map(x => '<div class="sd-hi"><i>' + aIc(x.kind === 'message' ? 'chat' : 'gift', 16) + '</i><div><b>' + esc(x.audience) + (x.coins ? ' · 🎁 ' + x.coins : '') + '</b><small>' + f(x.at) + ' · ✓ ' + (x.sent || 0) + (x.failed ? ' · ✕ ' + x.failed : '') + (x.done ? '' : ' · haijakamilika') + '</small>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + '</div></div>').join('') : '<p class="ev-hint">Bado hujatuma kitu.</p>';
+            } catch (e) { const box = $a('sdHist'); if (box) box.innerHTML = '<p class="ev-er">' + esc(e.message) + '</p>'; }
+        }
+        function aSdShell() {
+            $a('adminBody').innerHTML = '<div class="sd"><section class="ev-hero"><i class="sd-hi-ic">' + aIc('send', 26) + '</i><div><h3>Tuma kwa wengi</h3><p>Ujumbe unaingia kwenye chat ya kila mpokeaji, na anapata notification. Zawadi ya coins inaongezwa papo hapo.</p></div></section>'
+                + '<section class="sd-c"><h4>1. Nani apokee?</h4><div id="sdWho"></div><div id="sdUsers" style="display:none;gap:10px;grid-template-columns:minmax(0,1fr)"><input id="sdQ" type="search" autocomplete="off" placeholder="Tafuta jina, namba au barua pepe…" oninput="aSdSearch(this.value)"><div class="sd-res" id="sdRes"></div><div id="sdPicks"></div></div></section>'
+                + '<section class="sd-c"><h4>2. Utume nini?</h4><textarea id="sdBody" maxlength="2000" placeholder="Andika ujumbe… Tumia {jina} kuweka jina la mpokeaji." oninput="aSdInp(\'body\',this)"></textarea><div id="sdGift" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"></div></section>'
+                + '<section class="sd-c"><h4>3. Hakiki na tuma</h4><div id="sdRev" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)"></div></section>'
+                + '<section class="sd-c" id="sdRun" style="display:none"></section>'
+                + '<section class="sd-c"><h4>Historia ya hivi karibuni</h4><div id="sdHist" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"><p class="ev-hint">Inapakia…</p></div></section></div>';
+            $a('sdBody').value = aSd.body;
+            aSdWho(); aSdPicks(); aSdRes(); aSdGiftUI(); aSdRunUI(); aSdRecount(); aSdHist();
+        }
+        function aSend() {
+            if (!aSd || !aSd.run) aSd = { who: 'all', seg: 'new7', picked: [], found: [], q: '', body: '', gift: false, coins: '', reason: '', count: null, tok: 0, run: null };
+            aSdShell();
         }
 
         /* ---------- Arifa (Push) ---------- */
