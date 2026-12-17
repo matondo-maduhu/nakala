@@ -2541,3 +2541,8 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .ev-bar button{min-height:42px;padding:0 16px;border:0;border-radius:13px;font-size:.78rem;font-weight:800;display:inline-flex;align-items:center;gap:6px}
 .ev-bar .sv{color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777)}.ev-bar .ds{color:#e2e8f0;background:rgba(255,255,255,.12)}.ev-bar button:disabled{opacity:.6}
 @media(min-width:721px){.ev-bar{bottom:14px}}
+
+/* Simu: kichwa cha admin kisishikamane juu (kisifunike maudhui ukiscroll) */
+@media (max-width: 720px) {
+    #adminApp .a-top { position: relative; top: auto; }
+}
