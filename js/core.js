@@ -503,7 +503,20 @@
             document.getElementById('authSwitchBtn').textContent = L ? 'Jisajili bure' : 'Ingia hapa';
         }
 
+        /* Kisanduku cha Home: tarehe, jina na herufi ya mtumiaji */
+        function kpHubUpdate() {
+            const D = ['Jumapili', 'Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi'];
+            const M = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ago', 'Sep', 'Okt', 'Nov', 'Des'];
+            const d = new Date(), first = String((currentUser && currentUser.fullName) || '').trim().split(/\s+/)[0] || '';
+            const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+            set('kpHubDate', D[d.getDay()] + ', ' + d.getDate() + ' ' + M[d.getMonth()]);
+            set('kpHubName', 'Karibu ' + (first || 'KarataPro'));
+            set('kpHubAv', first ? first.charAt(0).toUpperCase() : 'K');
+        }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) kpHubUpdate(); });
         function updateUserUI() {
+            try { kpHubUpdate(); } catch (e) {}
+            { const ct = document.getElementById('chatTopBtn'); if (ct) ct.style.display = (currentUser && !currentUser.isAdmin) ? '' : 'none'; }
             document.body.classList.toggle('is-admin', !!(currentUser && currentUser.isAdmin) && !window._admSvc);
             if (currentUser && currentUser.isAdmin) { if (typeof adminInit === 'function') adminInit(); else kpLoadAdmin().then(() => adminInit()).catch(() => {}); }
             const chip = document.getElementById('walletChip');
@@ -874,7 +887,7 @@
         }
         /* Alama ya ujumbe ambao haujasomwa (Profile + bottom nav) */
         function chBadgeSet(n) {
-            ['bnavProfBadge', 'pfChatBadge'].forEach(id => { const e = gid(id); if (e) { e.textContent = n > 9 ? '9+' : String(n); e.style.display = n ? '' : 'none'; } });
+            ['bnavProfBadge', 'pfChatBadge', 'chatTopBadge'].forEach(id => { const e = gid(id); if (e) { e.textContent = n > 9 ? '9+' : String(n); e.style.display = n ? '' : 'none'; } });
         }
         async function chBadgePoll() {
             if (!currentUser || currentUser.isAdmin || document.hidden) return;
