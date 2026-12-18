@@ -56,3 +56,12 @@
 #notif-panel#notif-panel .picked .nx-check{background:#4f46e5;border-color:#4f46e5}
 #notif-panel#notif-panel .nx-item.picked{border-color:#4f46e5;background:#eef2ff}
 #notif-panel#notif-panel .picking .nx-head{padding-bottom:14px}
+
+#notif-panel#notif-panel .nx-guest{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 14px;border-radius:18px;background:linear-gradient(105deg,#eef2ff,#fff);border:1px solid #c7d0ee;font-size:.78rem;line-height:1.4;color:#312e81}
+#notif-panel#notif-panel .nx-guest[hidden]{display:none}
+#notif-panel#notif-panel .nx-guest button{flex:none;min-height:36px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:.76rem;font-weight:800;color:#fff;background:#312e81;cursor:pointer}
+#notif-panel#notif-panel .nx-search{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:0 6px 0 14px;height:46px;border-radius:16px;background:#fff;border:1px solid #e0e5f5;color:#64748b}
+#notif-panel#notif-panel .nx-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:inherit;font-size:.84rem;color:#0c1240}
+#notif-panel#notif-panel .nx-search button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:12px;background:#eef2ff;color:#312e81;cursor:pointer}
+#notif-panel#notif-panel .nx-search button.spin svg{animation:nxSpin .6s linear}
+@keyframes nxSpin{to{transform:rotate(360deg)}}

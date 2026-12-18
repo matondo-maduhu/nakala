@@ -2197,3 +2197,8 @@ html.kp-lock .kp-c h3{font-size:.84rem}
 html.kp-lock .kp-i{top:9px;right:9px;width:30px;height:30px;border-radius:10px}html.kp-lock .kp-i svg{width:17px;height:17px}
 html.kp-lock .kp-p{font-size:.72rem;padding:4px 9px 4px 6px}html.kp-lock .kp-p .mcoin{width:15px;height:15px}
 html.kp-lock .kp-go{width:30px;height:30px}
+
+/* Kitufe cha Join group kwenye chat */
+.ch-join{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 12px;border:0;border-radius:12px;font:inherit;font-size:.72rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#22c55e,#047857);box-shadow:0 8px 16px -8px rgba(4,120,87,.9);cursor:pointer}
+.ch-join:active{transform:scale(.96)}
+@media (max-width:360px){.ch-join span{display:none}.ch-join{padding:0 10px}}

@@ -2577,3 +2577,7 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .sd-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}.sd-bar small{font-size:.7rem;font-weight:800;color:#475569}
 .sd-bar span{display:flex;gap:6px}.sd-bar button{min-height:32px;padding:0 11px;border:0;border-radius:10px;background:#ede9fe;color:#5b21b6;font-size:.7rem;font-weight:800}
 .sd-list{display:grid;gap:6px;max-height:340px;overflow:auto;padding-right:2px}
+
+.ch-join{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 12px;border:0;border-radius:12px;font:inherit;font-size:.72rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#22c55e,#047857);box-shadow:0 8px 16px -8px rgba(4,120,87,.9);cursor:pointer}
+.ch-join:active{transform:scale(.96)}
+@media (max-width:360px){.ch-join span{display:none}.ch-join{padding:0 10px}}
