@@ -25,15 +25,15 @@
     <link id="gfonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
-    <link rel="stylesheet" href="/css/app.css?v=bank11">
-    <link rel="stylesheet" href="/css/notif.css?v=2">
+    <link rel="stylesheet" href="/css/app.css?v=bank12">
+    <link rel="stylesheet" href="/css/notif.css?v=3">
     <link rel="stylesheet" href="/css/profile.css?v=2">
     <link rel="stylesheet" href="/css/sticker.css?v=1">
     <link rel="stylesheet" href="/css/drawer.css?v=2">
     <link rel="stylesheet" href="/css/offer.css?v=1">
     <link rel="stylesheet" href="/css/account.css?v=1">
     <link rel="stylesheet" href="/css/ads.css?v=4">
-    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank11">')}}catch(e){}</script>
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank12">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -533,6 +533,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     <button type="button" class="ch-back" aria-label="Rudi" onclick="switchView('profile')">‹</button>
                     <span class="ch-hav">K</span>
                     <div class="ch-hd"><b>KarataPro Msaada</b><small>Ongea na admin moja kwa moja · tunajibu haraka</small></div>
+                    <button type="button" class="ch-join" id="chJoin" onclick="joinGroup()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.870M16 3.130a4 4 0 0 1 0 7.750"/></svg><span>Join group</span></button>
                 </header>
                 <div class="ch-body" id="chBody"></div>
                 <div class="ch-quick" id="chQuick"></div>
@@ -563,13 +564,14 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 </div>
                 <div class="pc-actions"><button class="btn-sm teal" id="notifPushBtn" type="button">Washa Arifa</button></div>
             </div>
+            <div class="nx-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.300-4.300"/></svg><input type="search" id="nxSearch" placeholder="Tafuta arifa..." autocomplete="off" aria-label="Tafuta arifa"><button type="button" id="nxRefresh" aria-label="Sasisha arifa"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.700L21 8M21 3v5h-5"/></svg></button></div>
             <div id="nxTools"></div>
             <div id="notifList"></div>
         </div>
 
         
         <div id="profile-panel" class="panel">
-            <div class="kp-top"><h2>Akaunti yangu</h2><button type="button" class="kp-burger" aria-label="Fungua menyu" onclick="toggleDrawer(true)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button></div>
+            <div class="kp-top"><h2>Akaunti yangu</h2></div>
             <div id="profileGuest" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
                 <h2 style="font-size:1.1rem;font-weight:700;">Akaunti Yako</h2>
                 <p style="font-size:0.82rem;color:#64748b;margin:6px 0 18px;">Ingia au fungua akaunti ili uendelee.</p>
@@ -867,11 +869,11 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
     <script src="/js/core.js?v=hub2"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank11";window.KP_ADMIN_SRC="/js/admin.js?v=send2";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank12";window.KP_ADMIN_SRC="/js/admin.js?v=send2";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=boot1"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 
-    <script src="/js/pwa.js?v=notif3"></script>
+    <script src="/js/pwa.js?v=notif5"></script>
     <div id="dlBackdrop" class="dl-bg">
         <div class="dl-box">
             <div id="dlTitle" class="dl-title">Inaandaa faili...</div>
