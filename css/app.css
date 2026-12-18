@@ -2190,3 +2190,10 @@ body:not(.is-admin) #home-panel .kp-duo>button{box-sizing:border-box;display:fle
 .kp-duo .kd-tx{min-width:0;font-size:.88rem;font-weight:800;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kp-duo .kh-dl .kd-tx{color:#fff}.kp-duo .pm-help .kd-tx{color:#0f172a}
 @media (min-width:769px){body:not(.is-admin) .kp-duo{max-width:720px;margin-left:auto;margin-right:auto}}
+
+/* Kisanduku kikiwa kirefu (ukurasa umejaa skrini): kadi zinapata maandishi na vitufe vikubwa kidogo */
+html.kp-lock body:not(.is-admin) .kp-c{padding:10px 10px 10px 12px;border-radius:18px}
+html.kp-lock .kp-c h3{font-size:.84rem}
+html.kp-lock .kp-i{top:9px;right:9px;width:30px;height:30px;border-radius:10px}html.kp-lock .kp-i svg{width:17px;height:17px}
+html.kp-lock .kp-p{font-size:.72rem;padding:4px 9px 4px 6px}html.kp-lock .kp-p .mcoin{width:15px;height:15px}
+html.kp-lock .kp-go{width:30px;height:30px}
