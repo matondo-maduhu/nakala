@@ -511,7 +511,12 @@
             const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
             set('kpHubDate', D[d.getDay()] + ', ' + d.getDate() + ' ' + M[d.getMonth()]);
             set('kpHubName', 'Karibu ' + (first || 'KarataPro'));
-            set('kpHubAv', first ? first.charAt(0).toUpperCase() : 'K');
+            const av = document.getElementById('kpHubAv');
+            if (av) {
+                av.textContent = '';
+                if (currentUser && currentUser.avatar) { const im = document.createElement('img'); im.alt = ''; im.src = currentUser.avatar; av.appendChild(im); }
+                else av.textContent = first ? first.charAt(0).toUpperCase() : 'K';
+            }
         }
         document.addEventListener('visibilitychange', () => { if (!document.hidden) kpHubUpdate(); });
         function updateUserUI() {
