@@ -2581,3 +2581,6 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 .ch-join{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:36px;padding:0 12px;border:0;border-radius:12px;font:inherit;font-size:.72rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#22c55e,#047857);box-shadow:0 8px 16px -8px rgba(4,120,87,.9);cursor:pointer}
 .ch-join:active{transform:scale(.96)}
 @media (max-width:360px){.ch-join span{display:none}.ch-join{padding:0 10px}}
+
+.oe-nav .bnav-wa{color:#047857!important}
+.oe-nav .bnav-wa svg{color:#16a34a}
