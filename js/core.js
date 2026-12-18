@@ -620,10 +620,10 @@
                 if (nidaBtn2) nidaBtn2.textContent = 'Generate NIDA (' + kpMinus('nida') + ')';
             }
             { /* Arifa zinahitaji login: kengele na tab ya Notifications zinaonekana kwa aliyelogin tu */
-                const on = !!currentUser, nbtn = document.getElementById('notifBell'), nav = document.querySelector('.bnav-btn[data-view="notif"]'), inner = document.querySelector('.oe-nav .bottom-nav-inner');
+                const on = !!currentUser, nbtn = document.getElementById('notifBell'), nav = document.querySelector('.bnav-btn[data-view="notif"]');
                 if (nbtn) nbtn.style.display = on ? '' : 'none';
                 if (nav) nav.style.display = on ? '' : 'none';
-                if (inner) inner.style.gridTemplateColumns = on ? '' : '1fr 1fr 1.15fr 1fr';
+                const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona WhatsApp mahali pa Notifications */
                 if (!on && document.getElementById('notif-panel').classList.contains('active')) switchView('home');
             }
             try { if (window.oeHomeSync) window.oeHomeSync(currentUser); } catch (e) {}
