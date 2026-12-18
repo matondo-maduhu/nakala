@@ -25,7 +25,7 @@
     <link id="gfonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
-    <link rel="stylesheet" href="/css/app.css?v=bank9">
+    <link rel="stylesheet" href="/css/app.css?v=bank10">
     <link rel="stylesheet" href="/css/notif.css?v=2">
     <link rel="stylesheet" href="/css/profile.css?v=2">
     <link rel="stylesheet" href="/css/sticker.css?v=1">
@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="/css/offer.css?v=1">
     <link rel="stylesheet" href="/css/account.css?v=1">
     <link rel="stylesheet" href="/css/ads.css?v=4">
-    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank9">')}}catch(e){}</script>
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank10">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -209,7 +209,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </div>
 
             <section class="kp-hub" id="kpHub" aria-label="Huduma">
-                <div class="kp-hh"><span class="kp-av" id="kpHubAv">K</span><div><small id="kpHubDate"></small><b id="kpHubName">Karibu KarataPro</b></div></div>
+                <button type="button" class="kp-hh" onclick="switchView('profile')" aria-label="Fungua profile yako"><span class="kp-av" id="kpHubAv">K</span><span class="kp-hn"><small id="kpHubDate"></small><b id="kpHubName">Karibu KarataPro</b></span></button>
                 <h2 class="kp-ht">Unahitaji hati gani <span class="kp-leo">leo</span><span class="kp-q">?</span></h2>
                 <div class="kp-hg">
                     <button class="kp-c c1" type="button" onclick="switchView('tin')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg></span><h3>TIN Certificate</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="tin" data-ct="{c}">1 Coin</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
@@ -222,12 +222,10 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
             </div>
 
-            <button type="button" class="kh-dl" id="pwaHomeCard" onclick="khDownloadApp()">
-                <span class="kh-dl-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></span>
-                <span class="kh-dl-t"><b>Pakua App ya KarataPro</b><small>Fungua haraka kama WhatsApp</small></span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-            <button type="button" class="pm-help" onclick="openContactModal()"><span class="hi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Msaada na Mawasiliano</b><small>Wasiliana nasi kwa WhatsApp au simu</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="kp-duo">
+                <button type="button" class="kh-dl" id="pwaHomeCard" onclick="khDownloadApp()"><span class="kd-ic"><img src="/icons/icon-192.png" alt="" width="38" height="38" decoding="async"></span><span class="kd-tx">Pakua App</span></button>
+                <button type="button" class="pm-help" onclick="openContactModal()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="kd-tx">Contact</span></button>
+            </div>
             <div id="contactActions" hidden></div>
         </div>
         </div>
@@ -868,8 +866,8 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-    <script src="/js/core.js?v=hub1"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank9";window.KP_ADMIN_SRC="/js/admin.js?v=send2";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+    <script src="/js/core.js?v=hub2"></script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank10";window.KP_ADMIN_SRC="/js/admin.js?v=send2";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=boot1"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 
@@ -900,14 +898,23 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     function fit() {
         const last = panel.querySelector('.pm-help');
         const hero = document.getElementById('oeHero');
+        const hub = document.getElementById('kpHub');
         hero.style.removeProperty('height');
+        if (hub) hub.style.removeProperty('height');
         const on = innerWidth <= 768 && !document.body.classList.contains('is-admin') && panel.offsetHeight > 0 &&
             panel.classList.contains('active') && last && nav && nav.offsetHeight > 0 &&
             last.getBoundingClientRect().bottom + scrollY <= nav.firstElementChild.getBoundingClientRect().top;
         if (on) {
-            /* matangazo yameze nafasi yote iliyobaki */
+            /* nafasi iliyobaki wanagawana sawa: matangazo na kisanduku cha kadi nne */
             const gap = nav.firstElementChild.getBoundingClientRect().top - last.getBoundingClientRect().bottom - scrollY - 22;
-            if (gap > 0) hero.style.setProperty('height', (hero.offsetHeight + gap) + 'px', 'important');
+            if (gap > 0) {
+                if (hub && hub.offsetHeight > 0) {
+                    const total = hero.offsetHeight + hub.offsetHeight + gap;
+                    const half = Math.max(hub.offsetHeight, Math.floor(total / 2));
+                    hero.style.setProperty('height', (total - half) + 'px', 'important');
+                    hub.style.setProperty('height', half + 'px', 'important');
+                } else hero.style.setProperty('height', (hero.offsetHeight + gap) + 'px', 'important');
+            }
         }
         if (on && !document.documentElement.classList.contains('kp-lock')) scrollTo(0, 0);
         document.documentElement.classList.toggle('kp-lock', Boolean(on));
