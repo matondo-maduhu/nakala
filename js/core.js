@@ -144,6 +144,7 @@
         }
 
         function switchView(view) {
+            if (view === 'notif' && !currentUser) { view = 'home'; setTimeout(() => openAuthModal('login'), 0); }
             ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif', 'chat'].forEach(v => {
                 document.getElementById(v + '-panel').classList.toggle('active', v === view);
             });
@@ -617,6 +618,13 @@
                 document.getElementById('bl_gen_btn').textContent = 'Generate License (' + kpMinus('bl') + ')';
                 const nidaBtn2 = document.getElementById('nida_gen_btn');
                 if (nidaBtn2) nidaBtn2.textContent = 'Generate NIDA (' + kpMinus('nida') + ')';
+            }
+            { /* Arifa zinahitaji login: kengele na tab ya Notifications zinaonekana kwa aliyelogin tu */
+                const on = !!currentUser, nbtn = document.getElementById('notifBell'), nav = document.querySelector('.bnav-btn[data-view="notif"]'), inner = document.querySelector('.oe-nav .bottom-nav-inner');
+                if (nbtn) nbtn.style.display = on ? '' : 'none';
+                if (nav) nav.style.display = on ? '' : 'none';
+                if (inner) inner.style.gridTemplateColumns = on ? '' : '1fr 1fr 1.15fr 1fr';
+                if (!on && document.getElementById('notif-panel').classList.contains('active')) switchView('home');
             }
             try { if (window.oeHomeSync) window.oeHomeSync(currentUser); } catch (e) {}
             try { if (window.onUserUiUpdated) window.onUserUiUpdated(); } catch (e) {}
@@ -1359,7 +1367,13 @@
             }
         }
 
+        let _groupLink = '';
+        function joinGroup() {
+            if (!_groupLink) { showNotice('Link ya group bado haijawekwa. Wasiliana na admin.', 'error'); return; }
+            window.open(_groupLink, '_blank', 'noopener,noreferrer');
+        }
         function renderContactActions(contact) {
+            _groupLink = (contact && contact.whatsappGroup) || '';
             _fillContactInto(document.getElementById('contactActions'), contact, false);
             _fillContactInto(document.getElementById('contactModalActions'), contact, true);
             _fillContactInto(document.getElementById('fgContactActions'), contact, true);

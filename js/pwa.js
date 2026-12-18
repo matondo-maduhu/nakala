@@ -264,7 +264,8 @@
         const DEL_KEY = 'malimi_notif_deleted';
         let selecting = false, undo = null, undoTimer = null;
         function deletedIds() { try { const a = JSON.parse(LS.get(DEL_KEY)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-        const shown = () => inbox.filter(m => filter === 'all' || (filter === 'unread' ? isUnread(m) : category(m) === filter));
+        let query = '';
+        const shown = () => inbox.filter(m => (filter === 'all' || (filter === 'unread' ? isUnread(m) : category(m) === filter)) && (!query || (m.title + ' ' + m.body).toLowerCase().indexOf(query) > -1));
         function removeItems(ids) {
             const gone = inbox.filter(m => ids.includes(+m.id)); if (!gone.length) return;
             LS.set(DEL_KEY, JSON.stringify(deletedIds().concat(ids).slice(-300)));
@@ -409,6 +410,11 @@
             const id = t.dataset.id;
             renderInbox();
             if (id) { const n = document.querySelector('.nx-head[data-id="' + +id + '"]'); if (n) n.focus({ preventScroll: true }); }
+        });
+        document.addEventListener('input', e => { if (e.target && e.target.id === 'nxSearch') { query = e.target.value.trim().toLowerCase(); renderInbox(); } });
+        document.addEventListener('click', e => {
+            const r = e.target.closest && e.target.closest('#nxRefresh'); if (!r) return;
+            r.classList.add('spin'); failed = false; loadInbox().finally(() => setTimeout(() => r.classList.remove('spin'), 500));
         });
         setInterval(() => { if (!document.hidden) loadInbox(); }, 60000);
 

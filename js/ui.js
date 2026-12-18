@@ -25,7 +25,7 @@
         window.oeCloseSheet = function () { $('oeSheetBg').classList.remove('open'); };
         window.oeRenderSheet = function () {
             const q = (mode === 'search' ? $('oeSearchIn').value : '').trim().toLowerCase();
-            const list = SERVICES.filter(x => (mode === 'search' || ['tin', 'bl', 'sticker', 'nida'].includes(x.k)) && (!q || (x.t + ' ' + x.s).toLowerCase().includes(q)));
+            const list = SERVICES.filter(x => (x.k !== 'notif' || (typeof currentUser !== 'undefined' && currentUser)) && (mode === 'search' || ['tin', 'bl', 'sticker', 'nida'].includes(x.k)) && (!q || (x.t + ' ' + x.s).toLowerCase().includes(q)));
             const box = $('oeSheetList');
             box.textContent = '';
             if (!list.length) { const d = document.createElement('div'); d.className = 'oe-empty'; d.textContent = 'Hakuna huduma iliyopatikana.'; box.appendChild(d); return; }
