@@ -1,0 +1,56 @@
+/* Zawadi ya Christmas */
+html body #xmSnow{position:fixed;inset:0;width:100%;max-width:none;height:100%;pointer-events:none;z-index:60;background:transparent;border-radius:0;box-shadow:none;filter:none}
+.xm-card[hidden]{display:none}
+.xm-card{position:relative;overflow:hidden;isolation:isolate;margin:14px auto 16px;max-width:720px;padding:16px 16px 14px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#7f1d1d 0%,#b91c1c 45%,#166534 100%);box-shadow:0 22px 38px -22px rgba(127,29,29,.9)}
+.xm-card::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 85% 10%,rgba(253,224,71,.35),transparent 45%),repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 14px)}
+.xm-card.live{background:linear-gradient(135deg,#14532d 0%,#15803d 45%,#b91c1c 100%)}
+.xm-row{display:flex;align-items:center;gap:12px}
+.xm-art{flex:none;width:76px}
+.xm-santa{display:block;width:100%;height:auto;animation:xmBob 2.6s ease-in-out infinite}
+.xm-tx{padding-right:58px}
+.xm-tx h3{margin:0 0 4px;font-size:1.08rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;color:#fff}
+.xm-tx p{margin:0;font-size:.8rem;line-height:1.4;color:rgba(255,255,255,.9)}
+.xm-tree{position:absolute;opacity:.95;pointer-events:none}
+.xm-tree.l{right:62px;top:8px;width:30px;height:auto;opacity:.55}
+.xm-tree.r{right:10px;top:8px;width:42px;height:auto;animation:xmBob 3.2s ease-in-out infinite}
+.xm-cdw{margin-top:12px}
+.xm-cdw small{display:block;margin-bottom:6px;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.xm-cd{display:flex;gap:8px}
+.xm-cd span{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;border-radius:14px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.xm-cd b{font-size:1.3rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.xm-cd i{margin-top:3px;font-style:normal;font-size:.62rem;font-weight:700;opacity:.8}
+.xm-btns{display:flex;gap:8px;margin-top:12px}
+.xm-btns:empty{display:none}
+.xm-btns button{flex:1;min-height:42px;padding:0 14px;border:0;border-radius:14px;font:inherit;font-size:.84rem;font-weight:800;color:#7f1d1d;background:linear-gradient(180deg,#fde68a,#fbbf24);box-shadow:0 12px 20px -12px rgba(0,0,0,.6);cursor:pointer}
+.xm-btns button.ghost{color:#fff;background:rgba(255,255,255,.18);box-shadow:none}
+.xm-btns button:active{transform:scale(.97)}
+@keyframes xmBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+/* Lebo ya BURE kwenye kadi za huduma */
+body.xm-free .oe-svc .oe-foot em{background:linear-gradient(180deg,#fde68a,#fbbf24)!important;color:#7f1d1d!important}
+/* Popup ya zawadi */
+.xm-rv{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 30%,rgba(185,28,28,.92),rgba(12,18,64,.96));animation:xmFade .3s ease both;overflow:hidden}
+.xm-rv.out{animation:xmFade .25s ease reverse both}
+.xm-rv-card{position:relative;width:100%;max-width:360px;text-align:center;color:#fff}
+.xm-x{position:absolute;right:-4px;top:-8px;width:38px;height:38px;border:0;border-radius:50%;font-size:1.5rem;line-height:1;color:#fff;background:rgba(255,255,255,.18);cursor:pointer}
+.xm-rv-santa{width:150px;margin:0 auto;animation:xmIn .8s cubic-bezier(.2,1.2,.3,1) both}
+.xm-rv-santa .xm-santa{animation:xmBob 2.4s ease-in-out infinite}
+.xm-h{margin:10px 0 4px;font-size:2rem;font-weight:900;letter-spacing:-.02em;color:#fde68a}
+.xm-sub{margin:0 0 14px;font-size:.92rem;color:rgba(255,255,255,.9)}
+.xm-giftbtn{display:block;width:150px;margin:0 auto;padding:0;border:0;background:none;cursor:pointer;animation:xmShake 1.4s ease-in-out infinite;filter:drop-shadow(0 18px 18px rgba(0,0,0,.4))}
+.xm-giftbtn[hidden]{display:none}
+.xm-gift{width:100%;height:auto;overflow:visible}
+.xm-rv.opened .xm-giftbtn{animation:none}
+.xm-rv.opened .xm-lid{transform-box:fill-box;transform-origin:50% 100%;animation:xmLid .6s ease forwards}
+.xm-prize{animation:xmPop .5s cubic-bezier(.2,1.3,.4,1) both}
+.xm-prize[hidden]{display:none}
+.xm-prize h2{margin:6px 0 6px;font-size:1.5rem;font-weight:900;color:#fde68a}
+.xm-prize p{margin:0 0 16px;font-size:.92rem;line-height:1.45;color:rgba(255,255,255,.92)}
+.xm-go{width:100%;min-height:50px;border:0;border-radius:16px;font:inherit;font-size:1rem;font-weight:800;color:#7f1d1d;background:linear-gradient(180deg,#fde68a,#fbbf24);box-shadow:0 16px 26px -12px rgba(0,0,0,.6);cursor:pointer}
+.xm-cf{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:xmFall linear forwards;pointer-events:none}
+@keyframes xmFade{from{opacity:0}}
+@keyframes xmIn{from{opacity:0;transform:translateX(120%) rotate(12deg)}}
+@keyframes xmPop{from{opacity:0;transform:scale(.7)}}
+@keyframes xmShake{0%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(6deg)}30%{transform:rotate(-4deg)}40%{transform:rotate(3deg)}50%{transform:rotate(0)}}
+@keyframes xmLid{to{transform:translateY(-46px) rotate(-24deg);opacity:0}}
+@keyframes xmFall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.xm-santa,.xm-tree,.xm-giftbtn,.xm-rv-santa,.xm-prize,.xm-cf{animation:none!important}}
