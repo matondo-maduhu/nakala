@@ -691,6 +691,7 @@
             updateUserUI();
             if (data.message) showNotice(data.message, data.bonusAwarded ? 'success' : 'info');
             refreshProfile();
+            if (authMode === 'register' && window.kpShowWelcome) { try { window.kpShowWelcome(currentUser); } catch (e) {} }
         }
 
         /* ---------- Akaunti: forgot / change password / maswali ya usalama / futa akaunti ---------- */
