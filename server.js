@@ -1289,6 +1289,19 @@ function maintenanceState() {
   };
 }
 
+/* Zawadi ya Christmas: huduma BURE siku nzima ya Des 25 (saa za Tanzania) kwa aliyewahi kulipa */
+const XMAS_START_MS = 1798146000000; // 2026-12-25 00:00 EAT
+const XMAS_END_MS = 1798232400000;   // 2026-12-26 00:00 EAT
+const xmasEnabled = () => !['1', 'true', 'yes', 'on'].includes(String(process.env.CHRISTMAS_OFF || '').trim().toLowerCase());
+const xmasLive = () => xmasEnabled() && nowMs() >= XMAS_START_MS && nowMs() < XMAS_END_MS;
+const everPaid = (uid) => db.payments.some((p) => p.user_id === uid && p.status === 'completed');
+app.get('/api/christmas', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  let uid = null;
+  try { const v = verifyTokenFull(getTokenFromReq(req)); if (v) uid = v[0]; } catch (e) { uid = null; }
+  res.json({ enabled: xmasEnabled(), start: XMAS_START_MS, end: XMAS_END_MS, now: nowMs(), loggedIn: uid != null, eligible: Boolean(xmasEnabled() && uid != null && everPaid(uid)) });
+});
+
 app.get('/api/maintenance', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const m = db.settings.get('maintenance') || {};
@@ -1362,7 +1375,8 @@ app.post('/api/documents/generate', requireAuth, (req, res) => {
 
   const ts = nowMs();
   const isUnlimited = Number(req.user.unlimited_until || 0) > ts;
-  const cost = generationCosts(getSettingsObj())[docType];
+  const xmasFree = xmasLive() && everPaid(req.userId);
+  const cost = xmasFree ? 0 : generationCosts(getSettingsObj())[docType];
   if (!isUnlimited && Number(req.user.coins || 0) < cost) {
     return res.status(402).json({
       error: `Salio lako ni coin ${req.user.coins}. Unahitaji coin ${cost} kutengeneza hati. Tafadhali nunua coin kwanza.`,
@@ -1385,7 +1399,7 @@ app.post('/api/documents/generate', requireAuth, (req, res) => {
     ok: true,
     coinsSpent: spent,
     user: sanitizeUser(req.user),
-    message: isUnlimited ? 'Unlimited inafanya kazi (coin 0 zimekatwa).' : `Coin ${spent} zimekatwa kwa mafanikio.`,
+    message: xmasFree ? 'Zawadi ya Christmas 🎄: huduma hii ni BURE leo (coin 0 zimekatwa).' : isUnlimited ? 'Unlimited inafanya kazi (coin 0 zimekatwa).' : `Coin ${spent} zimekatwa kwa mafanikio.`,
   });
 });
 

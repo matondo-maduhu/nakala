@@ -917,6 +917,30 @@ def maintenance_reply(service):
     return jsonify({'ok': False, 'error': f'Huduma ya {name} ipo kwenye matengenezo. Tafadhali subiri.', 'maintenance': True}), 503
 
 
+# ---- Zawadi ya Christmas: huduma BURE siku nzima ya Des 25 (saa za Tanzania) kwa aliyewahi kulipa ----
+XMAS_START_MS = 1798146000000   # 2026-12-25 00:00 EAT
+XMAS_END_MS = 1798232400000     # 2026-12-26 00:00 EAT
+
+
+def christmas_window():
+    """Zima kwa dharura kwa kuweka CHRISTMAS_OFF=1 (Admin env au Vercel env)."""
+    off = str(get_setting('CHRISTMAS_OFF', '')).strip().lower() in ('1', 'true', 'yes', 'on')
+    return {'enabled': not off, 'start': XMAS_START_MS, 'end': XMAS_END_MS}
+
+
+def christmas_is_live():
+    w = christmas_window()
+    return w['enabled'] and w['start'] <= now_ms() < w['end']
+
+
+def user_ever_paid(uid):
+    try:
+        return bool(sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
+    except Exception as ex:
+        print(f'[Christmas] {ex}', flush=True)
+        return False
+
+
 _MAINT_CACHE = {'t': 0.0, 'v': {'on': False, 'message': '', 'eta': 0}}
 MAINT_OPEN_PATHS = {'/api/maintenance', '/api/auth/login', '/api/auth/logout',
                     '/api/payments/dalipay/webhook', '/api/payments/dalipay/callback'}
@@ -976,6 +1000,21 @@ def maintenance_gate():
 def api_maintenance():
     st = get_settings()
     resp = jsonify(dict(maintenance_state(st), **{'all': maintenance_global(True)['on'], 'message': _maint_from(st.get('maintenance'))['message'], 'eta': _maint_from(st.get('maintenance'))['eta']}))
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+@app.route('/api/christmas', methods=['GET'])
+def api_christmas():
+    """Hali ya zawadi ya Christmas. 'eligible' ni kweli kwa aliyewahi kulipa (anahitaji kuwa ameingia)."""
+    w = christmas_window()
+    uid = None
+    try:
+        uid = optional_user_id()
+    except Exception:
+        uid = None
+    resp = jsonify({'enabled': w['enabled'], 'start': w['start'], 'end': w['end'], 'now': now_ms(),
+                    'loggedIn': uid is not None, 'eligible': bool(w['enabled'] and uid is not None and user_ever_paid(uid))})
     resp.headers['Cache-Control'] = 'no-store'
     return resp
 
@@ -3631,13 +3670,14 @@ def api_generate_document():
     if maintenance_state(get_settings())[doc_type]:
         return maintenance_reply(doc_type)
     try:
+        xmas_free = christmas_is_live() and user_ever_paid(g.user_id)   # Zawadi ya Christmas: coin 0
         result = sb_rpc(
             'deduct_generation_coins',
             {
                 'p_user_id': g.user_id,
                 'p_doc_type': doc_type,
                 'p_doc_label': doc_label,
-                'p_cost': generation_costs(get_settings())[doc_type],
+                'p_cost': 0 if xmas_free else generation_costs(get_settings())[doc_type],
                 'p_now_ms': now_ms(),
             },
         )
@@ -3651,7 +3691,7 @@ def api_generate_document():
                 'ok': True,
                 'coinsSpent': spent,
                 'user': sanitize_user(result['user']),
-                'message': 'Unlimited inafanya kazi (coin 0 zimekatwa).' if is_unlimited else f'Coin {spent} zimekatwa kwa mafanikio.',
+                'message': 'Zawadi ya Christmas 🎄: huduma hii ni BURE leo (coin 0 zimekatwa).' if xmas_free else ('Unlimited inafanya kazi (coin 0 zimekatwa).' if is_unlimited else f'Coin {spent} zimekatwa kwa mafanikio.'),
             }
         )
     except RuntimeError as e:
