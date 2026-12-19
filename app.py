@@ -609,6 +609,15 @@ def require_auth(fn):
     return wrapper
 
 
+def verified_ids():
+    """Orodha ya watumiaji waliothibitishwa na admin (app_settings.verified_users, JSON ya id)."""
+    try:
+        raw = json.loads(get_setting('verified_users', '[]') or '[]')
+    except (ValueError, TypeError):
+        raw = []
+    return {int(x) for x in raw if str(x).isdigit()}
+
+
 def sanitize_user(row: dict):
     unlimited_until = int(row.get('unlimited_until') or 0)
     return {
@@ -621,6 +630,7 @@ def sanitize_user(row: dict):
         'isUnlimited': unlimited_until > now_ms(),
         'freeBonusGranted': bool(row.get('free_bonus_granted')),
         'isAdmin': is_admin_row(row),
+        'verified': bool(is_admin_row(row) or int(row['id']) in verified_ids()),
         'isInstant': bool(row.get('is_instant')),
         'createdAt': int(row.get('created_at') or 0),
         'avatar': row.get('avatar') or '',
@@ -2018,8 +2028,10 @@ def admin_users():
         return service_unavailable(e)
     except requests.HTTPError as e:
         return _admin_db_error(e)
+    _vids = verified_ids()
     for u in rows:
         u['isAdmin'] = is_admin_row(u)
+        u['verified'] = bool(u['isAdmin'] or int(u['id']) in _vids)
         u['isUnlimited'] = int(u.get('unlimited_until') or 0) > now_ms()
     return jsonify({'users': rows})
 
@@ -2176,7 +2188,7 @@ def admin_user_profile(uid):
     }
     user = {'id': int(u['id']), 'fullName': u.get('full_name') or '', 'email': u.get('email') or '', 'phone': u.get('phone') or '',
             'coins': balance, 'unlimitedUntil': int(u.get('unlimited_until') or 0), 'isUnlimited': int(u.get('unlimited_until') or 0) > now_ms(),
-            'isBlocked': bool(u.get('is_blocked')), 'isAdmin': is_admin_row(u), 'createdAt': int(u.get('created_at') or 0),
+            'isBlocked': bool(u.get('is_blocked')), 'isAdmin': is_admin_row(u), 'verified': bool(is_admin_row(u) or int(u['id']) in verified_ids()), 'createdAt': int(u.get('created_at') or 0),
             'freeBonusGranted': bool(u.get('free_bonus_granted')), 'mustChangePassword': bool(u.get('must_change_password')),
             'resetFails': int(u.get('reset_fails') or 0), 'resetLockedUntil': int(u.get('reset_locked_until') or 0),
             'hasSession': bool(u.get('session_id')), 'lastLoginAt': last_login, 'lastSeenAt': last_seen,
@@ -2185,6 +2197,24 @@ def admin_user_profile(uid):
     return jsonify({'user': user, 'summary': summary, 'coins': coins, 'payments': pays[:1000], 'documents': gens[:1000],
                     'devices': devices, 'push': push, 'related': related,
                     'truncated': len(pays) > 1000 or len(gens) > 1000, 'generatedAt': now_ms()})
+
+
+@app.route('/api/admin/users/<int:uid>/verify', methods=['POST'])
+@require_auth
+@require_admin
+def admin_user_verify(uid):
+    on = bool((request.get_json(silent=True) or {}).get('verified'))
+    ids = verified_ids()
+    if on:
+        ids.add(uid)
+    else:
+        ids.discard(uid)
+    try:
+        save_setting('verified_users', json.dumps(sorted(ids)))
+        _load_env_store(force=True)
+    except (RuntimeError, requests.HTTPError) as e:
+        return service_unavailable(e)
+    return jsonify({'ok': True, 'verified': on})
 
 
 @app.route('/api/admin/users/<int:uid>/note', methods=['POST'])
@@ -3399,9 +3429,21 @@ def _chat_preview(text, has_image):
     return ('📷 ' if has_image else '') + t[:110]
 
 
+_SM_NAME = {'ok': True}   # safu ya admin_name ipo kwenye support_messages? (SQL ikiwa haijaendeshwa, chat inaendelea kufanya kazi kama kawaida)
+
+
+def _sm_select(params, cols):
+    if _SM_NAME['ok']:
+        try:
+            return sb_select('support_messages', dict(params, select=cols + ',admin_name'))
+        except requests.HTTPError:
+            _SM_NAME['ok'] = False
+    return sb_select('support_messages', dict(params, select=cols))
+
+
 def _chat_json(r):
     return {'id': int(r['id']), 'sender': r['sender'], 'body': r.get('body') or '', 'img': bool(r.get('has_image')),
-            'at': int(r['created_at']), 'read': bool(r.get('read'))}
+            'at': int(r['created_at']), 'read': bool(r.get('read')), 'by': (r.get('admin_name') or '') if r.get('sender') == 'admin' else ''}
 
 
 def _chat_payload(body_raw, image_raw):
@@ -3422,9 +3464,9 @@ def _chat_fetch(uid, after, viewer):
     """Ujumbe wa mazungumzo ya mtumiaji `uid`. viewer = 'user' | 'admin' (anayesoma). Anaweka alama ya 'imesomwa' kwa ujumbe wa upande wa pili."""
     cols = 'id,sender,body,has_image,read,created_at'
     if after > 0:
-        rows = sb_select('support_messages', {'select': cols, 'user_id': f'eq.{uid}', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': '300'})
+        rows = _sm_select({'user_id': f'eq.{uid}', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': '300'}, cols)
     else:
-        rows = list(reversed(sb_select('support_messages', {'select': cols, 'user_id': f'eq.{uid}', 'order': 'id.desc', 'limit': '200'})))
+        rows = list(reversed(_sm_select({'user_id': f'eq.{uid}', 'order': 'id.desc', 'limit': '200'}, cols)))
     other = 'admin' if viewer == 'user' else 'user'
     if any(r['sender'] == other and not r.get('read') for r in rows):
         sb_update('support_messages', {'user_id': f'eq.{uid}', 'sender': f'eq.{other}', 'read': 'eq.false'}, {'read': True})
@@ -3607,8 +3649,22 @@ def admin_support_reply(uid):
     try:
         if not sb_select('users', {'select': 'id', 'id': f'eq.{uid}', 'limit': '1'}):
             return jsonify({'error': 'Mtumiaji hapatikani.'}), 404
-        row = sb_insert('support_messages', {'user_id': uid, 'sender': 'admin', 'body': body, 'image': image,
-                                             'has_image': bool(image), 'read': False, 'created_at': now_ms()})
+        rec = {'user_id': uid, 'sender': 'admin', 'body': body, 'image': image,
+               'has_image': bool(image), 'read': False, 'created_at': now_ms()}
+        aname = ''
+        try:
+            ar = sb_select('users', {'select': 'full_name', 'id': f'eq.{g.user_id}', 'limit': '1'})
+            aname = (str(ar[0].get('full_name') or '').strip().split() or [''])[0][:30] if ar else ''
+        except Exception:
+            aname = ''
+        row = None
+        if aname and _SM_NAME['ok']:
+            try:
+                row = sb_insert('support_messages', dict(rec, admin_name=aname))
+            except requests.HTTPError:
+                _SM_NAME['ok'] = False
+        if row is None:
+            row = sb_insert('support_messages', rec)
         push_notify_user_ids([uid], '💬 Jibu kutoka KarataPro', _chat_preview(body, bool(image)), '/?view=chat')
         return jsonify({'ok': True, 'message': _chat_json(row)})
     except RuntimeError as e:
