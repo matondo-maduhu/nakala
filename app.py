@@ -976,7 +976,7 @@ DEFAULT_EVENTS = [
          message='Black Friday! Punguzo la 40% kwenye huduma zote leo.'),
 ]
 _EVENT_DEFAULT_IDS = {e['id'] for e in DEFAULT_EVENTS}
-_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience', 'teaserDays', 'notify')
+_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience', 'teaserDays', 'notify', 'fx')
 
 
 def _eat_ms(y, m, d):
@@ -1058,6 +1058,17 @@ def _event_state(ev, now):
     return 'idle'
 
 
+EVENT_FX_KEYS = ('fall', 'fire', 'top', 'side', 'pins')
+EVENT_CARD_MODES = ('mini', 'big', 'off')
+
+
+def _clean_fx(raw):
+    raw = raw if isinstance(raw, dict) else {}
+    out = {k: bool(raw.get(k, True)) for k in EVENT_FX_KEYS}
+    out['card'] = raw.get('card') if raw.get('card') in EVENT_CARD_MODES else 'mini'
+    return out
+
+
 def _clean_gift(raw):
     raw = raw if isinstance(raw, dict) else {}
     t = raw.get('type')
@@ -1104,6 +1115,8 @@ def _event_patch(d):
         p['gift'] = _clean_gift(d['gift'])
     if 'notify' in d:
         p['notify'] = bool(d['notify'])
+    if 'fx' in d:
+        p['fx'] = _clean_fx(d['fx'])
     if 'teaserDays' in d:
         try:
             td = int(d['teaserDays'])
@@ -1150,6 +1163,7 @@ def events_all(st=None, now=None):
         if ev.get('audience') not in EVENT_AUDIENCES:
             ev['audience'] = 'all'
         ev['notify'] = bool(ev.get('notify', True))
+        ev['fx'] = _clean_fx(ev.get('fx'))
         ev['startMs'], ev['endMs'] = _event_window(ev, now)
         try:
             td = int(ev.get('teaserDays', 2))
@@ -1335,7 +1349,7 @@ def api_christmas():
 def _public_event(ev):
     return {'id': ev['id'], 'name': ev['name'], 'emoji': ev['emoji'], 'theme': ev['theme'], 'message': ev['message'],
             'state': ev['state'], 'startMs': ev['startMs'], 'endMs': ev['endMs'], 'gift': ev['gift'],
-            'audience': ev['audience'], 'teaserDays': ev['teaserDays']}
+            'audience': ev['audience'], 'teaserDays': ev['teaserDays'], 'fx': ev['fx']}
 
 
 @app.route('/api/events', methods=['GET'])
@@ -1373,7 +1387,7 @@ def api_events():
 
 
 def _admin_event_view(ev):
-    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride', 'teaserDays', 'notify')}
+    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride', 'teaserDays', 'notify', 'fx')}
     out['startMs'], out['endMs'] = ev['startMs'], ev['endMs']
     out['startDate'] = _eat_date(ev['startMs']) if ev['startMs'] else ''
     out['endDate'] = _eat_date(ev['endMs'] - 1) if ev['endMs'] else ''
