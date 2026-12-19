@@ -241,26 +241,29 @@
     }
 
     function apply(ev, previewing, teaser) {
-        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '')) : '';
+        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {})) : '';
         if (key === curKey) return;
         clear();
         if (!ev) return;
         var th = T[ev.theme] || customTheme(ev);
         if (!T[ev.theme]) th = customTheme(ev);
         curKey = key; els.th = th;
-        var body = document.body;
+        var body = document.body, F = ev.fx || {};
         body.classList.add('ev-on', 'ev-' + (T[ev.theme] ? ev.theme : 'custom'));
         if (teaser) body.classList.add('ev-teaser');
         body.style.setProperty('--ev-a', th.a); body.style.setProperty('--ev-b', th.b);
         body.style.setProperty('--ev-emoji', '"' + th.emoji.replace(/"/g, '') + '"');
         if (previewing) body.dataset.evprev = '1';
-        var top = document.createElement('div'); top.id = 'evTop'; top.setAttribute('aria-hidden', 'true'); top.innerHTML = swag(th); body.appendChild(top); els.top = top;
-        var side = document.createElement('div'); side.id = 'evSide'; side.setAttribute('aria-hidden', 'true');
-        side.innerHTML = '<span class="l">' + esc(th.corners[0]) + '</span><span class="r">' + esc(th.corners[1]) + '</span>'; body.appendChild(side);
-        var lg = document.createElement('span'); lg.id = 'evLogo'; lg.setAttribute('aria-hidden', 'true'); lg.textContent = BADGE[ev.theme] || '✨'; body.appendChild(lg);
-        addPins(th.emoji); placeLogo(); logoTimer = setInterval(function () { placeLogo(); addPins(th.emoji); }, 1500);
+        if (F.pins !== false) body.classList.add('ev-pins');
+        if (F.top !== false) { var top = document.createElement('div'); top.id = 'evTop'; top.setAttribute('aria-hidden', 'true'); top.innerHTML = swag(th); body.appendChild(top); els.top = top; }
+        if (F.side !== false) { var side = document.createElement('div'); side.id = 'evSide'; side.setAttribute('aria-hidden', 'true');
+        side.innerHTML = '<span class="l">' + esc(th.corners[0]) + '</span><span class="r">' + esc(th.corners[1]) + '</span>'; body.appendChild(side); }
+        if (F.pins !== false) { var lg = document.createElement('span'); lg.id = 'evLogo'; lg.setAttribute('aria-hidden', 'true'); lg.textContent = BADGE[ev.theme] || '✨'; body.appendChild(lg);
+        addPins(th.emoji); placeLogo(); logoTimer = setInterval(function () { placeLogo(); addPins(th.emoji); }, 1500); }
         if (teaser) brand(true, (ev.name || '') + ' inakuja! ' + th.emoji); else if (th.greet) brand(true, th.greet);
-        if (!reduce) fx = Fx(th, teaser ? .6 : 1);
+        var th2 = { layers: th.layers.filter(function (L) { return L.k === 'firework' ? F.fire !== false : F.fall !== false; }) };
+        for (var kk in th) if (kk !== 'layers') th2[kk] = th[kk];
+        if (!reduce && th2.layers.length) fx = Fx(th2, teaser ? .6 : 1);
         addEventListener('resize', onResize);
         if (previewing) {
             var chip = document.createElement('button'); chip.id = 'evPrev'; chip.type = 'button';

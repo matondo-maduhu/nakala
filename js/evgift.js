@@ -101,14 +101,16 @@
         var card = ensureCard(); if (!card) return;
         var c = current();
         if (!c) { card.hidden = true; cardKey = ''; return; }
+        var cm = (c.ev.fx && c.ev.fx.card) || 'mini';
+        if (cm === 'off') { card.hidden = true; cardKey = ''; return; }
         card.hidden = false;
-        var key = [c.ev.id, c.ev.theme, c.live, c.eligible, loggedIn(), c.ev.gift.type, c.ev.message].join('|');
+        var key = [cm, c.ev.id, c.ev.theme, c.live, c.eligible, loggedIn(), c.ev.gift.type, c.ev.message].join('|');
         if (key !== cardKey) {
             cardKey = key;
             var x = cardText(c), xmas = c.ev.id === 'christmas';
-            card.classList.add('ev-hero'); card.classList.toggle('live', c.live); card.classList.toggle('ev-gen', !xmas);
+            card.classList.add('ev-hero'); card.classList.toggle('ev-mini', cm === 'mini'); card.classList.toggle('live', c.live); card.classList.toggle('ev-gen', !xmas);
             card.style.background = '';
-            var scene = window.KP_SCENE ? '<div class="xm-scene">' + KP_SCENE.svg(c.ev.theme) + '</div>' : '';
+            var scene = window.KP_SCENE && cm !== 'mini' ? '<div class="xm-scene">' + KP_SCENE.svg(c.ev.theme) + '</div>' : '';
             card.innerHTML = scene
                 + (xmas ? '<div class="xm-art">' + SANTA + '</div>' : '')
                 + '<div class="xm-row"><div class="xm-tx"><h3>' + x.t + '</h3><p>' + x.s + '</p></div></div>'
