@@ -2871,8 +2871,17 @@ def api_notifications():
     """In-app notification inbox: the latest broadcasts sent by admin (same list for everyone)."""
     if rate_limited(f'notif_list:{client_ip()}', 120, 60):
         return too_many_requests()
+    uid = optional_user_id()
+    if uid is None:  # arifa ni kwa walio-login tu
+        return jsonify({'items': []})
     try:
-        rows = sb_select('push_messages', {'select': 'id,title,body,url,created_at', 'order': 'id.desc', 'limit': '30'})
+        # Mtumiaji mpya haoni arifa zilizotumwa kabla hajajisajili: ni zile za baada ya akaunti yake kuundwa tu.
+        u = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
+        since = int((u[0].get('created_at') if u else 0) or 0)
+        q = {'select': 'id,title,body,url,created_at', 'order': 'id.desc', 'limit': '30'}
+        if since:
+            q['created_at'] = f'gte.{since}'
+        rows = sb_select('push_messages', q)
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
