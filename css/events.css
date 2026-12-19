@@ -19,7 +19,7 @@ html body.ev-on .topbar{box-shadow:0 12px 26px -18px var(--ev-a)!important}
 html body.ev-on .bottom-nav{box-shadow:0 16px 34px -16px var(--ev-a)!important}
 body.ev-on::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:44;background:radial-gradient(460px 300px at 0% 0%,color-mix(in srgb,var(--ev-a) 12%,transparent),transparent 72%),radial-gradient(460px 300px at 100% 100%,color-mix(in srgb,var(--ev-b) 13%,transparent),transparent 72%)}
 body.ev-on .sub-header,body.ev-on .ow-title{position:relative}
-body.ev-on .sub-header h2::after,body.ev-on .ow-title h1::after{content:" " var(--ev-emoji);font-size:.9em}
+body.ev-pins .sub-header h2::after,body.ev-pins .ow-title h1::after{content:" " var(--ev-emoji);font-size:.9em}
 /* admin: mapambo yasisumbue Admin Panel (isipokuwa wakati wa hakiki) */
 body.is-admin:not(.adm-svc):not([data-evprev]) #evFx,body.is-admin:not(.adm-svc):not([data-evprev]) #evTop,body.is-admin:not(.adm-svc):not([data-evprev]) #evSide,body.is-admin:not(.adm-svc):not([data-evprev]) #evLogo{display:none}
 body.is-admin:not(.adm-svc):not([data-evprev])::before{display:none}
@@ -75,3 +75,14 @@ body.ev-teaser::before{opacity:.7}
 @keyframes scRot{to{transform:rotate(360deg)}}
 @keyframes scWave{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
 @media (prefers-reduced-motion:reduce){.sc-tw,.sc-bob,.sc-sw,.sc-sway,.sc-burst,.sc-rot,.sc-rot-r,.sc-wave{animation:none!important}.sc-burst{opacity:1}}
+
+/* Kadi ndogo (chaguo-msingi): mstari mmoja tu */
+.xm-card.ev-hero.ev-mini{min-height:0;padding:10px 12px;margin:10px 0;border-radius:18px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px;background:linear-gradient(100deg,var(--ev-a,#4f46e5),var(--ev-b,#7c3aed));box-shadow:0 10px 20px -14px var(--ev-a,#4f46e5)}
+.xm-card.ev-mini::after,.xm-card.ev-mini::before{display:none}
+.xm-card.ev-mini .xm-art,.xm-card.ev-mini .xm-tx p,.xm-card.ev-mini .xm-cdw small{display:none}
+.xm-card.ev-hero.ev-mini .xm-tx{max-width:none;flex:1 1 140px;padding:0}
+.xm-card.ev-hero.ev-mini .xm-tx h3{font-size:.95rem;margin:0}
+.xm-card.ev-mini .xm-row{flex:1 1 auto;min-width:0}
+.xm-card.ev-hero.ev-mini .xm-cdw{margin:0;transform:scale(.78);transform-origin:left center}
+.xm-card.ev-mini .xm-btns{margin:0;gap:6px}
+.xm-card.ev-mini .xm-btns button{padding:7px 12px!important;font-size:.76rem!important;min-height:0!important;border-radius:99px!important}
