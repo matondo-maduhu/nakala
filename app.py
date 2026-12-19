@@ -976,7 +976,7 @@ DEFAULT_EVENTS = [
          message='Black Friday! Punguzo la 40% kwenye huduma zote leo.'),
 ]
 _EVENT_DEFAULT_IDS = {e['id'] for e in DEFAULT_EVENTS}
-_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience', 'teaserDays', 'notify', 'fx', 'decor')
+_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience', 'teaserDays', 'notify', 'fx', 'decor', 'musicUrl')
 
 
 def _eat_ms(y, m, d):
@@ -1076,6 +1076,7 @@ def _clean_decor(raw):
 def _clean_fx(raw):
     raw = raw if isinstance(raw, dict) else {}
     out = {k: bool(raw.get(k, True)) for k in EVENT_FX_KEYS}
+    out['music'] = bool(raw.get('music', False))
     out['card'] = raw.get('card') if raw.get('card') in EVENT_CARD_MODES else 'mini'
     return out
 
@@ -1128,6 +1129,11 @@ def _event_patch(d):
         p['notify'] = bool(d['notify'])
     if 'fx' in d:
         p['fx'] = _clean_fx(d['fx'])
+    if 'musicUrl' in d:
+        u = str(d.get('musicUrl') or '').strip()
+        if u and not (u.startswith('https://') or u.startswith('/')) or len(u) > 400:
+            raise ValueError('Link ya muziki ianze na https:// (au /).')
+        p['musicUrl'] = u
     if 'decor' in d:
         p['decor'] = _clean_decor(d['decor'])
     if 'teaserDays' in d:
@@ -1178,6 +1184,8 @@ def events_all(st=None, now=None):
         ev['notify'] = bool(ev.get('notify', True))
         ev['fx'] = _clean_fx(ev.get('fx'))
         ev['decor'] = _clean_decor(ev.get('decor'))
+        _mu = str(ev.get('musicUrl') or '').strip()
+        ev['musicUrl'] = _mu if (_mu.startswith('https://') or _mu.startswith('/')) and len(_mu) <= 400 else ''
         ev['startMs'], ev['endMs'] = _event_window(ev, now)
         try:
             td = int(ev.get('teaserDays', 2))
@@ -1363,7 +1371,7 @@ def api_christmas():
 def _public_event(ev):
     return {'id': ev['id'], 'name': ev['name'], 'emoji': ev['emoji'], 'theme': ev['theme'], 'message': ev['message'],
             'state': ev['state'], 'startMs': ev['startMs'], 'endMs': ev['endMs'], 'gift': ev['gift'],
-            'audience': ev['audience'], 'teaserDays': ev['teaserDays'], 'fx': ev['fx'], 'decor': ev['decor']}
+            'audience': ev['audience'], 'teaserDays': ev['teaserDays'], 'fx': ev['fx'], 'decor': ev['decor'], 'musicUrl': ev['musicUrl']}
 
 
 @app.route('/api/events', methods=['GET'])
@@ -1401,7 +1409,7 @@ def api_events():
 
 
 def _admin_event_view(ev):
-    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride', 'teaserDays', 'notify', 'fx', 'decor')}
+    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride', 'teaserDays', 'notify', 'fx', 'decor', 'musicUrl')}
     out['startMs'], out['endMs'] = ev['startMs'], ev['endMs']
     out['startDate'] = _eat_date(ev['startMs']) if ev['startMs'] else ''
     out['endDate'] = _eat_date(ev['endMs'] - 1) if ev['endMs'] else ''
