@@ -72,7 +72,13 @@
         }
         var m = muted(); btn.textContent = m ? '🔇' : '🔊'; btn.setAttribute('aria-label', m ? 'Washa muziki' : 'Zima muziki');
     }
-    document.addEventListener('visibilitychange', function () { if (!document.hidden && started && !timer && !audio) loop(); });
+    /* Mtu akitoka kwenye app (au akizima skrini) muziki husimama; akirudi unaendelea. Hakuna matumizi ya data wala betri nyuma ya pazia. */
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { if (audio) { try { audio.pause(); } catch (e) {} } return; }
+        if (!started) return;
+        if (audio) { try { var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+        else if (!timer) loop();
+    });
 
     /* events.js huita hii kila mapambo yanapobadilika */
     window.KP_MUSIC = {
