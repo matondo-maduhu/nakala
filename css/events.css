@@ -36,3 +36,42 @@ body.is-admin:not(.adm-svc):not([data-evprev])::before{display:none}
 .xm-rv-emo{font-size:6.2rem;line-height:1.1;margin:0 auto;animation:xmIn .8s cubic-bezier(.2,1.2,.3,1) both,xmBob 2.4s ease-in-out .8s infinite;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
 body.ev-disc .oe-svc .oe-foot em{background:linear-gradient(180deg,#fde68a,#fbbf24)!important;color:#7c2d12!important}
 @media (prefers-reduced-motion:reduce){.xm-emo,.xm-rv-emo{animation:none!important}}
+/* Kuingia kwa mapambo kwa upole (mwonekano wa kitaalamu) */
+#evFx{animation:evFade 1.4s ease both}
+#evTop .ev-sw{animation:evDrop 1s cubic-bezier(.2,.9,.3,1) both}
+#evSide span{animation:evBob 3.4s ease-in-out infinite,evPop .9s cubic-bezier(.2,1.3,.4,1) both}
+#evLogo{animation:evPop .9s .4s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes evFade{from{opacity:0}}
+@keyframes evDrop{from{transform:translateY(-100%);opacity:0}}
+@keyframes evPop{from{opacity:0;scale:.3}}
+body.ev-teaser::before{opacity:.7}
+@media (prefers-reduced-motion:reduce){#evFx,#evTop .ev-sw,#evSide span,#evLogo{animation:none!important}}
+/* Bango kubwa la Home lenye picha ya tukio */
+.xm-card.ev-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:272px;padding:18px 16px 14px;background:#0b1220;box-shadow:0 26px 44px -22px rgba(2,6,23,.65)}
+.xm-card.ev-hero::before{display:none}
+.xm-card.ev-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(2,6,23,.74) 0%,rgba(2,6,23,.4) 46%,rgba(2,6,23,0) 78%),linear-gradient(0deg,rgba(2,6,23,.6),transparent 52%)}
+.xm-scene{position:absolute;inset:0;z-index:-2;overflow:hidden;border-radius:inherit}
+.xm-scene-svg{display:block;width:100%;height:100%}
+.xm-card.ev-hero .xm-tx{padding-right:0;max-width:74%}
+.xm-card.ev-hero .xm-tx h3{font-size:1.32rem;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.xm-card.ev-hero .xm-tx p{font-size:.82rem;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.xm-card.ev-hero .xm-art{position:absolute;right:12px;top:14px;width:92px}
+.xm-card.ev-hero .xm-cdw{margin-top:14px}
+.xm-card.ev-hero .xm-cd span{background:rgba(2,6,23,.38);border:1px solid rgba(255,255,255,.16)}
+.sc-tw{animation:scTw 2.8s ease-in-out infinite}
+.sc-bob{animation:scBob 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.sc-sw{animation:scSw 3.4s ease-in-out infinite;transform-box:view-box}
+.sc-sway{animation:scSway 3.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.sc-burst{animation:scBurst 3.4s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
+.sc-rot{animation:scRot 26s linear infinite;transform-box:fill-box;transform-origin:center}
+.sc-rot-r{animation:scRot 20s linear infinite reverse;transform-box:fill-box;transform-origin:center}
+.sc-rot[style*="transform-origin"]{transform-box:view-box}
+.sc-wave{animation:scWave 6s ease-in-out infinite}
+@keyframes scTw{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes scBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes scSw{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes scSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes scBurst{0%{transform:scale(.15);opacity:0}12%{opacity:1}55%{transform:scale(1);opacity:1}80%{transform:scale(1.12);opacity:0}100%{opacity:0}}
+@keyframes scRot{to{transform:rotate(360deg)}}
+@keyframes scWave{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){.sc-tw,.sc-bob,.sc-sw,.sc-sway,.sc-burst,.sc-rot,.sc-rot-r,.sc-wave{animation:none!important}.sc-burst{opacity:1}}
