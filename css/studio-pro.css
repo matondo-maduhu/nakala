@@ -669,6 +669,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
 
 /* Preview Stage */
 .sp-preview-stage {
+    position: relative;
     background: linear-gradient(180deg, #eef2f7, #dde5ef);
     border-radius: 14px;
     padding: 12px;
@@ -677,6 +678,9 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     align-items: center;
     gap: 10px;
     overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
 }
 .sp-preview-stage.checker {
     background-image:
@@ -691,14 +695,72 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
 .sp-preview-stage canvas {
     max-width: 100%;
     width: auto !important;
-    max-height: 64vh;
+    max-height: 66vh;
     height: auto !important;
     background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.5);
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 18px 36px -16px rgba(15, 23, 42, 0.45), 0 2px 6px rgba(15, 23, 42, 0.06);
+    image-rendering: auto;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none !important;
 }
 .sp-preview-stage.checker canvas {
     background: transparent;
+}
+.kp-protected,
+.preview-box {
+    position: relative;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+}
+.kp-protected canvas,
+.kp-protected img,
+.preview-box canvas,
+.preview-box img {
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none !important;
+}
+.kp-copy-shield {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    background: transparent;
+    cursor: default;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.kp-lock-pill {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 7;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.84);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
+}
+.sp-preview-stage.is-locked .kp-lock-pill {
+    display: inline-flex;
 }
 .sp-meta {
     font-size: 0.73rem;
@@ -920,11 +982,11 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
 
 /* Real Provider Logo Pills (Wakala, Nauli, Tozo, Wallet) */
 .wk-logo-pill {
-    min-width: 52px;
+    min-width: 54px;
     width: auto;
-    max-width: 76px;
-    height: 30px;
-    border-radius: 7px;
+    max-width: 80px;
+    height: 32px;
+    border-radius: 8px;
     background: #fff;
     border: 1px solid #e2e8f0;
     padding: 3px 6px;
@@ -933,7 +995,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     justify-content: center;
     flex: none;
     overflow: hidden;
-    box-shadow: 0 2px 6px -4px rgba(15, 23, 42, 0.25);
+    box-shadow: 0 3px 8px -4px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 .wk-logo-pill img {
     max-width: 100%;
@@ -942,16 +1004,22 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     height: auto;
     object-fit: contain;
     display: block;
+    image-rendering: -webkit-optimize-contrast;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none !important;
 }
 .wk-logo-pill.is-full {
     padding: 1px;
-    width: 52px;
+    width: 54px;
 }
 .wk-logo-pill.is-full img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: 5px;
+    border-radius: 6px;
 }
 .wk-quick-bar {
     display: flex;
@@ -981,33 +1049,39 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 6px 9px;
+    padding: 6px 10px;
 }
 .sp-seg-btn.has-net-logo .kp-btn-logo {
     width: auto;
-    min-width: 24px;
-    max-width: 38px;
-    height: 18px;
-    border-radius: 4px;
+    min-width: 26px;
+    max-width: 40px;
+    height: 19px;
+    border-radius: 5px;
     background: #fff;
     padding: 1px 3px;
-    border: 1px solid rgba(15, 23, 42, 0.12);
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
     object-fit: contain;
     flex: none;
     display: block;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none !important;
 }
 .sp-seg-btn.has-net-logo .kp-btn-logo.is-full {
-    width: 24px;
+    width: 26px;
     padding: 0;
     object-fit: cover;
 }
 .sp-seg-btn.has-net-logo .kp-btn-logo.is-wide {
-    max-width: 46px;
+    max-width: 48px;
     padding: 1px 3px;
 }
 .sp-seg-btn.active .kp-btn-logo {
-    border-color: rgba(255, 255, 255, 0.7);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
 }
 .net-ico.has-logo {
     background: #fff !important;
@@ -1017,12 +1091,18 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 .net-ico.has-logo img {
     width: 100%;
     height: 100%;
     object-fit: contain;
     display: block;
+    pointer-events: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-drag: none !important;
 }
 .net-ico.has-logo.is-full {
     padding: 0 !important;

@@ -131,7 +131,25 @@
         logoCache[key] = new Promise(resolve => {
             const im = new Image();
             im.decoding = 'async';
-            im.onload = () => resolve((im.naturalWidth || im.width) ? im : null);
+            im.onload = () => {
+                const nw = im.naturalWidth || im.width;
+                const nh = im.naturalHeight || im.height;
+                if (!nw || !nh) { delete logoCache[key]; return resolve(null); }
+                // Pre-rasterize SVG logos cleanly at high resolution so 300 DPI canvas exports stay razor-sharp
+                if (/\.svg(\?|$)/i.test(src)) {
+                    try {
+                        const targetW = 960;
+                        const targetH = Math.max(64, Math.round(targetW * (nh / nw)));
+                        const c = document.createElement('canvas');
+                        c.width = targetW;
+                        c.height = targetH;
+                        const x = enableHD(c.getContext('2d'));
+                        x.drawImage(im, 0, 0, targetW, targetH);
+                        return resolve(c);
+                    } catch (e) {}
+                }
+                resolve(im);
+            };
             im.onerror = () => { delete logoCache[key]; resolve(null); };
             im.src = src;
         });
@@ -143,12 +161,13 @@
     function drawLogoPill(ctx, img, x, y, w, h, r, pad, bg, bd, key) {
         if (!img) return false;
         const meta = key ? LOGO_META[key] : null;
-        const p = pad == null ? Math.round(Math.min(w, h) * (meta ? meta.pad : 0.12)) : (meta && meta.full ? Math.round(Math.min(w, h) * 0.03) : pad);
+        const p = pad == null ? Math.round(Math.min(w, h) * (meta ? meta.pad : 0.11)) : (meta && meta.full ? Math.round(Math.min(w, h) * 0.025) : pad);
         const rad = r == null ? Math.round(h * 0.24) : r;
+        // Soft ambient studio shadow + crisp pill surface
         ctx.save();
-        ctx.shadowColor = 'rgba(15,23,42,0.18)';
-        ctx.shadowBlur = Math.max(6, Math.round(h * 0.14));
-        ctx.shadowOffsetY = Math.max(2, Math.round(h * 0.04));
+        ctx.shadowColor = 'rgba(15,23,42,0.22)';
+        ctx.shadowBlur = Math.max(8, Math.round(h * 0.18));
+        ctx.shadowOffsetY = Math.max(2, Math.round(h * 0.05));
         ctx.fillStyle = bg || '#ffffff';
         roundRect(ctx, x, y, w, h, rad);
         ctx.fill();
@@ -162,14 +181,17 @@
         } else {
             drawContainImg(ctx, img, x + p, y + p, w - p * 2, h - p * 2);
         }
-        if (bd !== false) {
-            ctx.save();
-            ctx.strokeStyle = typeof bd === 'string' ? bd : 'rgba(255,255,255,0.85)';
-            ctx.lineWidth = Math.max(2, Math.round(h * 0.025));
-            roundRect(ctx, x, y, w, h, rad);
-            ctx.stroke();
-            ctx.restore();
-        }
+        // Subtle crisp sticker edge so every logo pops cleanly on both dark & light themes
+        ctx.save();
+        ctx.strokeStyle = typeof bd === 'string' ? bd : 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = Math.max(2, Math.round(h * 0.028));
+        roundRect(ctx, x, y, w, h, rad);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(15,23,42,0.08)';
+        ctx.lineWidth = Math.max(1, Math.round(h * 0.012));
+        roundRect(ctx, x + 1, y + 1, w - 2, h - 2, Math.max(2, rad - 1));
+        ctx.stroke();
+        ctx.restore();
         return true;
     }
 
@@ -206,15 +228,21 @@
         ctx.save();
         ctx.translate(w / 2, h / 2);
         ctx.rotate(-0.42);
-        const sz = Math.max(26, Math.round(Math.min(w, h) * 0.064));
+        const sz = Math.max(24, Math.round(Math.min(w, h) * 0.058));
         ctx.font = '800 ' + sz + 'px ' + FONT;
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.11)';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const stepX = sz * 8.6, stepY = sz * 3.9;
-        for (let y = -h * 1.1; y <= h * 1.1; y += stepY) {
-            for (let x = -w * 1.1; x <= w * 1.1; x += stepX) {
-                ctx.fillText('KARATAPRO PREVIEW', x, y);
+        const label = 'KARATAPRO • HAKIKI TU';
+        const stepX = sz * 10.2, stepY = sz * 3.4;
+        // Dual-tone halo ensures watermark stays unmistakably visible on BOTH dark & light designs
+        for (let y = -h * 1.15; y <= h * 1.15; y += stepY) {
+            for (let x = -w * 1.15; x <= w * 1.15; x += stepX) {
+                const ox = (Math.round(y / stepY) % 2) ? stepX * 0.5 : 0;
+                ctx.lineWidth = Math.max(2, Math.round(sz * 0.09));
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+                ctx.strokeText(label, x + ox, y);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+                ctx.fillText(label, x + ox, y);
             }
         }
         ctx.restore();
@@ -225,7 +253,7 @@
         if (!window.QRCode || !window.QRCode.toCanvas) return null;
         try {
             await window.QRCode.toCanvas(c, payload, {
-                width: Math.max(240, Math.round(size * 1.5)),
+                width: Math.max(480, Math.round(size * 2.2)),
                 margin: 2,
                 errorCorrectionLevel: ecc || 'Q',
                 color: { dark: dark || '#0f172a', light: '#ffffff' }
@@ -360,6 +388,8 @@
         }
         if (dlBar) dlBar.style.display = unlocked ? 'flex' : 'none';
         if (lockNote) lockNote.style.display = unlocked ? 'none' : 'block';
+        const stage = $(k + '-panel') && $(k + '-panel').querySelector('.sp-preview-stage');
+        if (stage) stage.classList.toggle('is-locked', !unlocked);
     }
 
     let lastAcctKey = null;
@@ -1341,7 +1371,7 @@
     window.spCCDownload = async fmt => {
         if (!PAID.cardcopy) { notice('Fungua huduma kwanza kabla ya kupakua.', 'error'); return; }
         ccRender(false);
-        await exportDoc($('cc_canvas'), fmt, 'NAKALA_KADI_' + safeName(CC.type), { pngWidth: 2480, pdfWidth: 2480, pdfQuality: 0.94 });
+        await exportDoc($('cc_canvas'), fmt, 'NAKALA_KADI_' + safeName(CC.type), { pngWidth: 2480, pdfWidth: 2480, pdfQuality: 0.98 });
     };
 
     window.spCCDownloadCardOnly = async () => {
@@ -1897,9 +1927,9 @@
         await wkRender(false);
         const isLand = WK.layout === 'window';
         await exportDoc($('wk_canvas'), fmt, 'WAKALA_' + safeName(val('wk_shop')), {
-            pngWidth: isLand ? 3000 : 2480,
-            pdfWidth: isLand ? 3000 : 2480,
-            pdfQuality: 0.92,
+            pngWidth: isLand ? 3508 : 2480,
+            pdfWidth: isLand ? 3508 : 2480,
+            pdfQuality: 0.98,
             pdfMm: isLand ? [297, 210] : [210, 297]
         });
     };
@@ -2147,7 +2177,7 @@
     window.spNLDownload = async fmt => {
         if (!PAID.nauli) { notice('Fungua huduma kwanza kabla ya kupakua.', 'error'); return; }
         await nlRender(false);
-        await exportDoc($('nl_canvas'), fmt, 'STIKA_NAULI_' + safeName(val('nl_plate') || val('nl_num')), { pngWidth: 2480, pdfWidth: 2480, pdfQuality: 0.92 });
+        await exportDoc($('nl_canvas'), fmt, 'STIKA_NAULI_' + safeName(val('nl_plate') || val('nl_num')), { pngWidth: 2480, pdfWidth: 2480, pdfQuality: 0.98 });
     };
     window.spNLReset = () => resetPaid('nauli', () => nlRender(true));
 
@@ -2349,9 +2379,9 @@
         await tzRender(false);
         const isLand = TZ.orient === 'landscape';
         await exportDoc($('tz_canvas'), fmt, 'TOZO_' + safeName(val('tz_shop')), {
-            pngWidth: isLand ? 3000 : 2480,
-            pdfWidth: isLand ? 3000 : 2480,
-            pdfQuality: 0.92,
+            pngWidth: isLand ? 3508 : 2480,
+            pdfWidth: isLand ? 3508 : 2480,
+            pdfQuality: 0.98,
             pdfMm: isLand ? [297, 210] : [210, 297]
         });
     };
@@ -2807,7 +2837,7 @@
         if (!PAID.passport) { notice('Fungua huduma kwanza kabla ya kupakua.', 'error'); return; }
         const old = PP.view; PP.view = 'sheet'; ppRender(false);
         const S = PP_SHEETS[PP.sheet] || PP_SHEETS['4x6_6'];
-        await exportDoc($('pp_canvas'), fmt, 'PASSPORT_SHEET_' + PP.sheet.toUpperCase(), { pngWidth: S.pw, pdfWidth: S.pw, pdfQuality: 0.94, pdfMm: S.mm });
+        await exportDoc($('pp_canvas'), fmt, 'PASSPORT_SHEET_' + PP.sheet.toUpperCase(), { pngWidth: S.pw, pdfWidth: S.pw, pdfQuality: 0.98, pdfMm: S.mm });
         PP.view = old; ppRender(false);
     };
     window.spPPReset = () => {
@@ -2972,7 +3002,7 @@
         } else {
             const white = ssProcess(false);
             if (!white) return;
-            await exportDoc(white, mode === 'pdf' ? 'pdf' : 'png', 'SAHIHI_MUHURI', { pngWidth: Math.min(2000, white.width), pdfWidth: 2480, pdfQuality: 0.94 });
+            await exportDoc(white, mode === 'pdf' ? 'pdf' : 'png', 'SAHIHI_MUHURI', { pngWidth: Math.min(2000, white.width), pdfWidth: 2480, pdfQuality: 0.98 });
         }
     };
     window.spSSReset = () => {
@@ -3563,26 +3593,30 @@
     async function idRender(withWm) {
         const cv = $('id_canvas'); if (!cv) return;
         const tok = ++idBusy;
-        const cw = 1011, ch = 638;
+        const cw = 1011, ch = 638, scale = 2; // 2x Retina supersampled preview
         if (IDC.view === 'both') {
-            cv.width = cw; cv.height = ch * 2 + 54;
+            const logicalH = ch * 2 + 54;
+            cv.width = cw * scale; cv.height = logicalH * scale;
             const ctx = enableHD(cv.getContext('2d'));
-            ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, cv.width, cv.height);
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#eef2f7'; ctx.fillRect(0, 0, cw, logicalH);
             await idDrawFront(ctx, 0, 0, cw, ch);
             if (tok !== idBusy) return;
             await idDrawBack(ctx, 0, ch + 54, cw, ch);
             if (tok !== idBusy) return;
             ctx.fillStyle = '#334155'; ctx.font = '800 21px ' + FONT; ctx.textAlign = 'center';
             ctx.fillText('▲ MBELE  •  ▼ NYUMA (CR80: 85.6 × 54 mm · ' + currentIdTheme().code + ')', cw / 2, ch + 30);
+            if (withWm && !PAID.idcard) drawWatermark(ctx, cw, logicalH);
         } else {
-            cv.width = cw; cv.height = ch;
+            cv.width = cw * scale; cv.height = ch * scale;
             const ctx = enableHD(cv.getContext('2d'));
+            ctx.scale(scale, scale);
             ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
             if (IDC.view === 'front') await idDrawFront(ctx, 0, 0, cw, ch);
             else await idDrawBack(ctx, 0, 0, cw, ch);
             if (tok !== idBusy) return;
+            if (withWm && !PAID.idcard) drawWatermark(ctx, cw, ch);
         }
-        if (withWm && !PAID.idcard) drawWatermark(cv.getContext('2d'), cv.width, cv.height);
     }
 
     async function idRunAutoBg(im) {
@@ -3696,7 +3730,7 @@
         if (!PAID.idcard) { notice('Fungua huduma kwanza kabla ya kupakua.', 'error'); return; }
         const sheet = await idBuildNidaA4();
         await exportDoc(sheet, 'pdf', 'KADI_' + safeName(val('id_name') || val('id_org')), {
-            pdfWidth: 2480, pdfQuality: 0.94, pdfMm: [210, 297]
+            pdfWidth: 2480, pdfQuality: 0.98, pdfMm: [210, 297]
         });
     };
     window.spIDDownloadBothPng = async () => {
@@ -3734,7 +3768,7 @@
         await ensureSigFont();
         const sheet = await idBuildSheet(side === 'back' ? 'back' : 'front');
         await exportDoc(sheet, 'pdf', 'KADI_8UP_' + (side === 'back' ? 'NYUMA' : 'MBELE') + '_' + safeName(val('id_name') || val('id_org')), {
-            pdfWidth: 2480, pdfQuality: 0.94, pdfMm: [210, 297]
+            pdfWidth: 2480, pdfQuality: 0.98, pdfMm: [210, 297]
         });
     };
     window.spIDClearAsset = key => {
@@ -3764,9 +3798,54 @@
         resetPaid('idcard', () => idRender(true));
     };
 
+    /* ==================== ANTI-LONG-PRESS / ANTI-COPY SHIELD ==================== */
+    function blockEvt(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+    }
+    function protectPreviewStages() {
+        document.querySelectorAll('.sp-preview-stage, .preview-box').forEach(stage => {
+            if (stage.dataset.kpShield === '1') return;
+            stage.dataset.kpShield = '1';
+            stage.classList.add('kp-protected');
+            const shield = document.createElement('div');
+            shield.className = 'kp-copy-shield';
+            shield.setAttribute('aria-hidden', 'true');
+            stage.appendChild(shield);
+            if (stage.classList.contains('sp-preview-stage')) {
+                const badge = document.createElement('span');
+                badge.className = 'kp-lock-pill';
+                badge.setAttribute('aria-hidden', 'true');
+                badge.textContent = '🔒 Hakiki Tu · Lipia Kupakua HD';
+                stage.appendChild(badge);
+            }
+            ['contextmenu', 'dragstart', 'selectstart', 'copy', 'cut'].forEach(ev => {
+                stage.addEventListener(ev, blockEvt, { passive: false, capture: true });
+            });
+            stage.querySelectorAll('canvas, img').forEach(el => {
+                el.setAttribute('draggable', 'false');
+                ['contextmenu', 'dragstart', 'selectstart'].forEach(ev => {
+                    el.addEventListener(ev, blockEvt, { passive: false, capture: true });
+                });
+            });
+        });
+        // Prevent long-press Save Image on provider logo thumbnails anywhere in the UI
+        ['contextmenu', 'dragstart'].forEach(ev => {
+            document.addEventListener(ev, e => {
+                const t = e.target;
+                if (t && t.closest && t.closest('.sp-preview-stage, .preview-box, .wk-logo-pill, .kp-btn-logo, .net-ico, .kp-protected')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, { passive: false, capture: true });
+        });
+    }
+
     /* ==================== INIT ALL 7 STUDIOS ==================== */
     function initAll() {
         preloadAllLogos();
+        protectPreviewStages();
         ensureSigFont().then(() => { try { idRender(!PAID.idcard); } catch (e) {} });
         ccBind();
         wkBind();
