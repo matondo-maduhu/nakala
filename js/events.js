@@ -241,7 +241,7 @@
     }
 
     function apply(ev, previewing, teaser) {
-        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {}) + (ev.musicUrl || '') + (ev.decor || []).join('')) : '';
+        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {}) + (ev.musicUrl || '') + (ev.playlist || []).join('|') + (ev.shuffle ? 's' : '') + (ev.volume != null ? 'v' : '') + (ev.decor || []).join('')) : '';
         if (key === curKey) return;
         clear();
         if (!ev) { if (window.KP_MUSIC) KP_MUSIC.set(null); return; }

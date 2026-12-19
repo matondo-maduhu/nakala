@@ -12,7 +12,7 @@
         party: seq('C5:.5 E5:.5 G5:.5 E5:.5 A5:.5 G5:.5 E5:.5 D5:.5 C5:.5 D5:.5 E5:.5 G5:.5 A5:1 G5:1 E5:.5 D5:.5 C5:1 R:.5 D5:.5 E5:.5 G5:.5 E5:.5 D5:.5 C5:1 R:1', .22)
     };
     var MAP = { christmas: 'christmas', newyear: 'newyear', boxing: 'boxing' };
-    var cur = null, want = false, url = '', ctx = null, timer = 0, idx = 0, audio = null, started = false, btn = null, armed = false;
+    var cur = null, want = false, vol = .7, url = '', list = [], shuf = false, pos = 0, fails = 0, ctx = null, timer = 0, idx = 0, audio = null, started = false, btn = null, armed = false;
 
     function muted() { try { return localStorage.getItem('kp_ev_mute') === '1'; } catch (e) { return false; } }
     function setMuted(v) { try { localStorage.setItem('kp_ev_mute', v ? '1' : '0'); } catch (e) {} }
@@ -21,7 +21,7 @@
         if (!ctx || !f) return;
         var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + dur * .95);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2 * vol, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + dur * .95);
         o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur);
     }
     function loop() {
@@ -32,13 +32,31 @@
     function play() {
         if (started || !want || muted()) return;
         started = true;
-        if (url) { try { audio = new Audio(url); audio.loop = true; audio.volume = .5; var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} return; }
+        if (list.length) { pos = shuf ? Math.floor(Math.random() * list.length) : 0; fails = 0; track(); return; }
         try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = ctx || new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return; }
         idx = 0; loop();
     }
+    /* Orodha ya nyimbo: inacheza moja baada ya nyingine na kurudia kutoka mwanzo */
+    function track() {
+        if (!started || !list.length) return;
+        if (fails >= list.length) return;          // zote zimeshindwa (link mbovu): acha kimya
+        try {
+            if (audio) { audio.onended = audio.onerror = null; audio.pause(); }
+            audio = new Audio(list[pos % list.length]); audio.volume = vol; audio.preload = 'auto';
+            audio.onended = function () { fails = 0; next(); };
+            audio.onerror = function () { fails++; next(); };
+            audio.oncanplay = function () { fails = 0; };
+            var p = audio.play(); if (p && p.catch) p.catch(function () {});
+        } catch (e) { fails++; next(); }
+    }
+    function next() {
+        if (shuf && list.length > 1) { var n; do { n = Math.floor(Math.random() * list.length); } while (n === pos % list.length); pos = n; }
+        else pos = (pos + 1) % list.length;
+        track();
+    }
     function halt() {
         started = false; clearTimeout(timer); timer = 0;
-        if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
+        if (audio) { try { audio.onended = audio.onerror = null; audio.pause(); } catch (e) {} audio = null; }
     }
     function arm() {
         if (armed) return; armed = true;
@@ -59,9 +77,11 @@
     /* events.js huita hii kila mapambo yanapobadilika */
     window.KP_MUSIC = {
         set: function (ev) {
-            var on = !!(ev && ev.fx && ev.fx.music), th = ev ? ev.theme : null, u = on && ev.musicUrl ? String(ev.musicUrl) : '';
-            if (on === want && th === cur && u === url) return;
-            halt(); want = on; cur = th; url = u; drawBtn();
+            var on = !!(ev && ev.fx && ev.fx.music), th = ev ? ev.theme : null, pl = on ? (Array.isArray(ev.playlist) && ev.playlist.length ? ev.playlist : (ev.musicUrl ? [ev.musicUrl] : [])) : [], u = pl.join('|') + (ev && ev.shuffle ? '~' : '');
+            var v = ev && ev.volume != null ? Math.max(0, Math.min(100, +ev.volume)) / 100 : .7;
+            if (on === want && th === cur && u === url) { vol = v; if (audio) audio.volume = vol; return; }
+            vol = v;
+            halt(); want = on; cur = th; url = u; list = pl.map(String); shuf = !!(ev && ev.shuffle); drawBtn();
             if (want && !muted()) { arm(); }
         }
     };

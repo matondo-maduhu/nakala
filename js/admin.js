@@ -1764,9 +1764,25 @@
             return '<span class="ask-chip">Linasubiri tarehe</span>';
         }
         const SK_FX = [['music', '🎵 Muziki wa tukio (huanza mtu akigusa app; ana kitufe cha kuzima)'], ['fire', '🎆 Vifataki (app nzima)'], ['fall', '❄️ Vitu vinavyoanguka (theluji, maua, confetti)'], ['top', '🎄 Taji ya taa/bendera juu'], ['side', '🎁 Emoji za pembeni chini'], ['pins', '✨ Alama ndogo kwenye vichwa na huduma']];
+        const SK_TRACKS = [['/music/01-christmas-jingle-bells.mp3', '🎄 Jingle Bells'], ['/music/02-christmas-we-wish-you.mp3', '🎄 We Wish You a Merry Christmas'], ['/music/03-christmas-deck-the-halls.mp3', '🎄 Deck the Halls'], ['/music/04-christmas-joy-to-the-world.mp3', '🎄 Joy to the World'], ['/music/05-christmas-silent-night.mp3', '🎄 Silent Night'], ['/music/06-christmas-o-come-all-ye-faithful.mp3', '🎄 O Come All Ye Faithful'], ['/music/07-newyear-auld-lang-syne.mp3', '🎆 Auld Lang Syne'], ['/music/08-newyear-countdown-party.mp3', '🎆 Countdown Party'], ['/music/09-newyear-fireworks-night.mp3', '🎆 Fireworks Night'], ['/music/10-newyear-new-beginnings.mp3', '🎆 New Beginnings']];
+        function aSkPlaylistUi(e) {
+            const pl = (e && (e.playlist && e.playlist.length ? e.playlist : e.musicUrl ? [e.musicUrl] : [])) || [], known = SK_TRACKS.map(t => t[0]);
+            const extra = pl.filter(u => !known.includes(u)).join('\n');
+            return '<div class="a-field"><span>Orodha ya nyimbo (zinacheza moja baada ya nyingine kisha zinarudia). Usichague yoyote ukitaka wimbo wa ndani wa app.</span>'
+                + SK_TRACKS.map(t => '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:600;text-align:left"><input type="checkbox" class="skTrk" style="width:22px;height:22px;flex:0 0 auto;margin:0" value="' + t[0] + '"' + (pl.includes(t[0]) ? ' checked' : '') + '> ' + t[1] + '</label>').join('')
+                + '</div><label class="a-field">Nyimbo zako nyingine (link moja kila mstari: /music/jina.mp3 au https://...)<textarea id="skTrkX" rows="3" placeholder="/music/wimbo-wangu.mp3">' + esc(extra) + '</textarea></label>'
+                + '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:700"><input type="checkbox" id="skShuf" style="width:22px;height:22px;margin:0"' + (e && e.shuffle ? ' checked' : '') + '> 🔀 Changanya mpangilio (shuffle)</label>';
+        }
+        function aSkPlaylistVal() {
+            const a = [...document.querySelectorAll('.skTrk')].filter(c => c.checked).map(c => c.value);
+            const x = ($a('skTrkX').value || '').split(/[\s,]+/).filter(Boolean);
+            return [...a, ...x];
+        }
         function aSkFx(e) {
             const f = (e && e.fx) || {}, cm = f.card || 'mini';
-            return '<label class="a-field">Link ya mp3 yako (si lazima; ukiacha tupu inatumika wimbo wa ndani wa app)<input id="skMusic" maxlength="400" inputmode="url" value="' + esc(e && e.musicUrl ? e.musicUrl : '') + '" placeholder="https://.../wimbo.mp3"></label>'
+            const vv = e && e.volume != null ? e.volume : 70;
+            return '<label class="a-field">Sauti ya muziki: <b id="skVolTxt">' + vv + '%</b> (inawahusu watumiaji wote)<input id="skVol" type="range" min="0" max="100" step="5" value="' + vv + '" oninput="document.getElementById(\'skVolTxt\').textContent=this.value+\'%\'" style="width:100%;accent-color:#7c3aed"></label>'
+                + aSkPlaylistUi(e)
                 + '<div class="a-field"><span>Vipande vya mapambo (washa/zima kimoja kimoja)</span>'
                 + SK_FX.map(x => '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:600;text-align:left"><input type="checkbox" style="width:22px;height:22px;flex:0 0 auto;margin:0" class="skFx" data-k="' + x[0] + '"' + ((x[0] === 'music' ? f.music === true : f[x[0]] !== false) ? ' checked' : '') + '> ' + x[1] + '</label>').join('')
                 + '</div><label class="a-field">Kadi ya Home<select id="skCard"><option value="mini"' + (cm === 'mini' ? ' selected' : '') + '>Ndogo (mstari mmoja)</option><option value="big"' + (cm === 'big' ? ' selected' : '') + '>Kubwa (yenye picha)</option><option value="off"' + (cm === 'off' ? ' selected' : '') + '>Isionekane kabisa</option></select></label>';
@@ -1835,7 +1851,7 @@
         }
         async function aSkSave(id) {
             const e = id ? aSkData.find(x => x.id === id) : null;
-            const gt = $a('skGift').value, body = { name: $a('skName').value.trim(), emoji: $a('skEmoji').value.trim(), message: $a('skMsg').value.trim(), audience: $a('skAud').value, teaserDays: Math.max(0, Math.min(30, Number($a('skTd').value) || 0)), notify: $a('skNotify').value === '1', fx: aSkFxVal(), decor: $a('skDecor').value.trim(), musicUrl: $a('skMusic').value.trim(), gift: { type: gt, value: gt === 'discount' || gt === 'bonus' ? Number($a('skVal').value) : 0 } };
+            const gt = $a('skGift').value, body = { name: $a('skName').value.trim(), emoji: $a('skEmoji').value.trim(), message: $a('skMsg').value.trim(), audience: $a('skAud').value, teaserDays: Math.max(0, Math.min(30, Number($a('skTd').value) || 0)), notify: $a('skNotify').value === '1', fx: aSkFxVal(), decor: $a('skDecor').value.trim(), playlist: aSkPlaylistVal(), shuffle: $a('skShuf').checked, musicUrl: '', volume: +$a('skVol').value, gift: { type: gt, value: gt === 'discount' || gt === 'bonus' ? Number($a('skVal').value) : 0 } };
             if (!body.name) { aToast('Weka jina la tukio.', 1); return; }
             const s = $a('skStart'), n = $a('skEnd');
             if (!e || s.value !== s.dataset.o || n.value !== n.dataset.o) { body.startDate = s.value; body.endDate = n.value; }
