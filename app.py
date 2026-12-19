@@ -976,7 +976,7 @@ DEFAULT_EVENTS = [
          message='Black Friday! Punguzo la 40% kwenye huduma zote leo.'),
 ]
 _EVENT_DEFAULT_IDS = {e['id'] for e in DEFAULT_EVENTS}
-_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience', 'teaserDays', 'notify', 'fx', 'decor', 'musicUrl')
+_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience', 'teaserDays', 'notify', 'fx', 'decor', 'musicUrl', 'volume', 'playlist', 'shuffle')
 
 
 def _eat_ms(y, m, d):
@@ -1062,6 +1062,23 @@ EVENT_FX_KEYS = ('fall', 'fire', 'top', 'side', 'pins')
 EVENT_CARD_MODES = ('mini', 'big', 'off')
 
 
+def _clean_playlist(raw, strict=False):
+    if isinstance(raw, str):
+        raw = [x for x in re.split(r'[\s,]+', raw) if x]
+    out = []
+    for x in (raw if isinstance(raw, list) else []):
+        u = str(x).strip()
+        if not u:
+            continue
+        if len(u) > 400 or not (u.startswith('https://') or u.startswith('/')):
+            if strict:
+                raise ValueError('Kila link ya muziki ianze na https:// au /music/ (mfano /music/wimbo.mp3).')
+            continue
+        if u not in out:
+            out.append(u)
+    return out[:20]
+
+
 def _clean_decor(raw):
     if isinstance(raw, str):
         raw = raw.replace(',', ' ').split()
@@ -1129,6 +1146,15 @@ def _event_patch(d):
         p['notify'] = bool(d['notify'])
     if 'fx' in d:
         p['fx'] = _clean_fx(d['fx'])
+    if 'playlist' in d:
+        p['playlist'] = _clean_playlist(d['playlist'], strict=True)
+    if 'shuffle' in d:
+        p['shuffle'] = bool(d['shuffle'])
+    if 'volume' in d:
+        try:
+            p['volume'] = max(0, min(100, int(d.get('volume'))))
+        except (TypeError, ValueError):
+            raise ValueError('Sauti iwe namba kati ya 0 na 100.')
     if 'musicUrl' in d:
         u = str(d.get('musicUrl') or '').strip()
         if u and not (u.startswith('https://') or u.startswith('/')) or len(u) > 400:
@@ -1184,6 +1210,12 @@ def events_all(st=None, now=None):
         ev['notify'] = bool(ev.get('notify', True))
         ev['fx'] = _clean_fx(ev.get('fx'))
         ev['decor'] = _clean_decor(ev.get('decor'))
+        ev['playlist'] = _clean_playlist(ev.get('playlist'))
+        ev['shuffle'] = bool(ev.get('shuffle', False))
+        try:
+            ev['volume'] = max(0, min(100, int(ev.get('volume', 70))))
+        except (TypeError, ValueError):
+            ev['volume'] = 70
         _mu = str(ev.get('musicUrl') or '').strip()
         ev['musicUrl'] = _mu if (_mu.startswith('https://') or _mu.startswith('/')) and len(_mu) <= 400 else ''
         ev['startMs'], ev['endMs'] = _event_window(ev, now)
@@ -1371,7 +1403,7 @@ def api_christmas():
 def _public_event(ev):
     return {'id': ev['id'], 'name': ev['name'], 'emoji': ev['emoji'], 'theme': ev['theme'], 'message': ev['message'],
             'state': ev['state'], 'startMs': ev['startMs'], 'endMs': ev['endMs'], 'gift': ev['gift'],
-            'audience': ev['audience'], 'teaserDays': ev['teaserDays'], 'fx': ev['fx'], 'decor': ev['decor'], 'musicUrl': ev['musicUrl']}
+            'audience': ev['audience'], 'teaserDays': ev['teaserDays'], 'fx': ev['fx'], 'decor': ev['decor'], 'musicUrl': ev['musicUrl'], 'volume': ev['volume'], 'playlist': ev['playlist'] or ([ev['musicUrl']] if ev['musicUrl'] else []), 'shuffle': ev['shuffle']}
 
 
 @app.route('/api/events', methods=['GET'])
@@ -1409,7 +1441,7 @@ def api_events():
 
 
 def _admin_event_view(ev):
-    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride', 'teaserDays', 'notify', 'fx', 'decor', 'musicUrl')}
+    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride', 'teaserDays', 'notify', 'fx', 'decor', 'musicUrl', 'volume', 'playlist', 'shuffle')}
     out['startMs'], out['endMs'] = ev['startMs'], ev['endMs']
     out['startDate'] = _eat_date(ev['startMs']) if ev['startMs'] else ''
     out['endDate'] = _eat_date(ev['endMs'] - 1) if ev['endMs'] else ''
