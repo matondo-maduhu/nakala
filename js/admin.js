@@ -1826,7 +1826,7 @@
                 return '<section class="ask-card ' + (e.state === 'live' ? 'live' : e.state === 'off' ? 'off' : '') + '"><div class="ask-top"><i>' + esc(e.emoji) + '</i><div><b>' + esc(e.name) + '</b><small>' + aSkRange(e) + '</small></div>' + aSkChip(e) + '</div>'
                     + '<div class="ask-gift"><span>🎁 ' + aSkGiftText(e.gift) + '</span><span>👤 ' + SK_AUD[e.audience] + '</span>' + (e.teaserDays ? '<span>✨ Mapambo siku ' + e.teaserDays + ' kabla</span>' : '') + (e.gift.type !== 'none' ? '<span>' + (e.notify === false ? '🔕 Bila push' : '🔔 Push') + '</span>' : '') + '</div>'
                     + '<div class="ask-seg" role="group" aria-label="Hali ya tukio">' + seg + '</div>'
-                    + (open ? aSkForm(e) : '<div class="ask-acts"><button type="button" class="a-btn s" onclick="aSkToggle(\'' + esc(e.id) + '\')">Hariri</button><a class="a-btn s" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="/?ev=' + encodeURIComponent(e.theme) + '" target="_blank" rel="noopener">Hakiki</a>'
+                    + (open ? aSkForm(e) : aSkQuickRow(e) + '<div class="ask-acts"><button type="button" class="a-btn s" onclick="aSkToggle(\'' + esc(e.id) + '\')">Hariri</button><a class="a-btn s" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="/?ev=' + encodeURIComponent(e.theme) + '" target="_blank" rel="noopener">Hakiki</a>'
                         + (e.gift.type !== 'none' && (e.state === 'live' || e.state === 'upcoming') ? '<button type="button" class="a-btn s" onclick="aSkPush(\'' + esc(e.id) + '\',1)">Jaribu push</button><button type="button" class="a-btn s" onclick="aSkPush(\'' + esc(e.id) + '\',0)">Tuma push</button>' : '') + (e.custom ? '<button type="button" class="a-btn r" onclick="aSkDel(\'' + esc(e.id) + '\')">' + aIc('trash', 15) + 'Futa</button>' : (e.hasOverride ? '<button type="button" class="a-btn s" onclick="aSkDel(\'' + esc(e.id) + '\')">Rudisha ya awali</button>' : '')) + '</div>')
                     + '</section>';
             }).join('');
@@ -1839,6 +1839,23 @@
             if ($a('skGift')) aSkGiftUi();
         }
         function aSkToggle(id) { aSkOpen = id; aSkDraw(); if (id) { const f = document.querySelector('.ask-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+        /* Sauti na muziki papo hapo kwenye kadi ya tukio (bila kufungua Hariri) */
+        function aSkQuickRow(e) {
+            const on = !!(e.fx && e.fx.music), v = e.volume != null ? e.volume : 70, n = (e.playlist && e.playlist.length) || 0;
+            return '<div style="display:grid;gap:8px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:14px;background:#f8fafc">'
+                + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.82rem">🎵 Muziki wa tukio</b>'
+                + '<button type="button" class="a-btn s" onclick="aSkMusic(\'' + esc(e.id) + '\')" style="min-width:96px">' + (on ? '✅ Umewashwa' : '⛔ Umezimwa') + '</button></div>'
+                + '<div style="display:flex;align-items:center;gap:10px"><span>🔊</span><input type="range" min="0" max="100" step="5" value="' + v + '" style="flex:1;accent-color:#7c3aed" oninput="this.nextElementSibling.textContent=this.value+\'%\'" onchange="aSkVol(\'' + esc(e.id) + '\',this.value)"><b style="min-width:42px;text-align:right;font-size:.8rem">' + v + '%</b></div>'
+                + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.74rem;font-weight:700;color:#64748b"><span>' + (n ? 'Nyimbo ' + n + (e.shuffle ? ' · shuffle' : ' · kwa mpangilio') : 'Wimbo wa ndani wa app') + '</span><button type="button" class="a-btn s" onclick="aSkToggle(\'' + esc(e.id) + '\')">Chagua nyimbo</button></div></div>';
+        }
+        async function aSkQuickSave(id, patch, msg) {
+            await aRun(async () => {
+                const d = await adminApi('/events', 'PUT', Object.assign({ id }, patch));
+                aSkData = d.events || aSkData; aToast(msg); aSkDraw();
+            });
+        }
+        function aSkMusic(id) { const e = aSkData.find(x => x.id === id); if (!e) return; const on = !(e.fx && e.fx.music); aSkQuickSave(id, { fx: Object.assign({}, e.fx || {}, { music: on }) }, on ? 'Muziki umewashwa.' : 'Muziki umezimwa.'); }
+        function aSkVol(id, v) { aSkQuickSave(id, { volume: +v }, 'Sauti: ' + v + '%'); }
         async function aSkMode(id, mode) {
             const e = aSkData.find(x => x.id === id); if (!e || e.mode === mode) return;
             if (mode === 'on' && e.gift.type !== 'none' && !await aConfirm({ title: 'Washa ' + e.name + ' sasa?', msg: aSkGiftText(e.gift) + ' kwa ' + SK_AUD[e.audience].toLowerCase() + ' kuanzia sasa hadi utakapolizima, hata nje ya tarehe yake.', ok: 'Washa sasa', tone: 'orange', icon: 'gift' })) return;
