@@ -324,13 +324,17 @@
         function itemHtml(m, i) {
             const k = category(m), c = CATS[k], id = +m.id, un = isUnread(m), open = !selecting && openIds.has(id), on = picked.has(id);
             const url = m.url || '/';
+            const long = String(m.body || '').length > 90 || String(m.body || '').indexOf('\n') > -1;
+            const bodyHtml = open ? esc(m.body).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" class="nx-link">$1</a>') : esc(m.body);
+            let full = ''; try { full = new Date(+m.created_at).toLocaleString('sw-TZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
             return '<article class="nx-item nx-' + k + (un ? ' unread' : '') + (open ? ' open' : '') + (selecting ? ' picking' : '') + (on ? ' picked' : '') + '" style="--i:' + Math.min(i, 8) + '">'
                 + '<button type="button" class="nx-head" data-id="' + id + '" ' + (selecting ? 'aria-pressed="' + on : 'aria-expanded="' + open) + '">'
                 + (selecting ? '<span class="nx-check">' + (on ? '✓' : '') + '</span>' : '')
                 + '<span class="nx-ico">' + c.icon + '</span><span class="nx-main">'
                 + '<span class="nx-meta"><em>' + c.label + '</em><time>' + esc(ago(m.created_at)) + '</time></span>'
-                + '<b>' + esc(m.title) + '</b><span class="nx-body">' + esc(m.body) + '</span></span>'
+                + '<b>' + esc(m.title) + '</b><span class="nx-body">' + bodyHtml + '</span>' + (open && full ? '<span class="nx-full">' + esc(full) + '</span>' : '') + (long && !selecting ? '<span class="nx-more">' + (open ? 'Punguza ▴' : 'Soma zaidi ▾') + '</span>' : '') + '</span>'
                 + (un ? '<span class="nx-new">Mpya</span>' : '') + '</button>'
+                + (open ? '<div class="nx-acts"><button type="button" class="nx-act" data-act="copy" data-id="' + id + '">' + svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>') + 'Nakili</button>' + (navigator.share ? '<button type="button" class="nx-act" data-act="share" data-id="' + id + '">' + svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 13.500l6.800 4M15.400 6.500l-6.800 4"/>') + 'Shiriki</button>' : '') + '</div>' : '')
                 + (open && url !== '/' ? '<button type="button" class="nx-cta" data-url="' + esc(url) + '">' + c.cta + '</button>' : '')
                 + (selecting ? '' : '<button type="button" class="nx-del" data-del="' + id + '" aria-label="Futa arifa hii">' + svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>') + '</button>')
                 + '</article>';
@@ -371,7 +375,10 @@
         function markAllSeen() { if (inbox.length) LS.set(SEEN_KEY, String(maxId())); paintBadge(); }
         async function loadInbox() {
             try {
-                const r = await fetch('/api/notifications', { cache: 'no-store' });
+                // Hali ya kusoma/kufuta ni ya kila akaunti: akaunti tofauti kwenye simu moja hairithi ya mwenzake
+                const uid = String((window.currentUser && currentUser.id) || (typeof currentUser !== 'undefined' && currentUser && currentUser.id) || '');
+                if (uid && LS.get('malimi_notif_owner') !== uid) { [SEEN_KEY, READ_KEY, DEL_KEY].forEach(k => LS.del ? LS.del(k) : LS.set(k, '')); LS.set('malimi_notif_owner', uid); }
+                const r = await fetch('/api/notifications', { cache: 'no-store', headers: typeof authHeaders === 'function' ? authHeaders() : {} });
                 if (!r.ok) throw new Error(r.status);
                 const d = await r.json();
                 const del = deletedIds();
@@ -390,7 +397,7 @@
         };
         window.notifMarkAll = function () { if (inbox.length) saveRead({ base: maxId(), ids: [] }); markAllSeen(); renderInbox(); };
         document.addEventListener('click', e => {
-            const t = e.target.closest && e.target.closest('#notif-panel .nx-head, #notif-panel .nx-cta, #notif-panel .nx-del, #nxTools button, #nxFilters button');
+            const t = e.target.closest && e.target.closest('#notif-panel .nx-head, #notif-panel .nx-cta, #notif-panel .nx-act, #notif-panel .nx-del, #nxTools button, #nxFilters button');
             if (!t) return;
             const act = t.dataset.act;
             if (act === 'select') { selecting = true; picked.clear(); }
@@ -398,6 +405,15 @@
             else if (act === 'all') { const l = shown(); if (picked.size === l.length) picked.clear(); else l.forEach(m => picked.add(+m.id)); }
             else if (act === 'delete') removeItems([...picked]);
             else if (act === 'undo') restore();
+            else if (act === 'copy' || act === 'share') {
+                const m = inbox.find(x => +x.id === +t.dataset.id);
+                if (m) {
+                    const txt = m.title + '\n' + m.body;
+                    if (act === 'share') { try { navigator.share({ title: m.title, text: txt }); } catch (e) {} }
+                    else { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => say('Arifa imenakiliwa'), () => say('Imeshindwa kunakili')); }
+                }
+                return;
+            }
             else if (t.dataset.del) removeItems([+t.dataset.del]);
             else if (t.dataset.f) { filter = t.dataset.f; picked.clear(); }
             else if (t.hasAttribute('data-retry')) { failed = false; loadInbox(); }
