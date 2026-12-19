@@ -241,12 +241,23 @@
     }
 
     function apply(ev, previewing, teaser) {
-        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {})) : '';
+        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {}) + (ev.decor || []).join('')) : '';
         if (key === curKey) return;
         clear();
         if (!ev) return;
         var th = T[ev.theme] || customTheme(ev);
         if (!T[ev.theme]) th = customTheme(ev);
+        var dc = (ev.decor && ev.decor.length) ? ev.decor : null;
+        if (dc) {          // emoji alizochaguliwa na admin zinachukua nafasi ya zile za kawaida
+            var t2 = {}, k2, hasFall = false; for (k2 in th) t2[k2] = th[k2];
+            t2.layers = th.layers.map(function (L) {
+                if (L.k === 'fall' || L.k === 'rise' || L.k === 'fly') { hasFall = hasFall || L.k === 'fall'; var c = {}; for (var q in L) c[q] = L[q]; c.items = dc; return c; }
+                return L;
+            });
+            if (!hasFall) t2.layers.push({ k: 'fall', n: 10, items: dc, size: [15, 22], speed: [.3, .65] });
+            t2.emoji = dc[0]; t2.corners = [dc[0], dc[1] || dc[0]]; t2.top = { type: 'emoji', items: dc.length > 1 ? dc : [dc[0], '✨'] };
+            th = t2;
+        }
         curKey = key; els.th = th;
         var body = document.body, F = ev.fx || {};
         body.classList.add('ev-on', 'ev-' + (T[ev.theme] ? ev.theme : 'custom'));
@@ -258,7 +269,7 @@
         if (F.top !== false) { var top = document.createElement('div'); top.id = 'evTop'; top.setAttribute('aria-hidden', 'true'); top.innerHTML = swag(th); body.appendChild(top); els.top = top; }
         if (F.side !== false) { var side = document.createElement('div'); side.id = 'evSide'; side.setAttribute('aria-hidden', 'true');
         side.innerHTML = '<span class="l">' + esc(th.corners[0]) + '</span><span class="r">' + esc(th.corners[1]) + '</span>'; body.appendChild(side); }
-        if (F.pins !== false) { var lg = document.createElement('span'); lg.id = 'evLogo'; lg.setAttribute('aria-hidden', 'true'); lg.textContent = BADGE[ev.theme] || '✨'; body.appendChild(lg);
+        if (F.pins !== false) { var lg = document.createElement('span'); lg.id = 'evLogo'; lg.setAttribute('aria-hidden', 'true'); lg.textContent = dc ? dc[0] : (BADGE[ev.theme] || '✨'); body.appendChild(lg);
         addPins(th.emoji); placeLogo(); logoTimer = setInterval(function () { placeLogo(); addPins(th.emoji); }, 1500); }
         if (teaser) brand(true, (ev.name || '') + ' inakuja! ' + th.emoji); else if (th.greet) brand(true, th.greet);
         var th2 = { layers: th.layers.filter(function (L) { return L.k === 'firework' ? F.fire !== false : F.fall !== false; }) };
