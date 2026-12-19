@@ -28,10 +28,12 @@
 
     /* ---------- Tukio la kuonyesha kwenye kadi ---------- */
     function current() {
+        var pv = window.KP_EV && KP_EV.previewEv && KP_EV.previewEv();
+        if (pv) return { ev: pv, live: true, eligible: true, preview: true };
         if (!d) return null;
         if (d.myGift) return { ev: d.myGift, live: true, eligible: true };
         if (d.active) return { ev: d.active, live: true, eligible: false };
-        if (d.next && d.next.startMs - now() <= LEAD) return { ev: d.next, live: false, eligible: !!d.nextEligible };
+        if (d.next && d.next.startMs - now() <= Math.max(LEAD, (d.next.teaserDays || 0) * 86400000)) return { ev: d.next, live: false, eligible: !!d.nextEligible };
         return null;
     }
 
@@ -100,14 +102,16 @@
         var c = current();
         if (!c) { card.hidden = true; cardKey = ''; return; }
         card.hidden = false;
-        var key = [c.ev.id, c.live, c.eligible, loggedIn(), c.ev.gift.type, c.ev.message].join('|');
+        var key = [c.ev.id, c.ev.theme, c.live, c.eligible, loggedIn(), c.ev.gift.type, c.ev.message].join('|');
         if (key !== cardKey) {
             cardKey = key;
-            var x = cardText(c), xmas = c.ev.id === 'christmas', th = theme(c.ev.theme === 'custom' ? 'x' : c.ev.theme);
-            card.classList.toggle('live', c.live); card.classList.toggle('ev-gen', !xmas);
-            card.style.background = xmas ? '' : 'linear-gradient(135deg,' + th.a + ' 0%,' + th.b + ' 100%)';
-            card.innerHTML = (xmas ? '<img class="xm-tree l" src="' + TREE + 'tree-star.png" alt="" width="44" height="60" loading="lazy"><img class="xm-tree r" src="' + TREE + 'tree-sparkle.png" alt="" width="52" height="48" loading="lazy">' : '')
-                + '<div class="xm-row"><div class="xm-art">' + (xmas ? SANTA : '<div class="xm-emo" aria-hidden="true">' + esc(c.ev.emoji) + '</div>') + '</div><div class="xm-tx"><h3>' + x.t + '</h3><p>' + x.s + '</p></div></div>'
+            var x = cardText(c), xmas = c.ev.id === 'christmas';
+            card.classList.add('ev-hero'); card.classList.toggle('live', c.live); card.classList.toggle('ev-gen', !xmas);
+            card.style.background = '';
+            var scene = window.KP_SCENE ? '<div class="xm-scene">' + KP_SCENE.svg(c.ev.theme) + '</div>' : '';
+            card.innerHTML = scene
+                + (xmas ? '<div class="xm-art">' + SANTA + '</div>' : '')
+                + '<div class="xm-row"><div class="xm-tx"><h3>' + x.t + '</h3><p>' + x.s + '</p></div></div>'
                 + '<div class="xm-cdw"></div><div class="xm-btns">' + x.btn + '</div>';
         }
         var w = card.querySelector('.xm-cdw'), target = c.live ? c.ev.endMs : c.ev.startMs;
@@ -208,7 +212,7 @@
         if (!d) return 'off';
         var ev = d.myGift || d.active;
         if (ev && ev.id === 'christmas') return 'live';
-        if (d.next && d.next.id === 'christmas' && d.next.startMs - now() <= LEAD) return 'before';
+        if (d.next && d.next.id === 'christmas' && d.next.startMs - now() <= Math.max(LEAD, (d.next.teaserDays || 0) * 86400000)) return 'before';
         return 'off';
     };
 })();

@@ -52,7 +52,7 @@
     }
 
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var data = null, skew = 0, lastUid = null, curKey = '', fx = null, lastFetch = 0;
+    var curPreview = null, data = null, skew = 0, lastUid = null, curKey = '', fx = null, lastFetch = 0;
     var els = {};
     function $(id) { return document.getElementById(id); }
     function uid() { try { return (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : 0; } catch (e) { return 0; } }
@@ -71,7 +71,7 @@
     }
 
     /* ---------- Chembe zinazoanguka / kuruka (canvas) ---------- */
-    function Fx(th) {
+    function Fx(th, dens) {
         var c = document.createElement('canvas'); c.id = 'evFx'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
         var ctx = c.getContext('2d'), W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), raf = 0, last = 0, t = 0;
         var parts = [], sparks = [], nextBurst = 0, sprites = {}, dead = false;
@@ -106,7 +106,7 @@
             return p;
         }
         function build() {
-            parts = []; var sc = W < 500 ? .6 : 1;
+            parts = []; var sc = (W < 500 ? .6 : 1) * (dens || 1);
             th.layers.forEach(function (L) { if (L.k === 'firework') return; var n = Math.max(2, Math.round((L.n || 8) * sc)); for (var i = 0; i < n; i++) parts.push(make(L, true)); });
         }
         function burst(L) {
@@ -240,8 +240,8 @@
         delete document.body.dataset.evprev;
     }
 
-    function apply(ev, previewing) {
-        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '')) : '';
+    function apply(ev, previewing, teaser) {
+        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '')) : '';
         if (key === curKey) return;
         clear();
         if (!ev) return;
@@ -250,6 +250,7 @@
         curKey = key; els.th = th;
         var body = document.body;
         body.classList.add('ev-on', 'ev-' + (T[ev.theme] ? ev.theme : 'custom'));
+        if (teaser) body.classList.add('ev-teaser');
         body.style.setProperty('--ev-a', th.a); body.style.setProperty('--ev-b', th.b);
         body.style.setProperty('--ev-emoji', '"' + th.emoji.replace(/"/g, '') + '"');
         if (previewing) body.dataset.evprev = '1';
@@ -258,25 +259,29 @@
         side.innerHTML = '<span class="l">' + esc(th.corners[0]) + '</span><span class="r">' + esc(th.corners[1]) + '</span>'; body.appendChild(side);
         var lg = document.createElement('span'); lg.id = 'evLogo'; lg.setAttribute('aria-hidden', 'true'); lg.textContent = BADGE[ev.theme] || '✨'; body.appendChild(lg);
         addPins(th.emoji); placeLogo(); logoTimer = setInterval(function () { placeLogo(); addPins(th.emoji); }, 1500);
-        if (th.greet) brand(true, th.greet);
-        if (!reduce) fx = Fx(th);
+        if (teaser) brand(true, (ev.name || '') + ' inakuja! ' + th.emoji); else if (th.greet) brand(true, th.greet);
+        if (!reduce) fx = Fx(th, teaser ? .6 : 1);
         addEventListener('resize', onResize);
         if (previewing) {
             var chip = document.createElement('button'); chip.id = 'evPrev'; chip.type = 'button';
             chip.textContent = 'Hakiki ya mandhari: ' + (ev.name || ev.theme) + ' · Toka ✕';
-            chip.onclick = function () { ssSet('kp_ev_preview', null); try { var u = new URL(location.href); u.searchParams.delete('ev'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} apply(data && data.active, false); };
+            chip.onclick = function () { ssSet('kp_ev_preview', null); try { var u = new URL(location.href); u.searchParams.delete('ev'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) {} show(); };
             body.appendChild(chip);
         }
     }
 
     function show() {
         var pk = previewKey();
+        curPreview = null;
         if (pk) {
-            var th = T[pk];
-            apply({ id: 'preview', theme: pk, name: pk, emoji: th ? th.emoji : '🎉' }, true);
+            var th = T[pk], nowMs = Date.now() + skew, nm = ({ christmas: 'Christmas', newyear: 'Mwaka Mpya', boxing: 'Boxing Day', eid: 'Eid Mubarak', easter: 'Pasaka', sabasaba: 'Sabasaba', nanenane: 'Nane Nane', uhuru: 'Siku ya Uhuru', mapinduzi: 'Mapinduzi', muungano: 'Muungano', wafanyakazi: 'Siku ya Wafanyakazi', blackfriday: 'Black Friday' })[pk] || 'Tukio';
+            curPreview = { id: 'preview', theme: pk, name: nm, emoji: th ? th.emoji : '🎉', message: 'Hii ni hakiki ya mandhari. Zawadi halisi inaamuliwa na server.', state: 'live', startMs: nowMs - 600000, endMs: nowMs + 3 * 3600000, gift: { type: 'discount', value: 20 }, audience: 'all', teaserDays: 0 };
+            apply(curPreview, true);
             return;
         }
-        apply(data && data.active ? data.active : null, false);
+        if (data && data.active) apply(data.active, false, false);
+        else if (data && data.teaser) apply(data.teaser, false, true);     // mapambo siku chache kabla ya tukio
+        else apply(null, false, false);
     }
 
     function hdr() { var h = {}; try { h = authHeaders ? authHeaders() : {}; } catch (e) {} return h; }
@@ -294,7 +299,7 @@
             }).catch(function () {});
     }
 
-    window.KP_EV = { theme: function (id) { return T[id] || null; }, refresh: refresh, get: function () { return data; }, now: function () { return Date.now() + skew; }, themes: Object.keys(T) };
+    window.KP_EV = { previewEv: function () { return curPreview; }, theme: function (id) { return T[id] || null; }, refresh: refresh, get: function () { return data; }, now: function () { return Date.now() + skew; }, themes: Object.keys(T) };
     var prevHook = window.onUserUiUpdated;
     window.onUserUiUpdated = function () { try { if (prevHook) prevHook.apply(this, arguments); } catch (e) {} if (uid() !== lastUid) { lastFetch = 0; refresh(); } };
     setInterval(function () { if (!document.hidden) { lastFetch = 0; refresh(); } }, 60000);
