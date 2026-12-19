@@ -1,0 +1,68 @@
+/* Muziki wa matukio: nyimbo fupi zinazozalishwa ndani ya app (WebAudio), au mp3 ya admin.
+   Simu hazikubali sauti kuanza zenyewe, kwa hiyo huanza mtu anapogusa app mara ya kwanza.
+   Kitufe kidogo cha 🔊/🔇 humruhusu kila mtu kuzima, na chaguo lake hukumbukwa. */
+(function () {
+    'use strict';
+    var N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, R: 0 };
+    function seq(str, beat) { return str.split(' ').map(function (t) { var p = t.split(':'); return [N[p[0]] || 0, (+p[1] || 1) * beat]; }); }
+    var TUNES = {
+        christmas: seq('E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 R:2', .26),
+        newyear: seq('G4:1 C5:1.5 C5:.5 C5:1 E5:1 D5:1.5 C5:.5 D5:1 E5:.5 D5:.5 C5:1.5 C5:.5 E5:1 G5:2 A5:2 A5:1.5 G5:.5 E5:1 E5:1 C5:1.5 D5:.5 C5:1 D5:1 E5:1 C5:1 A4:1 A4:1 G4:3 R:1', .3),
+        boxing: seq('D5:1 G4:1.5 G4:.5 A4:.5 G4:.5 Fs4:.5 E4:1 E4:1 E4:1 A4:1.5 A4:.5 B4:.5 A4:.5 G4:.5 Fs4:1 D4:1 D4:1 B4:1.5 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 Fs4:1 G4:3 R:1', .27),
+        party: seq('C5:.5 E5:.5 G5:.5 E5:.5 A5:.5 G5:.5 E5:.5 D5:.5 C5:.5 D5:.5 E5:.5 G5:.5 A5:1 G5:1 E5:.5 D5:.5 C5:1 R:.5 D5:.5 E5:.5 G5:.5 E5:.5 D5:.5 C5:1 R:1', .22)
+    };
+    var MAP = { christmas: 'christmas', newyear: 'newyear', boxing: 'boxing' };
+    var cur = null, want = false, url = '', ctx = null, timer = 0, idx = 0, audio = null, started = false, btn = null, armed = false;
+
+    function muted() { try { return localStorage.getItem('kp_ev_mute') === '1'; } catch (e) { return false; } }
+    function setMuted(v) { try { localStorage.setItem('kp_ev_mute', v ? '1' : '0'); } catch (e) {} }
+
+    function note(f, dur) {
+        if (!ctx || !f) return;
+        var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.07, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + dur * .95);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur);
+    }
+    function loop() {
+        if (!started || document.hidden) { timer = 0; return; }
+        var tune = TUNES[MAP[cur] || 'party'], n = tune[idx % tune.length]; idx++;
+        note(n[0], n[1]); timer = setTimeout(loop, n[1] * 1000);
+    }
+    function play() {
+        if (started || !want || muted()) return;
+        started = true;
+        if (url) { try { audio = new Audio(url); audio.loop = true; audio.volume = .5; var p = audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} return; }
+        try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = ctx || new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return; }
+        idx = 0; loop();
+    }
+    function halt() {
+        started = false; clearTimeout(timer); timer = 0;
+        if (audio) { try { audio.pause(); } catch (e) {} audio = null; }
+    }
+    function arm() {
+        if (armed) return; armed = true;
+        var go = function () { removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); armed = false; play(); };
+        addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+    }
+    function drawBtn() {
+        if (!want) { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); btn = null; return; }
+        if (!btn) {
+            btn = document.createElement('button'); btn.id = 'evMusic'; btn.type = 'button';
+            btn.onclick = function () { var m = !muted(); setMuted(m); if (m) halt(); else play(); drawBtn(); };
+            document.body.appendChild(btn);
+        }
+        var m = muted(); btn.textContent = m ? '🔇' : '🔊'; btn.setAttribute('aria-label', m ? 'Washa muziki' : 'Zima muziki');
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && started && !timer && !audio) loop(); });
+
+    /* events.js huita hii kila mapambo yanapobadilika */
+    window.KP_MUSIC = {
+        set: function (ev) {
+            var on = !!(ev && ev.fx && ev.fx.music), th = ev ? ev.theme : null, u = on && ev.musicUrl ? String(ev.musicUrl) : '';
+            if (on === want && th === cur && u === url) return;
+            halt(); want = on; cur = th; url = u; drawBtn();
+            if (want && !muted()) { arm(); }
+        }
+    };
+})();

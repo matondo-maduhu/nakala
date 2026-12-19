@@ -1763,11 +1763,12 @@
             if (e.state === 'upcoming') return '<span class="ask-chip up">Linakuja</span>';
             return '<span class="ask-chip">Linasubiri tarehe</span>';
         }
-        const SK_FX = [['fire', '🎆 Vifataki (app nzima)'], ['fall', '❄️ Vitu vinavyoanguka (theluji, maua, confetti)'], ['top', '🎄 Taji ya taa/bendera juu'], ['side', '🎁 Emoji za pembeni chini'], ['pins', '✨ Alama ndogo kwenye vichwa na huduma']];
+        const SK_FX = [['music', '🎵 Muziki wa tukio (huanza mtu akigusa app; ana kitufe cha kuzima)'], ['fire', '🎆 Vifataki (app nzima)'], ['fall', '❄️ Vitu vinavyoanguka (theluji, maua, confetti)'], ['top', '🎄 Taji ya taa/bendera juu'], ['side', '🎁 Emoji za pembeni chini'], ['pins', '✨ Alama ndogo kwenye vichwa na huduma']];
         function aSkFx(e) {
             const f = (e && e.fx) || {}, cm = f.card || 'mini';
-            return '<div class="a-field"><span>Vipande vya mapambo (washa/zima kimoja kimoja)</span>'
-                + SK_FX.map(x => '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:600;text-align:left"><input type="checkbox" style="width:22px;height:22px;flex:0 0 auto;margin:0" class="skFx" data-k="' + x[0] + '"' + (f[x[0]] !== false ? ' checked' : '') + '> ' + x[1] + '</label>').join('')
+            return '<label class="a-field">Link ya mp3 yako (si lazima; ukiacha tupu inatumika wimbo wa ndani wa app)<input id="skMusic" maxlength="400" inputmode="url" value="' + esc(e && e.musicUrl ? e.musicUrl : '') + '" placeholder="https://.../wimbo.mp3"></label>'
+                + '<div class="a-field"><span>Vipande vya mapambo (washa/zima kimoja kimoja)</span>'
+                + SK_FX.map(x => '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:600;text-align:left"><input type="checkbox" style="width:22px;height:22px;flex:0 0 auto;margin:0" class="skFx" data-k="' + x[0] + '"' + ((x[0] === 'music' ? f.music === true : f[x[0]] !== false) ? ' checked' : '') + '> ' + x[1] + '</label>').join('')
                 + '</div><label class="a-field">Kadi ya Home<select id="skCard"><option value="mini"' + (cm === 'mini' ? ' selected' : '') + '>Ndogo (mstari mmoja)</option><option value="big"' + (cm === 'big' ? ' selected' : '') + '>Kubwa (yenye picha)</option><option value="off"' + (cm === 'off' ? ' selected' : '') + '>Isionekane kabisa</option></select></label>';
         }
         function aSkFxVal() {
@@ -1834,7 +1835,7 @@
         }
         async function aSkSave(id) {
             const e = id ? aSkData.find(x => x.id === id) : null;
-            const gt = $a('skGift').value, body = { name: $a('skName').value.trim(), emoji: $a('skEmoji').value.trim(), message: $a('skMsg').value.trim(), audience: $a('skAud').value, teaserDays: Math.max(0, Math.min(30, Number($a('skTd').value) || 0)), notify: $a('skNotify').value === '1', fx: aSkFxVal(), decor: $a('skDecor').value.trim(), gift: { type: gt, value: gt === 'discount' || gt === 'bonus' ? Number($a('skVal').value) : 0 } };
+            const gt = $a('skGift').value, body = { name: $a('skName').value.trim(), emoji: $a('skEmoji').value.trim(), message: $a('skMsg').value.trim(), audience: $a('skAud').value, teaserDays: Math.max(0, Math.min(30, Number($a('skTd').value) || 0)), notify: $a('skNotify').value === '1', fx: aSkFxVal(), decor: $a('skDecor').value.trim(), musicUrl: $a('skMusic').value.trim(), gift: { type: gt, value: gt === 'discount' || gt === 'bonus' ? Number($a('skVal').value) : 0 } };
             if (!body.name) { aToast('Weka jina la tukio.', 1); return; }
             const s = $a('skStart'), n = $a('skEnd');
             if (!e || s.value !== s.dataset.o || n.value !== n.dataset.o) { body.startDate = s.value; body.endDate = n.value; }

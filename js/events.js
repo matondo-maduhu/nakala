@@ -241,10 +241,10 @@
     }
 
     function apply(ev, previewing, teaser) {
-        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {}) + (ev.decor || []).join('')) : '';
+        var key = ev ? (ev.id + '|' + ev.theme + '|' + ev.emoji + '|' + (previewing ? 'p' : '') + (teaser ? 't' : '') + JSON.stringify(ev.fx || {}) + (ev.musicUrl || '') + (ev.decor || []).join('')) : '';
         if (key === curKey) return;
         clear();
-        if (!ev) return;
+        if (!ev) { if (window.KP_MUSIC) KP_MUSIC.set(null); return; }
         var th = T[ev.theme] || customTheme(ev);
         if (!T[ev.theme]) th = customTheme(ev);
         var dc = (ev.decor && ev.decor.length) ? ev.decor : null;
@@ -265,6 +265,7 @@
         body.style.setProperty('--ev-a', th.a); body.style.setProperty('--ev-b', th.b);
         body.style.setProperty('--ev-emoji', '"' + th.emoji.replace(/"/g, '') + '"');
         if (previewing) body.dataset.evprev = '1';
+        if (window.KP_MUSIC) KP_MUSIC.set(ev);
         if (F.pins !== false) body.classList.add('ev-pins');
         if (F.top !== false) { var top = document.createElement('div'); top.id = 'evTop'; top.setAttribute('aria-hidden', 'true'); top.innerHTML = swag(th); body.appendChild(top); els.top = top; }
         if (F.side !== false) { var side = document.createElement('div'); side.id = 'evSide'; side.setAttribute('aria-hidden', 'true');
