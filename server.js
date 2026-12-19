@@ -58,7 +58,7 @@ const parsedDays = Number.parseInt(process.env.SESSION_MAX_AGE_DAYS || '30', 10)
 const SESSION_MAX_AGE_SEC = 60 * 60 * 24 * Math.max(1, Math.min(365, Number.isFinite(parsedDays) ? parsedDays : 30));
 
 const GENERATION_COIN_COST = 1;
-const GENERATION_COSTS = { tin: 1, bl: 2, sticker: 1, nida: 3 };
+const GENERATION_COSTS = { tin: 1, bl: 2, sticker: 1, nida: 3, cardcopy: 1, wakala: 2, nauli: 1, tozo: 1, passport: 2, sigstamp: 1, idcard: 2 };
 const FREE_SIGNUP_COINS = 0;
 
 const DEFAULT_PACKAGES = [
@@ -81,7 +81,7 @@ const LOGIN_MAX_FAILS_PER_EMAIL = 5;
 const LOGIN_MAX_FAILS_PER_IP = 20;
 const EMAIL_RE = /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/;
 const VALID_DALIPAY_PROVIDERS = ['Tigo', 'Airtel', 'Halopesa', 'Azampesa', 'Mpesa'];
-const GEN_TYPES = ['tin', 'bl', 'sticker', 'nida'];
+const GEN_TYPES = ['tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard'];
 const OFFER_TYPES = ['bonus', 'special', 'discount', 'newbie', 'happy', 'service', 'comeback', 'gift'];
 const AD_BG_KEYS = new Set(['ocean', 'emerald', 'sunset', 'berry', 'night', 'gold']);
 const AD_TYPES = new Set(['text', 'image', 'video']);
@@ -121,6 +121,13 @@ const MAINTENANCE_SERVICES = {
   bl: 'Business License',
   sticker: 'Sticker',
   nida: 'Copy ya NIDA',
+  cardcopy: 'Nakala ya Kadi',
+  wakala: 'Bando la Wakala',
+  nauli: 'Stika ya Nauli',
+  tozo: 'Bango la Tozo',
+  passport: 'Passport Size',
+  sigstamp: 'Sahihi & Muhuri',
+  idcard: 'Kadi ya Kazi / VICOBA',
 };
 
 const db = {
@@ -469,12 +476,9 @@ function getSettingsObj() {
 
 function baseCosts(st) {
   const stored = st.costs && typeof st.costs === 'object' ? st.costs : {};
-  return {
-    tin: Number(stored.tin || GENERATION_COSTS.tin),
-    bl: Number(stored.bl || GENERATION_COSTS.bl),
-    sticker: Number(stored.sticker || GENERATION_COSTS.sticker),
-    nida: Number(stored.nida || GENERATION_COSTS.nida),
-  };
+  const out = {};
+  for (const k of Object.keys(MAINTENANCE_SERVICES)) out[k] = Number(stored[k] || GENERATION_COSTS[k] || GENERATION_COIN_COST);
+  return out;
 }
 
 function basePackages(st) {
@@ -1281,12 +1285,9 @@ app.post('/api/auth/delete-account', (req, res) => {
 
 function maintenanceState() {
   const m = db.settings.get('maintenance') || {};
-  return {
-    tin: Boolean(m.tin),
-    bl: Boolean(m.bl),
-    sticker: Boolean(m.sticker),
-    nida: Boolean(m.nida),
-  };
+  const out = {};
+  for (const k of Object.keys(MAINTENANCE_SERVICES)) out[k] = Boolean(m[k]);
+  return out;
 }
 
 /* Zawadi ya Christmas: huduma BURE siku nzima ya Des 25 (saa za Tanzania) kwa aliyewahi kulipa */
@@ -1334,13 +1335,10 @@ app.put('/api/admin/maintenance', requireAuth, requireAdmin, (req, res) => {
   db.settings.set('maintenance', cur);
   res.json({
     ok: true,
-    maintenance: {
-      tin: Boolean(cur.tin),
-      bl: Boolean(cur.bl),
-      sticker: Boolean(cur.sticker),
-      nida: Boolean(cur.nida),
-      all: Boolean(cur.all),
-    },
+    maintenance: Object.assign(
+      Object.fromEntries(Object.keys(MAINTENANCE_SERVICES).map((k) => [k, Boolean(cur[k])])),
+      { all: Boolean(cur.all) }
+    ),
   });
 });
 
@@ -1361,7 +1359,7 @@ app.post('/api/documents/generate', requireAuth, (req, res) => {
       maintenance: true,
     });
   }
-  const defaults = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'NIDA Copy' };
+  const defaults = Object.assign({}, MAINTENANCE_SERVICES, { nida: 'NIDA Copy' });
   const docLabel = cleanText(data.docLabel || defaults[docType], 120) || defaults[docType];
 
   if (req.isAdmin) {
@@ -2240,7 +2238,7 @@ app.get('/api/admin/generations', requireAuth, requireAdmin, (req, res) => {
         },
       };
     });
-  const counts = { tin: 0, bl: 0, sticker: 0, nida: 0 };
+  const counts = Object.fromEntries(GEN_TYPES.map((k) => [k, 0]));
   for (const g of db.generations) {
     if (g.doc_type in counts) counts[g.doc_type]++;
   }

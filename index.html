@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="/css/offer.css?v=1">
     <link rel="stylesheet" href="/css/account.css?v=1">
     <link rel="stylesheet" href="/css/ads.css?v=4">
+    <link rel="stylesheet" href="/css/studio-pro.css?v=7">
     <link rel="stylesheet" href="/css/xmas.css?v=3">
     <link rel="stylesheet" href="/css/events.css?v=5">
     <link rel="stylesheet" href="/css/welcome.css?v=1">
@@ -45,9 +46,9 @@
 html[data-auth] #authActionBtn{display:none}
 .panel.kp-mwait>:not(.sub-header){visibility:hidden}
 body[data-v] .panel.active{display:none}
-body[data-v=tin] #tin-panel,body[data-v=bl] #bl-panel,body[data-v=sticker] #sticker-panel,body[data-v=nida] #nida-panel,body[data-v=wallet] #wallet-panel,body[data-v=profile] #profile-panel,body[data-v=notif] #notif-panel,body[data-v=chat] #chat-panel{display:block}
-body[data-m~=tin] #tin-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=bl] #bl-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=sticker] #sticker-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=nida] #nida-panel>:not(.sub-header):not(.kp-maint-msg){display:none!important}
-body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-msg,body[data-m~=sticker] #sticker-panel>.kp-maint-msg,body[data-m~=nida] #nida-panel>.kp-maint-msg{display:block}
+body[data-v=tin] #tin-panel,body[data-v=bl] #bl-panel,body[data-v=sticker] #sticker-panel,body[data-v=nida] #nida-panel,body[data-v=cardcopy] #cardcopy-panel,body[data-v=wakala] #wakala-panel,body[data-v=nauli] #nauli-panel,body[data-v=tozo] #tozo-panel,body[data-v=passport] #passport-panel,body[data-v=sigstamp] #sigstamp-panel,body[data-v=idcard] #idcard-panel,body[data-v=wallet] #wallet-panel,body[data-v=profile] #profile-panel,body[data-v=notif] #notif-panel,body[data-v=chat] #chat-panel{display:block}
+body[data-m~=tin] #tin-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=bl] #bl-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=sticker] #sticker-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=nida] #nida-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=cardcopy] #cardcopy-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=wakala] #wakala-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=nauli] #nauli-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=tozo] #tozo-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=passport] #passport-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=sigstamp] #sigstamp-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=idcard] #idcard-panel>:not(.sub-header):not(.kp-maint-msg){display:none!important}
+body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-msg,body[data-m~=sticker] #sticker-panel>.kp-maint-msg,body[data-m~=nida] #nida-panel>.kp-maint-msg,body[data-m~=cardcopy] #cardcopy-panel>.kp-maint-msg,body[data-m~=wakala] #wakala-panel>.kp-maint-msg,body[data-m~=nauli] #nauli-panel>.kp-maint-msg,body[data-m~=tozo] #tozo-panel>.kp-maint-msg,body[data-m~=passport] #passport-panel>.kp-maint-msg,body[data-m~=sigstamp] #sigstamp-panel>.kp-maint-msg,body[data-m~=idcard] #idcard-panel>.kp-maint-msg{display:block}
 </style>
 <style>
 .kp-maint-msg{display:none;text-align:center;color:#fff;border-radius:24px;padding:38px 22px 26px;margin:8px auto;max-width:520px;background:linear-gradient(150deg,#0f172a,#1e3a8a 55%,#0f766e);box-shadow:0 18px 40px rgba(15,23,42,.3)}
@@ -126,10 +127,10 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         if (__t) document.documentElement.setAttribute('data-auth', '1');
         if (__usr) {
             var __v = sessionStorage.getItem('malimi_last_view');
-            if (__v && ['tin','bl','sticker','nida','wallet','profile','notif','chat'].indexOf(__v) > -1) document.body.setAttribute('data-v', __v);
+            if (__v && ['tin','bl','sticker','nida','cardcopy','wakala','nauli','tozo','passport','sigstamp','idcard','wallet','profile','notif','chat'].indexOf(__v) > -1) document.body.setAttribute('data-v', __v);
             if (!__usr.isAdmin) {
                 var __m = JSON.parse(localStorage.getItem('kp_maint') || 'null');
-                if (__m) { var __l = ['tin','bl','sticker','nida'].filter(function (k) { return __m[k]; }); if (__l.length) document.body.setAttribute('data-m', __l.join(' ')); }
+                if (__m) { var __l = ['tin','bl','sticker','nida','cardcopy','wakala','nauli','tozo','passport','sigstamp','idcard'].filter(function (k) { return __m[k]; }); if (__l.length) document.body.setAttribute('data-m', __l.join(' ')); }
             }
         }
     } catch (e) {}
@@ -178,6 +179,13 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <button type="button" class="kp-tile c2" onclick="toggleDrawer(false);switchView('bl')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></i>Business License</button>
                 <button type="button" class="kp-tile c3" onclick="toggleDrawer(false);switchView('sticker')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/></svg></i>Sticker</button>
                 <button type="button" class="kp-tile c4" onclick="toggleDrawer(false);switchView('nida')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16h6M14 10h5M14 14h4"/></svg></i>Copy ya NIDA</button>
+                <button type="button" class="kp-tile c1" onclick="toggleDrawer(false);switchView('cardcopy')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg></i>Nakala ya Kadi</button>
+                <button type="button" class="kp-tile c2" onclick="toggleDrawer(false);switchView('wakala')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></i>Bando la Wakala</button>
+                <button type="button" class="kp-tile c3" onclick="toggleDrawer(false);switchView('nauli')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/></svg></i>Stika ya Nauli</button>
+                <button type="button" class="kp-tile c4" onclick="toggleDrawer(false);switchView('tozo')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg></i>Bango la Tozo</button>
+                <button type="button" class="kp-tile c1" onclick="toggleDrawer(false);switchView('passport')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg></i>Passport Size</button>
+                <button type="button" class="kp-tile c2" onclick="toggleDrawer(false);switchView('sigstamp')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg></i>Sahihi &amp; Muhuri</button>
+                <button type="button" class="kp-tile c3" onclick="toggleDrawer(false);switchView('idcard')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.2"/><path d="M5 16c.8-1.5 1.9-2 3-2s2.2.5 3 2M14 9h5M14 13h4"/></svg></i>Kadi ya Kazi</button>
             </div>
             <h4>Zaidi</h4>
             <button type="button" class="kp-row" id="drawerOfferBtn" style="display:none" onclick="toggleDrawer(false);openOfferModal()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/></svg></i>Offer ya sasa</button>
@@ -222,6 +230,16 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 </div>
             </section>
 
+            <div class="kp-sec-title"><h2>Huduma za Biashara &amp; Studio</h2><span>300 DPI · A4 / PNG / PDF</span></div>
+            <div class="oe-svc-grid kp-pro-grid">
+                <button class="oe-svc teal" type="button" onclick="switchView('cardcopy')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg></span><h3>Nakala ya Kadi</h3><p>NHIF, Mpiga Kura, Leseni, Gari (A4 safi)</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="cardcopy" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc rose" type="button" onclick="switchView('wakala')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><h3>Bando la Wakala</h3><p>Bango la kuvutia, Standee &amp; Dirishani + QR</p><span class="oe-foot"><em><span data-k="wakala" data-ct="{c}">Bure</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc amber" type="button" onclick="switchView('nauli')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/></svg></span><h3>Stika ya Nauli</h3><p>Bodaboda, Bajaji, Taxi, Daladala + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="nauli" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc slate" type="button" onclick="switchView('tozo')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg></span><h3>Bango la Tozo</h3><p>Jedwali la viwango linaloharirika</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="tozo" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc sky" type="button" onclick="switchView('passport')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg></span><h3>Passport Size</h3><p>Ondoa BG, Suti, Ajira/HESLB/TCU</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="passport" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc indigo" type="button" onclick="switchView('sigstamp')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg></span><h3>Sahihi &amp; Muhuri</h3><p>Transparent PNG bila background</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="sigstamp" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc emerald" type="button" onclick="switchView('idcard')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.2"/><path d="M5 16c.8-1.5 1.9-2 3-2s2.2.5 3 2M14 9h5M14 13h4"/></svg></span><div class="kp-card-copy"><span class="kp-card-tag">Muonekano Maalum</span><h3>Kadi ya Kazi / VICOBA</h3><p>Muonekano wa kipekee kwa kila akaunti · CR80 &amp; A4 Duplex PDF</p></div><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="idcard" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            </div>
 
             </div>
 
@@ -443,6 +461,459 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         </div>
 
         
+        <!-- ==================== 1. NAKALA YA KADI ==================== -->
+        <div id="cardcopy-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="cardcopy" data-ct="Nakala ya Kadi · {c}">Nakala ya Kadi · 1 Coin</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Nakala ya Kadi itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Nakala ya Kadi (A4)</h2><p>Inatambua pembe, kunyoosha &amp; kusafisha tayari kuchapisha</p></div><button class="mini-btn" type="button" onclick="spCCReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <div class="sp-sec-lbl">Aina ya Kadi</div>
+                        <div class="sp-seg" id="cc_types">
+                            <button type="button" class="sp-seg-btn active" data-v="Mpiga Kura">Mpiga Kura</button>
+                            <button type="button" class="sp-seg-btn" data-v="NHIF">NHIF</button>
+                            <button type="button" class="sp-seg-btn" data-v="Leseni ya Udereva">Leseni</button>
+                            <button type="button" class="sp-seg-btn" data-v="Kadi ya Gari">Gari</button>
+                            <button type="button" class="sp-seg-btn" data-v="Kadi ya Kliniki">Kliniki</button>
+                            <button type="button" class="sp-seg-btn" data-v="Kadi Nyingine">Nyingine</button>
+                        </div>
+
+                        <div class="sp-sec-lbl">Pakia Picha</div>
+                        <div class="sp-grid2">
+                            <div class="cc-slot" id="cc_slot_f">
+                                <label class="cc-slot-drop" id="cc_up_f">
+                                    <input type="file" id="cc_file_f" accept="image/*">
+                                    <img class="cc-slot-thumb" id="cc_thumb_f" alt="Mbele">
+                                    <span class="cc-slot-tag">MBELE</span>
+                                    <div class="cc-slot-placeholder">
+                                        <b id="cc_up_f_lbl">Picha ya Mbele</b>
+                                        <small>Gusa kupakia</small>
+                                    </div>
+                                </label>
+                                <div class="cc-slot-actions">
+                                    <button type="button" class="cc-crop-btn" id="cc_crop_btn_f" onclick="spCCOpenCrop('f')" disabled>✂️ Nyoosha</button>
+                                    <button type="button" id="cc_rot_btn_f" onclick="spCCRotate('f')" title="Zungusha 90°" disabled>↻</button>
+                                    <button type="button" id="cc_clr_btn_f" onclick="spCCClearSide('f')" title="Ondoa" disabled>×</button>
+                                </div>
+                            </div>
+                            <div class="cc-slot" id="cc_slot_b">
+                                <label class="cc-slot-drop" id="cc_up_b">
+                                    <input type="file" id="cc_file_b" accept="image/*">
+                                    <img class="cc-slot-thumb" id="cc_thumb_b" alt="Nyuma">
+                                    <span class="cc-slot-tag">NYUMA</span>
+                                    <div class="cc-slot-placeholder">
+                                        <b id="cc_up_b_lbl">Picha ya Nyuma</b>
+                                        <small>Gusa kupakia</small>
+                                    </div>
+                                </label>
+                                <div class="cc-slot-actions">
+                                    <button type="button" class="cc-crop-btn" id="cc_crop_btn_b" onclick="spCCOpenCrop('b')" disabled>✂️ Nyoosha</button>
+                                    <button type="button" id="cc_rot_btn_b" onclick="spCCRotate('b')" title="Zungusha 90°" disabled>↻</button>
+                                    <button type="button" id="cc_clr_btn_b" onclick="spCCClearSide('b')" title="Ondoa" disabled>×</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="cc-quick-bar">
+                            <button type="button" onclick="spCCSwap()">⇄ Badilishana Mbele ↔ Nyuma</button>
+                        </div>
+
+                        <div class="sp-sec-lbl">Usafi wa Picha</div>
+                        <div class="sp-seg" id="cc_filters">
+                            <button type="button" class="sp-seg-btn active" data-v="magic">Rangi Safi</button>
+                            <button type="button" class="sp-seg-btn" data-v="bw">Nyeusi Safi</button>
+                            <button type="button" class="sp-seg-btn" data-v="orig">Asili</button>
+                        </div>
+
+                        <div class="sp-sec-lbl">Mpangilio wa A4</div>
+                        <div class="sp-seg" id="cc_layouts">
+                            <button type="button" class="sp-seg-btn active" data-v="stack">Juu / Chini</button>
+                            <button type="button" class="sp-seg-btn" data-v="side">Pembeni</button>
+                            <button type="button" class="sp-seg-btn" data-v="double">Nakala 2</button>
+                            <button type="button" class="sp-seg-btn" data-v="quad">Nakala 4</button>
+                        </div>
+
+                        <div class="cc-check-grid">
+                            <label><input type="checkbox" id="cc_cut" checked> Mistari ya kukata</label>
+                            <label><input type="checkbox" id="cc_lbl" checked> Maandishi ya juu</label>
+                        </div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="cardcopy_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua HD PNG/PDF.</p>
+                        <button type="button" class="btn btn-gen" id="cardcopy_gen_btn" onclick="spCCUnlock()">Fungua &amp; Pakua Nakala ya Kadi (-1 Coin)</button>
+                        <div class="sp-actions" id="cardcopy_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spCCDownload('pdf')">A4 PDF (300 DPI)</button>
+                            <button type="button" class="btn-sm dark" onclick="spCCDownload('png')">A4 PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spCCDownloadCardOnly()">Kadi Tu PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spCCReset()">Mpya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage"><canvas id="cc_canvas" width="1654" height="2339"></canvas><div class="sp-meta" id="cc_meta">A4 Portrait · 210 × 297 mm · CR80 Halisi</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. BANDO LA WAKALA ==================== -->
+        <div id="wakala-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="wakala" data-ct="Bando la Wakala · {c}">Bando la Wakala · 2 Coins</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Bando la Wakala litarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Bando la Wakala</h2><p>Bango la mitandao yote yenye TIPS QR halisi</p></div><button class="mini-btn" type="button" onclick="spWKReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <div class="sp-sec-lbl">Mpangilio</div>
+                        <div class="sp-seg" id="wk_layouts">
+                            <button type="button" class="sp-seg-btn active" data-v="wall">Bango Ukutani</button>
+                            <button type="button" class="sp-seg-btn" data-v="tent">Standee Mezani</button>
+                            <button type="button" class="sp-seg-btn" data-v="window">Dirishani (L)</button>
+                        </div>
+                        <div class="sp-sec-lbl">Rangi / Mandhari ya Kifahari</div>
+                        <div class="sp-seg" id="wk_themes">
+                            <button type="button" class="sp-seg-btn active" data-v="emerald">Emerald</button>
+                            <button type="button" class="sp-seg-btn" data-v="royal_gold">Royal Gold</button>
+                            <button type="button" class="sp-seg-btn" data-v="navy">Navy</button>
+                            <button type="button" class="sp-seg-btn" data-v="crimson">Crimson</button>
+                            <button type="button" class="sp-seg-btn" data-v="plum">Plum</button>
+                            <button type="button" class="sp-seg-btn" data-v="light">Nyeupe</button>
+                        </div>
+                        <div class="sp-sec-lbl">Taarifa za Duka / Wakala</div>
+                        <div class="sp-field"><label>Jina la Duka / Wakala</label><input type="text" id="wk_shop" placeholder="Mfano: BARAKA WAKALA HUB"></div>
+                        <div class="sp-field">
+                            <label>Kaulimbiu / Ujumbe wa Kuvutia</label>
+                            <input type="text" id="wk_tagline" value="Miamala ya Haraka, Salama &amp; Bila Foleni — Karibu Tukuhudumie!" placeholder="Andika ujumbe unaovutia wateja...">
+                            <div class="wk-presets" id="wk_presets">
+                                <button type="button" class="wk-preset" data-t="Miamala ya Haraka, Salama &amp; Bila Foleni — Karibu Tukuhudumie!">Haraka &amp; Salama</button>
+                                <button type="button" class="wk-preset" data-t="Kituo Chako cha Kifedha — Benki &amp; Mitandao Yote Mahali Pamoja">Kituo cha Kifedha</button>
+                                <button type="button" class="wk-preset" data-t="Tunapokea Malipo Yote · Huduma ya Uhakika Kila Siku">Malipo Yote</button>
+                                <button type="button" class="wk-preset" data-t="Lipa kwa Urahisi — Scan QR Au Tumia Namba Yetu Hapa Chini">Scan QR Rahisi</button>
+                            </div>
+                        </div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label>Simu</label><input type="tel" id="wk_phone" placeholder="0754 123 456"></div>
+                            <div class="sp-field"><label>Mahali / Mtaa</label><input type="text" id="wk_loc" placeholder="Kariakoo, DSM"></div>
+                        </div>
+                        <div class="sp-field"><label>Saa za Kazi</label><input type="text" id="wk_hours" value="Jumatatu – Jumapili · 07:00 – 21:00"></div>
+                        <div class="sp-field"><label>Huduma Zinazopatikana</label><input type="text" id="wk_svcs" value="Kutoa &amp; Kuweka Pesa · LUKU · Maji · AzamTV/DSTV · Vifurushi · GePG · Benki"></div>
+                        <div class="sp-sec-lbl">Mitandao &amp; Namba (Weka tiki)</div>
+                        <div class="wk-prov-list" id="wk_prov_list"></div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="wakala_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua 300 DPI Ultra-Sharp.</p>
+                        <button type="button" class="btn btn-gen" id="wakala_gen_btn" onclick="spWKUnlock()">Fungua &amp; Pakua Bando la Wakala (-2 Coins)</button>
+                        <div class="sp-actions" id="wakala_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spWKDownload('png')">Pakua PNG (300 DPI)</button>
+                            <button type="button" class="btn-sm dark" onclick="spWKDownload('pdf')">Pakua A4 PDF</button>
+                            <button type="button" class="btn-sm slate" onclick="spWKReset()">Bango Jipya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage"><canvas id="wk_canvas" width="2480" height="3508"></canvas><div class="sp-meta">300 DPI Ultra-Sharp · TIPS QR Halisi</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. STIKA YA NAULI ==================== -->
+        <div id="nauli-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="nauli" data-ct="Stika ya Nauli · {c}">Stika ya Nauli · 1 Coin</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Stika ya Nauli itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Stika ya Nauli (Lipa Hapa)</h2><p>Bodaboda, Bajaji, Taxi, Bolt, Uber &amp; Daladala</p></div><button class="mini-btn" type="button" onclick="spNLReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <div class="sp-sec-lbl">Aina ya Chombo</div>
+                        <div class="sp-seg" id="nl_vehs">
+                            <button type="button" class="sp-seg-btn active" data-v="bodaboda">Bodaboda</button>
+                            <button type="button" class="sp-seg-btn" data-v="bajaji">Bajaji</button>
+                            <button type="button" class="sp-seg-btn" data-v="taxi">Taxi/Bolt</button>
+                            <button type="button" class="sp-seg-btn" data-v="daladala">Daladala</button>
+                        </div>
+                        <div class="sp-sec-lbl">Mtandao wa Malipo</div>
+                        <div class="sp-seg" id="nl_provs">
+                            <button type="button" class="sp-seg-btn has-net-logo active" data-v="mpesa"><img class="kp-btn-logo" src="/logos/mpesa.png" alt="">M-Pesa</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="mixx"><img class="kp-btn-logo" src="/logos/mixx.png" alt="">Mixx</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="airtel"><img class="kp-btn-logo" src="/logos/airtel.png" alt="">Airtel</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="halopesa"><img class="kp-btn-logo" src="/logos/halopesa.png" alt="">HaloPesa</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="nmb"><img class="kp-btn-logo" src="/logos/nmb.png" alt="">NMB</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="crdb"><img class="kp-btn-logo" src="/logos/crdb.png" alt="">CRDB</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="nbc"><img class="kp-btn-logo" src="/logos/nbc.svg" alt="">NBC</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="selcom"><img class="kp-btn-logo" src="/logos/selcom.png" alt="">Selcom</button>
+                        </div>
+                        <div class="sp-sec-lbl">Idadi Kwenye A4</div>
+                        <div class="sp-seg" id="nl_counts">
+                            <button type="button" class="sp-seg-btn" data-v="1">1 Kubwa</button>
+                            <button type="button" class="sp-seg-btn active" data-v="2">Stika 2</button>
+                            <button type="button" class="sp-seg-btn" data-v="4">Stika 4</button>
+                        </div>
+                        <div class="sp-field"><label>Kichwa cha Stika</label><input type="text" id="nl_head" value="LIPA NAULI HAPA"></div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label>Lipa Namba</label><input type="text" id="nl_num" class="mono" placeholder="5512345"></div>
+                            <div class="sp-field"><label>Namba ya Chombo</label><input type="text" id="nl_plate" class="mono" placeholder="MC 452 DXP"></div>
+                        </div>
+                        <div class="sp-sec-lbl">Aina ya Mmiliki</div>
+                        <div class="sp-seg" id="nl_owners">
+                            <button type="button" class="sp-seg-btn active" data-v="dereva">Dereva</button>
+                            <button type="button" class="sp-seg-btn" data-v="biashara">Biashara</button>
+                        </div>
+                        <div class="sp-field"><label id="nl_name_lbl">Jina la Dereva</label><input type="text" id="nl_name" placeholder="Mfano: JUMA HASSAN"></div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label id="nl_phone_lbl">Simu ya Dereva</label><input type="tel" id="nl_phone" placeholder="0754 123 456"></div>
+                            <div class="sp-field"><label>Mji</label><input type="text" id="nl_city" value="DAR ES SALAAM"></div>
+                        </div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="nauli_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua HD.</p>
+                        <button type="button" class="btn btn-gen" id="nauli_gen_btn" onclick="spNLUnlock()">Fungua &amp; Pakua Stika ya Nauli (-1 Coin)</button>
+                        <div class="sp-actions" id="nauli_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spNLDownload('png')">Pakua PNG</button>
+                            <button type="button" class="btn-sm dark" onclick="spNLDownload('pdf')">Pakua A4 PDF</button>
+                            <button type="button" class="btn-sm slate" onclick="spNLReset()">Stika Mpya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage"><canvas id="nl_canvas" width="1654" height="2339"></canvas><div class="sp-meta">A4 Ready · Mistari ya Kukata &amp; TIPS QR</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 4. BANGO LA TOZO ==================== -->
+        <div id="tozo-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="tozo" data-ct="Bango la Tozo · {c}">Bango la Tozo · 1 Coin</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Bango la Tozo litarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Bango la Tozo (Editable)</h2><p>Hariri viwango vyote kisha chapisha A4</p></div><button class="mini-btn" type="button" onclick="spTZReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <div class="sp-sec-lbl">Mtandao / Mandhari</div>
+                        <div class="sp-seg" id="tz_provs">
+                            <button type="button" class="sp-seg-btn active" data-v="all">Zote Pamoja</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="mpesa"><img class="kp-btn-logo" src="/logos/mpesa.png" alt="">M-Pesa</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="mixx"><img class="kp-btn-logo" src="/logos/mixx.png" alt="">Mixx</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="airtel"><img class="kp-btn-logo" src="/logos/airtel.png" alt="">Airtel</button>
+                            <button type="button" class="sp-seg-btn has-net-logo" data-v="halopesa"><img class="kp-btn-logo" src="/logos/halopesa.png" alt="">HaloPesa</button>
+                        </div>
+                        <div class="sp-sec-lbl">Mwelekeo wa Karatasi</div>
+                        <div class="sp-seg" id="tz_orient">
+                            <button type="button" class="sp-seg-btn active" data-v="portrait">Wima (Portrait)</button>
+                            <button type="button" class="sp-seg-btn" data-v="landscape">Ulalo (Landscape)</button>
+                        </div>
+                        <div class="sp-field"><label>Jina la Duka / Wakala</label><input type="text" id="tz_shop" placeholder="Mfano: MWANGA WAKALA"></div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label>Simu</label><input type="tel" id="tz_phone" placeholder="0754 123 456"></div>
+                            <div class="sp-field"><label>Tarehe ya Sasisho</label><input type="date" id="tz_date"></div>
+                        </div>
+                        <div class="sp-field"><label>Mahali / Mtaa</label><input type="text" id="tz_loc" placeholder="Sinza, Dar es Salaam"></div>
+                        <div class="sp-field"><label>Maelezo ya Chini</label><input type="text" id="tz_note" value="Tozo zinaweza kubadilika kulingana na mtoa huduma. Tafadhali hakiki kabla ya muamala."></div>
+                        <div class="sp-sec-lbl"><span>Jedwali la Tozo (Hariri moja kwa moja)</span></div>
+                        <div class="tz-table-wrap"><table class="tz-table"><thead><tr><th>Kutoka</th><th>Hadi</th><th>Kutoa</th><th>Kutuma</th><th></th></tr></thead><tbody id="tz_tbody"></tbody></table></div>
+                        <div class="sp-inline-btns">
+                            <button type="button" class="primary" onclick="spTZAddRow()">+ Ongeza Mstari</button>
+                            <button type="button" onclick="spTZResetRows()">↺ Rudisha Viwango vya Awali</button>
+                        </div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="tozo_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua HD.</p>
+                        <button type="button" class="btn btn-gen" id="tozo_gen_btn" onclick="spTZUnlock()">Fungua &amp; Pakua Bango la Tozo (-1 Coin)</button>
+                        <div class="sp-actions" id="tozo_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spTZDownload('png')">Pakua PNG</button>
+                            <button type="button" class="btn-sm dark" onclick="spTZDownload('pdf')">Pakua A4 PDF</button>
+                            <button type="button" class="btn-sm slate" onclick="spTZReset()">Bango Jipya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage"><canvas id="tz_canvas" width="1654" height="2339"></canvas><div class="sp-meta">A4 Ready · Jedwali Safi la Kuchapisha</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 5. PASSPORT SIZE ==================== -->
+        <div id="passport-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="passport" data-ct="Passport Size · {c}">Passport Size · 2 Coins</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Passport Size itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Passport Size Studio</h2><p>AI inaondoa background papo hapo · Vipimo vya TZ &amp; print</p></div><button class="mini-btn" type="button" onclick="spPPReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <label class="sp-upload" id="pp_up"><input type="file" id="pp_file" accept="image/*"><b id="pp_up_lbl">Pakia Picha ya Uso</b><small>AI itaondoa background mara moja</small></label>
+                        <div id="pp_ai_status" class="sp-ai-status"></div>
+                        <div class="sp-sec-lbl">Rangi ya Nyuma (Background)</div>
+                        <div class="sp-swatches" id="pp_swatches">
+                            <button type="button" class="sp-swatch light" data-c="#FFFFFF" style="background:#FFFFFF" title="Nyeupe"></button>
+                            <button type="button" class="sp-swatch active" data-c="#1D63DC" style="background:#1D63DC" title="Bluu Serikali"></button>
+                            <button type="button" class="sp-swatch light" data-c="#CFE4FA" style="background:#CFE4FA" title="Bluu Nyepesi"></button>
+                            <button type="button" class="sp-swatch light" data-c="#E2E8F0" style="background:#E2E8F0" title="Kijivu"></button>
+                            <button type="button" class="sp-swatch" data-c="#DC2626" style="background:#DC2626" title="Nyekundu"></button>
+                        </div>
+                        <div class="sp-sec-lbl">Kipimo cha Portal</div>
+                        <div class="sp-seg" id="pp_portals">
+                            <button type="button" class="sp-seg-btn active" data-v="tz_passport">Passport TZ</button>
+                            <button type="button" class="sp-seg-btn" data-v="ajira">Ajira</button>
+                            <button type="button" class="sp-seg-btn" data-v="heslb">HESLB</button>
+                            <button type="button" class="sp-seg-btn" data-v="tcu">TCU</button>
+                            <button type="button" class="sp-seg-btn" data-v="nactvet">NACTVET</button>
+                            <button type="button" class="sp-seg-btn" data-v="evisa">e-Visa</button>
+                        </div>
+                        <div class="sp-sec-lbl">Karatasi ya Kuchapisha</div>
+                        <div class="sp-seg" id="pp_sheets">
+                            <button type="button" class="sp-seg-btn" data-v="4x6_4">4×6" (4)</button>
+                            <button type="button" class="sp-seg-btn active" data-v="4x6_6">4×6" (6)</button>
+                            <button type="button" class="sp-seg-btn" data-v="a4_8">A4 (8)</button>
+                            <button type="button" class="sp-seg-btn" data-v="a4_16">A4 (16)</button>
+                        </div>
+                        <div class="sp-sec-lbl">Mwonekano</div>
+                        <div class="sp-seg" id="pp_views">
+                            <button type="button" class="sp-seg-btn active" data-v="single">Picha 1</button>
+                            <button type="button" class="sp-seg-btn" data-v="sheet">Karatasi ya Print</button>
+                        </div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="passport_lock_note">Hakiki bure. Fungua ili kupakua Portal JPEG (&le;KB) na Print Sheet.</p>
+                        <button type="button" class="btn btn-gen" id="passport_gen_btn" onclick="spPPUnlock()">Fungua &amp; Pakua Passport Size (-2 Coins)</button>
+                        <div class="sp-actions" id="passport_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spPPDownloadPortal()">Portal JPEG (KB)</button>
+                            <button type="button" class="btn-sm dark" onclick="spPPDownloadSheet('pdf')">Print Sheet PDF</button>
+                            <button type="button" class="btn-sm slate" onclick="spPPDownloadSheet('png')">Sheet PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spPPReset()">Mpya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage"><canvas id="pp_canvas" width="826" height="1062"></canvas><div class="sp-meta" id="pp_meta">Passport TZ · 413×531px · Max 100 KB JPEG</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 6. SAHIHI & MUHURI ==================== -->
+        <div id="sigstamp-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="sigstamp" data-ct="Sahihi &amp; Muhuri · {c}">Sahihi &amp; Muhuri · 1 Coin</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Sahihi &amp; Muhuri itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Sahihi &amp; Muhuri (PNG)</h2><p>Ondoa karatasi &amp; vivuli, pata Transparent PNG safi</p></div><button class="mini-btn" type="button" onclick="spSSReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <label class="sp-upload" id="ss_up"><input type="file" id="ss_file" accept="image/*"><b id="ss_up_lbl">Pakia Sahihi / Muhuri</b><small>Piga picha ya karatasi nyeupe</small></label>
+                        <div class="sp-inline-btns">
+                            <button type="button" onclick="spSSRotate()">↻ Zungusha 90°</button>
+                            <label style="display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:700;padding:0 8px"><input type="checkbox" id="ss_trim" checked> Kata pembe tupu</label>
+                        </div>
+                        <div class="sp-sec-lbl">Rangi ya Wino</div>
+                        <div class="sp-seg" id="ss_inks">
+                            <button type="button" class="sp-seg-btn" data-v="orig">Asili</button>
+                            <button type="button" class="sp-seg-btn" data-v="black">Nyeusi</button>
+                            <button type="button" class="sp-seg-btn" data-v="pen_blue">Bluu Kalamu</button>
+                            <button type="button" class="sp-seg-btn active" data-v="stamp_blue">Bluu Muhuri</button>
+                            <button type="button" class="sp-seg-btn" data-v="red">Nyekundu</button>
+                            <button type="button" class="sp-seg-btn" data-v="green">Kijani</button>
+                        </div>
+                        <div class="sp-slider"><div class="sp-slider-top"><span>Usafi wa Karatasi (Threshold)</span><span id="ss_thr_v">42</span></div><input type="range" id="ss_thr" min="15" max="110" value="42"></div>
+                        <div class="sp-slider"><div class="sp-slider-top"><span>Uzito wa Wino</span><span id="ss_str_v">140</span></div><input type="range" id="ss_str" min="80" max="260" value="140"></div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="sigstamp_lock_note">Hakiki bure. Fungua ili kupakua Transparent PNG safi.</p>
+                        <button type="button" class="btn btn-gen" id="sigstamp_gen_btn" onclick="spSSUnlock()">Fungua &amp; Pakua Sahihi &amp; Muhuri (-1 Coin)</button>
+                        <div class="sp-actions" id="sigstamp_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spSSDownload('trans')">Transparent PNG</button>
+                            <button type="button" class="btn-sm dark" onclick="spSSDownload('white')">White-BG PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spSSDownload('pdf')">Pakua PDF</button>
+                            <button type="button" class="btn-sm slate" onclick="spSSReset()">Mpya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage checker"><canvas id="ss_canvas" width="900" height="460"></canvas><div class="sp-meta" id="ss_meta">Transparent PNG Ready</div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 7. KADI YA KAZI / VICOBA ==================== -->
+        <div id="idcard-panel" class="panel">
+            <div class="sub-header">
+                <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="idcard" data-ct="Kadi ya Kazi · {c}">Kadi ya Kazi · 2 Coins</span>
+            </div>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Kadi ya Kazi itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <div class="sp-shell">
+                <div class="sp-card">
+                    <div class="sp-card-head"><div><h2>Kadi ya Kazi / VICOBA (CR80)</h2><p>Mbele &amp; Nyuma + A4 PDF / PNG (Kadi 1 kama NIDA)</p></div><button class="mini-btn" type="button" onclick="spIDReset()">Mpya</button></div>
+                    <div class="sp-body">
+                        <div class="sp-sec-lbl">Muonekano wa Akaunti Yako (Umelindwa)</div>
+                        <div class="id-acct-card" id="id_acct_badge">
+                            <div class="id-acct-top">
+                                <span class="id-acct-lock">🔒 Muonekano Maalum</span>
+                                <span class="id-acct-code" id="id_acct_code">—</span>
+                            </div>
+                            <div class="id-acct-name" id="id_acct_name">Inapakia muonekano wa akaunti yako...</div>
+                            <div class="id-acct-meta" id="id_acct_desc">Kila akaunti ina muonekano mmoja wa kipekee uliolindwa. Hauwezi kubadilishwa au kuigwa na akaunti nyingine.</div>
+                            <div class="id-acct-swatches" id="id_acct_swatches"></div>
+                        </div>
+                        <div class="sp-sec-lbl">Mwonekano</div>
+                        <div class="sp-seg" id="id_views">
+                            <button type="button" class="sp-seg-btn active" data-v="both">Mbele &amp; Nyuma</button>
+                            <button type="button" class="sp-seg-btn" data-v="front">Mbele Tu</button>
+                            <button type="button" class="sp-seg-btn" data-v="back">Nyuma Tu</button>
+                        </div>
+                        <div class="sp-grid3">
+                            <label class="sp-upload" id="id_photo_up" style="min-height:74px"><input type="file" id="id_photo_file" accept="image/*"><b id="id_photo_lbl">Picha</b><small>AI auto-BG</small></label>
+                            <label class="sp-upload" id="id_logo_up" style="min-height:74px"><input type="file" id="id_logo_file" accept="image/*"><b id="id_logo_lbl">Nembo</b><small>Logo</small></label>
+                            <label class="sp-upload" id="id_sig_up" style="min-height:74px"><input type="file" id="id_sig_file" accept="image/*"><b id="id_sig_lbl">Sahihi</b><small>Auto / Pakia</small></label>
+                        </div>
+                        <div id="id_ai_status" class="sp-ai-status"></div>
+                        <div class="sp-field"><label>Jina la Taasisi / Kikundi</label><input type="text" id="id_org" placeholder="Mfano: UPENDO VICOBA GROUP"></div>
+                        <div class="sp-field"><label>Aina ya Kadi / Kaulimbiu</label><input type="text" id="id_tag" value="KITAMBULISHO CHA MWANACHAMA"></div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label>Jina Kamili</label><input type="text" id="id_name" placeholder="Mfano: NEEMA BARAKA"></div>
+                            <div class="sp-field"><label>Cheo / Wadhifa</label><input type="text" id="id_role" placeholder="Mwanachama / Meneja"></div>
+                        </div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label>Namba ya Kadi</label><div style="display:flex;gap:6px"><input type="text" id="id_no" class="mono" value="KP-2026-001"><button type="button" class="mini-btn" onclick="spIDGenNo()">Auto</button></div></div>
+                            <div class="sp-field"><label>Mwisho (Valid Thru)</label><input type="text" id="id_valid" class="mono" value="12/2027"></div>
+                        </div>
+                        <div class="sp-grid2">
+                            <div class="sp-field"><label>Simu</label><input type="tel" id="id_phone" placeholder="0754 123 456"></div>
+                            <div class="sp-field"><label>Anuani</label><input type="text" id="id_addr" placeholder="Arusha, Tanzania"></div>
+                        </div>
+                        <div class="sp-field"><label>Masharti (Nyuma ya Kadi)</label><textarea id="id_terms">Kadi hii ni mali ya taasisi tajwa. Ikipatikana tafadhali irudishe kwenye ofisi au piga namba ya simu iliyoandikwa.</textarea></div>
+                    </div>
+                    <div class="sp-foot">
+                        <p class="sp-locked-note" id="idcard_lock_note">Hakiki bure. Pakua kadi 1 safi (Mbele &amp; Nyuma) kama NIDA.</p>
+                        <button type="button" class="btn btn-gen" id="idcard_gen_btn" onclick="spIDUnlock()">Fungua &amp; Pakua Kadi ya Kazi (-2 Coins)</button>
+                        <div class="sp-actions" id="idcard_dl_bar" style="display:none">
+                            <button type="button" class="btn-sm teal" onclick="spIDDownloadA4Pdf()">A4 PDF (Mbele &amp; Nyuma)</button>
+                            <button type="button" class="btn-sm dark" onclick="spIDDownloadBothPng()">Mbele &amp; Nyuma PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spIDDownloadSingle('front')">Mbele Tu PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spIDDownloadSingle('back')">Nyuma Tu PNG</button>
+                            <button type="button" class="btn-sm slate" onclick="spIDReset()">Mpya</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="sp-preview-col sp-card">
+                    <div class="sp-body"><div class="sp-preview-stage"><canvas id="id_canvas" width="1011" height="1330"></canvas><div class="sp-meta">CR80 · 85.6 × 54 mm · 300 DPI Print Ready</div></div></div>
+                </div>
+            </div>
+        </div>
+
         <div id="wallet-panel" class="panel">
             <button type="button" id="kpLinda" hidden onclick="kpUpgradeOpen()"><div><b>Linda akaunti yako</b><small>Ongeza simu na nenosiri lako ili usipoteze coins.</small></div><span>Linda</span></button>
 <button type="button" id="ofStrip" onclick="openOfferModal()" style="display:none"><i>🎁</i><span><b id="ofStripTitle"></b><small>Gusa kuona maelezo</small></span><em id="ofStripTime"></em></button>
@@ -494,9 +965,11 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     <div class="table-card-head split">
                         <h3><span class="ow-step">2</span>Lipa Sasa</h3>
                         <div class="net-badges" aria-label="Mitandao inayokubalika">
-                            <span class="net-chip"><span class="net-ico net-mpesa">M</span>M-Pesa</span>
-                            <span class="net-chip"><span class="net-ico net-mixx">Mx</span>Mixx</span>
-                            <span class="net-chip"><span class="net-ico net-airtel">a</span>Airtel</span>
+                            <span class="net-chip"><span class="net-ico has-logo"><img src="/logos/mpesa.png" alt="M-Pesa"></span>M-Pesa</span>
+                            <span class="net-chip"><span class="net-ico has-logo"><img src="/logos/mixx.png" alt="Mixx by Yas"></span>Mixx</span>
+                            <span class="net-chip"><span class="net-ico has-logo"><img src="/logos/airtel.png" alt="Airtel Money"></span>Airtel</span>
+                            <span class="net-chip"><span class="net-ico has-logo"><img src="/logos/halopesa.png" alt="HaloPesa"></span>Halo</span>
+                            <span class="net-chip"><span class="net-ico has-logo"><img src="/logos/azampesa.svg" alt="AzamPesa"></span>Azam</span>
                         </div>
                     </div>
                     <div style="padding:18px 20px;">
@@ -873,12 +1346,13 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-    <script src="/js/core.js?v=hub5"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank13";window.KP_ADMIN_SRC="/js/admin.js?v=events11";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
-<script src="/js/tail.js?v=boot1"></script>
+    <script src="/js/core.js?v=pro7a"></script>
+    <script src="/js/pro-services.js?v=10"></script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank13";window.KP_ADMIN_SRC="/js/admin.js?v=pro7a";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script src="/js/tail.js?v=pro7a"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 
-    <script src="/js/pwa.js?v=notif7"></script>
+    <script src="/js/pwa.js?v=notif7p7"></script>
     <div id="dlBackdrop" class="dl-bg">
         <div class="dl-box">
             <div id="dlTitle" class="dl-title">Inaandaa faili...</div>
@@ -897,7 +1371,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
     <script src="/js/download.js?v=blbold1"></script>
 
-    <script src="/js/ui.js?v=adsound1"></script>
+    <script src="/js/ui.js?v=pro7a"></script>
 <script>
 /* Home itulie (isi-scroll) pale tu kila kitu kinapoonekana juu ya menyu ya chini */
 (function () {
@@ -1223,5 +1697,40 @@ function wmLoading(on, title, sub) {
 <script src="/js/evmusic.js?v=4" defer></script>
 <script src="/js/welcome.js?v=1" defer></script>
 <script src="/js/account.js?v=1" defer></script>
+<!-- Nakala ya Kadi 4-Corner Perspective Cropper Modal -->
+<div class="cc-modal" id="cc_crop_modal" role="dialog" aria-modal="true" aria-labelledby="cc_crop_title">
+    <div class="cc-modal-card">
+        <div class="cc-modal-head">
+            <div>
+                <h3 id="cc_crop_title">Nyoosha &amp; Kata Kadi</h3>
+                <p>Vuta miduara 4 hadi kwenye pembe za kadi yako</p>
+            </div>
+            <button type="button" class="cc-modal-close" onclick="spCCCloseCrop()" aria-label="Funga">×</button>
+        </div>
+        <div class="cc-stage-wrap" id="cc_stage_wrap">
+            <div class="cc-stage" id="cc_stage">
+                <canvas id="cc_crop_cv"></canvas>
+                <svg class="cc-quad-svg" id="cc_quad_svg">
+                    <path id="cc_quad_mask" fill="rgba(2,6,23,0.58)" fill-rule="evenodd"></path>
+                    <polygon id="cc_quad_poly" fill="none" stroke="#2dd4bf" stroke-width="2.5"></polygon>
+                </svg>
+                <div class="cc-handle" data-i="0"></div>
+                <div class="cc-handle" data-i="1"></div>
+                <div class="cc-handle" data-i="2"></div>
+                <div class="cc-handle" data-i="3"></div>
+                <canvas id="cc_loupe" width="192" height="192"></canvas>
+            </div>
+        </div>
+        <div class="cc-modal-tools">
+            <button type="button" onclick="spCCCropAuto()">✨ Auto-Tambua</button>
+            <button type="button" onclick="spCCCropFull()">⬚ Picha Nzima</button>
+            <button type="button" onclick="spCCCropRotate()">↻ Zungusha 90°</button>
+        </div>
+        <div class="cc-modal-foot">
+            <button type="button" class="cancel" onclick="spCCCloseCrop()">Ghairi</button>
+            <button type="button" class="apply" onclick="spCCApplyCrop()">Tumia &amp; Nyoosha</button>
+        </div>
+    </div>
+</div>
 </body>
 </html>

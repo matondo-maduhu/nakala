@@ -106,7 +106,7 @@ except ValueError:
     _session_days = 30
 SESSION_MAX_AGE_SEC = 60 * 60 * 24 * _session_days
 GENERATION_COIN_COST = 1
-GENERATION_COSTS = {'bl': 2, 'nida': 3}  # nyingine zote ni GENERATION_COIN_COST
+GENERATION_COSTS = {'bl': 2, 'nida': 3, 'wakala': 2, 'passport': 2, 'idcard': 2}  # nyingine zote ni GENERATION_COIN_COST
 FREE_SIGNUP_COINS = 0  # hakuna coin za bure wakati wa kujisajili
 
 PACKAGES = {
@@ -911,10 +911,22 @@ def save_setting(key, value):
 def base_costs(st):
     """Bei ya kila huduma (coins): ya admin ikiwepo, la sivyo ya kawaida."""
     stored = st.get('costs') if isinstance(st.get('costs'), dict) else {}
-    return {k: int(stored.get(k) or GENERATION_COSTS.get(k, GENERATION_COIN_COST)) for k in ('tin', 'bl', 'sticker', 'nida')}
+    return {k: int(stored.get(k) or GENERATION_COSTS.get(k, GENERATION_COIN_COST)) for k in MAINTENANCE_SERVICES}
 
 
-MAINTENANCE_SERVICES = {'tin': 'TIN Certificate', 'bl': 'Business License', 'sticker': 'Sticker', 'nida': 'Copy ya NIDA'}
+MAINTENANCE_SERVICES = {
+    'tin': 'TIN Certificate',
+    'bl': 'Business License',
+    'sticker': 'Sticker',
+    'nida': 'Copy ya NIDA',
+    'cardcopy': 'Nakala ya Kadi',
+    'wakala': 'Bando la Wakala',
+    'nauli': 'Stika ya Nauli',
+    'tozo': 'Bango la Tozo',
+    'passport': 'Passport Size',
+    'sigstamp': 'Sahihi & Muhuri',
+    'idcard': 'Kadi ya Kazi / VICOBA',
+}
 
 
 def maintenance_state(st):
@@ -1543,7 +1555,7 @@ def admin_costs():
         if request.method == 'GET':
             return jsonify({'costs': base_costs(get_settings())})
         data = get_json_dict()
-        costs = {k: int(data.get(k)) for k in ('tin', 'bl', 'sticker', 'nida')}
+        costs = {k: int(data.get(k, GENERATION_COSTS.get(k, GENERATION_COIN_COST))) for k in MAINTENANCE_SERVICES}
         if not all(1 <= v <= 1000 for v in costs.values()):
             return jsonify({'error': 'Coins ziwe 1 hadi 1,000.'}), 400
         save_setting('costs', costs)
@@ -1940,7 +1952,7 @@ def admin_trash_empty():
     return jsonify({'ok': True, 'deleted': len(a) + len(b), 'kept': kept})
 
 
-GEN_TYPES = ('tin', 'bl', 'sticker', 'nida')
+GEN_TYPES = tuple(MAINTENANCE_SERVICES)
 
 
 @app.route('/api/admin/generations', methods=['GET'])
@@ -2392,7 +2404,7 @@ def build_offer(d):
         if bool(o['coins']) == bool(o['days']):
             raise ValueError('Jaza coins AU siku za Unlimited, si vyote.')
     if kind == 'service':
-        if d.get('docType') not in ('tin', 'bl', 'sticker', 'nida'):
+        if d.get('docType') not in MAINTENANCE_SERVICES:
             raise ValueError('Chagua huduma.')
         o['docType'], o['cost'] = d['docType'], num('cost', 1, 1000, 'Coins mpya')
     if kind == 'happy':
@@ -4346,13 +4358,13 @@ def api_me():
 def api_generate_document():
     data = get_json_dict()
     doc_type = data.get('docType')
-    if doc_type not in ('tin', 'bl', 'sticker', 'nida'):
+    if doc_type not in MAINTENANCE_SERVICES:
         return jsonify({'error': 'Aina ya hati si sahihi.'}), 400
 
     if rate_limited(f'generate:user:{g.user_id}', 30, 60):
         return too_many_requests()
 
-    default_label = {'tin': 'TIN Certificate', 'bl': 'Business License', 'sticker': 'Sticker', 'nida': 'NIDA Copy'}[doc_type]
+    default_label = 'NIDA Copy' if doc_type == 'nida' else MAINTENANCE_SERVICES[doc_type]
     doc_label = clean_text(data.get('docLabel') or default_label, 120) or default_label
     if g.is_admin:
         # Admin anatumia huduma zote BURE: hakuna coin zinazokatwa, wala hati haihesabiwi kwenye takwimu za watumiaji.
