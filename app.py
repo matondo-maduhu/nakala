@@ -882,7 +882,7 @@ def sb_delete(table, params):
 
 def get_settings():
     try:
-        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,offers,costs,maintenance)'})
+        rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,offers,costs,maintenance,events)'})
         return {r_['key']: r_['value'] for r_ in rows}
     except Exception as e:
         print(f'[Settings] {e}', flush=True)
@@ -917,28 +917,323 @@ def maintenance_reply(service):
     return jsonify({'ok': False, 'error': f'Huduma ya {name} ipo kwenye matengenezo. Tafadhali subiri.', 'maintenance': True}), 503
 
 
-# ---- Zawadi ya Christmas: huduma BURE siku nzima ya Des 25 (saa za Tanzania) kwa aliyewahi kulipa ----
-XMAS_START_MS = 1798146000000   # 2026-12-25 00:00 EAT
-XMAS_END_MS = 1798232400000     # 2026-12-26 00:00 EAT
+# ----------------------------------------------------------------------------
+# MFUMO WA MATUKIO (Christmas, Mwaka Mpya, Boxing Day na sikukuu zote)
+# Tukio lina: jina, tarehe, mandhari, zawadi, anayestahili na ujumbe. Admin analiwasha/kulizima
+# kutoka Admin Panel (Otomatiki / Washa sasa / Zima). Zawadi inaamuliwa na SERVER pekee.
+# Yanahifadhiwa kwenye app_settings (key 'events'), hakuna jedwali jipya.
+# ----------------------------------------------------------------------------
+import calendar as _cal
+from datetime import date as _date
+
+EAT_OFFSET_MS = 3 * 3600000          # saa za Tanzania (UTC+3, hakuna DST)
+_EV_DAY = 86400000
+EVENT_MODES = ('auto', 'on', 'off')
+EVENT_GIFTS = ('free', 'discount', 'bonus', 'none')
+EVENT_AUDIENCES = ('paid', 'all', 'today')   # waliowahi kununua / wote waliosajiliwa / wanunuzi wa leo
+_GIFT_TIER = {'none': 0, 'bonus': 1, 'discount': 2, 'free': 3}
+
+# rule: ('md', mwezi, siku, mwezi_wa_mwisho, siku_ya_mwisho) | ('easter',) | ('blackfriday',) | None (admin anaweka tarehe)
+DEFAULT_EVENTS = [
+    dict(id='christmas', name='Christmas', emoji='🎄', theme='christmas', mode='auto', rule=('md', 12, 25, 12, 25),
+         gift={'type': 'free', 'value': 0}, audience='paid',
+         message='Heri ya Krismasi! Leo huduma zote ni BURE kwako, kama zawadi yetu.'),
+    dict(id='newyear', name='Mwaka Mpya', emoji='🎆', theme='newyear', mode='auto', rule=('md', 1, 1, 1, 1),
+         gift={'type': 'free', 'value': 0}, audience='paid',
+         message='Heri ya Mwaka Mpya! Leo huduma zote ni BURE kwako. Tunakushukuru kwa kuwa nasi.'),
+    dict(id='boxing', name='Boxing Day', emoji='🎁', theme='boxing', mode='auto', rule=('md', 12, 26, 12, 26),
+         gift={'type': 'discount', 'value': 50}, audience='all',
+         message='Boxing Day! Punguzo la 50% kwenye huduma zote leo.'),
+    dict(id='eid_fitr', name='Eid al-Fitr', emoji='🌙', theme='eid', mode='off', rule=None,
+         gift={'type': 'discount', 'value': 30}, audience='all',
+         message='Eid Mubarak! Punguzo la 30% kwenye huduma zote leo.'),
+    dict(id='eid_adha', name='Eid al-Adha', emoji='🌙', theme='eid', mode='off', rule=None,
+         gift={'type': 'discount', 'value': 30}, audience='all',
+         message='Eid Mubarak! Punguzo la 30% kwenye huduma zote leo.'),
+    dict(id='easter', name='Pasaka', emoji='🐣', theme='easter', mode='off', rule=('easter',),
+         gift={'type': 'discount', 'value': 20}, audience='all',
+         message='Heri ya Pasaka! Punguzo la 20% kwenye huduma zote leo.'),
+    dict(id='sabasaba', name='Sabasaba', emoji='🇹🇿', theme='sabasaba', mode='off', rule=('md', 7, 7, 7, 7),
+         gift={'type': 'bonus', 'value': 10}, audience='all',
+         message='Heri ya Sabasaba! Ukinunua coin leo unaongezewa coin 10 za zawadi.'),
+    dict(id='nanenane', name='Nane Nane', emoji='🌾', theme='nanenane', mode='off', rule=('md', 8, 8, 8, 8),
+         gift={'type': 'discount', 'value': 20}, audience='all',
+         message='Heri ya Nane Nane! Punguzo la 20% kwenye huduma zote leo.'),
+    dict(id='uhuru', name='Siku ya Uhuru', emoji='🇹🇿', theme='uhuru', mode='off', rule=('md', 12, 9, 12, 9),
+         gift={'type': 'discount', 'value': 30}, audience='all',
+         message='Heri ya Siku ya Uhuru! Punguzo la 30% kwenye huduma zote leo.'),
+    dict(id='mapinduzi', name='Mapinduzi', emoji='🌴', theme='mapinduzi', mode='off', rule=('md', 1, 12, 1, 12),
+         gift={'type': 'discount', 'value': 20}, audience='all',
+         message='Heri ya Siku ya Mapinduzi! Punguzo la 20% kwenye huduma zote leo.'),
+    dict(id='muungano', name='Muungano', emoji='🤝', theme='muungano', mode='off', rule=('md', 4, 26, 4, 26),
+         gift={'type': 'discount', 'value': 20}, audience='all',
+         message='Heri ya Siku ya Muungano! Punguzo la 20% kwenye huduma zote leo.'),
+    dict(id='wafanyakazi', name='Siku ya Wafanyakazi', emoji='⚒️', theme='wafanyakazi', mode='off', rule=('md', 5, 1, 5, 1),
+         gift={'type': 'discount', 'value': 25}, audience='all',
+         message='Heri ya Siku ya Wafanyakazi! Punguzo la 25% kwenye huduma zote leo.'),
+    dict(id='blackfriday', name='Black Friday', emoji='🛍️', theme='blackfriday', mode='off', rule=('blackfriday',),
+         gift={'type': 'discount', 'value': 40}, audience='all',
+         message='Black Friday! Punguzo la 40% kwenye huduma zote leo.'),
+]
+_EVENT_DEFAULT_IDS = {e['id'] for e in DEFAULT_EVENTS}
+_EVENT_FIELDS = ('mode', 'name', 'emoji', 'message', 'startDate', 'endDate', 'gift', 'audience')
 
 
-def christmas_window():
-    """Zima kwa dharura kwa kuweka CHRISTMAS_OFF=1 (Admin env au Vercel env)."""
-    off = str(get_setting('CHRISTMAS_OFF', '')).strip().lower() in ('1', 'true', 'yes', 'on')
-    return {'enabled': not off, 'start': XMAS_START_MS, 'end': XMAS_END_MS}
+def _eat_ms(y, m, d):
+    return _cal.timegm((y, m, d, 0, 0, 0)) * 1000 - EAT_OFFSET_MS
 
 
-def christmas_is_live():
-    w = christmas_window()
-    return w['enabled'] and w['start'] <= now_ms() < w['end']
+def _eat_date(ms):
+    t = time.gmtime((ms + EAT_OFFSET_MS) / 1000)
+    return '%04d-%02d-%02d' % (t.tm_year, t.tm_mon, t.tm_mday)
+
+
+def _parse_ymd(raw):
+    m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', str(raw or '').strip())
+    if not m:
+        raise ValueError('Tarehe si sahihi (tumia mwaka-mwezi-siku, mfano 2027-03-10).')
+    y, mo, d = (int(x) for x in m.groups())
+    _date(y, mo, d)
+    return y, mo, d
+
+
+def _easter_date(y):
+    a, b, c = y % 19, y // 100, y % 100
+    d, e = b // 4, b % 4
+    f = (b + 8) // 25
+    g_ = (b - f + 1) // 3
+    h = (19 * a + b - d - g_ + 15) % 30
+    i, k = c // 4, c % 4
+    l_ = (32 + 2 * e + 2 * i - h - k) % 7
+    m_ = (a + 11 * h + 22 * l_) // 451
+    month = (h + l_ - 7 * m_ + 114) // 31
+    day = ((h + l_ - 7 * m_ + 114) % 31) + 1
+    return month, day
+
+
+def _rule_window(rule, year):
+    kind = rule[0]
+    if kind == 'md':
+        return _eat_ms(year, rule[1], rule[2]), _eat_ms(year, rule[3], rule[4]) + _EV_DAY
+    if kind == 'easter':
+        mo, d = _easter_date(year)
+        return _eat_ms(year, mo, d), _eat_ms(year, mo, d) + _EV_DAY
+    if kind == 'blackfriday':   # Ijumaa ya 4 ya Novemba
+        d = 1 + (4 - _date(year, 11, 1).weekday()) % 7 + 21
+        return _eat_ms(year, 11, d), _eat_ms(year, 11, d) + _EV_DAY
+    return 0, 0
+
+
+def _event_window(ev, now):
+    """(mwanzo, mwisho) kwa ms. Tarehe za admin zinashinda; vinginevyo sheria ya kila mwaka."""
+    try:
+        if ev.get('startDate') and ev.get('endDate'):
+            y, m, d = _parse_ymd(ev['startDate'])
+            y2, m2, d2 = _parse_ymd(ev['endDate'])
+            return _eat_ms(y, m, d), _eat_ms(y2, m2, d2) + _EV_DAY
+        rule = ev.get('rule')
+        if not rule:
+            return 0, 0
+        year = time.gmtime((now + EAT_OFFSET_MS) / 1000).tm_year
+        s_, e_ = _rule_window(rule, year)
+        if now >= e_:
+            s_, e_ = _rule_window(rule, year + 1)
+        return s_, e_
+    except (ValueError, TypeError):
+        return 0, 0
+
+
+def _event_state(ev, now):
+    if ev['mode'] == 'off':
+        return 'off'
+    if ev['mode'] == 'on':
+        return 'live'
+    s_, e_ = ev['startMs'], ev['endMs']
+    if not e_:
+        return 'idle'
+    if s_ <= now < e_:
+        return 'live'
+    if s_ - ev['teaserMs'] <= now < s_:
+        return 'upcoming'
+    return 'idle'
+
+
+def _clean_gift(raw):
+    raw = raw if isinstance(raw, dict) else {}
+    t = raw.get('type')
+    if t not in EVENT_GIFTS:
+        raise ValueError('Aina ya zawadi si sahihi.')
+    if t in ('free', 'none'):
+        return {'type': t, 'value': 0}
+    try:
+        v = int(raw.get('value'))
+    except (TypeError, ValueError):
+        raise ValueError('Weka namba sahihi ya zawadi.')
+    if t == 'discount' and not 1 <= v <= 90:
+        raise ValueError('Punguzo liwe 1% hadi 90%.')
+    if t == 'bonus' and not 1 <= v <= 1000:
+        raise ValueError('Coin za ziada ziwe 1 hadi 1,000.')
+    return {'type': t, 'value': v}
+
+
+def _event_patch(d):
+    """Inakagua kinachotumwa na admin na kurudisha sehemu salama tu."""
+    p = {}
+    if 'mode' in d:
+        if d['mode'] not in EVENT_MODES:
+            raise ValueError('Hali ya tukio si sahihi.')
+        p['mode'] = d['mode']
+    if 'name' in d:
+        name = clean_text(d['name'], 40)
+        if not name:
+            raise ValueError('Jina la tukio linahitajika.')
+        p['name'] = name
+    if 'emoji' in d:
+        p['emoji'] = clean_text(d['emoji'], 8) or '🎉'
+    if 'message' in d:
+        p['message'] = clean_text(d['message'], 200)
+    if 'startDate' in d or 'endDate' in d:
+        a, b = str(d.get('startDate') or '').strip(), str(d.get('endDate') or '').strip()
+        if a or b:
+            if not (a and b):
+                raise ValueError('Weka tarehe ya kuanza na ya kuisha.')
+            if _eat_ms(*_parse_ymd(b)) < _eat_ms(*_parse_ymd(a)):
+                raise ValueError('Tarehe ya kuisha isitangulie ya kuanza.')
+        p['startDate'], p['endDate'] = a, b      # tupu = rudi kwenye tarehe za kawaida
+    if 'gift' in d:
+        p['gift'] = _clean_gift(d['gift'])
+    if 'audience' in d:
+        if d['audience'] not in EVENT_AUDIENCES:
+            raise ValueError('Anayestahili si sahihi.')
+        p['audience'] = d['audience']
+    return p
+
+
+def events_all(st=None, now=None):
+    """Matukio yote (ya kawaida + ya admin) yakiwa na tarehe na hali ya sasa."""
+    st = get_settings() if st is None else st
+    now = now_ms() if now is None else now
+    cfg = st.get('events') if isinstance(st.get('events'), dict) else {}
+    overrides = cfg.get('overrides') if isinstance(cfg.get('overrides'), dict) else {}
+    custom = cfg.get('custom') if isinstance(cfg.get('custom'), list) else []
+    items = []
+    for base in DEFAULT_EVENTS:
+        ev = dict(base, custom=False, startDate='', endDate='')
+        ov = overrides.get(base['id'])
+        if isinstance(ov, dict):
+            ev.update({k: v for k, v in ov.items() if k in _EVENT_FIELDS})
+        ev['hasOverride'] = isinstance(ov, dict) and bool(ov)
+        items.append(ev)
+    for c in custom:
+        if isinstance(c, dict) and c.get('id') and c.get('name'):
+            items.append(dict({'theme': 'custom', 'emoji': '🎉', 'message': '', 'mode': 'auto', 'rule': None,
+                               'gift': {'type': 'none', 'value': 0}, 'audience': 'all',
+                               'startDate': '', 'endDate': ''}, **c, custom=True, hasOverride=False))
+    off_env = str(get_setting('CHRISTMAS_OFF', '')).strip().lower() in ('1', 'true', 'yes', 'on')
+    for ev in items:
+        if ev['id'] == 'christmas' and off_env:      # kizima cha dharura cha zamani kinaendelea kufanya kazi
+            ev['mode'] = 'off'
+        if ev.get('mode') not in EVENT_MODES:
+            ev['mode'] = 'off'
+        if not isinstance(ev.get('gift'), dict) or ev['gift'].get('type') not in EVENT_GIFTS:
+            ev['gift'] = {'type': 'none', 'value': 0}
+        if ev.get('audience') not in EVENT_AUDIENCES:
+            ev['audience'] = 'all'
+        ev['startMs'], ev['endMs'] = _event_window(ev, now)
+        ev['teaserMs'] = 24 * 3600000                # "linakuja" huanza saa 24 kabla
+        ev['state'] = _event_state(ev, now)
+    return items
+
+
+def _event_rank(ev):
+    g_ = ev['gift']
+    return _GIFT_TIER[g_['type']] * 100000 + int(g_.get('value') or 0)
+
+
+def live_events(st=None, now=None):
+    """Matukio yanayowaka sasa, la zawadi kubwa zaidi likiwa la kwanza."""
+    evs = [e for e in events_all(st, now) if e['state'] == 'live']
+    return sorted(evs, key=lambda e: (-_event_rank(e), e['endMs'] or 0))
 
 
 def user_ever_paid(uid):
     try:
         return bool(sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
     except Exception as ex:
-        print(f'[Christmas] {ex}', flush=True)
+        print(f'[Events] {ex}', flush=True)
         return False
+
+
+def user_paid_today(uid, now=None):
+    now = now_ms() if now is None else now
+    day_start = (now + EAT_OFFSET_MS) // _EV_DAY * _EV_DAY - EAT_OFFSET_MS
+    try:
+        return bool(sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed',
+                                           'amount_tzs': 'gt.0', 'created_at': f'gte.{day_start}', 'limit': '1'}))
+    except Exception as ex:
+        print(f'[Events] {ex}', flush=True)
+        return False
+
+
+def event_user_eligible(ev, uid):
+    """Server ndiyo inaamua nani anastahili. Asiyeingia hastahili kamwe."""
+    if uid is None:
+        return False
+    if ev['audience'] == 'all':
+        return True
+    if ev['audience'] == 'today':
+        return user_paid_today(uid)
+    return user_ever_paid(uid)
+
+
+def event_gift_for(uid, st=None, kinds=('free', 'discount', 'bonus')):
+    """Tukio bora lenye zawadi ambalo mtumiaji huyu anastahili sasa, au None."""
+    for ev in live_events(st):
+        if ev['gift']['type'] in kinds and event_user_eligible(ev, uid):
+            return ev
+    return None
+
+
+def event_cost(cost, gift):
+    """Bei ya huduma baada ya zawadi ya tukio (BURE au punguzo)."""
+    if gift['type'] == 'free':
+        return 0
+    if gift['type'] == 'discount':
+        return min(cost, max(1, int(round(cost * (100 - int(gift['value'])) / 100))))
+    return cost
+
+
+def event_bonus_offer(uid, st=None):
+    """Zawadi ya 'coin za ziada' inaingia kwenye mfumo uliopo wa offers, hivyo malipo hayabadiliki."""
+    ev = event_gift_for(uid, st, kinds=('bonus',))
+    if not ev:
+        return None
+    now = now_ms()
+    end = ev['endMs'] if ev['endMs'] > now else now + _EV_DAY
+    return {'id': 'ev_' + ev['id'], 'type': 'bonus', 'title': f"{ev['name']} {ev['emoji']}: coin za ziada",
+            'description': ev['message'], 'percent': 0, 'bonus': int(ev['gift']['value']), 'packageId': None,
+            'active': True, 'startsAt': 0, 'endsAt': end, 'liveEnd': end}
+
+
+# ---- Christmas ya zamani: inabaki kufanya kazi (app ya sasa bado inaita /api/christmas) ----
+def _christmas_event(st=None):
+    return next((e for e in events_all(st) if e['id'] == 'christmas'), None)
+
+
+def christmas_window():
+    ev = _christmas_event()
+    now = now_ms()
+    if not ev or ev['mode'] == 'off':
+        return {'enabled': False, 'start': ev['startMs'] if ev else 0, 'end': ev['endMs'] if ev else 0}
+    s_, e_ = ev['startMs'], ev['endMs']
+    if ev['mode'] == 'on':
+        s_, e_ = min(s_ or now, now), max(e_, now + 3600000)
+    return {'enabled': True, 'start': s_, 'end': e_}
+
+
+def christmas_is_live():
+    ev = _christmas_event()
+    return bool(ev) and ev['state'] == 'live'
 
 
 _MAINT_CACHE = {'t': 0.0, 'v': {'on': False, 'message': '', 'eta': 0}}
@@ -1006,17 +1301,113 @@ def api_maintenance():
 
 @app.route('/api/christmas', methods=['GET'])
 def api_christmas():
-    """Hali ya zawadi ya Christmas. 'eligible' ni kweli kwa aliyewahi kulipa (anahitaji kuwa ameingia)."""
+    """Hali ya zawadi ya Christmas (inabaki kwa app ya zamani). 'eligible' inafuata anayestahili aliyewekwa na admin."""
     w = christmas_window()
     uid = None
     try:
         uid = optional_user_id()
     except Exception:
         uid = None
+    ev = _christmas_event()
+    elig = bool(w['enabled'] and ev and uid is not None and event_user_eligible(ev, uid))
     resp = jsonify({'enabled': w['enabled'], 'start': w['start'], 'end': w['end'], 'now': now_ms(),
-                    'loggedIn': uid is not None, 'eligible': bool(w['enabled'] and uid is not None and user_ever_paid(uid))})
+                    'loggedIn': uid is not None, 'eligible': elig})
     resp.headers['Cache-Control'] = 'no-store'
     return resp
+
+
+def _public_event(ev):
+    return {'id': ev['id'], 'name': ev['name'], 'emoji': ev['emoji'], 'theme': ev['theme'], 'message': ev['message'],
+            'state': ev['state'], 'startMs': ev['startMs'], 'endMs': ev['endMs'], 'gift': ev['gift'],
+            'audience': ev['audience']}
+
+
+@app.route('/api/events', methods=['GET'])
+def api_events():
+    """Hali ya matukio kwa app: tukio linalowaka (mandhari), zawadi ya mtumiaji huyu, na tukio linalokuja."""
+    try:
+        st, now = get_settings(), now_ms()
+        try:
+            uid = optional_user_id()
+        except Exception:
+            uid = None
+        evs = events_all(st, now)
+        live = sorted([e for e in evs if e['state'] == 'live'], key=lambda e: (-_event_rank(e), e['endMs'] or 0))
+        theme_ev = live[0] if live else None
+        mine = event_gift_for(uid, st) if uid is not None and live else None
+        upcoming = sorted([e for e in evs if e['mode'] == 'auto' and e['startMs'] > now], key=lambda e: e['startMs'])
+        costs = generation_costs(st)
+        if mine and mine['gift']['type'] in ('free', 'discount'):
+            costs = {k: event_cost(v, mine['gift']) for k, v in costs.items()}
+        resp = jsonify({
+            'now': now, 'loggedIn': uid is not None,
+            'active': _public_event(theme_ev) if theme_ev else None,
+            'myGift': dict(_public_event(mine), eligible=True) if mine else None,
+            'next': _public_event(upcoming[0]) if upcoming else None,
+            'nextEligible': bool(upcoming and uid is not None and upcoming[0]['gift']['type'] != 'none' and event_user_eligible(upcoming[0], uid)),
+            'myCosts': costs,
+        })
+    except Exception as e:
+        print(f'[Events] {e}', flush=True)
+        resp = jsonify({'now': now_ms(), 'loggedIn': False, 'active': None, 'myGift': None, 'next': None, 'nextEligible': False, 'myCosts': None})
+    resp.headers['Cache-Control'] = 'no-store'
+    return resp
+
+
+def _admin_event_view(ev):
+    out = {k: ev[k] for k in ('id', 'name', 'emoji', 'theme', 'mode', 'message', 'gift', 'audience', 'state', 'custom', 'hasOverride')}
+    out['startMs'], out['endMs'] = ev['startMs'], ev['endMs']
+    out['startDate'] = _eat_date(ev['startMs']) if ev['startMs'] else ''
+    out['endDate'] = _eat_date(ev['endMs'] - 1) if ev['endMs'] else ''
+    out['needsDates'] = ev['mode'] == 'auto' and not ev['endMs']     # mfano Eid: admin aweke tarehe
+    return out
+
+
+@app.route('/api/admin/events', methods=['GET', 'POST', 'PUT', 'DELETE'])
+@require_auth
+@require_admin
+def admin_events():
+    try:
+        st = get_settings()
+        cfg = st.get('events') if isinstance(st.get('events'), dict) else {}
+        overrides = dict(cfg.get('overrides')) if isinstance(cfg.get('overrides'), dict) else {}
+        custom = list(cfg.get('custom')) if isinstance(cfg.get('custom'), list) else []
+        if request.method == 'GET':
+            return jsonify({'events': [_admin_event_view(e) for e in events_all(st)], 'serverNow': now_ms(),
+                            'gifts': list(EVENT_GIFTS), 'audiences': list(EVENT_AUDIENCES), 'modes': list(EVENT_MODES)})
+        d = get_json_dict()
+        eid = str(d.get('id') or '')
+        if request.method == 'POST':           # tukio jipya la admin
+            if len(custom) >= 30:
+                return jsonify({'error': 'Matukio ya admin yamefika kikomo (30).'}), 400
+            patch = _event_patch(dict({'mode': 'auto', 'gift': {'type': 'none'}, 'audience': 'all'}, **d))
+            if not patch.get('name') or not patch.get('startDate'):
+                return jsonify({'error': 'Weka jina na tarehe za tukio.'}), 400
+            custom.insert(0, dict(patch, id='c_' + secrets.token_hex(4), theme='custom'))
+        elif request.method == 'PUT':
+            patch = _event_patch(d)
+            idx = next((i for i, c in enumerate(custom) if c.get('id') == eid), None)
+            if idx is not None:
+                custom[idx] = dict(custom[idx], **patch)
+            elif eid in _EVENT_DEFAULT_IDS:
+                overrides[eid] = dict(overrides.get(eid) or {}, **patch)
+            else:
+                return jsonify({'error': 'Tukio halipo.'}), 404
+        else:                                   # DELETE: la admin linafutwa; la kawaida linarudishwa kwenye mipangilio ya awali
+            idx = next((i for i, c in enumerate(custom) if c.get('id') == eid), None)
+            if idx is not None:
+                custom.pop(idx)
+            elif eid in _EVENT_DEFAULT_IDS:
+                overrides.pop(eid, None)
+            else:
+                return jsonify({'error': 'Tukio halipo.'}), 404
+        save_setting('events', {'overrides': overrides, 'custom': custom})
+        fresh = dict(st, events={'overrides': overrides, 'custom': custom})
+        return jsonify({'ok': True, 'events': [_admin_event_view(e) for e in events_all(fresh)]})
+    except ValueError as e:
+        return jsonify({'error': str(e) or 'Taarifa si sahihi.'}), 400
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
 
 
 @app.route('/api/admin/maintenance', methods=['PUT'])
@@ -1106,7 +1497,7 @@ def offer_rows():
     return sb_select_all('payments', {'select': 'package_id,user_id,deleted_user_id,amount_tzs,status,created_at', 'package_id': 'like.*@*'})
 
 
-def eligible_offers(st, user_id=None):
+def _eligible_offers_core(st, user_id=None):
     live = [dict(o, liveEnd=offer_end(o)) for o in offers_list(st)]
     live = [o for o in live if o['liveEnd']]
     if not live:
@@ -1131,6 +1522,17 @@ def eligible_offers(st, user_id=None):
         if o['type'] == 'comeback' and (not paid or paid[0]['created_at'] > now_ms() - o['idleDays'] * DAY_MS):
             continue
         out.append(o)
+    return out
+
+
+def eligible_offers(st, user_id=None):
+    out = _eligible_offers_core(st, user_id)
+    try:
+        ev_offer = event_bonus_offer(user_id, st)
+        if ev_offer:
+            out = out + [ev_offer]
+    except Exception as e:
+        print(f'[Events] {e}', flush=True)
     return out
 
 
@@ -3670,14 +4072,21 @@ def api_generate_document():
     if maintenance_state(get_settings())[doc_type]:
         return maintenance_reply(doc_type)
     try:
-        xmas_free = christmas_is_live() and user_ever_paid(g.user_id)   # Zawadi ya Christmas: coin 0
+        st_now = get_settings()
+        base_cost = generation_costs(st_now)[doc_type]
+        try:
+            ev = event_gift_for(g.user_id, st_now, kinds=('free', 'discount'))   # Zawadi ya tukio (Christmas, Mwaka Mpya...)
+        except Exception as ex:                                                  # tukio likikwama, kata bei ya kawaida
+            print(f'[Events] {ex}', flush=True)
+            ev = None
+        cost = event_cost(base_cost, ev['gift']) if ev else base_cost
         result = sb_rpc(
             'deduct_generation_coins',
             {
                 'p_user_id': g.user_id,
                 'p_doc_type': doc_type,
                 'p_doc_label': doc_label,
-                'p_cost': 0 if xmas_free else generation_costs(get_settings())[doc_type],
+                'p_cost': cost,
                 'p_now_ms': now_ms(),
             },
         )
@@ -3686,12 +4095,17 @@ def api_generate_document():
 
         spent = int(result.get('coins_spent', 0))
         is_unlimited = bool(result.get('is_unlimited', False))
+        event_message = ''
+        if ev and ev['gift']['type'] == 'free':
+            event_message = f"Zawadi ya {ev['name']} {ev['emoji']}: huduma hii ni BURE leo (coin 0 zimekatwa)."
+        elif ev and cost < base_cost:
+            event_message = f"Zawadi ya {ev['name']} {ev['emoji']}: punguzo la {int(ev['gift']['value'])}% (coin {spent} zimekatwa)."
         return jsonify(
             {
                 'ok': True,
                 'coinsSpent': spent,
                 'user': sanitize_user(result['user']),
-                'message': 'Zawadi ya Christmas 🎄: huduma hii ni BURE leo (coin 0 zimekatwa).' if xmas_free else ('Unlimited inafanya kazi (coin 0 zimekatwa).' if is_unlimited else f'Coin {spent} zimekatwa kwa mafanikio.'),
+                'message': event_message if event_message else ('Unlimited inafanya kazi (coin 0 zimekatwa).' if is_unlimited else f'Coin {spent} zimekatwa kwa mafanikio.'),
             }
         )
     except RuntimeError as e:
