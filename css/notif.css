@@ -65,3 +65,14 @@
 #notif-panel#notif-panel .nx-search button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:12px;background:#eef2ff;color:#312e81;cursor:pointer}
 #notif-panel#notif-panel .nx-search button.spin svg{animation:nxSpin .6s linear}
 @keyframes nxSpin{to{transform:rotate(360deg)}}
+
+/* Arifa ndefu: Soma zaidi / Punguza, tarehe kamili, vitendo */
+#notif-panel#notif-panel .nx-more{align-self:flex-start;margin-top:3px;font-size:.7rem;font-weight:800;color:var(--c,#4f46e5)}
+#notif-panel#notif-panel .nx-full{margin-top:6px;font-size:.66rem;font-weight:700;color:#94a3b8}
+#notif-panel#notif-panel .nx-link{color:var(--c,#4f46e5);font-weight:700;text-decoration:underline;word-break:break-all}
+#notif-panel#notif-panel .nx-acts{display:flex;gap:8px;margin:0 52px 12px 70px;flex-wrap:wrap}
+#notif-panel#notif-panel .nx-act{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border:1.5px solid #e2e8f0;border-radius:11px;background:#f8fafc;font:inherit;font-size:.72rem;font-weight:800;color:#334155;cursor:pointer}
+#notif-panel#notif-panel .nx-act svg{width:14px;height:14px}
+#notif-panel#notif-panel .nx-act:active{transform:scale(.96)}
+#notif-panel#notif-panel .open .nx-body{font-size:.82rem;line-height:1.65;color:#334155}
+#notif-panel#notif-panel #nxSearch{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;border-radius:0!important;height:auto!important}
