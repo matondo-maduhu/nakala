@@ -18,7 +18,7 @@
         };
         const $ = id => document.getElementById(id);
         const say = m => { if (typeof showNotice === 'function') showNotice(m); else alert(m); };
-        const VIEWS = ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif', 'chat'];
+        const VIEWS = ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'];
         let deferredInstall = null, syncedFor = null, keyInfo = null, barShown = false;
 
         /* ---- Service worker ---- */

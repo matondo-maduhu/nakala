@@ -12,15 +12,16 @@
         let walletFilter = 'all';
         let packagesList = [];
         let genCost = 1;
-        var kpCosts = { tin: 1, bl: 2, sticker: 1, nida: 3 };
-        function kpCoins(k) { return kpCosts[k] + (kpCosts[k] === 1 ? ' Coin' : ' Coins'); }
+        var kpCostsDefault = { tin: 1, bl: 2, sticker: 1, nida: 3, cardcopy: 1, wakala: 2, nauli: 1, tozo: 1, passport: 2, sigstamp: 1, idcard: 2 };
+        var kpCosts = Object.assign({}, kpCostsDefault);
+        function kpCoins(k) { const n = kpCosts[k] != null ? kpCosts[k] : (kpCostsDefault[k] != null ? kpCostsDefault[k] : 1); return n + (n === 1 ? ' Coin' : ' Coins'); }
         function kpMinus(k) { return '-' + kpCoins(k); }
         function kpGenLbl(name, k) { return 'Generate ' + name + ' (' + (currentUser && currentUser.isAdmin ? 'Bure' : currentUser && currentUser.isUnlimited ? 'Unlimited' : kpMinus(k)) + ')'; }
         function kpSummary() { return 'TIN ' + kpCosts.tin + ' · Leseni ' + kpCosts.bl + ' · Sticker ' + kpCosts.sticker + ' · NIDA ' + kpCosts.nida; }
         function kpApplyCosts(c) {
             if (!c) return;
-            const changed = JSON.stringify(c) !== JSON.stringify(kpCosts);
-            kpCosts = c;
+            const changed = JSON.stringify(Object.assign({}, kpCostsDefault, c)) !== JSON.stringify(kpCosts);
+            kpCosts = Object.assign({}, kpCostsDefault, c);
             genCost = Math.min(...Object.values(c));
             document.querySelectorAll('[data-ct]').forEach(el => { el.textContent = el.dataset.ct.replace('{c}', kpCoins(el.dataset.k)); });
             document.querySelectorAll('[data-costs]').forEach(el => { el.textContent = kpSummary(); });
@@ -145,8 +146,9 @@
 
         function switchView(view) {
             if (view === 'notif' && !currentUser) { view = 'home'; setTimeout(() => openAuthModal('login'), 0); }
-            ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif', 'chat'].forEach(v => {
-                document.getElementById(v + '-panel').classList.toggle('active', v === view);
+            ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'].forEach(v => {
+                const el = document.getElementById(v + '-panel');
+                if (el) el.classList.toggle('active', v === view);
             });
             document.querySelectorAll('[data-view]').forEach(el => {
                 el.classList.toggle('active', el.getAttribute('data-view') === view);
@@ -161,7 +163,7 @@
             if (KP_SVC.includes(view)) {
                 const c = kpMaintCached();
                 if (c) kpMaintApply(c);   // tumia hali iliyohifadhiwa papo hapo, kisha thibitisha na seva
-                else { const pn = document.getElementById(view + '-panel'); pn.classList.add('kp-mwait'); setTimeout(() => pn.classList.remove('kp-mwait'), 1500); }
+                else { const pn = document.getElementById(view + '-panel'); if (pn) { pn.classList.add('kp-mwait'); setTimeout(() => pn.classList.remove('kp-mwait'), 1500); } }
             }
             kpMaintWatch(KP_SVC.includes(view));
             if (view === 'nida') { prefetchNidaAssets(); openNidaStudio(); setTimeout(fitNidaFrame, 50); setTimeout(fitNidaFrame, 400); }
@@ -169,7 +171,7 @@
 
         window._nidaPaid = false;
         /* Matengenezo: hali inahifadhiwa (cache) ili ukurasa uonekane sahihi mara moja, bila kuonyesha fomu kwanza */
-        const KP_SVC = ['tin', 'bl', 'sticker', 'nida'];
+        const KP_SVC = ['tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard'];
         function kpMaintCached() { try { return JSON.parse(localStorage.getItem('kp_maint') || 'null'); } catch (e) { return null; } }
         function kpMaintApply(d) {
             const admin = typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin;
@@ -627,6 +629,7 @@
                 const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona WhatsApp mahali pa Notifications */
                 if (!on && document.getElementById('notif-panel').classList.contains('active')) switchView('home');
             }
+            try { if (window.spRefreshBtnLabels) window.spRefreshBtnLabels(); } catch (e) {}
             try { if (window.oeHomeSync) window.oeHomeSync(currentUser); } catch (e) {}
             try { if (window.onUserUiUpdated) window.onUserUiUpdated(); } catch (e) {}
         }
@@ -975,7 +978,7 @@
                 + tile('b', 'Ulizotumia', pfStats ? 'TZS ' + chNum(s.spent) : '…', pfStats ? 'Manunuzi ' + chNum(s.purchases) : '')
                 + tile('c', u.isUnlimited ? 'Unlimited' : 'Salio', u.isAdmin ? 'Bure' : u.isUnlimited ? 'Siku ' + days : chNum(u.coins) + ' coins', u.isUnlimited ? 'Zimebaki' : '')
                 + tile('d', 'Mwanachama', u.createdAt ? fmtDate(u.createdAt) : '—', u.createdAt ? chAgo(u.createdAt) : '') + '</div>'
-                + (pfStats && s.docs ? '<div class="pf-split"><h4>Hati ulizotengeneza</h4>' + bar('tin', 'TIN', '#2563eb') + bar('bl', 'Leseni', '#7c3aed') + bar('sticker', 'Sticker', '#ea580c') + bar('nida', 'NIDA', '#059669') + '</div>' : '');
+                + (pfStats && s.docs ? '<div class="pf-split"><h4>Hati ulizotengeneza</h4>' + bar('tin', 'TIN', '#2563eb') + bar('bl', 'Leseni', '#7c3aed') + bar('sticker', 'Sticker', '#ea580c') + bar('nida', 'NIDA', '#059669') + bar('cardcopy', 'Nakala Kadi', '#0f766e') + bar('wakala', 'Wakala', '#be123c') + bar('nauli', 'Nauli', '#b45309') + bar('tozo', 'Tozo', '#334155') + bar('passport', 'Passport', '#0369a1') + bar('sigstamp', 'Sahihi', '#3730a3') + bar('idcard', 'ID Kadi', '#047857') + '</div>' : '');
         }
 
         /* ---------- Hariri Profile ---------- */
@@ -1084,7 +1087,7 @@
             pending: { label: 'Inasubiri', cls: 'wait' },
             failed: { label: 'Imeshindwa', cls: 'fail' }
         };
-        const DOC_TYPES = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA' };
+        const DOC_TYPES = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA', cardcopy: 'Nakala ya Kadi', wakala: 'Bando la Wakala', nauli: 'Stika ya Nauli', tozo: 'Bango la Tozo', passport: 'Passport Size', sigstamp: 'Sahihi & Muhuri', idcard: 'Kadi ya Kazi' };
         const ICON_PATHS = {
             ok: '<polyline points="20 6 9 17 4 12"/>',
             wait: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
@@ -1096,7 +1099,7 @@
             go: '<polyline points="9 18 15 12 9 6"/>',
             spark: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>'
         };
-        const icon = (n, s = 18) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON_PATHS[n] + '</svg>';
+        const icon = (n, s = 18) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[n] || ICON_PATHS.tin) + '</svg>';
         function mk(tag, cls, text) {
             const e = document.createElement(tag);
             if (cls) e.className = cls;
@@ -1159,7 +1162,7 @@
             document.getElementById('docCount').textContent = list.length + ' hati';
             if (!list.length) { emptyRow(tb, 'Bado hujatengeneza hati.'); return; }
             list.forEach(g => {
-                const type = ['bl', 'sticker', 'nida'].includes(g.doc_type) ? g.doc_type : 'tin';
+                const type = DOC_TYPES[g.doc_type] ? g.doc_type : 'tin';
                 const spent = Number(g.coins_spent || 0);
                 const tr = mk('tr', 'tx-row ' + type);
                 const tdType = mk('td'); tdType.appendChild(badge(type, DOC_TYPES[type]));
@@ -1220,7 +1223,7 @@
                     act.append(retry, help);
                 }
             } else {
-                const type = ['bl', 'sticker', 'nida'].includes(it.doc_type) ? it.doc_type : 'tin';
+                const type = DOC_TYPES[it.doc_type] ? it.doc_type : 'tin';
                 const spent = Number(it.coins_spent || 0);
                 document.getElementById('txModalTitle').textContent = 'Maelezo ya Hati';
                 hero.append(heroIco(type, type), mk('div', 'tx-hero-amt', DOC_TYPES[type]), spent > 0 ? badge('coins', '-' + spent + ' Coins') : badge('unl', 'Unlimited'));
@@ -1257,7 +1260,24 @@
             { key: 'halo', value: 'Halopesa', name: 'HaloPesa', sub: 'Halotel', mark: 'H' },
             { key: 'azam', value: 'Azampesa', name: 'AzamPesa', sub: 'Azam', mark: 'Az' }
         ];
+        const NET_LOGOS = {
+            mpesa: '/logos/mpesa.png',
+            mixx: '/logos/mixx.png',
+            airtel: '/logos/airtel.png',
+            halo: '/logos/halopesa.png',
+            azam: '/logos/azampesa.svg'
+        };
         function netIcon(n) {
+            const logoUrl = NET_LOGOS[n.key];
+            if (logoUrl) {
+                const s = mk('span', 'net-ico has-logo net-' + n.key);
+                const im = document.createElement('img');
+                im.src = logoUrl;
+                im.alt = n.name;
+                im.loading = 'eager';
+                s.appendChild(im);
+                return s;
+            }
             const s = mk('span', 'net-ico net-' + n.key);
             if (n.key === 'auto') s.innerHTML = icon('spark', 16); else s.textContent = n.mark;
             return s;

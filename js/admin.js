@@ -93,10 +93,10 @@
             const pay = f => "aPayF='" + f + "';adminShow('pay')";
             const money = (l, v) => '<div><small>' + l + '</small><b>' + tzs(v || 0) + '</b></div>';
             const tile = (k, ic, l, v, go) => '<button type="button" class="dh-t ' + k + '" onclick="' + go + '"><i>' + aIc(ic, 16) + '</i><b>' + tzs(v) + '</b><small>' + l + '</small></button>';
-            const names = { tin: 'TIN', bl: 'Leseni', sticker: 'Sticker', nida: 'NIDA' };
+            const names = { tin: 'TIN', bl: 'Leseni', sticker: 'Sticker', nida: 'NIDA', cardcopy: 'Nakala Kadi', wakala: 'Wakala', nauli: 'Nauli', tozo: 'Tozo', passport: 'Passport', sigstamp: 'Sahihi', idcard: 'ID Kadi' };
             const sv = d.services || {}, total = Object.values(sv).reduce((a, b) => a + b, 0) || 1;
             const kpi = (l, v, c) => '<p class="' + c + '"><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
-            const svCol = { tin: '#2563eb', bl: '#05875f', sticker: '#d9480f', nida: '#8b30e8' };
+            const svCol = { tin: '#2563eb', bl: '#05875f', sticker: '#d9480f', nida: '#8b30e8', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#b45309', tozo: '#334155', passport: '#0369a1', sigstamp: '#3730a3', idcard: '#047857' };
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
             const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
             const free = (k, t, c) => '<button type="button" class="dh-f" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><b>' + t + '</b><small>Bure</small></button>';
@@ -105,7 +105,7 @@
 + '<div class="dh-3 dh-2">' + money('Mapato yote', d.revenue) + money('Zilizotolewa', d.withdrawn || 0) + '</div>'
 + '<div class="dh-3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div></section><section class="dh-rev" id="aRev"></section>'
                 + '<section class="dh-kpi">' + kpi('Wapya leo', d.newToday, 'k1') + kpi('Wapya siku 7', d.newWeek, 'k2') + kpi('Hati leo', d.docsToday, 'k3') + kpi('Unlimited hai', d.unlimitedActive, 'k4') + '</section>'
-                + '<section class="dh-fs"><h4>Tengeneza hati (Bure kwa admin)</h4><div>' + free('tin', 'TIN', '#2563eb') + free('bl', 'Leseni', '#05875f') + free('sticker', 'Sticker', '#d9480f') + free('nida', 'NIDA', '#8b30e8') + '</div></section>'
+                + '<section class="dh-fs"><h4>Tengeneza hati (Bure kwa admin)</h4><div>' + free('tin', 'TIN', '#2563eb') + free('bl', 'Leseni', '#05875f') + free('sticker', 'Sticker', '#d9480f') + free('nida', 'NIDA', '#8b30e8') + free('cardcopy', 'Nakala Kadi', '#0f766e') + free('wakala', 'Wakala', '#be123c') + free('nauli', 'Nauli', '#b45309') + free('tozo', 'Tozo', '#334155') + free('passport', 'Passport', '#0369a1') + free('sigstamp', 'Sahihi', '#3730a3') + free('idcard', 'ID Kadi', '#047857') + '</div></section>'
                 + '<div class="dh-grid">' + tile('b', 'users', 'Watumiaji', d.users, "adminShow('users')") + tile('g', 'ok', 'Yamekamilika', d.completed, pay('completed')) + tile('v', 'doc', 'Hati', d.documents, "adminShow('docs')")
                 + tile('a', 'wait', 'Yanasubiri', d.pending, pay('pending')) + tile('p', 'fail', 'Yameshindwa', d.failed, pay('failed')) + tile('r', 'ban', 'Waliozuiwa', d.blocked, "auF='blocked';adminShow('users')") + '</div>'
                 + '<section class="dh-sv2"><h4>Huduma zinazotumika <small>Hati ' + tzs(total === 1 && !Object.values(sv).some(Boolean) ? 0 : total) + '</small></h4>' + svOrder.map(k => { const v = sv[k] || 0, pc = Math.round(v / total * 100); return '<div class="dh-sr"><span>' + names[k] + '</span><i><u style="width:' + Math.max(v ? 4 : 0, pc) + '%;background:' + svCol[k] + '"></u></i><b>' + pc + '% · ' + tzs(v) + '</b></div>'; }).join('') + '</section>'
@@ -170,7 +170,11 @@
             const it = (k, t, sub, c, ic) => '<button type="button" class="as-c" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><i>' + aIc(ic, 22) + '</i><div><b>' + t + '</b><small>' + sub + '</small></div><em>BURE</em></button>';
             $a('adminBody').innerHTML = '<div class="as"><section class="as-h"><h2>Huduma zote</h2><p>Tengeneza hati yoyote moja kwa moja kutoka hapa. Admin hakatwi coin yoyote.</p></section>'
                 + it('tin', 'TIN Certificate', 'Cheti cha TIN', '#2563eb', 'doc') + it('bl', 'Business License', 'Leseni ya biashara', '#05875f', 'doc')
-                + it('sticker', 'Sticker', 'Lipa namba / wakala', '#d9480f', 'doc') + it('nida', 'Copy ya NIDA', 'Kitambulisho cha taifa', '#8b30e8', 'doc') + '</div>';
+                + it('sticker', 'Sticker', 'Lipa namba / wakala', '#d9480f', 'doc') + it('nida', 'Copy ya NIDA', 'Kitambulisho cha taifa', '#8b30e8', 'doc')
+                + it('cardcopy', 'Nakala ya Kadi', 'NHIF, Mpiga Kura, Leseni', '#0f766e', 'doc') + it('wakala', 'Bando la Wakala', 'Poster, Standee & QR', '#be123c', 'doc')
+                + it('nauli', 'Stika ya Nauli', 'Bodaboda, Bajaji, Taxi', '#b45309', 'doc') + it('tozo', 'Bango la Tozo', 'Jedwali la tozo A4', '#334155', 'doc')
+                + it('passport', 'Passport Size', 'BG Remove, Suti & Portals', '#0369a1', 'doc') + it('sigstamp', 'Sahihi & Muhuri', 'Transparent PNG', '#3730a3', 'doc')
+                + it('idcard', 'Kadi ya Kazi', 'CR80 + A4 Duplex PDF', '#047857', 'doc') + '</div>';
             aMaintCard();
         }
         async function aMaintCard() {
@@ -183,7 +187,7 @@
                 const tile = ([k, n, c]) => '<button type="button" class="kpsw' + (st[k] ? ' off' : '') + '" style="--c:' + c + '" role="switch" aria-checked="' + !st[k] + '" aria-label="' + n + '" onclick="aMaintSet(\'' + k + '\',' + !st[k] + ')">'
                     + '<b>' + n + '</b><span><small>' + (st[k] ? 'Imezimwa' : 'Imewashwa') + '</small><i></i></span></button>';
                 $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintBox"><h3>Washa / Zima huduma</h3><p>Gusa huduma kuizima wakati wa matengenezo</p><div>'
-                    + [['tin', 'TIN Certificate', '#2563eb'], ['bl', 'Business License', '#05875f'], ['sticker', 'Sticker', '#d9480f'], ['nida', 'Copy ya NIDA', '#8b30e8']].map(tile).join('') + '</div></section>');
+                    + [['tin', 'TIN Certificate', '#2563eb'], ['bl', 'Business License', '#05875f'], ['sticker', 'Sticker', '#d9480f'], ['nida', 'Copy ya NIDA', '#8b30e8'], ['cardcopy', 'Nakala ya Kadi', '#0f766e'], ['wakala', 'Bando la Wakala', '#be123c'], ['nauli', 'Stika ya Nauli', '#b45309'], ['tozo', 'Bango la Tozo', '#334155'], ['passport', 'Passport Size', '#0369a1'], ['sigstamp', 'Sahihi & Muhuri', '#3730a3'], ['idcard', 'Kadi ya Kazi', '#047857']].map(tile).join('') + '</div></section>');
                 const oa = $a('kpMaintAll'); if (oa) oa.remove();
                 const all = !!st.all, hm = st.eta > Date.now() ? ' Inatarajiwa kuisha: ' + new Date(st.eta).toLocaleTimeString('sw-TZ', { hour: '2-digit', minute: '2-digit' }) + '.' : '';
                 $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpMaintAll" class="kpma' + (all ? ' on' : '') + '"><div><b>Maintenance ya app nzima</b><small>' + (all ? 'Imewashwa. Watumiaji wa kawaida wanaona skrini ya matengenezo, wewe unaendelea kutumia app.' + hm : 'Ukiiwasha, watumiaji wote wa kawaida wanazuiwa. Admin pekee ndiye anaingia.') + '</small></div>'
@@ -423,7 +427,9 @@
 
         /* ---------- Hati zilizotengenezwa (orodha tu — si hati yenyewe) ---------- */
         const DOC_T = {
-            tin: { l: 'TIN', ic: 'doc' }, bl: { l: 'Leseni', ic: 'brief' }, sticker: { l: 'Sticker', ic: 'tag' }, nida: { l: 'NIDA', ic: 'idc' }
+            tin: { l: 'TIN', ic: 'doc' }, bl: { l: 'Leseni', ic: 'brief' }, sticker: { l: 'Sticker', ic: 'tag' }, nida: { l: 'NIDA', ic: 'idc' },
+            cardcopy: { l: 'Nakala Kadi', ic: 'idc' }, wakala: { l: 'Wakala', ic: 'tag' }, nauli: { l: 'Nauli', ic: 'tag' }, tozo: { l: 'Tozo', ic: 'doc' },
+            passport: { l: 'Passport', ic: 'idc' }, sigstamp: { l: 'Sahihi', ic: 'doc' }, idcard: { l: 'ID Kadi', ic: 'idc' }
         };
         const docT = t => DOC_T[t] || { l: String(t || 'Hati'), ic: 'doc' };
         function aDocChips() {
@@ -832,6 +838,8 @@
                 const f = (k, l) => '<div class="kpc ' + k + '"><label for="kpc_' + k + '">' + l + '</label><div><button type="button" aria-label="Punguza ' + l + '" onclick="aCostStep(\'' + k + '\',-1)">−</button><input id="kpc_' + k + '" type="number" inputmode="numeric" min="1" max="1000" value="' + Number(c[k]) + '"><button type="button" aria-label="Ongeza ' + l + '" onclick="aCostStep(\'' + k + '\',1)">+</button></div></div>';
                 $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpCostBox"><h3>Coins kwa kila huduma</h3><p>Idadi inayokatwa kwa hati moja</p><div class="kpc-grid">'
                     + f('tin', 'TIN Certificate') + f('bl', 'Business License') + f('sticker', 'Sticker') + f('nida', 'Copy ya NIDA')
+                    + f('cardcopy', 'Nakala ya Kadi') + f('wakala', 'Bando la Wakala') + f('nauli', 'Stika ya Nauli') + f('tozo', 'Bango la Tozo')
+                    + f('passport', 'Passport Size') + f('sigstamp', 'Sahihi & Muhuri') + f('idcard', 'Kadi ya Kazi')
                     + '</div><button type="button" class="kpc-save" onclick="aCostsSave()">Hifadhi bei za huduma</button></section><h3 class="kpc-title">Vifurushi vya kuuza</h3>');
             });
         }
@@ -839,7 +847,7 @@
         async function aCostsSave() {
             await aRun(async () => {
                 const body = {};
-                ['tin', 'bl', 'sticker', 'nida'].forEach(k => { body[k] = Number($a('kpc_' + k).value); });
+                ['tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard'].forEach(k => { body[k] = Number($a('kpc_' + k).value); });
                 kpApplyCosts((await adminApi('/costs', 'PUT', body)).costs);
                 aToast('Bei za huduma zimehifadhiwa.');
             });
@@ -885,7 +893,7 @@
         /* ---------- Matangazo (Ads ya Home) ---------- */
         let aAdsList = [], aAdDraft = null, aAdIdx = -1;
         const AD_BGS = [['ocean', 'Bahari', 'linear-gradient(135deg,#0ea5e9,#2563eb)'], ['emerald', 'Kijani', 'linear-gradient(135deg,#10b981,#0f766e)'], ['sunset', 'Machweo', 'linear-gradient(135deg,#fb923c,#e11d48)'], ['berry', 'Zambarau', 'linear-gradient(135deg,#a855f7,#ec4899)'], ['night', 'Usiku', 'linear-gradient(135deg,#334155,#0f172a)'], ['gold', 'Dhahabu', 'linear-gradient(135deg,#fbbf24,#ea580c)']];
-        const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=chat', '💬 Chat na sisi moja kwa moja'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA']];
+        const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=chat', '💬 Chat na sisi moja kwa moja'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA'], ['/?view=cardcopy', 'Nakala ya Kadi'], ['/?view=wakala', 'Bando la Wakala'], ['/?view=nauli', 'Stika ya Nauli'], ['/?view=tozo', 'Bango la Tozo'], ['/?view=passport', 'Passport Size'], ['/?view=sigstamp', 'Sahihi & Muhuri'], ['/?view=idcard', 'Kadi ya Kazi']];
         const AD_TYPE_L = { text: 'Maandishi', image: 'Picha', video: 'Video' };
         const AD_MAX = 12;
 
@@ -1102,7 +1110,7 @@
             const sel = (id, opts) => '<select id="of_' + id + '">' + opts.map(x => '<option value="' + esc(x[0]) + '"' + (old[id] === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
             const local = ms => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
             const field = k => wrap(OFL[k], k === 'packageId' ? sel(k, [['', 'Vyote']].concat(ofData.packages.map(p => [p.id, p.label])))
-                : k === 'docType' ? sel(k, [['tin', 'TIN'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'NIDA']]) : inp(k, 'number', old[k]));
+                : k === 'docType' ? sel(k, [['tin', 'TIN'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'NIDA'], ['cardcopy', 'Nakala ya Kadi'], ['wakala', 'Bando la Wakala'], ['nauli', 'Stika ya Nauli'], ['tozo', 'Bango la Tozo'], ['passport', 'Passport Size'], ['sigstamp', 'Sahihi & Muhuri'], ['idcard', 'Kadi ya Kazi']]) : inp(k, 'number', old[k]));
             $a('ofForm').innerHTML = wrap('Kichwa', inp('title', 'text', old.title)) + wrap('Maelezo', inp('description', 'text', old.description))
                 + OF[t][2].map(field).join('')
                 + (t === 'happy' ? '<div class="ofd">' + ['J3', 'J4', 'J5', 'Alh', 'Ijm', 'J1', 'J2'].map((d, i) => '<label><input type="checkbox" value="' + i + '"' + ((old.days || []).includes(i) ? ' checked' : '') + '>' + d + '</label>').join('') + '</div>' : '')

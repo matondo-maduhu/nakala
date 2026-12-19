@@ -55,7 +55,7 @@
             out.value = dt.toISOString().slice(0, 10);
         }
 
-        try { const v = sessionStorage.getItem(VIEW_KEY); if (v && currentUser && ['home', 'tin', 'bl', 'sticker', 'nida', 'wallet', 'profile', 'notif', 'chat'].includes(v)) switchView(v); } catch (e) {}
+        try { const v = sessionStorage.getItem(VIEW_KEY); if (v && currentUser && ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'].includes(v)) switchView(v); } catch (e) {}
         loadPackages().catch(() => {});
         updateUserUI();
         refreshProfile();
