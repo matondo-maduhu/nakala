@@ -1303,6 +1303,27 @@ app.get('/api/christmas', (req, res) => {
   res.json({ enabled: xmasEnabled(), start: XMAS_START_MS, end: XMAS_END_MS, now: nowMs(), loggedIn: uid != null, eligible: Boolean(xmasEnabled() && uid != null && everPaid(uid)) });
 });
 
+app.get('/api/events', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  let uid = null;
+  try { const v = verifyTokenFull(getTokenFromReq(req)); if (v) uid = v[0]; } catch { uid = null; }
+  const st = getSettingsObj();
+  res.json({
+    now: nowMs(),
+    loggedIn: uid != null,
+    active: null,
+    myGift: null,
+    next: null,
+    teaser: null,
+    nextEligible: false,
+    myCosts: generationCosts(st),
+  });
+});
+
+app.all('/api/cron/events', (_req, res) => {
+  res.json({ ok: true, skipped: true });
+});
+
 app.get('/api/maintenance', (_req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const m = db.settings.get('maintenance') || {};
@@ -2848,6 +2869,19 @@ const EXTRA_MIME = {
   '.webmanifest': 'application/manifest+json',
   '.zip': 'application/zip',
 };
+
+app.get('/logos/:file', (req, res) => {
+  const file = String(req.params.file || '');
+  if (!file || file.includes('/') || file.includes('\\') || file.startsWith('.') || file === '..') {
+    return res.status(404).end();
+  }
+  const absPath = path.resolve(__dirname, 'Logo', file);
+  if (!absPath.startsWith(path.resolve(__dirname, 'Logo') + path.sep) || !fs.existsSync(absPath) || fs.statSync(absPath).isDirectory()) {
+    return res.status(404).end();
+  }
+  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.sendFile(absPath);
+});
 
 app.use((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {

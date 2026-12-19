@@ -96,16 +96,33 @@
     }
 
     const PROV_LOGOS = {
-        mpesa: '/logos/mpesa.png',
-        mixx: '/logos/mixx.png',
-        airtel: '/logos/airtel.png',
-        halopesa: '/logos/halopesa.png',
-        crdb: '/logos/crdb.png',
-        nmb: '/logos/nmb.png',
-        nbc: '/logos/nbc.svg',
-        azampesa: '/logos/azampesa.svg',
-        selcom: '/logos/selcom.png'
+        mpesa: '/Logo/mpesa.png',
+        mixx: '/Logo/mixx.png',
+        airtel: '/Logo/airtel.png',
+        halopesa: '/Logo/halopesa.png',
+        crdb: '/Logo/crdb.png',
+        nmb: '/Logo/nmb.png',
+        nbc: '/Logo/nbc.svg',
+        azampesa: '/Logo/azampesa.svg',
+        selcom: '/Logo/selcom.png'
     };
+    const LOGO_META = {
+        mpesa:    { ratio: 1.25, pad: 0.10, full: false },
+        mixx:     { ratio: 1.32, pad: 0.03, full: true },
+        airtel:   { ratio: 2.08, pad: 0.12, full: false },
+        halopesa: { ratio: 3.15, pad: 0.14, full: false },
+        crdb:     { ratio: 2.08, pad: 0.11, full: false },
+        nmb:      { ratio: 1.82, pad: 0.03, full: true },
+        nbc:      { ratio: 1.20, pad: 0.12, full: false },
+        azampesa: { ratio: 3.25, pad: 0.12, full: false },
+        selcom:   { ratio: 2.18, pad: 0.12, full: false }
+    };
+    function logoPillWidth(key, h, maxW) {
+        const m = LOGO_META[key] || { ratio: 1.9, pad: 0.12 };
+        const ideal = Math.round(h * m.ratio);
+        const minW = Math.round(h * 1.15);
+        return Math.max(minW, Math.min(maxW || 9999, ideal));
+    }
     const logoCache = {};
     function loadLogoImg(key) {
         const src = PROV_LOGOS[key];
@@ -123,9 +140,10 @@
     function preloadAllLogos() {
         Object.keys(PROV_LOGOS).forEach(k => loadLogoImg(k));
     }
-    function drawLogoPill(ctx, img, x, y, w, h, r, pad, bg, bd) {
+    function drawLogoPill(ctx, img, x, y, w, h, r, pad, bg, bd, key) {
         if (!img) return false;
-        const p = pad == null ? Math.round(Math.min(w, h) * 0.14) : pad;
+        const meta = key ? LOGO_META[key] : null;
+        const p = pad == null ? Math.round(Math.min(w, h) * (meta ? meta.pad : 0.12)) : (meta && meta.full ? Math.round(Math.min(w, h) * 0.03) : pad);
         const rad = r == null ? Math.round(h * 0.24) : r;
         ctx.save();
         ctx.shadowColor = 'rgba(15,23,42,0.18)';
@@ -135,6 +153,15 @@
         roundRect(ctx, x, y, w, h, rad);
         ctx.fill();
         ctx.restore();
+        if (meta && meta.full) {
+            ctx.save();
+            roundRect(ctx, x + p, y + p, w - p * 2, h - p * 2, Math.max(4, rad - p));
+            ctx.clip();
+            drawContainImg(ctx, img, x + p, y + p, w - p * 2, h - p * 2);
+            ctx.restore();
+        } else {
+            drawContainImg(ctx, img, x + p, y + p, w - p * 2, h - p * 2);
+        }
         if (bd !== false) {
             ctx.save();
             ctx.strokeStyle = typeof bd === 'string' ? bd : 'rgba(255,255,255,0.85)';
@@ -143,7 +170,6 @@
             ctx.stroke();
             ctx.restore();
         }
-        drawContainImg(ctx, img, x + p, y + p, w - p * 2, h - p * 2);
         return true;
     }
 
@@ -1383,21 +1409,26 @@
     };
     const WK = { layout: 'wall', theme: 'emerald' };
 
+    function escAttr(s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
     function wkBuildList() {
         const box = $('wk_prov_list'); if (!box) return;
         box.innerHTML = '';
         WK_PROVS.forEach((p, idx) => {
+            const meta = LOGO_META[p.k] || {};
             const row = document.createElement('div');
             row.className = 'wk-prov' + (p.on ? ' on' : '');
             row.innerHTML =
                 '<label class="wk-prov-top"><input type="checkbox" ' + (p.on ? 'checked' : '') + ' data-i="' + idx + '">' +
                 (PROV_LOGOS[p.k]
-                    ? '<span class="wk-logo-pill"><img src="' + PROV_LOGOS[p.k] + '" alt="' + p.n + '"></span>'
+                    ? '<span class="wk-logo-pill' + (meta.full ? ' is-full' : '') + '"><img src="' + PROV_LOGOS[p.k] + '" alt="' + escAttr(p.n) + '"></span>'
                     : '<span class="wk-dot" style="background:' + p.col + '"></span>') +
-                '<span>' + p.n + '</span></label>' +
+                '<span>' + escAttr(p.n) + '</span></label>' +
                 '<div class="wk-prov-fields">' +
-                '<input type="text" placeholder="Namba ya Wakala/Lipa" value="' + p.num + '" data-f="num" data-i="' + idx + '">' +
-                '<input type="text" placeholder="Jina la Wakala" value="' + p.name + '" data-f="name" data-i="' + idx + '">' +
+                '<input type="text" placeholder="Namba ya Wakala/Lipa" value="' + escAttr(p.num) + '" data-f="num" data-i="' + idx + '">' +
+                '<input type="text" placeholder="Jina la Wakala" value="' + escAttr(p.name) + '" data-f="name" data-i="' + idx + '">' +
                 '</div>';
             const cb = row.querySelector('input[type="checkbox"]');
             cb.onchange = () => { p.on = cb.checked; row.classList.toggle('on', p.on); debounce('wk', () => wkRender(true), 120); };
@@ -1407,6 +1438,20 @@
             box.appendChild(row);
         });
     }
+
+    window.spWKQuick = mode => {
+        const mobile = new Set(['mpesa', 'mixx', 'airtel', 'halopesa', 'azampesa']);
+        const banks = new Set(['crdb', 'nmb', 'nbc', 'selcom']);
+        WK_PROVS.forEach(p => {
+            if (mode === 'all') p.on = true;
+            else if (mode === 'mobile') p.on = mobile.has(p.k);
+            else if (mode === 'banks') p.on = p.on || banks.has(p.k);
+            else if (mode === 'none') p.on = false;
+        });
+        if (!WK_PROVS.some(p => p.on)) WK_PROVS[0].on = true;
+        wkBuildList();
+        wkRender(true);
+    };
 
     async function wkDrawBoard(ctx, x, y, W, H, isTentHalf) {
         const T = WK_THEMES[WK.theme] || WK_THEMES.emerald;
@@ -1582,11 +1627,11 @@
             // Real official logo pill inside header (with monogram fallback)
             const pLogo = await loadLogoImg(p.k);
             if (pLogo) {
-                const lpH = Math.round(bh * 0.70);
-                const lpW = Math.min(Math.round(cw * 0.34), Math.round(lpH * 2.15));
+                const lpH = Math.round(bh * 0.72);
+                const lpW = logoPillWidth(p.k, lpH, Math.round(cw * 0.36));
                 const lpX = cx + Math.round(cw * 0.036);
                 const lpY = cy + (bh - lpH) / 2;
-                drawLogoPill(ctx, pLogo, lpX, lpY, lpW, lpH, Math.round(lpH * 0.22), Math.round(lpH * 0.12), '#ffffff', false);
+                drawLogoPill(ctx, pLogo, lpX, lpY, lpW, lpH, Math.round(lpH * 0.22), Math.round(lpH * 0.11), '#ffffff', false, p.k);
                 ctx.fillStyle = '#ffffff';
                 ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
                 fitText(ctx, p.n.toUpperCase(), lpX + lpW + Math.round(cw * 0.028), cy + bh / 2, cw - (lpW + cw * 0.10), Math.round(bh * 0.40), '800', FONT, 18);
@@ -1864,14 +1909,15 @@
        3. STIKA YA NAULI (nauli) — 300 DPI A4
        ===================================================================== */
     const NL_PROVS = {
-        mpesa: { n: 'M-PESA', bg: '#991b1b', bg2: '#ef4444', ac: '#fde047', tx: '#fff' },
-        mixx: { n: 'MIXX BY YAS', bg: '#075985', bg2: '#0284c7', ac: '#facc15', tx: '#fff' },
-        airtel: { n: 'AIRTEL MONEY', bg: '#881337', bg2: '#e11d48', ac: '#fff', tx: '#fff' },
+        mpesa:    { n: 'M-PESA', bg: '#991b1b', bg2: '#ef4444', ac: '#fde047', tx: '#fff' },
+        mixx:     { n: 'MIXX BY YAS', bg: '#075985', bg2: '#0284c7', ac: '#facc15', tx: '#fff' },
+        airtel:   { n: 'AIRTEL MONEY', bg: '#881337', bg2: '#e11d48', ac: '#fff', tx: '#fff' },
         halopesa: { n: 'HALOPESA', bg: '#9a3412', bg2: '#f97316', ac: '#fef08a', tx: '#fff' },
-        nmb: { n: 'NMB', bg: '#0c4a6e', bg2: '#0369a1', ac: '#fb923c', tx: '#fff' },
-        crdb: { n: 'CRDB', bg: '#14532d', bg2: '#16a34a', ac: '#fde047', tx: '#fff' },
-        nbc: { n: 'NBC', bg: '#1e3a8a', bg2: '#1d4ed8', ac: '#fb7185', tx: '#fff' },
-        selcom: { n: 'SELCOM', bg: '#134e4a', bg2: '#0f766e', ac: '#fde047', tx: '#fff' }
+        azampesa: { n: 'AZAMPESA', bg: '#083344', bg2: '#0e7490', ac: '#fde047', tx: '#fff' },
+        nmb:      { n: 'NMB', bg: '#0c4a6e', bg2: '#0369a1', ac: '#fb923c', tx: '#fff' },
+        crdb:     { n: 'CRDB', bg: '#14532d', bg2: '#16a34a', ac: '#fde047', tx: '#fff' },
+        nbc:      { n: 'NBC', bg: '#1e3a8a', bg2: '#1d4ed8', ac: '#fb7185', tx: '#fff' },
+        selcom:   { n: 'SELCOM', bg: '#134e4a', bg2: '#0f766e', ac: '#fde047', tx: '#fff' }
     };
     const NL_VEHICLES = {
         bodaboda: 'BODABODA',
@@ -1945,8 +1991,8 @@
         nlDrawVehicleIcon(ctx, NL.veh, vr * 1.45, topH / 2, vr * 0.66, P.bg);
 
         const nlLogo = await loadLogoImg(NL.prov);
-        const nlBadgeH = Math.round(topH * 0.62);
-        const nlBadgeW = Math.min(Math.round(w * 0.25), Math.round(nlBadgeH * 2.15));
+        const nlBadgeH = Math.round(topH * 0.64);
+        const nlBadgeW = logoPillWidth(NL.prov, nlBadgeH, Math.round(w * 0.28));
         const nlBadgeX = w - nlBadgeW - Math.round(w * 0.038);
         const nlBadgeY = (topH - nlBadgeH) / 2;
         const titleMaxW = nlLogo ? (nlBadgeX - vr * 2.8 - Math.round(w * 0.025)) : (w - vr * 3.5);
@@ -1957,7 +2003,7 @@
         ctx.fillStyle = P.ac;
         fitText(ctx, P.n + '  •  ' + NL_VEHICLES[NL.veh] + '  •  HARAKA & SALAMA', vr * 2.8, topH * 0.72, titleMaxW, Math.round(topH * 0.19), '800', FONT, 14);
         if (nlLogo) {
-            drawLogoPill(ctx, nlLogo, nlBadgeX, nlBadgeY, nlBadgeW, nlBadgeH, Math.round(nlBadgeH * 0.24), Math.round(nlBadgeH * 0.14), '#ffffff', false);
+            drawLogoPill(ctx, nlLogo, nlBadgeX, nlBadgeY, nlBadgeW, nlBadgeH, Math.round(nlBadgeH * 0.24), Math.round(nlBadgeH * 0.11), '#ffffff', false, NL.prov);
         }
 
         const footH = Math.round(h * 0.065);
@@ -2109,11 +2155,16 @@
        4. BANGO LA TOZO (tozo) — 300 DPI A4 Editable Table
        ===================================================================== */
     const TZ_THEMES = {
-        all:      { t: 'MITANDAO YOTE (M-Pesa / Mixx / Airtel / Halo)', h1: '#0f172a', h2: '#0f766e', stripe: '#f0fdfa', ac: '#0f766e', gold: '#fbbf24' },
+        all:      { t: 'MITANDAO YOTE (M-Pesa / Mixx / Airtel / Halo / Azam)', h1: '#0f172a', h2: '#0f766e', stripe: '#f0fdfa', ac: '#0f766e', gold: '#fbbf24' },
         mpesa:    { t: 'M-PESA', h1: '#7f1d1d', h2: '#dc2626', stripe: '#fef2f2', ac: '#dc2626', gold: '#fde047' },
         mixx:     { t: 'MIXX BY YAS', h1: '#0c4a6e', h2: '#0284c7', stripe: '#f0f9ff', ac: '#0284c7', gold: '#facc15' },
         airtel:   { t: 'AIRTEL MONEY', h1: '#881337', h2: '#e11d48', stripe: '#fff1f2', ac: '#e11d48', gold: '#fde047' },
-        halopesa: { t: 'HALOPESA', h1: '#9a3412', h2: '#ea580c', stripe: '#fff7ed', ac: '#ea580c', gold: '#fef08a' }
+        halopesa: { t: 'HALOPESA', h1: '#9a3412', h2: '#ea580c', stripe: '#fff7ed', ac: '#ea580c', gold: '#fef08a' },
+        azampesa: { t: 'AZAMPESA', h1: '#083344', h2: '#0e7490', stripe: '#ecfeff', ac: '#0e7490', gold: '#fde047' },
+        crdb:     { t: 'CRDB WAKALA', h1: '#14532d', h2: '#15803d', stripe: '#f0fdf4', ac: '#15803d', gold: '#fde047' },
+        nmb:      { t: 'NMB WAKALA', h1: '#0c4a6e', h2: '#0369a1', stripe: '#f0f9ff', ac: '#0369a1', gold: '#fb923c' },
+        nbc:      { t: 'NBC WAKALA', h1: '#1e3a8a', h2: '#1d4ed8', stripe: '#eff6ff', ac: '#1d4ed8', gold: '#fb7185' },
+        selcom:   { t: 'SELCOM', h1: '#134e4a', h2: '#0f766e', stripe: '#f0fdfa', ac: '#0f766e', gold: '#fde047' }
     };
     const TZ_STARTER = [
         ['1,000', '1,999', '350', '50'],
@@ -2158,8 +2209,8 @@
         const cv = $('tz_canvas'); if (!cv) return;
         const tok = ++tzBusy;
         const isLand = TZ.orient === 'landscape';
-        const provKeys = TZ.prov === 'all' ? ['mpesa', 'mixx', 'airtel', 'halopesa'] : [TZ.prov];
-        const loadedLogos = (await Promise.all(provKeys.map(k => loadLogoImg(k)))).filter(Boolean);
+        const provKeys = TZ.prov === 'all' ? ['mpesa', 'mixx', 'airtel', 'halopesa', 'azampesa'] : [TZ.prov];
+        const loadedPairs = (await Promise.all(provKeys.map(async k => ({ k, im: await loadLogoImg(k) })))).filter(x => x.im);
         if (tok !== tzBusy) return;
 
         const W = isLand ? 3508 : 2480, H = isLand ? 2480 : 3508; // True 300 DPI A4
@@ -2171,7 +2222,7 @@
         const pad = 100;
 
         // Top hero header banner
-        const hasLogos = loadedLogos.length > 0;
+        const hasLogos = loadedPairs.length > 0;
         const hH = hasLogos ? (isLand ? 420 : 500) : (isLand ? 360 : 420);
         const g = ctx.createLinearGradient(0, 0, W, hH);
         g.addColorStop(0, T.h1); g.addColorStop(1, T.h2);
@@ -2184,7 +2235,7 @@
         ctx.fillStyle = T.gold;
         ctx.fillRect(0, hH - 12, W, 12);
 
-        const pillW = Math.min(W - pad * 2, isLand ? 1200 : 1280), pillH = isLand ? 50 : 54;
+        const pillW = Math.min(W - pad * 2, isLand ? 1480 : 1540), pillH = isLand ? 50 : 54;
         const pillY = isLand ? 34 : 46;
         ctx.fillStyle = T.gold;
         roundRect(ctx, (W - pillW) / 2, pillY, pillW, pillH, pillH / 2); ctx.fill();
@@ -2194,14 +2245,17 @@
 
         let logoBottom = pillY + pillH;
         if (hasLogos) {
-            const lpH = isLand ? 74 : 84;
-            const lpW = loadedLogos.length > 1 ? (isLand ? 236 : 254) : (isLand ? 300 : 330);
-            const lpGap = isLand ? 28 : 30;
-            const rowW = loadedLogos.length * lpW + (loadedLogos.length - 1) * lpGap;
-            const startX = (W - rowW) / 2;
+            const lpH = isLand ? 78 : 88;
+            const lpGap = isLand ? 24 : 26;
+            const maxSingleW = loadedPairs.length > 1 ? (isLand ? 280 : 280) : (isLand ? 340 : 360);
+            const widths = loadedPairs.map(x => logoPillWidth(x.k, lpH, maxSingleW));
+            const rowW = widths.reduce((a, b) => a + b, 0) + (loadedPairs.length - 1) * lpGap;
+            let curX = (W - rowW) / 2;
             const lpY = pillY + pillH + (isLand ? 22 : 26);
-            loadedLogos.forEach((im, idx) => {
-                drawLogoPill(ctx, im, startX + idx * (lpW + lpGap), lpY, lpW, lpH, Math.round(lpH * 0.24), Math.round(lpH * 0.14), '#ffffff', false);
+            loadedPairs.forEach((x, idx) => {
+                const pw = widths[idx];
+                drawLogoPill(ctx, x.im, curX, lpY, pw, lpH, Math.round(lpH * 0.24), Math.round(lpH * 0.12), '#ffffff', false, x.k);
+                curX += pw + lpGap;
             });
             logoBottom = lpY + lpH;
         }
@@ -2691,6 +2745,21 @@
             const b = e.target.closest('button'); if (!b) return;
             PP.bgColor = b.dataset.c; setSeg(sw, 'data-c', PP.bgColor); ppRender(true);
         };
+        const sSuit = $('pp_suits');
+        if (sSuit) sSuit.onclick = e => {
+            const b = e.target.closest('button'); if (!b) return;
+            PP.suit = b.dataset.v || 'none'; setSeg(sSuit, 'data-v', PP.suit);
+            const box = $('pp_suit_adj'); if (box) box.style.display = PP.suit === 'none' ? 'none' : '';
+            ppRender(true);
+        };
+        ['pp_zoom', 'pp_ox', 'pp_oy', 'pp_br', 'pp_ct', 'pp_sy', 'pp_ss'].forEach(id => {
+            const el = $(id); if (!el) return;
+            el.oninput = () => {
+                const vEl = $(id + '_v');
+                if (vEl) vEl.textContent = el.value + (['pp_zoom', 'pp_br', 'pp_ct'].includes(id) ? '%' : '');
+                debounce('pp', () => ppRender(true), 60);
+            };
+        });
         const sPort = $('pp_portals');
         if (sPort) sPort.onclick = e => { const b = e.target.closest('button'); if (!b) return; PP.portal = b.dataset.v; setSeg(sPort, 'data-v', PP.portal); ppRender(true); };
         const sSh = $('pp_sheets');
@@ -2699,6 +2768,16 @@
         if (sVw) sVw.onclick = e => { const b = e.target.closest('button'); if (!b) return; PP.view = b.dataset.v; setSeg(sVw, 'data-v', PP.view); ppRender(true); };
         ppRender(true);
     }
+
+    window.spPPResetAdj = () => {
+        const defaults = { pp_zoom: 100, pp_ox: 0, pp_oy: 0, pp_br: 100, pp_ct: 100, pp_sy: 0, pp_ss: 0 };
+        Object.keys(defaults).forEach(id => {
+            const el = $(id); if (el) el.value = String(defaults[id]);
+            const vEl = $(id + '_v');
+            if (vEl) vEl.textContent = defaults[id] + (['pp_zoom', 'pp_br', 'pp_ct'].includes(id) ? '%' : '');
+        });
+        ppRender(true);
+    };
 
     window.spPPFastBg = () => {
         if (!PP.rawImg) { notice('Pakia picha ya uso kwanza.', 'error'); return; }
@@ -2871,6 +2950,14 @@
     }
 
     window.spSSRotate = () => { SS.rot = (SS.rot + 90) % 360; ssRender(true); };
+    window.spSSPreset = mode => {
+        const set = (id, v) => { const el = $(id); if (el) el.value = String(v); const ve = $(id + '_v'); if (ve) ve.textContent = String(v); };
+        if (mode === 'stamp') { SS.ink = 'stamp_blue'; set('ss_thr', 42); set('ss_str', 155); }
+        else if (mode === 'pen') { SS.ink = 'pen_blue'; set('ss_thr', 34); set('ss_str', 180); }
+        else if (mode === 'black') { SS.ink = 'black'; set('ss_thr', 38); set('ss_str', 190); }
+        if ($('ss_inks')) setSeg($('ss_inks'), 'data-v', SS.ink);
+        ssRender(true);
+    };
     window.spSSUnlock = () => {
         if (!SS.img) { notice('Pakia picha ya sahihi au muhuri kwanza.', 'error'); return; }
         unlockSvc('sigstamp', 'Sahihi & Muhuri · ' + SS.ink, () => ssRender(false));
@@ -3642,13 +3729,37 @@
         const blob = await new Promise(r => c.toBlob(r, 'image/png'));
         await saveCustomBlob(blob, 'ID_' + side.toUpperCase() + '_' + safeName(val('id_name')) + '.png');
     };
+    window.spIDDownload8Up = async side => {
+        if (!PAID.idcard) { notice('Fungua huduma kwanza kabla ya kupakua.', 'error'); return; }
+        await ensureSigFont();
+        const sheet = await idBuildSheet(side === 'back' ? 'back' : 'front');
+        await exportDoc(sheet, 'pdf', 'KADI_8UP_' + (side === 'back' ? 'NYUMA' : 'MBELE') + '_' + safeName(val('id_name') || val('id_org')), {
+            pdfWidth: 2480, pdfQuality: 0.94, pdfMm: [210, 297]
+        });
+    };
+    window.spIDClearAsset = key => {
+        if (key === 'logo') {
+            IDC.logo = null;
+            if ($('id_logo_up')) { $('id_logo_up').classList.remove('has-img'); $('id_logo_lbl').textContent = 'Nembo'; }
+            if ($('id_logo_file')) $('id_logo_file').value = '';
+        } else if (key === 'sig') {
+            IDC.sig = null;
+            if ($('id_sig_up')) { $('id_sig_up').classList.remove('has-img'); $('id_sig_lbl').textContent = 'Sahihi'; }
+            if ($('id_sig_file')) $('id_sig_file').value = '';
+        }
+        idRender(true);
+    };
     window.spIDDownloadSheet = window.spIDDownloadA4Pdf;
     window.spIDDownloadDuplexPdf = window.spIDDownloadA4Pdf;
     window.spIDReset = () => {
         idBgTok++;
-        IDC.photo = null; IDC.rawPhoto = null;
+        IDC.photo = null; IDC.rawPhoto = null; IDC.logo = null; IDC.sig = null;
         if ($('id_photo_up')) { $('id_photo_up').classList.remove('has-img'); $('id_photo_lbl').textContent = 'Picha'; }
         if ($('id_photo_file')) $('id_photo_file').value = '';
+        if ($('id_logo_up')) { $('id_logo_up').classList.remove('has-img'); $('id_logo_lbl').textContent = 'Nembo'; }
+        if ($('id_logo_file')) $('id_logo_file').value = '';
+        if ($('id_sig_up')) { $('id_sig_up').classList.remove('has-img'); $('id_sig_lbl').textContent = 'Sahihi'; }
+        if ($('id_sig_file')) $('id_sig_file').value = '';
         idSetAiStatus('');
         resetPaid('idcard', () => idRender(true));
     };

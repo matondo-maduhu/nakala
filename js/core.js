@@ -1261,11 +1261,11 @@
             { key: 'azam', value: 'Azampesa', name: 'AzamPesa', sub: 'Azam', mark: 'Az' }
         ];
         const NET_LOGOS = {
-            mpesa: '/logos/mpesa.png',
-            mixx: '/logos/mixx.png',
-            airtel: '/logos/airtel.png',
-            halo: '/logos/halopesa.png',
-            azam: '/logos/azampesa.svg'
+            mpesa: '/Logo/mpesa.png',
+            mixx: '/Logo/mixx.png',
+            airtel: '/Logo/airtel.png',
+            halo: '/Logo/halopesa.png',
+            azam: '/Logo/azampesa.svg'
         };
         function netIcon(n) {
             const logoUrl = NET_LOGOS[n.key];

@@ -920,16 +920,19 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
 
 /* Real Provider Logo Pills (Wakala, Nauli, Tozo, Wallet) */
 .wk-logo-pill {
-    width: 48px;
-    height: 28px;
+    min-width: 52px;
+    width: auto;
+    max-width: 76px;
+    height: 30px;
     border-radius: 7px;
     background: #fff;
     border: 1px solid #e2e8f0;
-    padding: 3px 5px;
+    padding: 3px 6px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
+    overflow: hidden;
     box-shadow: 0 2px 6px -4px rgba(15, 23, 42, 0.25);
 }
 .wk-logo-pill img {
@@ -940,6 +943,39 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     object-fit: contain;
     display: block;
 }
+.wk-logo-pill.is-full {
+    padding: 1px;
+    width: 52px;
+}
+.wk-logo-pill.is-full img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 5px;
+}
+.wk-quick-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.wk-quick-bar button {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.wk-quick-bar button:hover {
+    background: #eef2ff;
+    border-color: #94a3b8;
+    color: #0f172a;
+}
 .sp-seg-btn.has-net-logo {
     display: inline-flex;
     align-items: center;
@@ -948,15 +984,30 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     padding: 6px 9px;
 }
 .sp-seg-btn.has-net-logo .kp-btn-logo {
-    width: 24px;
-    height: 16px;
+    width: auto;
+    min-width: 24px;
+    max-width: 38px;
+    height: 18px;
     border-radius: 4px;
     background: #fff;
-    padding: 1px 2px;
+    padding: 1px 3px;
     border: 1px solid rgba(15, 23, 42, 0.12);
     object-fit: contain;
     flex: none;
     display: block;
+}
+.sp-seg-btn.has-net-logo .kp-btn-logo.is-full {
+    width: 24px;
+    padding: 0;
+    object-fit: cover;
+}
+.sp-seg-btn.has-net-logo .kp-btn-logo.is-wide {
+    max-width: 46px;
+    padding: 1px 3px;
+}
+.sp-seg-btn.active .kp-btn-logo {
+    border-color: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 .net-ico.has-logo {
     background: #fff !important;
@@ -973,6 +1024,12 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     object-fit: contain;
     display: block;
 }
+.net-ico.has-logo.is-full {
+    padding: 0 !important;
+}
+.net-ico.has-logo.is-full img {
+    object-fit: cover;
+}
 #payCard .net-chip {
     display: inline-flex;
     align-items: center;
@@ -980,20 +1037,86 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg { display: block; }
     padding: 4px 10px 4px 5px !important;
 }
 #payCard .net-chip .net-ico.has-logo {
-    width: 26px !important;
+    width: 28px !important;
     height: 18px !important;
     border-radius: 5px !important;
     padding: 2px !important;
     flex: none;
 }
+#payCard .net-chip .net-ico.has-logo.is-wide {
+    width: 36px !important;
+}
+#payCard .net-chip .net-ico.has-logo.is-full {
+    padding: 0 !important;
+}
 .netpick-opt .net-ico.has-logo,
 .netsel-face .net-ico.has-logo {
-    width: 40px !important;
+    width: 46px !important;
     height: 28px !important;
     border-radius: 8px !important;
     padding: 3px !important;
     flex: none;
 }
+
+/* Collapsible Studio Controls & Asset Clear Row */
+.sp-details {
+    margin-top: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    overflow: hidden;
+}
+.sp-details summary {
+    padding: 9px 12px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #334155;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+}
+.sp-details summary::-webkit-details-marker { display: none; }
+.sp-details summary::after {
+    content: "▾";
+    font-size: 0.85rem;
+    color: #64748b;
+    transition: transform 0.16s ease;
+}
+.sp-details[open] summary::after { transform: rotate(180deg); }
+.sp-details[open] summary {
+    border-bottom: 1px solid #e2e8f0;
+    background: #fff;
+}
+.sp-details-body {
+    padding: 10px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.id-asset-clrs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: -4px;
+    margin-bottom: 6px;
+}
+.id-asset-clr {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font: inherit;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 4px;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: underline;
+    text-decoration-color: rgba(100, 116, 139, 0.4);
+}
+.id-asset-clr:hover { color: #be123c; text-decoration-color: #be123c; }
 
 /* =====================================================================
    NAKALA YA KADI (Scanner Pro) — Upload cards, live thumbs & 4-corner cropper

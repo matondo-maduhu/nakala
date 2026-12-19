@@ -4818,9 +4818,23 @@ def nida_app():
     return send_from_directory('nida', 'index.html')
 
 BLOCKED_STATIC_NAMES = {
-    'app.py', 'vercel.json', 'package.json', 'package-lock.json', 'requirements.txt',
-    'node_modules', '__pycache__', 'venv', '.venv', 'api', 'pages',
+    'app.py', 'server.js', 'vercel.json', 'package.json', 'package-lock.json',
+    'bun.lock', 'metadata.json', 'requirements.txt', 'node_modules', '__pycache__',
+    'venv', '.venv', 'api', 'pages',
 }
+
+
+@app.route('/logos/<filename>')
+def logo_alias(filename):
+    if not filename or '/' in filename or '\\' in filename or filename.startswith('.') or filename == '..':
+        abort(404)
+    logo_dir = os.path.join(app.root_path, 'Logo')
+    full_path = os.path.realpath(os.path.join(logo_dir, filename))
+    if not full_path.startswith(os.path.realpath(logo_dir) + os.sep) or not os.path.isfile(full_path):
+        abort(404)
+    resp = send_from_directory(logo_dir, filename)
+    resp.headers['Cache-Control'] = 'public, max-age=86400'
+    return resp
 
 
 APK_FILE = 'karatapro.apk'

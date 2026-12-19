@@ -1,0 +1,9 @@
+.aistudio
+.git
+node_modules
+public
+.env
+.env.local
+bun.lock
+__pycache__
+*.pyc
