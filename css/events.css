@@ -1,0 +1,38 @@
+/* Mandhari za matukio (mapambo tu, hayazuii kubonyeza chochote) */
+#evFx{position:fixed;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:45;background:transparent;border-radius:0;box-shadow:none;filter:none}
+#evTop{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:34px;overflow:hidden;pointer-events:none;z-index:46;user-select:none;-webkit-user-select:none}
+.ev-sw{position:relative;height:34px}
+.ev-sw svg{display:block;position:absolute;left:0;top:0}
+.ev-bulb{position:absolute;width:9px;height:13px;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 9px 2px var(--c);animation:evTw 1.9s ease-in-out infinite}
+.ev-bulb::before{content:"";position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#475569}
+.ev-em{position:absolute;font-size:18px;line-height:1;font-weight:400;transform-origin:50% 0;animation:evSway 3.2s ease-in-out infinite}
+#evSide{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));height:0;pointer-events:none;z-index:46}
+#evSide span{position:absolute;bottom:0;font-size:34px;line-height:1;filter:drop-shadow(0 6px 6px rgba(15,23,42,.22));animation:evBob 3.4s ease-in-out infinite}
+#evSide .l{left:4px;transform-origin:50% 100%}
+#evSide .r{right:4px;transform-origin:50% 100%;animation-delay:-1.4s}
+@media (min-width:769px){#evSide{bottom:10px}#evSide span{font-size:44px}#evSide .l{left:12px}#evSide .r{right:12px}}
+#evLogo{position:fixed;z-index:47;font-size:19px;line-height:1;pointer-events:none;transform:rotate(14deg);filter:drop-shadow(0 2px 3px rgba(15,23,42,.3))}
+body.ev-on .kp-c{position:relative}
+.ev-pin{position:absolute;right:3px;top:2px;z-index:5;font-style:normal;font-size:16px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(15,23,42,.35));animation:evBob 3s ease-in-out infinite}
+/* rangi za tukio kwenye vipande vilivyopo (mwonekano tu) */
+html body.ev-on .topbar{box-shadow:0 12px 26px -18px var(--ev-a)!important}
+html body.ev-on .bottom-nav{box-shadow:0 16px 34px -16px var(--ev-a)!important}
+body.ev-on::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:44;background:radial-gradient(460px 300px at 0% 0%,color-mix(in srgb,var(--ev-a) 12%,transparent),transparent 72%),radial-gradient(460px 300px at 100% 100%,color-mix(in srgb,var(--ev-b) 13%,transparent),transparent 72%)}
+body.ev-on .sub-header,body.ev-on .ow-title{position:relative}
+body.ev-on .sub-header h2::after,body.ev-on .ow-title h1::after{content:" " var(--ev-emoji);font-size:.9em}
+/* admin: mapambo yasisumbue Admin Panel (isipokuwa wakati wa hakiki) */
+body.is-admin:not(.adm-svc):not([data-evprev]) #evFx,body.is-admin:not(.adm-svc):not([data-evprev]) #evTop,body.is-admin:not(.adm-svc):not([data-evprev]) #evSide,body.is-admin:not(.adm-svc):not([data-evprev]) #evLogo{display:none}
+body.is-admin:not(.adm-svc):not([data-evprev])::before{display:none}
+/* kitufe cha kutoka kwenye hakiki */
+#evPrev{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:61;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:.74rem;font-weight:800;color:#fff;background:rgba(15,23,42,.88);box-shadow:0 12px 24px -10px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+@keyframes evTw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.86)}}
+@keyframes evSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes evBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.ev-bulb,.ev-em,#evSide span,.ev-pin{animation:none!important}}
+@media print{#evFx,#evTop,#evSide,#evLogo,#evPrev,.ev-pin{display:none!important}body.ev-on::before{display:none!important}}
+/* Kadi na popup za matukio mengine (si Christmas) */
+.xm-card.ev-gen .xm-art{display:grid;place-items:center}
+.xm-emo{font-size:3.6rem;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));animation:xmBob 2.6s ease-in-out infinite}
+.xm-rv-emo{font-size:6.2rem;line-height:1.1;margin:0 auto;animation:xmIn .8s cubic-bezier(.2,1.2,.3,1) both,xmBob 2.4s ease-in-out .8s infinite;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
+body.ev-disc .oe-svc .oe-foot em{background:linear-gradient(180deg,#fde68a,#fbbf24)!important;color:#7c2d12!important}
+@media (prefers-reduced-motion:reduce){.xm-emo,.xm-rv-emo{animation:none!important}}
