@@ -577,6 +577,7 @@
                 profileGuest.style.display = 'none';
                 profileAuthed.style.display = 'block';
                 document.getElementById('profName').textContent = currentUser.fullName;
+                if (currentUser.verified) document.getElementById('profName').insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>');
                 { const _av = document.getElementById('profAvatar'); _av.textContent = ''; if (currentUser.avatar) { const _im = document.createElement('img'); _im.src = currentUser.avatar; _im.alt = ''; _av.appendChild(_im); } else _av.textContent = String(currentUser.fullName || '?').trim().charAt(0).toUpperCase(); }
                 { const _c = document.getElementById('pfChips'); if (_c) { _c.textContent = ''; const _a = (t, c) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; _c.appendChild(e); };
                     if (currentUser.isAdmin) _a('★ Admin', 'gold'); else if (currentUser.isUnlimited) _a('∞ Unlimited', 'gold'); else _a(String(currentUser.coins) + ' coins');
@@ -778,6 +779,10 @@
         }
         function chStick(el) { const b = el.closest('.ch-body'); if (b && b.dataset.stick === '1') b.scrollTop = b.scrollHeight; }
         /* mine = 'user' | 'admin' (upande wa anayeangalia); seen = id ya mwisho ya ujumbe wake uliosomwa na upande wa pili */
+        function chBy(m) {   // jina la admin + badge juu ya kila ujumbe wa admin (si wa mtumiaji)
+            if (m.sender !== 'admin' || m.pending) return '';
+            return '<span style="display:flex;align-items:center;font-size:.68rem;font-weight:800;color:#2563eb;margin-bottom:3px">' + (m.by ? chEsc(m.by) + ' · ' : '') + 'KarataPro Msaada<svg width="13" height="13" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="margin-left:3px"><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg></span>';
+        }
         function chBubbles(msgs, mine, seen, retryFn) {
             let h = '', lastDay = '';
             msgs.forEach(m => {
@@ -786,7 +791,7 @@
                 const me = m.sender === mine;
                 const tick = !me ? '' : m.pending ? '<i class="ch-t">🕓</i>' : m.fail ? '<i class="ch-t">⚠</i>' : (typeof m.id === 'number' && seen >= m.id) ? '<i class="ch-t seen">✓✓</i>' : '<i class="ch-t">✓</i>';
                 const img = m.img ? '<button type="button" class="ch-img" onclick="chLight(this)"><img ' + (m.local ? 'src="' + m.local + '"' : 'data-mid="' + m.id + '" src="' + (chCache[m.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==') + '"') + ' alt="Picha" onload="chStick(this)"></button>' : '';
-                h += '<div class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + '"' + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '') + '><div class="ch-b">' + img + (m.body ? '<p>' + chText(m.body) + '</p>' : '')
+                h += '<div class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + '"' + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '') + '><div class="ch-b">' + chBy(m) + img + (m.body ? '<p>' + chText(m.body) + '</p>' : '')
                     + '<span class="ch-meta">' + (m.fail ? 'Imeshindwa · gusa kujaribu tena' : chTime(m.at)) + tick + '</span></div></div>';
             });
             return h;
