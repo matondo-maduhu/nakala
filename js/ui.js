@@ -156,7 +156,7 @@
                     const visible = track.offsetParent !== null && !document.hidden;
                     if (visible && !khFrameOn && !listening() && Date.now() > hold) go((idx + 1) % list.length);
                     schedule();
-                }, cur.type === 'video' ? 12000 : 5500);
+                }, cur.type === 'video' ? 12000 : (cur.type === 'event' ? 7000 : 5500));
             }
             function observe() {
                 if (io) io.disconnect();
@@ -167,17 +167,18 @@
                 }), { root: track, threshold: 0.6 });
                 track.querySelectorAll('.kh-slide').forEach(s => io.observe(s));
             }
-            let base = [], extra = null;
+            let base = [], extras = [];
+            const evKey = () => extras.map(e => e.dataset.evid || e.id || '').join(',');
             function render(items) {
                 base = items;
-                /* Kadi ya tukio (Christmas n.k.) inapita kwenye slideshow pamoja na matangazo: ni slaidi ya kwanza */
-                const all = extra ? [{ type: 'event' }].concat(items) : items;
-                const s2 = JSON.stringify(items) + (extra ? '|ev' : '');
+                /* Kadi za matukio (Christmas n.k.) zinapita kwenye slideshow pamoja na matangazo: zinakuja kwanza */
+                const all = extras.map(el => ({ type: 'event', el })).concat(items);
+                const s2 = JSON.stringify(items) + '|' + evKey();
                 if (s2 === sig) return;
                 sig = s2; list = all; idx = 0; khFrameOn = false;
                 track.textContent = ''; dots.textContent = '';
                 all.forEach((a, i) => {
-                    track.appendChild(a.type === 'event' ? extra : window.khBuildSlide(a, { eager: i === 0 }));
+                    track.appendChild(a.type === 'event' ? a.el : window.khBuildSlide(a, { eager: i === 0 }));
                     const d = khEl('button'); d.type = 'button'; d.setAttribute('aria-label', a.type === 'event' ? 'Tukio' : 'Tangazo ' + (i + 1));
                     d.addEventListener('click', () => { hold = Date.now() + 9000; go(i); });
                     dots.appendChild(d);
@@ -185,10 +186,11 @@
                 dots.style.display = all.length > 1 ? 'flex' : 'none';
                 track.scrollLeft = 0; mark(0); observe(); schedule();
             }
-            /* evgift.js inaita hii: el = kadi ya tukio (au null kuiondoa) */
-            window.khPinSlide = function (el) {
-                if ((el || null) === extra) return;
-                extra = el || null; sig = ''; render(base);
+            /* evgift.js inaita hii: kadi moja, orodha ya kadi, au null kuziondoa zote */
+            window.khPinSlide = function (arg) {
+                const next = !arg ? [] : (Array.isArray(arg) ? arg.filter(Boolean) : [arg]);
+                if (next.length === extras.length && next.every((el, i) => el === extras[i])) return;
+                extras = next; sig = ''; render(base);
             };
             track.addEventListener('kh:done', e => {
                 const v = e.target; silence(v);

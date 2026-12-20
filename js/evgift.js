@@ -57,7 +57,15 @@
     var TREE = '/icons/xmas/';
 
     /* ---------- Kadi ya Home ---------- */
-    var cardEl = null;
+    var cardEl = null, mainOn = false, xtra = {};
+    function cardClick(e) {
+        var b = e.target.closest('[data-xm]'); if (!b) return;
+        var a = b.getAttribute('data-xm');
+        if (a === 'wallet') switchView('wallet');
+        else if (a === 'login') openAuthModal('register');
+        else if (a === 'go') { if (typeof oeOpenSheet === 'function') oeOpenSheet('create'); else switchView('tin'); }
+        else if (a === 'open') revealOpen(true);
+    }
     function ensureCard() {
         if (cardEl) return cardEl;
         var card = $('xmCard');
@@ -67,20 +75,56 @@
             if (!window.khPinSlide) grid.parentNode.insertBefore(card, grid);   // njia ya akiba: slideshow haipo
         }
         cardEl = card;
-        card.addEventListener('click', function (e) {
-            var b = e.target.closest('[data-xm]'); if (!b) return;
-            var a = b.getAttribute('data-xm');
-            if (a === 'wallet') switchView('wallet');
-            else if (a === 'login') openAuthModal('register');
-            else if (a === 'go') { if (typeof oeOpenSheet === 'function') oeOpenSheet('create'); else switchView('tin'); }
-            else if (a === 'open') revealOpen(true);
-        });
+        card.addEventListener('click', cardClick);
         return card;
+    }
+    function applyPins() {
+        if (!window.khPinSlide) return;
+        var arr = [];
+        if (mainOn && cardEl) arr.push(cardEl);
+        Object.keys(xtra).forEach(function (k) { if (xtra[k].on) arr.push(xtra[k].el); });
+        window.khPinSlide(arr);
     }
     function pin(card, on) {
         if (!window.khPinSlide) return;
-        if (on) { card.classList.add('kh-slide', 'kh-ev'); window.khPinSlide(card); }
-        else { window.khPinSlide(null); card.classList.remove('kh-slide', 'kh-ev'); }
+        mainOn = !!on; card.classList.toggle('kh-slide', !!on); card.classList.toggle('kh-ev', !!on);
+        applyPins();
+    }
+    /* Matukio mengine yanayowaka/yanayokuja: kila moja ni slaidi yake (server inatuma d.others) */
+    function buildExtras() {
+        var list = (d && d.others) || [], seen = {};
+        list.forEach(function (ev) {
+            var cm = (ev.fx && ev.fx.card) || 'mini'; if (cm === 'off') return;
+            var live = ev.state === 'live'; seen[ev.id] = 1;
+            var rec = xtra[ev.id];
+            if (!rec) {
+                var el = document.createElement('section'); el.dataset.evid = ev.id; el.setAttribute('aria-label', 'Tukio: ' + ev.name);
+                el.addEventListener('click', cardClick);
+                rec = xtra[ev.id] = { el: el, key: '', on: true };
+            }
+            rec.on = true;
+            var key = [cm, ev.id, ev.theme, live, ev.eligible, loggedIn(), ev.gift.type, ev.message].join('|');
+            if (key !== rec.key) {
+                rec.key = key;
+                var x = cardText({ ev: ev, live: live, eligible: !!ev.eligible });
+                var btn = x.btn.replace(/<button[^>]*data-xm="open"[^>]*>.*?<\/button>/, '');
+                var scene = window.KP_SCENE && cm !== 'mini' ? '<div class="xm-scene">' + KP_SCENE.svg(ev.theme) + '</div>' : '';
+                rec.el.className = 'xm-card kh-slide kh-ev ev-hero ev-gen' + (cm === 'mini' ? ' ev-mini' : '') + (live ? ' live' : '');
+                rec.el.innerHTML = scene + '<div class="xm-row"><div class="xm-tx"><h3>' + x.t + '</h3><p>' + x.s + '</p></div></div>'
+                    + '<div class="xm-cdw"></div><div class="xm-btns">' + btn + '</div>';
+            }
+        });
+        Object.keys(xtra).forEach(function (k) { if (!seen[k]) xtra[k].on = false; });
+        applyPins();
+        tickExtras();
+    }
+    function tickExtras() {
+        var list = (d && d.others) || [];
+        list.forEach(function (ev) {
+            var rec = xtra[ev.id]; if (!rec || !rec.on) return;
+            var live = ev.state === 'live', target = live ? ev.endMs : ev.startMs, w = rec.el.querySelector('.xm-cdw');
+            if (w) w.innerHTML = target > now() ? '<small>' + (live ? 'Tukio linaisha baada ya' : 'Zimebaki') + '</small>' + boxes(target - now()) : '';
+        });
     }
     function boxes(ms) {
         ms = Math.max(0, ms); var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
@@ -215,10 +259,10 @@
     }
 
     /* ---------- Muunganisho ---------- */
-    function sync() { cardKey = ''; renderCard(); applyLabels(); maybePopup(); }
+    function sync() { cardKey = ''; renderCard(); buildExtras(); applyLabels(); maybePopup(); }
     document.addEventListener('kp:events', function (e) { d = e.detail; welcomeTries = 0; sync(); });
     if (window.KP_EVENTS) { d = window.KP_EVENTS; sync(); }
-    setInterval(function () { if (d) renderCard(); }, 1000);
+    setInterval(function () { if (d) { renderCard(); tickExtras(); } }, 1000);
     // welcome.js inatumia hii kujua kama Christmas inakuja
     window.kpXmasPhase = function () {
         if (!d) return 'off';
