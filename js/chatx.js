@@ -103,6 +103,34 @@
                 const stop = () => clearTimeout(S.timer);
                 b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('scroll', stop, { passive: true });
                 b.addEventListener('pointermove', e => { if (Math.abs(e.clientX - S.sx) > 10 || Math.abs(e.clientY - S.sy) > 10) stop(); });
+                /* Swipe kulia kwenye ujumbe = jibu (kama WhatsApp) */
+                let sw = null;
+                b.addEventListener('pointerdown', e => {
+                    const row = e.target.closest('.ch-row[data-mid]');
+                    if (!row || e.button > 0 || S.selecting || row.classList.contains('del')) { sw = null; return; }
+                    sw = { row, x: e.clientX, y: e.clientY, on: false, hit: false, id: +row.dataset.mid };
+                });
+                b.addEventListener('pointermove', e => {
+                    if (!sw) return;
+                    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+                    if (!sw.on) {
+                        if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+                        if (dx > 12 && dx > Math.abs(dy) * 1.4) { sw.on = true; sw.row.classList.add('swp'); try { b.setPointerCapture(e.pointerId); } catch (er) {} }
+                        else return;
+                    }
+                    const d = Math.max(0, Math.min(dx, 100)), t = d > 60 ? 60 + (d - 60) * .3 : d;
+                    sw.row.style.setProperty('--sw', t + 'px'); sw.row.style.setProperty('--p', String(Math.min(1, d / 56)));
+                    if (d >= 56 && !sw.hit && navigator.vibrate) { try { navigator.vibrate(12); } catch (er) {} }
+                    sw.hit = d >= 56;
+                });
+                const swEnd = e => {
+                    if (!sw) return; const s = sw; sw = null;
+                    if (!s.on) return;
+                    S.fired = true;   // usifungue/usichague ujumbe baada ya kuachia
+                    s.row.classList.remove('swp'); s.row.style.removeProperty('--sw'); s.row.style.removeProperty('--p');
+                    if (s.hit && e.type === 'pointerup') { const m = byId(s.id); if (m && !m.del) startReply(m); }
+                };
+                b.addEventListener('pointerup', swEnd); b.addEventListener('pointercancel', swEnd);
                 b.addEventListener('contextmenu', e => { const row = e.target.closest('.ch-row[data-mid]'); if (row) { e.preventDefault(); enter(+row.dataset.mid); } });
                 b.addEventListener('click', e => {
                     if (S.fired) { S.fired = false; e.preventDefault(); e.stopPropagation(); return; }
