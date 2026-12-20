@@ -185,10 +185,10 @@
             clearInterval(window._kpMaintTimer);
             if (!on) return;
             kpMaintCheck();
-            window._kpMaintTimer = setInterval(kpMaintCheck, 15000);
+            window._kpMaintTimer = setInterval(() => { if (!document.hidden) kpMaintCheck(); }, 120000);
         }
         function kpMaintCheck() {
-            return fetch('/api/maintenance', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
+            return fetch('/api/maintenance').then(r => r.ok ? r.json() : null).then(d => {
                 if (!d) return;
                 try { localStorage.setItem('kp_maint', JSON.stringify(d)); } catch (e) {}
                 kpMaintApply(d);
