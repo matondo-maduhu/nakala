@@ -57,11 +57,16 @@
     var TREE = '/icons/xmas/';
 
     /* ---------- Kadi ya Home ---------- */
+    var cardEl = null;
     function ensureCard() {
-        var card = $('xmCard'); if (card) return card;
-        var grid = document.querySelector('#home-panel .oe-svc-grid'); if (!grid) return null;
-        card = document.createElement('section'); card.id = 'xmCard'; card.className = 'xm-card'; card.setAttribute('aria-label', 'Zawadi ya tukio');
-        grid.parentNode.insertBefore(card, grid);
+        if (cardEl) return cardEl;
+        var card = $('xmCard');
+        if (!card) {
+            var grid = document.querySelector('#home-panel .oe-svc-grid'); if (!window.khPinSlide && !grid) return null;
+            card = document.createElement('section'); card.id = 'xmCard'; card.className = 'xm-card'; card.setAttribute('aria-label', 'Zawadi ya tukio');
+            if (!window.khPinSlide) grid.parentNode.insertBefore(card, grid);   // njia ya akiba: slideshow haipo
+        }
+        cardEl = card;
         card.addEventListener('click', function (e) {
             var b = e.target.closest('[data-xm]'); if (!b) return;
             var a = b.getAttribute('data-xm');
@@ -71,6 +76,11 @@
             else if (a === 'open') revealOpen(true);
         });
         return card;
+    }
+    function pin(card, on) {
+        if (!window.khPinSlide) return;
+        if (on) { card.classList.add('kh-slide', 'kh-ev'); window.khPinSlide(card); }
+        else { window.khPinSlide(null); card.classList.remove('kh-slide', 'kh-ev'); }
     }
     function boxes(ms) {
         ms = Math.max(0, ms); var s = Math.floor(ms / 1000), dd = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
@@ -100,10 +110,10 @@
     function renderCard() {
         var card = ensureCard(); if (!card) return;
         var c = current();
-        if (!c) { card.hidden = true; cardKey = ''; return; }
+        if (!c) { card.hidden = true; cardKey = ''; pin(card, false); return; }
         var cm = (c.ev.fx && c.ev.fx.card) || 'mini';
-        if (cm === 'off') { card.hidden = true; cardKey = ''; return; }
-        card.hidden = false;
+        if (cm === 'off') { card.hidden = true; cardKey = ''; pin(card, false); return; }
+        card.hidden = false; pin(card, true);
         var key = [cm, c.ev.id, c.ev.theme, c.live, c.eligible, loggedIn(), c.ev.gift.type, c.ev.message].join('|');
         if (key !== cardKey) {
             cardKey = key;

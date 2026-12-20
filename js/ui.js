@@ -167,20 +167,29 @@
                 }), { root: track, threshold: 0.6 });
                 track.querySelectorAll('.kh-slide').forEach(s => io.observe(s));
             }
+            let base = [], extra = null;
             function render(items) {
-                const s2 = JSON.stringify(items);
+                base = items;
+                /* Kadi ya tukio (Christmas n.k.) inapita kwenye slideshow pamoja na matangazo: ni slaidi ya kwanza */
+                const all = extra ? [{ type: 'event' }].concat(items) : items;
+                const s2 = JSON.stringify(items) + (extra ? '|ev' : '');
                 if (s2 === sig) return;
-                sig = s2; list = items; idx = 0; khFrameOn = false;
+                sig = s2; list = all; idx = 0; khFrameOn = false;
                 track.textContent = ''; dots.textContent = '';
-                items.forEach((a, i) => {
-                    track.appendChild(window.khBuildSlide(a, { eager: i === 0 }));
-                    const d = khEl('button'); d.type = 'button'; d.setAttribute('aria-label', 'Tangazo ' + (i + 1));
+                all.forEach((a, i) => {
+                    track.appendChild(a.type === 'event' ? extra : window.khBuildSlide(a, { eager: i === 0 }));
+                    const d = khEl('button'); d.type = 'button'; d.setAttribute('aria-label', a.type === 'event' ? 'Tukio' : 'Tangazo ' + (i + 1));
                     d.addEventListener('click', () => { hold = Date.now() + 9000; go(i); });
                     dots.appendChild(d);
                 });
-                dots.style.display = items.length > 1 ? 'flex' : 'none';
+                dots.style.display = all.length > 1 ? 'flex' : 'none';
                 track.scrollLeft = 0; mark(0); observe(); schedule();
             }
+            /* evgift.js inaita hii: el = kadi ya tukio (au null kuiondoa) */
+            window.khPinSlide = function (el) {
+                if ((el || null) === extra) return;
+                extra = el || null; sig = ''; render(base);
+            };
             track.addEventListener('kh:done', e => {
                 const v = e.target; silence(v);
                 if (list.length > 1) { hold = 0; go((idx + 1) % list.length); }
