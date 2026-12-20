@@ -560,7 +560,7 @@ def add_security_headers(resp):
     )
     if _is_https():
         resp.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
-    if request.path.startswith('/api/'):
+    if request.path.startswith('/api/') and request.path != '/api/maintenance':
         resp.headers['Cache-Control'] = 'no-store'
     return resp
 
@@ -890,10 +890,21 @@ def sb_delete(table, params):
         return []
 
 
-def get_settings():
+_SETTINGS_CACHE = {'t': 0.0, 'v': None}
+SETTINGS_TTL_SEC = 5
+
+
+def get_settings(fresh=False):
+    """Mipangilio ya app. Inakumbukwa sekunde 5 ili maombi mengi yasipige database kila mara.
+    fresh=True: soma upya (kwa malipo, makato na kurasa za admin)."""
+    now = time.time()
+    if not fresh and _SETTINGS_CACHE['v'] is not None and now - _SETTINGS_CACHE['t'] < SETTINGS_TTL_SEC:
+        return _SETTINGS_CACHE['v']
     try:
         rows = sb_select('app_settings', {'select': 'key,value', 'key': 'in.(packages,offer,offers,costs,maintenance,events,events_push)'})
-        return {r_['key']: r_['value'] for r_ in rows}
+        v = {r_['key']: r_['value'] for r_ in rows}
+        _SETTINGS_CACHE['v'], _SETTINGS_CACHE['t'] = v, now
+        return v
     except Exception as e:
         print(f'[Settings] {e}', flush=True)
         return {}
@@ -906,6 +917,7 @@ def save_setting(key, value):
                          json={'key': key, 'value': value, 'updated_at': now_ms()}, timeout=15)
     if not resp.ok:
         raise requests.HTTPError(f'save setting failed ({resp.status_code}): {_extract_sb_error(resp)}', response=resp)
+    _SETTINGS_CACHE['v'] = None  # admin amebadilisha: soma upya ombi linalofuata
 
 
 def base_costs(st):
@@ -1400,8 +1412,9 @@ def maintenance_gate():
 @app.route('/api/maintenance', methods=['GET'])
 def api_maintenance():
     st = get_settings()
-    resp = jsonify(dict(maintenance_state(st), **{'all': maintenance_global(True)['on'], 'message': _maint_from(st.get('maintenance'))['message'], 'eta': _maint_from(st.get('maintenance'))['eta']}))
-    resp.headers['Cache-Control'] = 'no-store'
+    resp = jsonify(dict(maintenance_state(st), **{'all': maintenance_global()['on'], 'message': _maint_from(st.get('maintenance'))['message'], 'eta': _maint_from(st.get('maintenance'))['eta']}))
+    # Jibu ni la kila mtu (si la mtu mmoja): CDN ya Vercel iliweke sekunde 10 ili function isiitwe kila ombi
+    resp.headers['Cache-Control'] = 'public, max-age=0, s-maxage=10'
     return resp
 
 
@@ -1525,7 +1538,7 @@ def admin_events():
 def admin_maintenance():
     data = get_json_dict()
     try:
-        cur = get_settings().get('maintenance')
+        cur = get_settings(fresh=True).get('maintenance')
         cur = dict(cur) if isinstance(cur, dict) else {}
         if 'all' in data:  # maintenance ya app nzima
             if not isinstance(data['all'], bool):
@@ -1553,7 +1566,7 @@ def admin_maintenance():
 def admin_costs():
     try:
         if request.method == 'GET':
-            return jsonify({'costs': base_costs(get_settings())})
+            return jsonify({'costs': base_costs(get_settings(fresh=True))})
         data = get_json_dict()
         costs = {k: int(data.get(k, GENERATION_COSTS.get(k, GENERATION_COIN_COST))) for k in MAINTENANCE_SERVICES}
         if not all(1 <= v <= 1000 for v in costs.values()):
@@ -2351,7 +2364,7 @@ def admin_coins(uid):
 def admin_packages():
     try:
         if request.method == 'GET':
-            return jsonify({'packages': base_packages(get_settings())})
+            return jsonify({'packages': base_packages(get_settings(fresh=True))})
         if request.method == 'DELETE':
             save_setting('packages', [])
             return jsonify({'ok': True})
@@ -2460,7 +2473,7 @@ def claim_gift():
     try:
         # reference ni ya kipekee kwa (offer, mtumiaji), hivyo zawadi haiwezi kuchukuliwa mara mbili
         reference = f'GIFT-{oid}-{g.user_id}'
-        o = next((x for x in eligible_offers(get_settings(), g.user_id) if x['id'] == oid and x['type'] == 'gift'), None)
+        o = next((x for x in eligible_offers(get_settings(fresh=True), g.user_id) if x['id'] == oid and x['type'] == 'gift'), None)
         if not o:
             return jsonify({'error': 'Zawadi hii haipatikani au umeshaichukua.'}), 400
         try:
@@ -4523,10 +4536,10 @@ def api_generate_document():
             return jsonify({'error': 'Akaunti haipatikani.'}), 404
         return jsonify({'ok': True, 'coinsSpent': 0, 'user': sanitize_user(rows[0]),
                         'message': 'Admin: huduma hii ni BURE (coin 0 zimekatwa).'})
-    if maintenance_state(get_settings())[doc_type]:
+    if maintenance_state(get_settings(fresh=True))[doc_type]:
         return maintenance_reply(doc_type)
     try:
-        st_now = get_settings()
+        st_now = get_settings(fresh=True)
         base_cost = generation_costs(st_now)[doc_type]
         try:
             ev = event_gift_for(g.user_id, st_now, kinds=('free', 'discount'))   # Zawadi ya tukio (Christmas, Mwaka Mpya...)
@@ -4573,7 +4586,7 @@ def api_generate_document():
 @require_auth
 def api_nida_photo():
     """Proxy salama kwenda NIDA Photo API. Funguo zinabaki kwenye server."""
-    if not g.is_admin and maintenance_state(get_settings())['nida']:
+    if not g.is_admin and maintenance_state(get_settings(fresh=True))['nida']:
         return maintenance_reply('nida')
 
     data = get_json_dict()
@@ -4676,7 +4689,7 @@ def api_dalipay_initiate():
     if rate_limited(f'pay:user:{g.user_id}', 5, 10 * 60) or rate_limited(f'pay:phone:{phone_clean}', 3, 10 * 60):
         return too_many_requests('Umejaribu malipo mara nyingi. Subiri dakika chache kisha ujaribu tena.')
 
-    pkg = next((x for x in effective_packages(get_settings(), int(g.user_id)) if x['id'] == package_id), None)
+    pkg = next((x for x in effective_packages(get_settings(fresh=True), int(g.user_id)) if x['id'] == package_id), None)
     if not pkg:
         return jsonify({'error': 'Kifurushi kilichochaguliwa hakipo.'}), 400
 

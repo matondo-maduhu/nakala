@@ -1668,7 +1668,7 @@ function wmLoading(on, title, sub) {
     on = all;
   }
   window.kpMaintPoll = function (manual) {
-    fetch('/api/maintenance', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(apply).catch(function () {});
+    fetch('/api/maintenance', manual === true ? { cache: 'no-store' } : {}).then(function (r) { return r.json(); }).then(apply).catch(function () {});
   };
   function back() { var m = $('authModal'); if (m) m.classList.remove('open'); if (on && !isAdmin()) $('kpMaint').classList.add('open'); }
   /* siri: kubonyeza kidonge cha "Tunatarajia kurudi saa..." kunafungua login ya admin */
@@ -1682,7 +1682,8 @@ function wmLoading(on, title, sub) {
   var _cl = window.closeAuthModal;
   if (typeof _cl === 'function') window.closeAuthModal = function () { _cl.apply(this, arguments); if (on && !isAdmin()) $('kpMaint').classList.add('open'); };
   window.kpMaintPoll();
-  setInterval(window.kpMaintPoll, 15000);
+  setInterval(function () { if (!document.hidden) window.kpMaintPoll(); }, 120000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) window.kpMaintPoll(); });
 })();
 </script>
 <style id="kp-drawer-v2">

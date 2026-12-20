@@ -1,5 +1,5 @@
 /* KarataPro — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
-const VERSION = 'v24-karatapro-ads';
+const VERSION = 'v26-karatapro-light';
 const CACHE = 'karatapro-shell-' + VERSION;
 const SHELL = [
   '/offline.html',
@@ -61,16 +61,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Icons / manifest / picha: cache kwanza, sasisha nyuma ya pazia
+  // Icons / manifest / picha: cache kwanza (hazipakuliwi tena zikishahifadhiwa)
   if (/^\/(icons\/|favicon|manifest\.webmanifest|offline\.html)/.test(url.pathname) || /\.(png|svg|ico|webp)$/.test(url.pathname)) {
     event.respondWith(
       caches.open(CACHE).then((cache) =>
         cache.match(req).then((hit) => {
-          const net = fetch(req).then((res) => {
+          // Ipo kwenye cache: itumie, usipakue tena (inaokoa maombi ya server). Inasasishwa toleo la sw.js (VERSION) likibadilika.
+          if (hit) return hit;
+          return fetch(req).then((res) => {
             if (res && res.ok) cache.put(req, res.clone());
             return res;
-          }).catch(() => hit);
-          return hit || net;
+          });
         })
       )
     );
