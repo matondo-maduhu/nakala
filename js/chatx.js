@@ -37,7 +37,7 @@
     window.chxSince = msgs => (msgs || []).reduce((n, m) => Math.max(n, m.up || 0), 0);
 
     window.ChatX = function (cfg) {
-        const S = { sel: new Set(), selecting: false, q: '', searching: false, editing: null, reply: null, timer: 0, fired: false, sx: 0, sy: 0, ui: null };
+        const S = { sel: new Set(), selecting: false, quick: false, q: '', searching: false, editing: null, reply: null, timer: 0, fired: false, sx: 0, sy: 0, ui: null };
         const bodyEl = () => g(cfg.bodyId), inEl = () => g(cfg.inId);
         const byId = id => cfg.getMsgs().find(m => m.id === id);
         const own = m => m && m.sender === cfg.side && !m.pending;
@@ -100,6 +100,7 @@
                     S.sx = e.clientX; S.sy = e.clientY; clearTimeout(S.timer);
                     S.timer = setTimeout(() => { S.fired = true; if (navigator.vibrate) { try { navigator.vibrate(18); } catch (er) {} } enter(+row.dataset.mid); }, 450);
                 });
+                b.addEventListener('scroll', () => requestAnimationFrame(popPlace), { passive: true });
                 const stop = () => clearTimeout(S.timer);
                 b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('scroll', stop, { passive: true });
                 b.addEventListener('pointermove', e => { if (Math.abs(e.clientX - S.sx) > 10 || Math.abs(e.clientY - S.sy) > 10) stop(); });
@@ -137,7 +138,7 @@
                     const q = e.target.closest('.ch-q[data-goto]');
                     if (q && !S.selecting) { e.preventDefault(); jump(+q.dataset.goto); return; }
                     if (!S.selecting) return;
-                    const row = e.target.closest('.ch-row[data-mid]'); if (!row) return;
+                    const row = e.target.closest('.ch-row[data-mid]'); if (!row) { if (S.quick) { e.preventDefault(); exit(); } return; }
                     e.preventDefault(); e.stopPropagation(); toggle(+row.dataset.mid);
                 }, true);
             }
@@ -155,7 +156,7 @@
             setTimeout(() => document.addEventListener('click', function f() { const x = g('chxMenu'); if (x) x.remove(); document.removeEventListener('click', f); }), 0);
         }
         function menuAct(a) {
-            if (a === 'select') { const ms = cfg.getMsgs().filter(m => isNum(m.id)); if (!ms.length) { toast('Hakuna ujumbe wa kuchagua.'); return; } enter(ms[ms.length - 1].id); }
+            if (a === 'select') { const ms = cfg.getMsgs().filter(m => isNum(m.id)); if (!ms.length) { toast('Hakuna ujumbe wa kuchagua.'); return; } enter(ms[ms.length - 1].id, true); }
             else if (a === 'search') searchOn();
             else if (a === 'clear') clearAll();
         }
@@ -174,9 +175,9 @@
         function searchOff() { S.searching = false; S.q = ''; const i = bodyEl().parentNode.querySelector('.chx-search input'); if (i) i.value = ''; paint(); cfg.render(false); }
 
         /* ----- uchaguzi ----- */
-        function enter(id) { const m = byId(id); if (!m || !isNum(id)) return; S.selecting = true; S.sel.add(id); cfg.render(false); paint(); }
-        function toggle(id) { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); if (!S.sel.size) { exit(); return; } cfg.render(false); paint(); }
-        function exit() { S.selecting = false; S.sel.clear(); cfg.render(false); paint(); }
+        function enter(id, multi) { const m = byId(id); if (!m || !isNum(id)) return; S.selecting = true; S.quick = !multi; S.sel.add(id); cfg.render(false); paint(); }
+        function toggle(id) { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); if (!S.sel.size) { exit(); return; } if (S.sel.size > 1) S.quick = false; cfg.render(false); paint(); }
+        function exit() { S.selecting = false; S.quick = false; S.sel.clear(); popRemove(); cfg.render(false); paint(); }
         function jump(id) {
             const el = bodyEl().querySelector('.ch-row[data-mid="' + id + '"]');
             if (!el) { toast('Ujumbe huo hauonekani kwenye chat hii.'); return; }
@@ -186,7 +187,7 @@
 
         function paint() {
             const h = head(); if (!h) return;
-            h.classList.toggle('chx-sel', S.selecting);
+            h.classList.toggle('chx-sel', S.selecting && !S.quick);
             const bar = h.querySelector('.chx-bar'); if (bar) {
                 const ms = chosen(), one = ms.length === 1 ? ms[0] : null;
                 bar.querySelector('.chx-n').textContent = String(ms.length);
@@ -196,13 +197,51 @@
                 show('copy', ms.some(m => !m.del && m.body));
             }
             const sr = bodyEl().parentNode.querySelector('.chx-search'); if (sr) sr.classList.toggle('on', S.searching);
-            const b = bodyEl(); if (b) b.classList.toggle('chx-selmode', S.selecting);
+            const b = bodyEl(); if (b) { b.classList.toggle('chx-selmode', S.selecting); b.classList.toggle('chx-quick', S.selecting && S.quick); }
+            if (S.selecting && S.quick) popShow(); else popRemove();
+        }
+
+        /* ----- menyu ndogo inayotokea karibu na ujumbe uliochaguliwa ----- */
+        function popRemove() { const p = g('chxPop'); if (p) p.remove(); }
+        function popShow() {
+            const b = bodyEl(); if (!b) return;
+            const ms = chosen(); if (ms.length !== 1) { popRemove(); return; }
+            const m = ms[0], wrap = b.parentNode;
+            let el = g('chxPop');
+            if (!el) {
+                el = document.createElement('div'); el.id = 'chxPop'; el.className = 'chx-pop'; el.setAttribute('role', 'menu');
+                el.addEventListener('click', e => { const t = e.target.closest('button'); if (t) act(t.dataset.a); });
+                wrap.appendChild(el);
+            }
+            const items = [];
+            if (!m.del) items.push(['reply', 'reply', 'Jibu']);
+            if (!m.del && m.body) items.push(['copy', 'copy', 'Nakili']);
+            if (own(m) && !m.del && m.body && (Date.now() - m.at) < EDIT_MS) items.push(['edit', 'edit', 'Hariri']);
+            items.push(['more', 'all', 'Chagua']);
+            items.push(['del', 'trash', 'Futa']);
+            const html = items.map(i => '<button type="button" role="menuitem" data-a="' + i[0] + '" class="' + (i[0] === 'del' ? 'danger' : '') + '">' + ic(i[1], 21) + '<small>' + i[2] + '</small></button>').join('');
+            if (el.innerHTML !== html) el.innerHTML = html;
+            popPlace();
+        }
+        function popPlace() {
+            const el = g('chxPop'), b = bodyEl(); if (!el || !b) return;
+            const row = b.querySelector('.ch-row.sel'); if (!row) { el.style.visibility = 'hidden'; return; }
+            const wr = b.parentNode.getBoundingClientRect(), br = b.getBoundingClientRect(), bub = (row.querySelector('.ch-b') || row).getBoundingClientRect();
+            const mw = el.offsetWidth, mh = el.offsetHeight;
+            const minTop = br.top - wr.top + 6, maxTop = br.bottom - wr.top - mh - 6;
+            let top = bub.top - wr.top - mh - 8;
+            if (top < minTop) top = bub.bottom - wr.top + 8;   // hakuna nafasi juu: weka chini ya ujumbe
+            top = Math.max(minTop, Math.min(top, maxTop));
+            let left = bub.left - wr.left + bub.width / 2 - mw / 2;
+            left = Math.max(8, Math.min(left, wr.width - mw - 8));
+            el.style.top = top + 'px'; el.style.left = left + 'px'; el.style.visibility = 'visible';
         }
 
         /* ----- vitendo ----- */
         function act(a) {
             const ms = chosen();
             if (a === 'exit') exit();
+            else if (a === 'more') { S.quick = false; popRemove(); paint(); cfg.render(false); }
             else if (a === 'all') { cfg.getMsgs().forEach(m => { if (isNum(m.id)) S.sel.add(m.id); }); cfg.render(false); paint(); }
             else if (a === 'copy') {
                 const txt = ms.filter(m => !m.del && m.body).map(m => (ms.length > 1 ? '[' + new Date(m.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + '] ' : '') + m.body).join('\n');
