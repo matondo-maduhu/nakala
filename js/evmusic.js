@@ -46,7 +46,7 @@
         if (fails >= list.length) return;          // zote zimeshindwa (link mbovu): acha kimya
         try {
             if (audio) { audio.onended = audio.onerror = null; audio.pause(); }
-            audio = new Audio(list[pos % list.length]); audio.volume = vol; audio.preload = 'auto';
+            audio = new Audio(list[pos % list.length]); audio.volume = vol; audio.preload = 'metadata';
             audio.onended = function () { fails = 0; next(); };
             audio.onerror = function () { fails++; next(); };
             audio.oncanplay = function () { fails = 0; };

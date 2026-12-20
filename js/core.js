@@ -89,7 +89,7 @@
             if (!authToken || document.hidden) return;
             fetch('/api/auth/ping', { headers: authHeaders(), credentials: 'include' }).catch(() => {});
         }
-        setInterval(pingSession, 45000);
+        setInterval(pingSession, 90000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pingSession(); });
 
         function authHeaders(extra) {
@@ -884,7 +884,7 @@
             if (currentUser.isAdmin && !window._admSvc) { /* admin anatumia tab ya Chat kwenye Admin Panel */ }
             chU.open = true; chU.loaded = false; chBadgeSet(0); if (chxU) chxU.reset();
             chatRender(true); chatPoll(true);
-            clearInterval(chU.timer); chU.timer = setInterval(() => chatPoll(false), 4000);
+            clearInterval(chU.timer); chU.timer = setInterval(() => { if (!document.hidden) chatPoll(false); }, 6000);
         }
         function chatClose() { chU.open = false; clearInterval(chU.timer); }
         function chatLast() { return chU.msgs.reduce((m, x) => Math.max(m, x.id), 0); }
@@ -962,7 +962,7 @@
                 if (r.ok) chBadgeSet((await r.json()).unread || 0);
             } catch (e) {}
         }
-        setInterval(chBadgePoll, 45000);
+        setInterval(() => { if (!document.hidden) chBadgePoll(); }, 60000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { chBadgePoll(); if (chU.open) chatPoll(false); } });
 
         /* ---------- Picha ya profile ---------- */
