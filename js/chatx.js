@@ -100,7 +100,7 @@
                     S.sx = e.clientX; S.sy = e.clientY; clearTimeout(S.timer);
                     S.timer = setTimeout(() => { S.fired = true; if (navigator.vibrate) { try { navigator.vibrate(18); } catch (er) {} } enter(+row.dataset.mid); }, 450);
                 });
-                b.addEventListener('scroll', () => requestAnimationFrame(popPlace), { passive: true });
+                b.addEventListener('scroll', () => { b.dataset.stick = (b.scrollHeight - b.scrollTop - b.clientHeight < 140) ? '1' : '0'; if (g('chxPop')) requestAnimationFrame(popPlace); }, { passive: true });
                 const stop = () => clearTimeout(S.timer);
                 b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('scroll', stop, { passive: true });
                 b.addEventListener('pointermove', e => { if (Math.abs(e.clientX - S.sx) > 10 || Math.abs(e.clientY - S.sy) > 10) stop(); });
@@ -120,7 +120,7 @@
                         else return;
                     }
                     const d = Math.max(0, Math.min(dx, 100)), t = d > 60 ? 60 + (d - 60) * .3 : d;
-                    sw.row.style.setProperty('--sw', t + 'px'); sw.row.style.setProperty('--p', String(Math.min(1, d / 56)));
+                    sw.row.style.transform = 'translateX(' + t + 'px)'; sw.row.style.setProperty('--p', String(Math.min(1, d / 56)));
                     if (d >= 56 && !sw.hit && navigator.vibrate) { try { navigator.vibrate(12); } catch (er) {} }
                     sw.hit = d >= 56;
                 });
@@ -128,7 +128,8 @@
                     if (!sw) return; const s = sw; sw = null;
                     if (!s.on) return;
                     S.fired = true;   // usifungue/usichague ujumbe baada ya kuachia
-                    s.row.classList.remove('swp'); s.row.style.removeProperty('--sw'); s.row.style.removeProperty('--p');
+                    const r = s.row; r.classList.remove('swp'); r.style.transition = 'transform .18s ease-out'; r.style.transform = 'translateX(0)'; r.style.removeProperty('--p');
+                    setTimeout(() => { r.style.transition = ''; r.style.transform = ''; }, 220);
                     if (s.hit && e.type === 'pointerup') { const m = byId(s.id); if (m && !m.del) startReply(m); }
                 };
                 b.addEventListener('pointerup', swEnd); b.addEventListener('pointercancel', swEnd);
