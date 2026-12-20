@@ -2206,3 +2206,8 @@ html.kp-lock .kp-go{width:30px;height:30px}
 /* Kitufe cha WhatsApp group kwenye bottom nav (kwa asiyelogin) */
 .oe-nav .bnav-wa{color:#047857!important}
 .oe-nav .bnav-wa svg{color:#16a34a}
+
+/* ===== Pay button loading ===== */
+#dalipayBtn.is-loading{display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;cursor:progress;opacity:.92}
+#dalipayBtn.is-loading:disabled{opacity:.92;filter:none}
+.pay-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin360 .7s linear infinite;flex:none}
