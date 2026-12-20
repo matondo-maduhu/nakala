@@ -1651,13 +1651,75 @@
             if (currentUser.isInstant && window.kpGuardPay) { kpGuardPay(); return; }
             payBusy = true;
             setPayBtnLoading(true);
-            try { await startDalipayInner(); }
+            let waiting = false;
+            try { waiting = (await startDalipayInner()) === 'wait'; }
             catch (e) {
                 const timedOut = e && e.name === 'AbortError';
                 showNotice(timedOut ? 'Ombi limechukua muda mrefu. Angalia simu yako kama ujumbe umefika kabla ya kujaribu tena.' : 'Malipo yameshindwa. Angalia mtandao kisha jaribu tena.', 'error');
             }
-            finally { payBusy = false; setPayBtnLoading(false); }
+            finally { if (!waiting) { payBusy = false; setPayBtnLoading(false); } }
         }
+
+        // ===== Hali ya kusubiri uthibitisho (batani inabaki imefungwa hadi malipo yathibitishwe, yashindwe, au muda uishe) =====
+        const PAY_WAIT_MS = 60000;
+        let payWaitTick = null;
+        function payWaitStart(reference, until) {
+            const pb = document.getElementById('dalipayBtn'); if (!pb) return;
+            payBusy = true;
+            try { sessionStorage.setItem('kp_pay_wait', JSON.stringify({ ref: reference, until })); } catch (e) {}
+            clearTimeout(payHintTimer); clearTimeout(payStuckTimer); clearInterval(payWaitTick);
+            let hint = document.getElementById('dalipayHint');
+            if (!hint) { setPayBtnLoading(true); hint = document.getElementById('dalipayHint'); clearTimeout(payHintTimer); clearTimeout(payStuckTimer); }
+            pb.disabled = true; pb.classList.add('is-loading'); pb.setAttribute('aria-busy', 'true');
+            hint.style.display = 'block'; hint.style.color = '#0f766e';
+            hint.textContent = 'Angalia simu yako, weka PIN kukamilisha malipo. Usibonyeze tena.';
+            const paint = () => {
+                const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+                pb.innerHTML = '<span class="pay-spin" aria-hidden="true"></span><span>Inasubiri malipo… ' + left + 's</span>';
+                if (left <= 0) payWaitEnd('timeout');
+            };
+            paint();
+            payWaitTick = setInterval(paint, 1000);
+            payWatch(reference);
+        }
+        function payWaitEnd(reason) {
+            clearInterval(payWaitTick); payWaitTick = null;
+            if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+            try { sessionStorage.removeItem('kp_pay_wait'); } catch (e) {}
+            payBusy = false;
+            setPayBtnLoading(false);
+            const hint = document.getElementById('dalipayHint');
+            if (hint && reason === 'timeout') {
+                hint.style.display = 'block'; hint.style.color = '#b45309';
+                hint.textContent = 'Hatujapokea uthibitisho bado. Kama umeshalipa, coins zitaingia zenyewe. Kama hukupata push, unaweza kujaribu tena.';
+            }
+        }
+        function payWatch(reference) {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                try {
+                    const sr = await fetch('/api/payments/status/' + encodeURIComponent(reference), { headers: authHeaders(), credentials: 'include' });
+                    if (!sr.ok) return;
+                    const sd = await sr.json();
+                    if (sd.status === 'completed') {
+                        if (sd.user) { currentUser = sd.user; updateUserUI(); }
+                        refreshProfile();
+                        payWaitEnd('completed');
+                        showNotice('Malipo yamethibitishwa! Salio lako limesasishwa.', 'success');
+                    } else if (sd.status === 'failed') {
+                        payWaitEnd('failed');
+                        showNotice('Malipo yameshindwa au yamekataliwa. Unaweza kujaribu tena.', 'error');
+                    }
+                } catch (e) {}
+            }, 3500);
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                const w = JSON.parse(sessionStorage.getItem('kp_pay_wait') || 'null');
+                if (w && w.ref && w.until > Date.now()) payWaitStart(w.ref, w.until);
+                else sessionStorage.removeItem('kp_pay_wait');
+            } catch (e) {}
+        });
         async function startDalipayInner() {
             const phone = document.getElementById('dalipayPhone').value;
             const provider = document.getElementById('dalipayProvider').value;
@@ -1678,6 +1740,11 @@
                 });
                 data = await res.json();
             } finally { clearTimeout(abortT); }
+            if (res.status === 409 && data.reference) {
+                showNotice(data.error || 'Una malipo yanayosubiri. Subiri kidogo.', 'info');
+                payWaitStart(data.reference, Date.now() + Math.max(5000, Number(data.retryAfterMs) || PAY_WAIT_MS));
+                return 'wait';
+            }
             if (!res.ok) { showNotice(data.error || 'Malipo yameshindwa.', 'error'); return; }
             if (data.status === 'completed') {
                 if (data.user) {
@@ -1690,25 +1757,8 @@
             }
             showNotice(data.message + ' (' + data.reference + ')', 'info');
             refreshProfile();
-            if (pollTimer) clearInterval(pollTimer);
-            pollTimer = setInterval(async () => {
-                const sr = await fetch('/api/payments/status/' + encodeURIComponent(data.reference), {
-                    headers: authHeaders(),
-                    credentials: 'include'
-                });
-                if (!sr.ok) return;
-                const sd = await sr.json();
-                if (sd.status === 'completed') {
-                    clearInterval(pollTimer);
-                    currentUser = sd.user;
-                    updateUserUI();
-                    refreshProfile();
-                    showNotice('Malipo yamethibitishwa! Salio lako limesasishwa.', 'success');
-                } else if (sd.status === 'failed') {
-                    clearInterval(pollTimer);
-                    showNotice('Malipo yameshindwa.', 'error');
-                }
-            }, 3500);
+            payWaitStart(data.reference, Date.now() + PAY_WAIT_MS);
+            return 'wait';
         }
 
         async function unlockAndGenerate(docType) {
