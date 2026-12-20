@@ -560,7 +560,10 @@ def add_security_headers(resp):
     )
     if _is_https():
         resp.headers.setdefault('Strict-Transport-Security', 'max-age=31536000')
-    if request.path.startswith('/api/') and request.path != '/api/maintenance':
+    if request.path == '/api/ads' and request.method == 'GET':
+        # Matangazo ni sawa kwa kila mtu: CDN iyahifadhi dakika 1 ili database isisomwe kila ziara.
+        resp.headers['Cache-Control'] = 'public, max-age=30, s-maxage=60, stale-while-revalidate=300'
+    elif request.path.startswith('/api/') and request.path != '/api/maintenance':
         resp.headers['Cache-Control'] = 'no-store'
     return resp
 
@@ -3703,7 +3706,7 @@ def api_support_image(mid):
 def admin_support_threads():
     q = _q('q').lower()
     try:
-        rows = sb_select('support_messages', {'select': 'id,user_id,sender,body,has_image,read,created_at', 'order': 'id.desc', 'limit': '1500'})
+        rows = sb_select('support_messages', {'select': 'id,user_id,sender,body,has_image,read,created_at', 'order': 'id.desc', 'limit': '600'})
         threads = {}
         for r in rows:
             t = threads.setdefault(int(r['user_id']), {'userId': int(r['user_id']), 'last': r, 'unread': 0})
