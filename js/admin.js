@@ -1635,7 +1635,15 @@
         function aChatOpen(uid) { aC.uid = uid; aC.msgs = []; aC.pending = []; aC.user = null; aC.seen = 0; aC.img = null; adminShow('chat'); }
         function aChatBack() { aC.uid = null; clearInterval(aC.timer); aChat(); }
         function aChatLast() { return aC.msgs.reduce((m, x) => Math.max(m, x.id), 0); }
-        function aChatMerge(list) { list.forEach(m => { if (!aC.msgs.some(x => x.id === m.id)) aC.msgs.push(m); }); aC.msgs.sort((a, b) => a.id - b.id); }
+        function aChatMerge(list) { return chxMerge(aC.msgs, list); }
+        const chxA = window.ChatX ? ChatX({
+            side: 'admin', bodyId: 'acBody', inId: 'acIn',
+            getMsgs: () => aC.msgs, setMsgs: a => { aC.msgs = a; },
+            render: s => aChatRender(!!s),
+            notify: (t, bad) => aToast(t, bad ? 1 : 0),
+            del: (ids) => adminApi('/support/thread/' + aC.uid + '/messages/delete', 'POST', { ids }),
+            edit: async (id, body) => { const d = await adminApi('/support/thread/' + aC.uid + '/messages/' + id + '/edit', 'POST', { body }); return d.message; }
+        }) : null;
         function aChatHeader() {
             const u = aC.user; if (!u) return;
             (aC.av || (aC.av = {}))[aC.uid] = u.avatar || '';
@@ -1648,22 +1656,24 @@
         function aChatRender(stick) {
             const body = $a('acBody'); if (!body) return;
             const near = body.scrollHeight - body.scrollTop - body.clientHeight < 140, all = aC.msgs.concat(aC.pending);
-            body.innerHTML = chBubbles(all, 'admin', aC.seen, 'aChatRetry') || '<div class="ch-empty"><span class="ch-eic">👋</span><b>Anza mazungumzo</b><span>Mtumiaji huyu bado hajaandika. Ukimtumia ujumbe, atapata arifa.</span></div>';
+            body.innerHTML = chBubbles(all, 'admin', aC.seen, 'aChatRetry', chxA ? chxA.opt() : null) || '<div class="ch-empty"><span class="ch-eic">👋</span><b>Anza mazungumzo</b><span>Mtumiaji huyu bado hajaandika. Ukimtumia ujumbe, atapata arifa.</span></div>';
             body.dataset.stick = (stick || near) ? '1' : '0';
             if (stick || near) body.scrollTop = body.scrollHeight;
             chHydrate(body);
+            if (chxA) chxA.after();
         }
         async function aChatPoll(first) {
             if (aCur !== 'chat' || !aC.uid || (document.hidden && !first)) return;
-            const uid = aC.uid, d = await adminApi('/support/thread/' + uid + '?after=' + (first ? 0 : aChatLast()));
+            const uid = aC.uid, d = await adminApi('/support/thread/' + uid + '?after=' + (first ? 0 : aChatLast()) + '&since=' + (first ? 0 : chxSince(aC.msgs)));
             if (aC.uid !== uid || aCur !== 'chat') return;
             const before = aC.msgs.length, sb = aC.seen;
-            if (first) aC.msgs = []; aChatMerge(d.messages || []); aC.seen = d.readUpTo || 0;
+            if (first) aC.msgs = []; const chg = aChatMerge(d.messages || []); aC.seen = d.readUpTo || 0;
             if (d.user) { aC.user = d.user; aChatHeader(); }
-            if (first || aC.msgs.length !== before || aC.seen !== sb) aChatRender(first || aC.msgs.length !== before);
+            if (first || chg || aC.seen !== sb) aChatRender(first || aC.msgs.length > before);
             if (first || aC.msgs.length !== before) aChatBadgePoll();
         }
         function aChatThread() {
+            if (typeof chxA !== 'undefined' && chxA) chxA.reset();
             $a('adminBody').innerHTML = '<div class="ch-wrap adm"><header class="ch-head"><button type="button" class="ch-back" aria-label="Rudi" onclick="aChatBack()">‹</button><span class="ch-hav" id="acAv">…</span><div class="ch-hd"><b id="acName">…</b><small id="acSub"></small></div><div class="ch-hl" id="acLinks"></div></header>'
                 + '<div class="ch-body" id="acBody"><div class="ch-empty"><div class="a-spin"></div></div></div>'
                 + '<div class="ch-quick" id="acQuick">' + A_CANNED.map((t, i) => '<button type="button" onclick="aChatCanned(' + i + ')">' + esc(t) + '</button>').join('') + '</div><div class="ch-prev" id="acPrev" style="display:none"></div>'
@@ -1686,15 +1696,17 @@
         function aChatSend(e) {
             if (e) e.preventDefault();
             const ta = $a('acIn'), body = ta.value.trim(), image = aC.img;
+            if (chxA && chxA.editing) { chxA.submitEdit(body); return false; }
             if (!body && !image) return false;
-            const tmp = { id: 'p' + (++aC.pid), sender: 'admin', body, img: !!image, local: image, at: Date.now(), pending: true };
+            const rp = chxA ? chxA.takeReply() : 0;
+            const tmp = { id: 'p' + (++aC.pid), sender: 'admin', body, img: !!image, local: image, at: Date.now(), pending: true, rp };
             aC.pending.push(tmp); ta.value = ''; aC.img = null; chGrow(ta); aChatPrev(); aChatRender(true);
             aChatDeliver(tmp, aC.uid, body, image);
             return false;
         }
         async function aChatDeliver(tmp, uid, body, image) {
             try {
-                const d = await adminApi('/support/thread/' + uid + '/send', 'POST', { body, image });
+                const d = await adminApi('/support/thread/' + uid + '/send', 'POST', { body, image, replyTo: tmp.rp || 0 });
                 aC.pending = aC.pending.filter(x => x !== tmp);
                 if (aC.uid === uid) { aChatMerge([d.message]); aChatRender(true); }
             } catch (err) { tmp.pending = false; tmp.fail = true; aChatRender(true); aToast(err.message || 'Imeshindwa kutuma.', 1); }

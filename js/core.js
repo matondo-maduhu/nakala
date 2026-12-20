@@ -787,16 +787,39 @@
             const c = me ? '#ffffff' : '#2563eb', seal = me ? '#ffffff' : '#1d9bf0', tick = me ? '#2563eb' : '#ffffff';
             return '<span style="display:flex;align-items:center;font-size:.68rem;font-weight:800;color:' + c + ';opacity:' + (me ? '.92' : '1') + ';margin-bottom:3px">' + (m.by ? chEsc(m.by) + ' · ' : '') + 'KarataPro Msaada<svg width="13" height="13" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="margin-left:3px"><path fill="' + seal + '" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="' + tick + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg></span>';
         }
-        function chBubbles(msgs, mine, seen, retryFn) {
+        function chHl(html, q) {   // onyesha neno linalotafutwa
+            if (!q) return html;
+            const re = new RegExp(chEsc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+            return ('>' + html + '<').replace(/>([^<]+)</g, (m0, t) => '>' + t.replace(re, x => '<mark>' + x + '</mark>') + '<').slice(1, -1);
+        }
+        function chQuote(m, mine, all) {
+            if (!m.rp) return '';
+            const t = (all || []).find(x => x.id === m.rp);
+            const who = !t ? 'Ujumbe' : t.sender === mine ? 'Wewe' : (t.by || (mine === 'user' ? 'KarataPro Msaada' : 'Mteja'));
+            const txt = !t ? 'Ujumbe wa awali' : t.del ? '🚫 Ujumbe umefutwa' : (t.body ? t.body.replace(/\s+/g, ' ').slice(0, 80) : (t.img ? '📷 Picha' : 'Ujumbe'));
+            return '<div class="ch-q" data-goto="' + m.rp + '"><b>' + chEsc(who) + '</b><span>' + chEsc(txt) + '</span></div>';
+        }
+        function chBubbles(msgs, mine, seen, retryFn, opt) {
+            opt = opt || {};
+            const q = (opt.q || '').toLowerCase();
             let h = '', lastDay = '';
+            if (q) msgs = msgs.filter(m => !m.del && m.body && m.body.toLowerCase().includes(q));
             msgs.forEach(m => {
                 const d = chDay(m.at);
                 if (d !== lastDay) { h += '<div class="ch-day">' + d + '</div>'; lastDay = d; }
                 const me = m.sender === mine;
-                const tick = !me ? '' : m.pending ? '<i class="ch-t">🕓</i>' : m.fail ? '<i class="ch-t">⚠</i>' : (typeof m.id === 'number' && seen >= m.id) ? '<i class="ch-t seen">✓✓</i>' : '<i class="ch-t">✓</i>';
+                const num = typeof m.id === 'number';
+                const sel = num && opt.sel && opt.sel.has(m.id);
+                const tick = !me ? '' : m.pending ? '<i class="ch-t">🕓</i>' : m.fail ? '<i class="ch-t">⚠</i>' : (num && seen >= m.id) ? '<i class="ch-t seen">✓✓</i>' : '<i class="ch-t">✓</i>';
+                const attrs = ' class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + (sel ? ' sel' : '') + (m.del ? ' del' : '') + '"' + (num ? ' data-mid="' + m.id + '"' : '') + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '');
+                const tick2 = opt.selecting && num ? '<span class="ch-ck"></span>' : '';
+                if (m.del) {
+                    h += '<div' + attrs + '>' + tick2 + '<div class="ch-b ch-gone"><p>🚫 Ujumbe huu umefutwa</p><span class="ch-meta">' + chTime(m.at) + '</span></div></div>';
+                    return;
+                }
                 const img = m.img ? '<button type="button" class="ch-img" onclick="chLight(this)"><img ' + (m.local ? 'src="' + m.local + '"' : 'data-mid="' + m.id + '" src="' + (chCache[m.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==') + '"') + ' alt="Picha" onload="chStick(this)"></button>' : '';
-                h += '<div class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + '"' + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '') + '><div class="ch-b">' + chBy(m, me) + img + (m.body ? '<p>' + chText(m.body) + '</p>' : '')
-                    + '<span class="ch-meta">' + (m.fail ? 'Imeshindwa · gusa kujaribu tena' : chTime(m.at)) + tick + '</span></div></div>';
+                h += '<div' + attrs + '>' + tick2 + '<div class="ch-b">' + chBy(m, me) + chQuote(m, mine, opt.all || msgs) + img + (m.body ? '<p>' + chHl(chText(m.body), opt.q) + '</p>' : '')
+                    + '<span class="ch-meta">' + (m.ed ? '<em>imehaririwa</em>' : '') + (m.fail ? 'Imeshindwa · gusa kujaribu tena' : chTime(m.at)) + tick + '</span></div></div>';
             });
             return h;
         }
@@ -837,44 +860,61 @@
 
         /* ---------- Chat ya mtumiaji ---------- */
         const chU = { open: false, msgs: [], pending: [], seen: 0, timer: null, pid: 0, img: null, loaded: false, busy: false };
+        const chxU = window.ChatX ? ChatX({
+            side: 'user', bodyId: 'chBody', inId: 'chIn',
+            getMsgs: () => chU.msgs, setMsgs: a => { chU.msgs = a; },
+            render: s => chatRender(!!s),
+            notify: (t, bad) => showNotice(t, bad ? 'error' : 'success'),
+            del: async (ids, scope) => {
+                const r = await fetch('/api/support/messages/delete', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify({ ids, scope }) });
+                const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Imeshindwa kufuta.');
+            },
+            edit: async (id, body) => {
+                const r = await fetch('/api/support/messages/' + id + '/edit', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify({ body }) });
+                const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Imeshindwa kuhariri.'); return d.message;
+            },
+            clear: async () => {
+                const r = await fetch('/api/support/clear', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: '{}' });
+                const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Imeshindwa kufuta chat.');
+            }
+        }) : null;
         const CH_QUICK = ['Nimelipa lakini coins hazijaingia', 'Siwezi kuingia kwenye akaunti', 'Nina swali kuhusu huduma', 'Hati yangu ina tatizo'];
         function chatOpen() {
             if (!currentUser) { setTimeout(() => { switchView('home'); openAuthModal('login'); }, 0); return; }
             if (currentUser.isAdmin && !window._admSvc) { /* admin anatumia tab ya Chat kwenye Admin Panel */ }
-            chU.open = true; chU.loaded = false; chBadgeSet(0);
+            chU.open = true; chU.loaded = false; chBadgeSet(0); if (chxU) chxU.reset();
             chatRender(true); chatPoll(true);
             clearInterval(chU.timer); chU.timer = setInterval(() => chatPoll(false), 4000);
         }
         function chatClose() { chU.open = false; clearInterval(chU.timer); }
         function chatLast() { return chU.msgs.reduce((m, x) => Math.max(m, x.id), 0); }
-        function chatMerge(list) {
-            list.forEach(m => { if (!chU.msgs.some(x => x.id === m.id)) chU.msgs.push(m); });
-            chU.msgs.sort((a, b) => a.id - b.id);
-        }
+        function chatMerge(list) { return chxMerge(chU.msgs, list); }
         async function chatPoll(first) {
             if (!chU.open || (document.hidden && !first)) return;
             try {
-                const r = await fetch('/api/support/messages?after=' + (first ? 0 : chatLast()), { headers: authHeaders(), credentials: 'include' });
+                const r = await fetch('/api/support/messages?after=' + (first ? 0 : chatLast()) + '&since=' + (first ? 0 : chxSince(chU.msgs)), { headers: authHeaders(), credentials: 'include' });
                 const d = await r.json().catch(() => ({}));
                 if (!r.ok) { if (first) { gid('chBody').innerHTML = '<div class="ch-empty"><b>Chat haipatikani sasa</b><span>' + chEsc(d.error || 'Jaribu tena baadaye.') + '</span></div>'; } return; }
                 const before = chU.msgs.length, seenBefore = chU.seen;
-                chatMerge(d.messages || []); chU.seen = d.readUpTo || 0; chU.loaded = true;
-                if (first || chU.msgs.length !== before || chU.seen !== seenBefore) chatRender(first || chU.msgs.length !== before);
+                if (first) chU.msgs = [];
+                const changed = chatMerge(d.messages || []); chU.seen = d.readUpTo || 0; chU.loaded = true;
+                if (first || changed || chU.seen !== seenBefore) chatRender(first || chU.msgs.length > before);
             } catch (e) { /* mtandao: jaribu tena kwenye poll inayofuata */ }
         }
         function chatRender(stick) {
             const body = gid('chBody'); if (!body) return;
             const near = body.scrollHeight - body.scrollTop - body.clientHeight < 140;
             const all = chU.msgs.concat(chU.pending);
-            let h = chBubbles(all, 'user', chU.seen, 'chatRetry');
+            let h = chBubbles(all, 'user', chU.seen, 'chatRetry', chxU ? chxU.opt() : null);
             if (!all.length) h = chU.loaded ? '<div class="ch-empty"><span class="ch-eic">💬</span><b>Karibu KarataPro Msaada</b><span>Andika tatizo lako hapa na admin atakujibu. Unaweza pia kutuma picha (mfano screenshot ya muamala).</span></div>' : '<div class="ch-empty"><div class="a-spin"></div></div>';
             body.innerHTML = h; body.dataset.stick = (stick || near) ? '1' : '0';
             if (stick || near) body.scrollTop = body.scrollHeight;
             chHydrate(body);
+            if (chxU) chxU.after();
             const q = gid('chQuick'); if (q) { q.style.display = all.length ? 'none' : ''; if (!q.innerHTML) q.innerHTML = CH_QUICK.map((t, i) => '<button type="button" onclick="chatQuick(' + i + ')">' + chEsc(t) + '</button>').join(''); }
         }
         function chatQuick(i) { const ta = gid('chIn'); ta.value = CH_QUICK[i]; chGrow(ta); ta.focus(); }
-        function chatKey(e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); chatSend(); } }
+        function chatKey(e) { if (e.key === 'Escape' && chxU && chxU.editing) { chxU.reset(); gid('chIn').value = ''; chGrow(gid('chIn')); return; } if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); chatSend(); } }
         async function chatPick(inp) {
             const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
             try { chU.img = await chImgToDataUrl(f, { maxDim: 1280, quality: .75, maxChars: 1000000 }); chatPrev(); }
@@ -888,15 +928,17 @@
         function chatSend(e) {
             if (e) e.preventDefault();
             const ta = gid('chIn'), body = ta.value.trim(), image = chU.img;
+            if (chxU && chxU.editing) { chxU.submitEdit(body); return false; }
             if (!body && !image) return false;
-            const tmp = { id: 'p' + (++chU.pid), sender: 'user', body, img: !!image, local: image, at: Date.now(), pending: true };
+            const rp = chxU ? chxU.takeReply() : 0;
+            const tmp = { id: 'p' + (++chU.pid), sender: 'user', body, img: !!image, local: image, at: Date.now(), pending: true, rp };
             chU.pending.push(tmp); ta.value = ''; chU.img = null; chGrow(ta); chatPrev(); chatRender(true);
             chatDeliver(tmp, body, image);
             return false;
         }
         async function chatDeliver(tmp, body, image) {
             try {
-                const r = await fetch('/api/support/send', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify({ body, image }) });
+                const r = await fetch('/api/support/send', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), credentials: 'include', body: JSON.stringify({ body, image, replyTo: tmp.rp || 0 }) });
                 const d = await r.json().catch(() => ({}));
                 if (!r.ok) throw new Error(d.error || 'Imeshindwa kutuma.');
                 chU.pending = chU.pending.filter(x => x !== tmp); chatMerge([d.message]); chatRender(true);

@@ -1,0 +1,244 @@
+/* Chat ya hali ya juu (inatumika na chat ya mtumiaji na ya admin):
+   chagua ujumbe (bonyeza kwa muda mrefu / bonyeza-kulia), chagua nyingi, futa kwangu / kwa wote, hariri,
+   jibu (quote), nakili, tafuta ndani ya chat, futa chat yote (mtumiaji). */
+(function () {
+    'use strict';
+    const g = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const EDIT_MS = 24 * 3600 * 1000;
+    const isNum = id => typeof id === 'number';
+    const snippet = m => !m ? 'Ujumbe' : m.del ? '🚫 Ujumbe umefutwa' : (m.body ? String(m.body).replace(/\s+/g, ' ').slice(0, 90) : (m.img ? '📷 Picha' : 'Ujumbe'));
+
+    /* Unganisha mabadiliko kutoka server (ujumbe mpya, uliohaririwa/kufutwa, au {gone:true}) kwenye orodha. Inarudisha true ikiwa kuna mabadiliko. */
+    window.chxMerge = function (msgs, list) {
+        let changed = false;
+        (list || []).forEach(m => {
+            const i = msgs.findIndex(x => x.id === m.id);
+            if (m.gone) { if (i > -1) { msgs.splice(i, 1); changed = true; } return; }
+            if (i < 0) { msgs.push(m); changed = true; return; }
+            const o = msgs[i];
+            if (o.up !== m.up || o.ed !== m.ed || o.del !== m.del || o.body !== m.body || o.read !== m.read) { msgs[i] = Object.assign({}, o, m); changed = true; }
+        });
+        if (changed) msgs.sort((a, b) => a.id - b.id);
+        return changed;
+    };
+    window.chxSince = msgs => (msgs || []).reduce((n, m) => Math.max(n, m.up || 0), 0);
+
+    window.ChatX = function (cfg) {
+        const S = { sel: new Set(), selecting: false, q: '', searching: false, editing: null, reply: null, timer: 0, fired: false, sx: 0, sy: 0, ui: null };
+        const bodyEl = () => g(cfg.bodyId), inEl = () => g(cfg.inId);
+        const byId = id => cfg.getMsgs().find(m => m.id === id);
+        const own = m => m && m.sender === cfg.side && !m.pending;
+
+        function toast(t, bad) { try { cfg.notify(t, bad); } catch (e) {} }
+
+        /* ----- sheet ya uthibitisho ----- */
+        function sheet(o) {
+            const old = g('chxSheet'); if (old) old.remove();
+            const el = document.createElement('div'); el.id = 'chxSheet'; el.className = 'chx-sheet';
+            el.innerHTML = '<div class="chx-sh-bg"></div><div class="chx-sh-box" role="dialog"><b>' + esc(o.title) + '</b>' + (o.msg ? '<p>' + esc(o.msg) + '</p>' : '')
+                + (o.actions || []).map((a, i) => '<button type="button" data-i="' + i + '" class="' + (a.tone || '') + '">' + esc(a.t) + '</button>').join('') + '<button type="button" class="cancel">Ghairi</button></div>';
+            el.addEventListener('click', e => {
+                const b = e.target.closest('button'), bg = e.target.classList.contains('chx-sh-bg');
+                if (bg || (b && b.classList.contains('cancel'))) { el.remove(); return; }
+                if (b) { const a = o.actions[+b.dataset.i]; el.remove(); if (a && a.fn) a.fn(); }
+            });
+            document.body.appendChild(el);
+            requestAnimationFrame(() => el.classList.add('open'));
+        }
+
+        /* ----- UI ya ziada kwenye head na composer ----- */
+        function head() { const b = bodyEl(); return b && b.parentNode ? b.parentNode.querySelector('.ch-head') : null; }
+        function comp() { const b = bodyEl(); return b && b.parentNode ? b.parentNode.querySelector('.ch-comp') : null; }
+        function ensureUi() {
+            const h = head(), b = bodyEl(); if (!h || !b) return;
+            h.classList.add('chx-h');
+            if (!h.querySelector('.chx-more')) {
+                const mb = document.createElement('button'); mb.type = 'button'; mb.className = 'chx-more'; mb.setAttribute('aria-label', 'Menyu ya chat');
+                mb.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+                mb.onclick = e => { e.stopPropagation(); menu(mb); };
+                h.appendChild(mb);
+            }
+            if (!h.querySelector('.chx-bar')) {
+                const bar = document.createElement('div'); bar.className = 'chx-bar';
+                bar.innerHTML = '<button type="button" class="chx-x" data-a="exit" aria-label="Ghairi">✕</button><b class="chx-n">0</b><span class="chx-sp"></span>'
+                    + '<button type="button" data-a="reply" title="Jibu">↩<small>Jibu</small></button><button type="button" data-a="edit" title="Hariri">✏️<small>Hariri</small></button>'
+                    + '<button type="button" data-a="copy" title="Nakili">⧉<small>Nakili</small></button><button type="button" data-a="all" title="Zote">☑<small>Zote</small></button><button type="button" data-a="del" class="danger" title="Futa">🗑<small>Futa</small></button>';
+                bar.addEventListener('click', e => { const t = e.target.closest('button'); if (t) act(t.dataset.a); });
+                h.appendChild(bar);
+            }
+            if (!b.parentNode.querySelector('.chx-search')) {
+                const sr = document.createElement('div'); sr.className = 'chx-search';
+                sr.innerHTML = '<input type="search" placeholder="Tafuta kwenye chat..." aria-label="Tafuta kwenye chat"><button type="button" aria-label="Funga utafutaji">✕</button>';
+                sr.querySelector('input').addEventListener('input', e => { S.q = e.target.value.trim(); cfg.render(false); });
+                sr.querySelector('button').onclick = () => searchOff();
+                h.insertAdjacentElement('afterend', sr);
+            }
+            if (!b.parentNode.querySelector('.chx-ctx')) {
+                const c = document.createElement('div'); c.className = 'chx-ctx';
+                c.innerHTML = '<span class="chx-ctx-i"></span><div><b></b><small></small></div><button type="button" aria-label="Ghairi">✕</button>';
+                c.querySelector('button').onclick = () => cancelCtx(true);
+                const cm = comp(); if (cm) cm.parentNode.insertBefore(c, cm);
+            }
+            if (!b.dataset.chx) {
+                b.dataset.chx = '1';
+                b.addEventListener('pointerdown', e => {
+                    S.fired = false;   // bonyeza mpya: bonyeza-ndefu ya awali imeisha
+                    const row = e.target.closest('.ch-row[data-mid]'); if (!row || e.button > 0 || S.selecting) return;
+                    S.sx = e.clientX; S.sy = e.clientY; clearTimeout(S.timer);
+                    S.timer = setTimeout(() => { S.fired = true; if (navigator.vibrate) { try { navigator.vibrate(18); } catch (er) {} } enter(+row.dataset.mid); }, 450);
+                });
+                const stop = () => clearTimeout(S.timer);
+                b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('scroll', stop, { passive: true });
+                b.addEventListener('pointermove', e => { if (Math.abs(e.clientX - S.sx) > 10 || Math.abs(e.clientY - S.sy) > 10) stop(); });
+                b.addEventListener('contextmenu', e => { const row = e.target.closest('.ch-row[data-mid]'); if (row) { e.preventDefault(); enter(+row.dataset.mid); } });
+                b.addEventListener('click', e => {
+                    if (S.fired) { S.fired = false; e.preventDefault(); e.stopPropagation(); return; }
+                    const q = e.target.closest('.ch-q[data-goto]');
+                    if (q && !S.selecting) { e.preventDefault(); jump(+q.dataset.goto); return; }
+                    if (!S.selecting) return;
+                    const row = e.target.closest('.ch-row[data-mid]'); if (!row) return;
+                    e.preventDefault(); e.stopPropagation(); toggle(+row.dataset.mid);
+                }, true);
+            }
+            paint();
+        }
+
+        function menu(anchor) {
+            const old = g('chxMenu'); if (old) { old.remove(); return; }
+            const m = document.createElement('div'); m.id = 'chxMenu'; m.className = 'chx-menu';
+            const items = [['select', '☑', 'Chagua ujumbe'], ['search', '🔍', 'Tafuta kwenye chat']];
+            if (cfg.clear) items.push(['clear', '🗑', 'Futa chat yangu']);
+            m.innerHTML = items.map(i => '<button type="button" data-a="' + i[0] + '"><i>' + i[1] + '</i>' + i[2] + '</button>').join('');
+            m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m.remove(); menuAct(b.dataset.a); });
+            const h = head(); h.appendChild(m);
+            setTimeout(() => document.addEventListener('click', function f() { const x = g('chxMenu'); if (x) x.remove(); document.removeEventListener('click', f); }), 0);
+        }
+        function menuAct(a) {
+            if (a === 'select') { const ms = cfg.getMsgs().filter(m => isNum(m.id)); if (!ms.length) { toast('Hakuna ujumbe wa kuchagua.'); return; } enter(ms[ms.length - 1].id); }
+            else if (a === 'search') searchOn();
+            else if (a === 'clear') clearAll();
+        }
+        function clearAll() {
+            if (!cfg.getMsgs().length) { toast('Chat tayari ni tupu.'); return; }
+            sheet({
+                title: 'Futa chat yote?', msg: 'Ujumbe wote utafutwa kwako tu. Admin ataendelea kuona historia ya mazungumzo.',
+                actions: [{
+                    t: 'Futa chat yote', tone: 'danger', fn: async () => {
+                        try { await cfg.clear(); cfg.setMsgs([]); exit(); cfg.render(false); toast('Chat imefutwa.'); } catch (e) { toast(e.message || 'Imeshindwa kufuta.', true); }
+                    }
+                }]
+            });
+        }
+        function searchOn() { S.searching = true; paint(); const i = bodyEl().parentNode.querySelector('.chx-search input'); if (i) { i.value = S.q; i.focus(); } }
+        function searchOff() { S.searching = false; S.q = ''; const i = bodyEl().parentNode.querySelector('.chx-search input'); if (i) i.value = ''; paint(); cfg.render(false); }
+
+        /* ----- uchaguzi ----- */
+        function enter(id) { const m = byId(id); if (!m || !isNum(id)) return; S.selecting = true; S.sel.add(id); cfg.render(false); paint(); }
+        function toggle(id) { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); if (!S.sel.size) { exit(); return; } cfg.render(false); paint(); }
+        function exit() { S.selecting = false; S.sel.clear(); cfg.render(false); paint(); }
+        function jump(id) {
+            const el = bodyEl().querySelector('.ch-row[data-mid="' + id + '"]');
+            if (!el) { toast('Ujumbe huo hauonekani kwenye chat hii.'); return; }
+            el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400);
+        }
+        function chosen() { return [...S.sel].map(byId).filter(Boolean).sort((a, b) => a.id - b.id); }
+
+        function paint() {
+            const h = head(); if (!h) return;
+            h.classList.toggle('chx-sel', S.selecting);
+            const bar = h.querySelector('.chx-bar'); if (bar) {
+                const ms = chosen(), one = ms.length === 1 ? ms[0] : null;
+                bar.querySelector('.chx-n').textContent = String(ms.length);
+                const show = (a, v) => { const b = bar.querySelector('[data-a="' + a + '"]'); if (b) b.style.display = v ? '' : 'none'; };
+                show('reply', one && !one.del);
+                show('edit', one && own(one) && !one.del && !!one.body && (Date.now() - one.at) < EDIT_MS);
+                show('copy', ms.some(m => !m.del && m.body));
+            }
+            const sr = bodyEl().parentNode.querySelector('.chx-search'); if (sr) sr.classList.toggle('on', S.searching);
+            const b = bodyEl(); if (b) b.classList.toggle('chx-selmode', S.selecting);
+        }
+
+        /* ----- vitendo ----- */
+        function act(a) {
+            const ms = chosen();
+            if (a === 'exit') exit();
+            else if (a === 'all') { cfg.getMsgs().forEach(m => { if (isNum(m.id)) S.sel.add(m.id); }); cfg.render(false); paint(); }
+            else if (a === 'copy') {
+                const txt = ms.filter(m => !m.del && m.body).map(m => (ms.length > 1 ? '[' + new Date(m.at).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) + '] ' : '') + m.body).join('\n');
+                const done = () => { toast(ms.length > 1 ? 'Ujumbe umenakiliwa.' : 'Umenakiliwa.'); exit(); };
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, () => toast('Imeshindwa kunakili.', true)); else toast('Kifaa hakiruhusu kunakili.', true);
+            }
+            else if (a === 'reply' && ms.length === 1) { startReply(ms[0]); exit(); }
+            else if (a === 'edit' && ms.length === 1) { startEdit(ms[0]); exit(); }
+            else if (a === 'del') del(ms);
+        }
+
+        function del(ms) {
+            if (!ms.length) return;
+            const n = ms.length, word = n === 1 ? 'ujumbe huu' : 'ujumbe huu ' + n;
+            const allOwn = ms.every(m => own(m) && !m.del);
+            const run = async scope => {
+                try {
+                    await cfg.del(ms.map(m => m.id), scope);
+                    const list = cfg.getMsgs();
+                    ms.forEach(m => {
+                        const i = list.findIndex(x => x.id === m.id); if (i < 0) return;
+                        if (scope === 'all') list[i] = Object.assign({}, list[i], { del: true, body: '', img: false, up: Date.now() }); else list.splice(i, 1);
+                    });
+                    exit(); toast(scope === 'all' ? 'Imefutwa kwa wote.' : 'Imefutwa kwako.');
+                } catch (e) { toast(e.message || 'Imeshindwa kufuta.', true); }
+            };
+            if (cfg.side === 'admin') {
+                if (!allOwn) { toast('Unaweza kufuta ujumbe wa admin tu (rekodi za wateja hubaki).', true); return; }
+                sheet({ title: 'Futa ' + word + '?', msg: 'Utafutwa kwa mtumiaji pia; atabaki kuona "Ujumbe umefutwa".', actions: [{ t: 'Futa kwa wote', tone: 'danger', fn: () => run('all') }] });
+                return;
+            }
+            const acts = [];
+            if (allOwn) acts.push({ t: 'Futa kwa wote', tone: 'danger', fn: () => run('all') });
+            acts.push({ t: 'Futa kwangu tu', tone: allOwn ? '' : 'danger', fn: () => run('me') });
+            sheet({ title: 'Futa ' + word + '?', msg: allOwn ? '"Kwa wote": admin pia ataona kwamba umeufuta. "Kwangu tu": utafutika kwako, admin ataendelea kuuona.' : 'Utafutwa kwako tu. Admin ataendelea kuuona.', actions: acts });
+        }
+
+        /* ----- kuhariri na kujibu ----- */
+        function ctx(kind, m) {
+            const c = bodyEl().parentNode.querySelector('.chx-ctx'); if (!c) return;
+            c.classList.toggle('on', !!kind); c.dataset.k = kind || '';
+            if (!kind) return;
+            c.querySelector('.chx-ctx-i').textContent = kind === 'edit' ? '✏️' : '↩';
+            c.querySelector('b').textContent = kind === 'edit' ? 'Unahariri ujumbe' : 'Unajibu ' + (m.sender === cfg.side ? 'ujumbe wako' : (m.by || (cfg.side === 'user' ? 'KarataPro Msaada' : 'mteja')));
+            c.querySelector('small').textContent = snippet(m);
+        }
+        function startReply(m) { cancelCtx(false); S.reply = m; ctx('reply', m); const t = inEl(); if (t) t.focus(); }
+        function startEdit(m) {
+            cancelCtx(false); S.editing = m.id; ctx('edit', m);
+            const t = inEl(); if (t) { t.value = m.body; if (window.chGrow) chGrow(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+        }
+        function cancelCtx(clearText) {
+            const was = S.editing; S.editing = null; S.reply = null; ctx(null);
+            if (was && clearText) { const t = inEl(); if (t) { t.value = ''; if (window.chGrow) chGrow(t); } }
+        }
+        async function submitEdit(text) {
+            const id = S.editing; text = (text || '').trim();
+            const m = byId(id); if (!m) { cancelCtx(true); return; }
+            if (!text && !m.img) { toast('Ujumbe hauwezi kuwa tupu.', true); return; }
+            if (text === m.body) { cancelCtx(true); return; }
+            try {
+                const r = await cfg.edit(id, text);
+                if (r) chxMerge(cfg.getMsgs(), [r]);
+                cancelCtx(true); cfg.render(false); toast('Ujumbe umehaririwa.');
+            } catch (e) { toast(e.message || 'Imeshindwa kuhariri.', true); }
+        }
+
+        return {
+            ensureUi,
+            opt: () => ({ sel: S.sel, selecting: S.selecting, q: S.q, all: cfg.getMsgs() }),
+            after: () => { ensureUi(); paint(); },
+            get editing() { return S.editing; },
+            submitEdit,
+            takeReply: () => { const id = S.reply ? S.reply.id : 0; if (S.reply) { S.reply = null; ctx(null); } return isNum(id) ? id : 0; },
+            reset: () => { S.sel.clear(); S.selecting = false; S.q = ''; S.searching = false; S.editing = null; S.reply = null; const b = bodyEl(); if (b) { ctx(null); paint(); } },
+            isSelecting: () => S.selecting
+        };
+    };
+})();

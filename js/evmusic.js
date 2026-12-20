@@ -33,8 +33,12 @@
         if (started || !want || muted()) return;
         started = true;
         if (list.length) { pos = shuf ? Math.floor(Math.random() * list.length) : 0; fails = 0; track(); return; }
-        try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = ctx || new AC(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { return; }
-        idx = 0; loop();
+        try {
+            var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+            ctx = ctx || new AC();
+            var go = function () { if (ctx.state !== 'running') { started = false; arm(); return; } idx = 0; loop(); };
+            if (ctx.state === 'suspended') ctx.resume().then(go, function () { started = false; arm(); }); else go();
+        } catch (e) { started = false; }
     }
     /* Orodha ya nyimbo: inacheza moja baada ya nyingine na kurudia kutoka mwanzo */
     function track() {
@@ -46,7 +50,8 @@
             audio.onended = function () { fails = 0; next(); };
             audio.onerror = function () { fails++; next(); };
             audio.oncanplay = function () { fails = 0; };
-            var p = audio.play(); if (p && p.catch) p.catch(function () {});
+            var p = audio.play();
+            if (p && p.catch) p.catch(function (err) { if (err && err.name === 'NotAllowedError') { started = false; audio = null; arm(); } });
         } catch (e) { fails++; next(); }
     }
     function next() {
@@ -58,10 +63,11 @@
         started = false; clearTimeout(timer); timer = 0;
         if (audio) { try { audio.onended = audio.onerror = null; audio.pause(); } catch (e) {} audio = null; }
     }
+    var EVS = ['pointerup', 'touchend', 'click', 'keydown'];
     function arm() {
         if (armed) return; armed = true;
-        var go = function () { removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); armed = false; play(); };
-        addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+        var go = function () { EVS.forEach(function (e) { removeEventListener(e, go, true); }); armed = false; play(); };
+        EVS.forEach(function (e) { addEventListener(e, go, true); });
     }
     function drawBtn() {
         if (!want) { if (btn && btn.parentNode) btn.parentNode.removeChild(btn); btn = null; return; }
