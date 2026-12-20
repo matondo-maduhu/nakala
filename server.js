@@ -1544,6 +1544,17 @@ app.post('/api/payments/dalipay/initiate', requireAuth, async (req, res) => {
   const pkg = effectivePackages(getSettingsObj(), req.userId).find((x) => x.id === packageId);
   if (!pkg) return res.status(400).json({ error: 'Kifurushi kilichochaguliwa hakipo.' });
 
+  // Zuia malipo mawili kwa wakati mmoja: kama kuna ombi linalosubiri la sekunde 60 zilizopita, usitume jipya
+  const PENDING_WINDOW_MS = 60000;
+  const livePending = db.payments.find((x) => x.user_id === req.userId && x.status === 'pending' && nowMs() - x.created_at < PENDING_WINDOW_MS);
+  if (livePending) {
+    return res.status(409).json({
+      error: 'Una ombi la malipo linalosubiri. Angalia simu yako na uweke PIN, usibonyeze tena.',
+      reference: livePending.reference,
+      retryAfterMs: Math.max(5000, PENDING_WINDOW_MS - (nowMs() - livePending.created_at)),
+    });
+  }
+
   const dp = getDalipayConfig();
   if (!dp.public_key || !dp.secret_key) {
     return res.status(503).json({ error: 'Malipo hayapatikani kwa sasa. Tafadhali jaribu tena baadaye.' });
