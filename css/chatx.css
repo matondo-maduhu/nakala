@@ -270,3 +270,15 @@ body .chx-ctx[data-k=edit] div{border-left-color:#f59e0b}
 body .chx-ctx b{color:#0f766e;font-size:.76rem}
 body .chx-ctx[data-k=edit] b{color:#b45309}
 body .chx-ctx small{font-size:.8rem;color:#54656f}
+
+/* ===== Menyu ya ujumbe: inatokea karibu na ujumbe uliochaguliwa ===== */
+body .ch-wrap{position:relative}
+body .chx-pop{position:absolute;z-index:9;display:flex;gap:2px;padding:6px;max-width:calc(100% - 16px);background:#fff;border-radius:20px;visibility:hidden;box-shadow:0 14px 34px -8px rgba(11,20,55,.5),0 2px 6px rgba(11,20,55,.14);animation:chxPop .15s ease-out}
+body .chx-pop button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;padding:8px 6px 6px;border:0;border-radius:14px;background:transparent;color:#1e2a78;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+body .chx-pop button small{font-size:.64rem;font-weight:800;color:#475569;line-height:1}
+body .chx-pop button svg{display:block}
+body .chx-pop button:active{background:#eef2ff}
+body .chx-pop button.danger,body .chx-pop button.danger small{color:#dc2626}
+body .chx-pop button.danger:active{background:#fee2e2}
+body .ch-body.chx-quick .ch-ck{display:none}
+@keyframes chxPop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
