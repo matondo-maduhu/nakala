@@ -1608,36 +1608,76 @@
             document.getElementById('chkPkgTitle').textContent = title;
             document.getElementById('chkPkgDetail').textContent = detail;
             document.getElementById('chkPkgTotal').textContent = `TZS ${amount.toLocaleString()}`;
-            document.getElementById('dalipayBtn').textContent = `Lipa TZS ${amount.toLocaleString()} Sasa`;
+            payBtnLabel = `Lipa TZS ${amount.toLocaleString()} Sasa`;
+            if (!payBusy) document.getElementById('dalipayBtn').textContent = payBtnLabel;
             const owT = document.getElementById('owCtaT'); if (owT) owT.textContent = `Endelea · TZS ${amount.toLocaleString()}`;
         }
 
         let payBusy = false;
+        let payBtnLabel = '';
+        let payHintTimer = null, payStuckTimer = null;
+        function setPayBtnLoading(on) {
+            const pb = document.getElementById('dalipayBtn'); if (!pb) return;
+            let hint = document.getElementById('dalipayHint');
+            if (!hint) {
+                hint = document.createElement('p');
+                hint.id = 'dalipayHint';
+                hint.setAttribute('role', 'status');
+                hint.style.cssText = 'margin:10px 0 0;font-size:.78rem;line-height:1.4;text-align:center;color:#64748b;display:none;';
+                pb.insertAdjacentElement('afterend', hint);
+            }
+            clearTimeout(payHintTimer); clearTimeout(payStuckTimer);
+            if (on) {
+                if (!payBtnLabel) payBtnLabel = pb.textContent;
+                pb.disabled = true;
+                pb.classList.add('is-loading');
+                pb.setAttribute('aria-busy', 'true');
+                pb.innerHTML = '<span class="pay-spin" aria-hidden="true"></span><span>Inatuma ombi…</span>';
+                hint.style.display = 'block'; hint.style.color = '#64748b';
+                hint.textContent = 'Usibonyeze tena. Subiri ujumbe wa malipo kwenye simu yako.';
+                payHintTimer = setTimeout(() => { hint.textContent = 'Inachukua muda kidogo kuliko kawaida… tafadhali subiri.'; }, 8000);
+                payStuckTimer = setTimeout(() => { hint.style.color = '#b45309'; hint.textContent = 'Mtandao unaweza kuwa polepole. Bado tunajaribu… usifunge ukurasa.'; }, 20000);
+            } else {
+                pb.disabled = false;
+                pb.classList.remove('is-loading');
+                pb.removeAttribute('aria-busy');
+                pb.textContent = payBtnLabel || pb.textContent;
+                hint.style.display = 'none';
+            }
+        }
         async function startDalipayPayment() {
             if (payBusy) return;
             if (!currentUser) { openAuthModal('register'); return; }
             if (currentUser.isInstant && window.kpGuardPay) { kpGuardPay(); return; }
             payBusy = true;
-            const pb = document.getElementById('dalipayBtn'); if (pb) pb.disabled = true;
-            wmLoading(true, 'Inatuma ombi la malipo…', 'Usibonyeze tena, subiri ujumbe kwenye simu yako');
+            setPayBtnLoading(true);
             try { await startDalipayInner(); }
-            catch (e) { showNotice('Malipo yameshindwa. Angalia mtandao kisha jaribu tena.', 'error'); }
-            finally { payBusy = false; if (pb) pb.disabled = false; wmLoading(false); }
+            catch (e) {
+                const timedOut = e && e.name === 'AbortError';
+                showNotice(timedOut ? 'Ombi limechukua muda mrefu. Angalia simu yako kama ujumbe umefika kabla ya kujaribu tena.' : 'Malipo yameshindwa. Angalia mtandao kisha jaribu tena.', 'error');
+            }
+            finally { payBusy = false; setPayBtnLoading(false); }
         }
         async function startDalipayInner() {
             const phone = document.getElementById('dalipayPhone').value;
             const provider = document.getElementById('dalipayProvider').value;
-            const res = await fetch('/api/payments/dalipay/initiate', {
-                method: 'POST',
-                headers: authHeaders({ 'Content-Type': 'application/json' }),
-                credentials: 'include',
-                body: JSON.stringify({
-                    packageId: selectedPkgId,
-                    phoneNumber: phone,
-                    ...(provider ? { provider } : {})
-                })
-            });
-            const data = await res.json();
+            const ac = new AbortController();
+            const abortT = setTimeout(() => ac.abort(), 45000);
+            let res, data;
+            try {
+                res = await fetch('/api/payments/dalipay/initiate', {
+                    method: 'POST',
+                    headers: authHeaders({ 'Content-Type': 'application/json' }),
+                    credentials: 'include',
+                    signal: ac.signal,
+                    body: JSON.stringify({
+                        packageId: selectedPkgId,
+                        phoneNumber: phone,
+                        ...(provider ? { provider } : {})
+                    })
+                });
+                data = await res.json();
+            } finally { clearTimeout(abortT); }
             if (!res.ok) { showNotice(data.error || 'Malipo yameshindwa.', 'error'); return; }
             if (data.status === 'completed') {
                 if (data.user) {
