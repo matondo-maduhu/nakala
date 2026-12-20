@@ -7,7 +7,19 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const EDIT_MS = 24 * 3600 * 1000;
     const isNum = id => typeof id === 'number';
-    const snippet = m => !m ? 'Ujumbe' : m.del ? '🚫 Ujumbe umefutwa' : (m.body ? String(m.body).replace(/\s+/g, ' ').slice(0, 90) : (m.img ? '📷 Picha' : 'Ujumbe'));
+    const IC = (p, w) => '<svg width="' + (w || 20) + '" height="' + (w || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    const ICONS = {
+        x: '<path d="M18 6 6 18M6 6l12 12"/>',
+        reply: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v4"/>',
+        edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+        copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+        all: '<path d="m3 7 2 2 4-4"/><path d="m3 17 2 2 4-4"/><path d="M13 7h8M13 17h8"/>',
+        trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/>',
+        search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+        check: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'
+    };
+    const ic = (k, w) => IC(ICONS[k], w);
+    const snippet = m => !m ? 'Ujumbe' : m.del ? 'Ujumbe umefutwa' : (m.body ? String(m.body).replace(/\s+/g, ' ').slice(0, 90) : (m.img ? 'Picha' : 'Ujumbe'));
 
     /* Unganisha mabadiliko kutoka server (ujumbe mpya, uliohaririwa/kufutwa, au {gone:true}) kwenye orodha. Inarudisha true ikiwa kuna mabadiliko. */
     window.chxMerge = function (msgs, list) {
@@ -61,22 +73,22 @@
             }
             if (!h.querySelector('.chx-bar')) {
                 const bar = document.createElement('div'); bar.className = 'chx-bar';
-                bar.innerHTML = '<button type="button" class="chx-x" data-a="exit" aria-label="Ghairi">✕</button><b class="chx-n">0</b><span class="chx-sp"></span>'
-                    + '<button type="button" data-a="reply" title="Jibu">↩<small>Jibu</small></button><button type="button" data-a="edit" title="Hariri">✏️<small>Hariri</small></button>'
-                    + '<button type="button" data-a="copy" title="Nakili">⧉<small>Nakili</small></button><button type="button" data-a="all" title="Zote">☑<small>Zote</small></button><button type="button" data-a="del" class="danger" title="Futa">🗑<small>Futa</small></button>';
+                bar.innerHTML = '<button type="button" class="chx-x" data-a="exit" aria-label="Ghairi">' + ic('x', 20) + '</button><b class="chx-n">0</b><span class="chx-sp"></span>'
+                    + '<button type="button" data-a="reply" title="Jibu">' + ic('reply') + '<small>Jibu</small></button><button type="button" data-a="edit" title="Hariri">' + ic('edit') + '<small>Hariri</small></button>'
+                    + '<button type="button" data-a="copy" title="Nakili">' + ic('copy') + '<small>Nakili</small></button><button type="button" data-a="all" title="Zote">' + ic('all') + '<small>Zote</small></button><button type="button" data-a="del" class="danger" title="Futa">' + ic('trash') + '<small>Futa</small></button>';
                 bar.addEventListener('click', e => { const t = e.target.closest('button'); if (t) act(t.dataset.a); });
                 h.appendChild(bar);
             }
             if (!b.parentNode.querySelector('.chx-search')) {
                 const sr = document.createElement('div'); sr.className = 'chx-search';
-                sr.innerHTML = '<input type="search" placeholder="Tafuta kwenye chat..." aria-label="Tafuta kwenye chat"><button type="button" aria-label="Funga utafutaji">✕</button>';
+                sr.innerHTML = '<input type="search" placeholder="Tafuta kwenye chat..." aria-label="Tafuta kwenye chat"><button type="button" aria-label="Funga utafutaji">' + ic('x', 16) + '</button>';
                 sr.querySelector('input').addEventListener('input', e => { S.q = e.target.value.trim(); cfg.render(false); });
                 sr.querySelector('button').onclick = () => searchOff();
                 h.insertAdjacentElement('afterend', sr);
             }
             if (!b.parentNode.querySelector('.chx-ctx')) {
                 const c = document.createElement('div'); c.className = 'chx-ctx';
-                c.innerHTML = '<span class="chx-ctx-i"></span><div><b></b><small></small></div><button type="button" aria-label="Ghairi">✕</button>';
+                c.innerHTML = '<span class="chx-ctx-i"></span><div><b></b><small></small></div><button type="button" aria-label="Ghairi">' + ic('x', 16) + '</button>';
                 c.querySelector('button').onclick = () => cancelCtx(true);
                 const cm = comp(); if (cm) cm.parentNode.insertBefore(c, cm);
             }
@@ -107,8 +119,8 @@
         function menu(anchor) {
             const old = g('chxMenu'); if (old) { old.remove(); return; }
             const m = document.createElement('div'); m.id = 'chxMenu'; m.className = 'chx-menu';
-            const items = [['select', '☑', 'Chagua ujumbe'], ['search', '🔍', 'Tafuta kwenye chat']];
-            if (cfg.clear) items.push(['clear', '🗑', 'Futa chat yangu']);
+            const items = [['select', ic('check', 18), 'Chagua ujumbe'], ['search', ic('search', 18), 'Tafuta kwenye chat']];
+            if (cfg.clear) items.push(['clear', ic('trash', 18), 'Futa chat yangu']);
             m.innerHTML = items.map(i => '<button type="button" data-a="' + i[0] + '"><i>' + i[1] + '</i>' + i[2] + '</button>').join('');
             m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; m.remove(); menuAct(b.dataset.a); });
             const h = head(); h.appendChild(m);
@@ -205,7 +217,7 @@
             const c = bodyEl().parentNode.querySelector('.chx-ctx'); if (!c) return;
             c.classList.toggle('on', !!kind); c.dataset.k = kind || '';
             if (!kind) return;
-            c.querySelector('.chx-ctx-i').textContent = kind === 'edit' ? '✏️' : '↩';
+            c.querySelector('.chx-ctx-i').innerHTML = ic(kind === 'edit' ? 'edit' : 'reply', 18);
             c.querySelector('b').textContent = kind === 'edit' ? 'Unahariri ujumbe' : 'Unajibu ' + (m.sender === cfg.side ? 'ujumbe wako' : (m.by || (cfg.side === 'user' ? 'KarataPro Msaada' : 'mteja')));
             c.querySelector('small').textContent = snippet(m);
         }

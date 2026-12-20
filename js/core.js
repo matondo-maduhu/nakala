@@ -784,7 +784,7 @@
         /* mine = 'user' | 'admin' (upande wa anayeangalia); seen = id ya mwisho ya ujumbe wake uliosomwa na upande wa pili */
         function chBy(m, me) {   // jina la admin + badge juu ya kila ujumbe wa admin (si wa mtumiaji)
             if (m.sender !== 'admin' || m.pending) return '';
-            const c = me ? '#ffffff' : '#2563eb', seal = me ? '#ffffff' : '#1d9bf0', tick = me ? '#2563eb' : '#ffffff';
+            const c = me ? '#0f766e' : '#2563eb', seal = '#1d9bf0', tick = '#ffffff';
             return '<span style="display:flex;align-items:center;font-size:.68rem;font-weight:800;color:' + c + ';opacity:' + (me ? '.92' : '1') + ';margin-bottom:3px">' + (m.by ? chEsc(m.by) + ' · ' : '') + 'KarataPro Msaada<svg width="13" height="13" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="margin-left:3px"><path fill="' + seal + '" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="' + tick + '" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg></span>';
         }
         function chHl(html, q) {   // onyesha neno linalotafutwa
@@ -796,7 +796,7 @@
             if (!m.rp) return '';
             const t = (all || []).find(x => x.id === m.rp);
             const who = !t ? 'Ujumbe' : t.sender === mine ? 'Wewe' : (t.by || (mine === 'user' ? 'KarataPro Msaada' : 'Mteja'));
-            const txt = !t ? 'Ujumbe wa awali' : t.del ? '🚫 Ujumbe umefutwa' : (t.body ? t.body.replace(/\s+/g, ' ').slice(0, 80) : (t.img ? '📷 Picha' : 'Ujumbe'));
+            const txt = !t ? 'Ujumbe wa awali' : t.del ? 'Ujumbe umefutwa' : (t.body ? t.body.replace(/\s+/g, ' ').slice(0, 80) : (t.img ? 'Picha' : 'Ujumbe'));
             return '<div class="ch-q" data-goto="' + m.rp + '"><b>' + chEsc(who) + '</b><span>' + chEsc(txt) + '</span></div>';
         }
         function chBubbles(msgs, mine, seen, retryFn, opt) {
@@ -814,7 +814,7 @@
                 const attrs = ' class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + (sel ? ' sel' : '') + (m.del ? ' del' : '') + '"' + (num ? ' data-mid="' + m.id + '"' : '') + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '');
                 const tick2 = opt.selecting && num ? '<span class="ch-ck"></span>' : '';
                 if (m.del) {
-                    h += '<div' + attrs + '>' + tick2 + '<div class="ch-b ch-gone"><p>🚫 Ujumbe huu umefutwa</p><span class="ch-meta">' + chTime(m.at) + '</span></div></div>';
+                    h += '<div' + attrs + '>' + tick2 + '<div class="ch-b ch-gone"><p><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Ujumbe huu umefutwa</p><span class="ch-meta">' + chTime(m.at) + '</span></div></div>';
                     return;
                 }
                 const img = m.img ? '<button type="button" class="ch-img" onclick="chLight(this)"><img ' + (m.local ? 'src="' + m.local + '"' : 'data-mid="' + m.id + '" src="' + (chCache[m.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==') + '"') + ' alt="Picha" onload="chStick(this)"></button>' : '';

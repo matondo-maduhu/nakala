@@ -1651,7 +1651,10 @@
             $a('acName').textContent = u.name || 'Mteja';
             $a('acSub').textContent = [localPhone(u.phone), u.isUnlimited ? '∞ Unlimited' : u.coins + ' coins', u.blocked ? 'Amezuiwa' : ''].filter(Boolean).join(' · ');
             const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa({ phone: u.phone });
-            $a('acLinks').innerHTML = (tel ? '<a href="tel:' + esc(tel) + '" aria-label="Piga simu">📞</a>' : '') + (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>' : '');
+            const _i = p => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+            $a('acLinks').innerHTML = '<button type="button" class="ch-grp" onclick="aChatGroup()" aria-label="Weka link ya group la WhatsApp" title="Weka link ya group">' + _i('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>') + '</button>'
+                + (tel ? '<a href="tel:' + esc(tel) + '" aria-label="Piga simu">' + _i('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>') + '</a>' : '')
+                + (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + _i('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/>') + '</a>' : '');
         }
         function aChatRender(stick) {
             const body = $a('acBody'); if (!body) return;
@@ -1681,6 +1684,13 @@
                 + '<textarea id="acIn" rows="1" maxlength="2000" placeholder="Andika jibu..." oninput="chGrow(this)" onkeydown="aChatKey(event)"></textarea><button type="submit" class="ch-send" aria-label="Tuma"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12.9a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.2L4.2 11l9.3 1-9.3 1L2 19.2a1 1 0 0 0 1.4 1.2z"/></svg></button></form></div>';
             aRun(() => aChatPoll(true));
             aC.timer = setInterval(() => { aChatPoll(false).catch(() => {}); }, 4000);
+        }
+        function aChatGroup() {
+            const l = (typeof _groupLink !== 'undefined' && _groupLink) || '';
+            if (!l) { aToast('Link ya group haijawekwa (Admin → Mipangilio → CONTACT_WHATSAPP_GROUP).', 1); return; }
+            const ta = $a('acIn'); if (!ta) return;
+            const t = 'Karibu! Jiunge na group letu rasmi la WhatsApp upate msaada na offer mpya: ' + l;
+            ta.value = ta.value.trim() ? ta.value.trim() + '\n' + t : t; chGrow(ta); ta.focus();
         }
         function aChatCanned(i) { const ta = $a('acIn'); ta.value = A_CANNED[i]; chGrow(ta); ta.focus(); }
         function aChatKey(e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); aChatSend(); } }
