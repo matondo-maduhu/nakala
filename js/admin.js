@@ -1590,7 +1590,7 @@
             $a('adminBody').innerHTML = '<section class="ac-hero" id="acHero"></section><div class="a-search au-search">' + aIc('search', 18) + '<input id="acq" placeholder="Tafuta jina au namba..." value="' + esc(aC.q) + '" oninput="aC.q=this.value;$a(\'aList\').innerHTML=aChatRows()"></div><div id="aList" class="a-list">' + (aC.threads.length ? '' : aSkel(5)) + '</div>';
             if (aC.threads.length) aChatListDraw();
             aRun(aChatLoadList);
-            aC.listTimer = setInterval(() => { if (aCur !== 'chat' || aC.uid || document.hidden) return; aChatLoadList().catch(() => {}); }, 8000);
+            aC.listTimer = setInterval(() => { if (aCur !== 'chat' || aC.uid || document.hidden) return; aChatLoadList().catch(() => {}); }, 20000);
         }
         /* ----- mazungumzo na mtumiaji mmoja ----- */
         function aChatOpen(uid) { aC.uid = uid; aC.msgs = []; aC.pending = []; aC.user = null; aC.seen = 0; aC.img = null; adminShow('chat'); }
