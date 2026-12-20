@@ -551,6 +551,15 @@ create table if not exists public.support_messages (
   read boolean not null default false,
   created_at bigint not null
 );
+-- Jina la admin aliyejibu (linaonekana kwenye chat ya mtumiaji)
+alter table public.support_messages add column if not exists admin_name text;
+-- Chat ya hali ya juu: kuhariri, kufuta, kujibu (quote) na kusawazisha mabadiliko
+alter table public.support_messages add column if not exists edited_at bigint;
+alter table public.support_messages add column if not exists deleted_at bigint;
+alter table public.support_messages add column if not exists hidden_user boolean not null default false;
+alter table public.support_messages add column if not exists reply_to bigint;
+alter table public.support_messages add column if not exists updated_at bigint not null default 0;
+create index if not exists idx_support_updated on public.support_messages(user_id, updated_at);
 create index if not exists idx_support_user on public.support_messages(user_id, id);
 create index if not exists idx_support_unread on public.support_messages(sender, read);
 alter table public.support_messages enable row level security;

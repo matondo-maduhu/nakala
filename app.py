@@ -3441,21 +3441,78 @@ def _chat_preview(text, has_image):
     return ('📷 ' if has_image else '') + t[:110]
 
 
-_SM_NAME = {'ok': True}   # safu ya admin_name ipo kwenye support_messages? (SQL ikiwa haijaendeshwa, chat inaendelea kufanya kazi kama kawaida)
+# Safu za ziada za support_messages: tier 2 = zote (admin_name, edited_at, deleted_at, hidden_user, reply_to, updated_at),
+# tier 1 = admin_name tu, tier 0 = msingi. SQL ikiwa haijaendeshwa, chat inaendelea kufanya kazi kwa tier ya chini.
+_SM = {'tier': 2}
+_SM_TIERS = ['', ',admin_name', ',admin_name,edited_at,deleted_at,hidden_user,reply_to,updated_at']
 
 
-def _sm_select(params, cols):
-    if _SM_NAME['ok']:
+def _schema_err(e):
+    code = getattr(getattr(e, 'response', None), 'status_code', None)
+    return code in (400, 404)
+
+
+def _sm_select(params, cols, full_params=None):
+    for tier in range(_SM['tier'], -1, -1):
+        p = dict(params, select=cols + _SM_TIERS[tier])
+        if tier == 2 and full_params:
+            p.update(full_params)
         try:
-            return sb_select('support_messages', dict(params, select=cols + ',admin_name'))
-        except requests.HTTPError:
-            _SM_NAME['ok'] = False
-    return sb_select('support_messages', dict(params, select=cols))
+            rows = sb_select('support_messages', p)
+            _SM['tier'] = tier
+            return rows
+        except requests.HTTPError as e:
+            if tier == 0 or not _schema_err(e):
+                raise
+    return []
 
 
 def _chat_json(r):
-    return {'id': int(r['id']), 'sender': r['sender'], 'body': r.get('body') or '', 'img': bool(r.get('has_image')),
-            'at': int(r['created_at']), 'read': bool(r.get('read')), 'by': (r.get('admin_name') or '') if r.get('sender') == 'admin' else ''}
+    deleted = bool(r.get('deleted_at'))
+    return {'id': int(r['id']), 'sender': r['sender'], 'body': '' if deleted else (r.get('body') or ''),
+            'img': False if deleted else bool(r.get('has_image')),
+            'at': int(r['created_at']), 'read': bool(r.get('read')),
+            'by': (r.get('admin_name') or '') if r.get('sender') == 'admin' else '',
+            'ed': int(r.get('edited_at') or 0), 'del': deleted, 'rp': int(r.get('reply_to') or 0), 'up': int(r.get('updated_at') or 0)}
+
+
+def _chat_ids(raw):
+    out = []
+    for x in (raw if isinstance(raw, list) else []):
+        try:
+            v = int(x)
+        except (TypeError, ValueError):
+            continue
+        if v > 0 and v not in out:
+            out.append(v)
+    return out[:100]
+
+
+def _chat_valid_reply(uid, raw):
+    try:
+        rid = int(raw or 0)
+    except (TypeError, ValueError):
+        return 0
+    if rid <= 0:
+        return 0
+    try:
+        return rid if sb_select('support_messages', {'select': 'id', 'id': f'eq.{rid}', 'user_id': f'eq.{uid}', 'limit': '1'}) else 0
+    except Exception:
+        return 0
+
+
+def _chat_insert(rec, extras):
+    """Jaribu kuingiza na safu za ziada (extras: orodha ya dict, kutoka nyingi hadi chache); safu zikikosekana, endelea na chache."""
+    variants = [dict(rec, **x) for x in extras] + [rec]
+    last = None
+    for v in variants:
+        try:
+            return sb_insert('support_messages', v)
+        except requests.HTTPError as e:
+            last = e
+            if not _schema_err(e):
+                raise
+    raise last
 
 
 def _chat_payload(body_raw, image_raw):
@@ -3472,13 +3529,22 @@ def _chat_payload(body_raw, image_raw):
     return body, image, None
 
 
-def _chat_fetch(uid, after, viewer):
-    """Ujumbe wa mazungumzo ya mtumiaji `uid`. viewer = 'user' | 'admin' (anayesoma). Anaweka alama ya 'imesomwa' kwa ujumbe wa upande wa pili."""
+def _chat_fetch(uid, after, viewer, since=0):
+    """Ujumbe wa mazungumzo ya mtumiaji `uid`. viewer = 'user' | 'admin' (anayesoma). Anaweka alama ya 'imesomwa' kwa ujumbe wa upande wa pili.
+    Ukipewa after > 0 inarudisha pia ujumbe wa zamani uliohaririwa/kufutwa tangu `since` (ili pande zote zibaki sawa)."""
     cols = 'id,sender,body,has_image,read,created_at'
+    hid = {'hidden_user': 'eq.false'} if viewer == 'user' else None
+    changes = []
     if after > 0:
-        rows = _sm_select({'user_id': f'eq.{uid}', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': '300'}, cols)
+        rows = _sm_select({'user_id': f'eq.{uid}', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': '300'}, cols, hid)
+        if _SM['tier'] == 2:
+            try:
+                changes = sb_select('support_messages', {'select': cols + _SM_TIERS[2], 'user_id': f'eq.{uid}', 'id': f'lte.{after}',
+                                                         'updated_at': f'gt.{since}', 'order': 'id.asc', 'limit': '100'})
+            except requests.HTTPError:
+                changes = []
     else:
-        rows = list(reversed(_sm_select({'user_id': f'eq.{uid}', 'order': 'id.desc', 'limit': '200'}, cols)))
+        rows = list(reversed(_sm_select({'user_id': f'eq.{uid}', 'order': 'id.desc', 'limit': '200'}, cols, hid)))
     other = 'admin' if viewer == 'user' else 'user'
     if any(r['sender'] == other and not r.get('read') for r in rows):
         sb_update('support_messages', {'user_id': f'eq.{uid}', 'sender': f'eq.{other}', 'read': 'eq.false'}, {'read': True})
@@ -3487,7 +3553,21 @@ def _chat_fetch(uid, after, viewer):
                 r['read'] = True
     mine = 'user' if viewer == 'user' else 'admin'
     seen = sb_select('support_messages', {'select': 'id', 'user_id': f'eq.{uid}', 'sender': f'eq.{mine}', 'read': 'eq.true', 'order': 'id.desc', 'limit': '1'})
-    return [_chat_json(r) for r in rows], (int(seen[0]['id']) if seen else 0)
+    out = []
+    for r in changes:
+        if viewer == 'user' and r.get('hidden_user'):
+            out.append({'id': int(r['id']), 'gone': True})
+        else:
+            out.append(_chat_json(r))
+    out += [_chat_json(r) for r in rows]
+    return out, (int(seen[0]['id']) if seen else 0)
+
+
+def _chat_since():
+    try:
+        return max(0, int(request.args.get('since') or 0))
+    except ValueError:
+        return 0
 
 
 def _chat_after():
@@ -3503,7 +3583,7 @@ def api_support_messages():
     if rate_limited(f'support_list:{g.user_id}', 90, 60):
         return too_many_requests()
     try:
-        msgs, seen = _chat_fetch(g.user_id, _chat_after(), 'user')
+        msgs, seen = _chat_fetch(g.user_id, _chat_after(), 'user', _chat_since())
         return jsonify({'messages': msgs, 'readUpTo': seen})
     except RuntimeError as e:
         return service_unavailable(e)
@@ -3524,8 +3604,10 @@ def api_support_send():
     if err:
         return jsonify({'error': err}), 400
     try:
-        row = sb_insert('support_messages', {'user_id': g.user_id, 'sender': 'user', 'body': body, 'image': image,
-                                             'has_image': bool(image), 'read': False, 'created_at': now_ms()})
+        rp = _chat_valid_reply(g.user_id, d.get('replyTo'))
+        row = _chat_insert({'user_id': g.user_id, 'sender': 'user', 'body': body, 'image': image,
+                            'has_image': bool(image), 'read': False, 'created_at': now_ms()},
+                           [{'reply_to': rp}] if rp else [])
         name = (sb_select('users', {'select': 'full_name', 'id': f'eq.{g.user_id}', 'limit': '1'}) or [{}])[0].get('full_name') or 'Mteja'
         push_notify_user_ids(_admin_user_ids(), f'💬 {name}', _chat_preview(body, bool(image)), '/')
         return jsonify({'ok': True, 'message': _chat_json(row)})
@@ -3534,6 +3616,85 @@ def api_support_send():
     except requests.HTTPError as e:
         print(f'[Support Send] {e}', flush=True)
         return jsonify({'error': 'Imeshindwa kutuma. Admin aendeshe SQL ya supabase_schema.sql.'}), 500
+
+
+@app.route('/api/support/messages/delete', methods=['POST'])
+@require_auth
+def api_support_delete():
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'support_del:{g.user_id}', 30, 60):
+        return too_many_requests()
+    d = get_json_dict()
+    ids = _chat_ids(d.get('ids'))
+    if not ids:
+        return jsonify({'error': 'Chagua ujumbe wa kufuta.'}), 400
+    scope = 'all' if d.get('scope') == 'all' else 'me'
+    ts = now_ms()
+    cond = {'user_id': f'eq.{g.user_id}', 'id': 'in.(' + ','.join(str(i) for i in ids) + ')'}
+    try:
+        if scope == 'all':   # kwa wote: ujumbe wako mwenyewe tu
+            sb_update('support_messages', dict(cond, sender='eq.user'), {'body': '', 'image': None, 'has_image': False, 'deleted_at': ts, 'updated_at': ts})
+        else:                # kwangu tu: ujumbe wowote kwenye chat yako
+            sb_update('support_messages', cond, {'hidden_user': True, 'updated_at': ts})
+        return jsonify({'ok': True, 'scope': scope})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Support Delete] {e}', flush=True)
+        return jsonify({'error': 'Kufuta bado hakujawashwa. Admin aendeshe SQL ya chat (supabase_schema.sql).'}), 500
+
+
+@app.route('/api/support/messages/<int:mid>/edit', methods=['POST'])
+@require_auth
+def api_support_edit(mid):
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'support_edit:{g.user_id}', 30, 60):
+        return too_many_requests()
+    body = ''.join(c for c in str((get_json_dict()).get('body') or '') if c.isprintable() or c == '\n').strip()[:CHAT_TEXT_MAX]
+    return _chat_edit(g.user_id, mid, body, 'user')
+
+
+def _chat_edit(uid, mid, body, sender):
+    try:
+        rows = sb_select('support_messages', {'select': 'id,sender,has_image,created_at,deleted_at', 'id': f'eq.{mid}', 'user_id': f'eq.{uid}', 'limit': '1'})
+        if not rows or rows[0]['sender'] != sender:
+            return jsonify({'error': 'Ujumbe huu huwezi kuuhariri.'}), 403
+        r = rows[0]
+        if r.get('deleted_at'):
+            return jsonify({'error': 'Ujumbe huu umefutwa.'}), 400
+        if now_ms() - int(r['created_at']) > 24 * 3600 * 1000:
+            return jsonify({'error': 'Ujumbe unahaririwa ndani ya saa 24 tu tangu kutumwa.'}), 400
+        if not body and not r.get('has_image'):
+            return jsonify({'error': 'Ujumbe hauwezi kuwa tupu.'}), 400
+        ts = now_ms()
+        sb_update('support_messages', {'id': f'eq.{mid}', 'user_id': f'eq.{uid}'}, {'body': body, 'edited_at': ts, 'updated_at': ts})
+        row = _sm_select({'id': f'eq.{mid}', 'limit': '1'}, 'id,sender,body,has_image,read,created_at')
+        return jsonify({'ok': True, 'message': _chat_json(row[0]) if row else None})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Support Edit] {e}', flush=True)
+        return jsonify({'error': 'Kuhariri bado hakujawashwa. Admin aendeshe SQL ya chat (supabase_schema.sql).'}), 500
+
+
+@app.route('/api/support/clear', methods=['POST'])
+@require_auth
+def api_support_clear():
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if rate_limited(f'support_clear:{g.user_id}', 6, 60):
+        return too_many_requests()
+    try:
+        ts = now_ms()
+        sb_update('support_messages', {'user_id': f'eq.{g.user_id}', 'hidden_user': 'eq.false'}, {'hidden_user': True, 'updated_at': ts})
+        return jsonify({'ok': True})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Support Clear] {e}', flush=True)
+        return jsonify({'error': 'Kufuta chat bado hakujawashwa. Admin aendeshe SQL ya chat (supabase_schema.sql).'}), 500
 
 
 @app.route('/api/support/unread', methods=['GET'])
@@ -3628,7 +3789,7 @@ def admin_support_unread():
 def admin_support_thread(uid):
     try:
         after = _chat_after()
-        msgs, seen = _chat_fetch(uid, after, 'admin')
+        msgs, seen = _chat_fetch(uid, after, 'admin', _chat_since())
         out = {'messages': msgs, 'readUpTo': seen}
         if after == 0:
             rows = sb_select('users', {'select': 'id,full_name,phone,email,avatar,coins,unlimited_until,is_blocked,created_at', 'id': f'eq.{uid}', 'limit': '1'})
@@ -3644,6 +3805,37 @@ def admin_support_thread(uid):
     except requests.HTTPError as e:
         print(f'[Admin Thread] {e}', flush=True)
         return jsonify({'error': 'Jedwali la chat halipo. Endesha SQL ya supabase_schema.sql kwenye Supabase.'}), 500
+
+
+@app.route('/api/admin/support/thread/<int:uid>/messages/delete', methods=['POST'])
+@require_auth
+@require_admin
+def admin_support_delete(uid):
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    ids = _chat_ids(get_json_dict().get('ids'))
+    if not ids:
+        return jsonify({'error': 'Chagua ujumbe wa kufuta.'}), 400
+    ts = now_ms()
+    try:   # admin anafuta kwa wote ujumbe wa admin tu (rekodi za wateja hubaki)
+        sb_update('support_messages', {'user_id': f'eq.{uid}', 'sender': 'eq.admin', 'id': 'in.(' + ','.join(str(i) for i in ids) + ')'},
+                  {'body': '', 'image': None, 'has_image': False, 'deleted_at': ts, 'updated_at': ts})
+        return jsonify({'ok': True})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        print(f'[Admin Chat Delete] {e}', flush=True)
+        return jsonify({'error': 'Endesha SQL ya chat (supabase_schema.sql) kwanza.'}), 500
+
+
+@app.route('/api/admin/support/thread/<int:uid>/messages/<int:mid>/edit', methods=['POST'])
+@require_auth
+@require_admin
+def admin_support_edit(uid, mid):
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    body = ''.join(c for c in str((get_json_dict()).get('body') or '') if c.isprintable() or c == '\n').strip()[:CHAT_TEXT_MAX]
+    return _chat_edit(uid, mid, body, 'admin')
 
 
 @app.route('/api/admin/support/thread/<int:uid>/send', methods=['POST'])
@@ -3669,14 +3861,13 @@ def admin_support_reply(uid):
             aname = (str(ar[0].get('full_name') or '').strip().split() or [''])[0][:30] if ar else ''
         except Exception:
             aname = ''
-        row = None
-        if aname and _SM_NAME['ok']:
-            try:
-                row = sb_insert('support_messages', dict(rec, admin_name=aname))
-            except requests.HTTPError:
-                _SM_NAME['ok'] = False
-        if row is None:
-            row = sb_insert('support_messages', rec)
+        rp = _chat_valid_reply(uid, d.get('replyTo'))
+        ex = []
+        if aname and rp:
+            ex.append({'admin_name': aname, 'reply_to': rp})
+        if aname:
+            ex.append({'admin_name': aname})
+        row = _chat_insert(rec, ex)
         push_notify_user_ids([uid], '💬 Jibu kutoka KarataPro', _chat_preview(body, bool(image)), '/?view=chat')
         return jsonify({'ok': True, 'message': _chat_json(row)})
     except RuntimeError as e:
