@@ -2490,7 +2490,7 @@ def claim_gift():
 #   key 'ads'         -> {'items': [ ... ]}   (metadata ndogo)
 #   key 'adimg_<id>'  -> {'data': 'data:image/...;base64,...'}   (picha iliyopakiwa, imebanwa na browser)
 AD_BG_KEYS = {'ocean', 'emerald', 'sunset', 'berry', 'night', 'gold'}
-AD_TYPES = {'text', 'image', 'video'}
+AD_TYPES = {'text', 'image'}
 AD_MAX_ITEMS = 12
 AD_IMG_RE = re.compile(r'^data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$')
 AD_LOCAL_IMG_RE = re.compile(r'^/media/ad/([a-z0-9]{4,24})(\?v=\d{1,16})?$')
@@ -2509,12 +2509,27 @@ def _safe_link(raw, max_len=600):
     return ''
 
 
+def _legacy_ad(a):
+    """Matangazo ya zamani ya video: geuza kuwa picha (kama ina picha) au maandishi; yasiyo na kitu yanaachwa."""
+    if not isinstance(a, dict):
+        return None
+    a = dict(a)
+    a.pop('video', None)
+    if a.get('type') == 'video':
+        a['type'] = 'image' if a.get('image') else 'text'
+    if a.get('type') == 'text' and not (a.get('title') or a.get('text')):
+        return None
+    return a
+
+
 def _get_ads_raw():
     try:
         rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.ads', 'limit': '1'})
         v = rows[0]['value'] if rows else {}
         items = v.get('items') if isinstance(v, dict) else None
-        return items if isinstance(items, list) else []
+        if not isinstance(items, list):
+            return []
+        return [x for x in (_legacy_ad(i) for i in items) if x]
     except Exception as e:
         print(f'[Ads] {e}', flush=True)
         return []
@@ -2532,9 +2547,6 @@ def _clean_ad(raw):
     text = ''.join(c for c in str(raw.get('text') or '') if c.isprintable() or c == '\n').strip()[:300]
     button = clean_text(raw.get('button'), 24)
     link = _safe_link(raw.get('link'))
-    video = _safe_link(raw.get('video'))
-    if video and not video.lower().startswith(('https://', 'http://')):
-        video = ''
     bg = raw.get('bg') if raw.get('bg') in AD_BG_KEYS else 'ocean'
     image = str(raw.get('image') or '').strip()
     new_img = None
@@ -2557,14 +2569,12 @@ def _clean_ad(raw):
         image = _safe_link(image, 800)
         if image.startswith(('tel:', 'mailto:')):
             image = ''
-    if typ == 'image' and not image:
-        raise ValueError('Tangazo la picha linahitaji picha (pakia au weka link ya picha).')
-    if typ == 'video' and not video:
-        raise ValueError('Tangazo la video linahitaji link ya video.')
+    # Matangazo ni picha na maandishi tu: aina inatokana na kuwepo kwa picha
+    typ = 'image' if image else 'text'
     if typ == 'text' and not (title or text):
-        raise ValueError('Tangazo la maandishi linahitaji kichwa au maelezo.')
+        raise ValueError('Tangazo linahitaji picha, kichwa au maelezo.')
     ad = {'id': aid, 'type': typ, 'title': title, 'text': text, 'button': button, 'link': link,
-          'image': image, 'video': video, 'bg': bg, 'active': bool(raw.get('active', True))}
+          'image': image, 'bg': bg, 'active': bool(raw.get('active', True))}
     return ad, new_img
 
 
@@ -2618,60 +2628,6 @@ def admin_ads():
         return jsonify({'ok': True, 'ads': cleaned})
     except (ValueError, TypeError):
         return jsonify({'error': 'Taarifa si sahihi.'}), 400
-    except RuntimeError as e:
-        return service_unavailable(e)
-
-
-AD_VIDEO_BUCKET = 'ads'
-AD_VIDEO_EXT = {'mp4': 'video/mp4', 'webm': 'video/webm'}
-AD_VIDEO_MAX_BYTES = 30 * 1024 * 1024  # 30 MB
-
-
-@app.route('/api/admin/ads/upload-url', methods=['POST'])
-@require_auth
-@require_admin
-def admin_ads_upload_url():
-    """Inatoa link ya muda ya kupakia video moja kwa moja kwenye Supabase Storage (browser -> Supabase),
-    ili video kubwa zisipitie server (Vercel inakataa mwili mkubwa kuliko ~4.5MB)."""
-    try:
-        d = get_json_dict()
-        name = str(d.get('name') or '').lower()
-        ext = name.rsplit('.', 1)[-1] if '.' in name else ''
-        if ext not in AD_VIDEO_EXT:
-            return jsonify({'error': 'Tumia video ya MP4 au WEBM tu.'}), 400
-        try:
-            size = int(d.get('size') or 0)
-        except (TypeError, ValueError):
-            size = 0
-        if size <= 0 or size > AD_VIDEO_MAX_BYTES:
-            return jsonify({'error': f'Video isizidi MB {AD_VIDEO_MAX_BYTES // (1024 * 1024)}.'}), 400
-        base, key = get_supabase_config()
-        hdr = {'apikey': key, 'Authorization': f'Bearer {key}'}
-        # Hakikisha bucket ya umma ipo (ikiwepo tayari, jibu la kosa linapuuzwa)
-        try:
-            requests.post(f'{base}/storage/v1/bucket', headers=hdr, timeout=15,
-                          json={'id': AD_VIDEO_BUCKET, 'name': AD_VIDEO_BUCKET, 'public': True})
-        except requests.RequestException:
-            pass
-        path = f'v/{secrets.token_hex(8)}.{ext}'
-        r = requests.post(f'{base}/storage/v1/object/upload/sign/{AD_VIDEO_BUCKET}/{path}', headers=hdr, timeout=15)
-        if not r.ok:
-            print(f'[AdVideo] sign failed {r.status_code}: {r.text[:200]}', flush=True)
-            return jsonify({'error': 'Imeshindwa kuandaa upakiaji kwenye Supabase Storage. Hakikisha SUPABASE_SERVICE_ROLE_KEY ni sahihi.'}), 502
-        rel = (r.json() or {}).get('url') or ''
-        if not rel:
-            return jsonify({'error': 'Supabase haikurudisha link ya upakiaji.'}), 502
-        upload_url = rel if rel.startswith('http') else f"{base}/storage/v1{rel if rel.startswith('/') else '/' + rel}"
-        return jsonify({
-            'uploadUrl': upload_url,
-            'publicUrl': f'{base}/storage/v1/object/public/{AD_VIDEO_BUCKET}/{path}',
-            'contentType': AD_VIDEO_EXT[ext],
-        })
-    except (ValueError, TypeError):
-        return jsonify({'error': 'Taarifa si sahihi.'}), 400
-    except requests.RequestException as e:
-        print(f'[AdVideo] {e}', flush=True)
-        return jsonify({'error': 'Supabase Storage haipatikani kwa sasa.'}), 502
     except RuntimeError as e:
         return service_unavailable(e)
 
@@ -4723,6 +4679,19 @@ def api_dalipay_initiate():
     pkg = next((x for x in effective_packages(get_settings(), int(g.user_id)) if x['id'] == package_id), None)
     if not pkg:
         return jsonify({'error': 'Kifurushi kilichochaguliwa hakipo.'}), 400
+
+    # Zuia malipo mawili kwa wakati mmoja: kama kuna ombi linalosubiri la sekunde 60 zilizopita, usitume jipya.
+    PENDING_WINDOW_MS = 60000
+    try:
+        live = sb_select('payments', {'select': 'reference,created_at', 'user_id': f'eq.{g.user_id}',
+                                      'status': 'eq.pending', 'created_at': f'gt.{now_ms() - PENDING_WINDOW_MS}',
+                                      'order': 'created_at.desc', 'limit': '1'})
+    except Exception:
+        live = []
+    if live:
+        left = max(5000, PENDING_WINDOW_MS - (now_ms() - int(live[0].get('created_at') or 0)))
+        return jsonify({'error': 'Una ombi la malipo linalosubiri. Angalia simu yako na uweke PIN, usibonyeze tena.',
+                        'reference': live[0]['reference'], 'retryAfterMs': left}), 409
     amount_tzs = pkg['amountTzs']
     coins_awarded = pkg['coins']
     unlimited_days = pkg['unlimitedDays']
