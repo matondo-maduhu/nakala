@@ -573,6 +573,27 @@ _ADMIN_AUTH = {}
 ADMIN_AUTH_TTL_MS = 15000
 
 
+# Kila ombi la mtumiaji lilisoma jedwali la users kuthibitisha akaunti. Sasa jibu hukumbukwa sekunde 20 kwa kila mtumiaji
+# (kuzuiwa/kuingia kifaa kingine kunatambuliwa ndani ya sekunde 20; kukataliwa kwa sid kunasomwa upya mara moja).
+_AUTH_CACHE = {}
+AUTH_CACHE_TTL_MS = 20000
+
+
+def _auth_row(uid, fresh=False):
+    c = _AUTH_CACHE.get(uid)
+    if not fresh and c and now_ms() - c[0] < AUTH_CACHE_TTL_MS:
+        return c[1]
+    rows = sb_select('users', {'select': 'id,email,phone,is_blocked,session_id', 'id': f'eq.{uid}', 'limit': '1'})
+    row = rows[0] if rows else None
+    if len(_AUTH_CACHE) > 3000:
+        _AUTH_CACHE.clear()
+    if row:
+        _AUTH_CACHE[uid] = (now_ms(), row)
+    else:
+        _AUTH_CACHE.pop(uid, None)
+    return row
+
+
 def require_auth(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -588,23 +609,34 @@ def require_auth(fn):
             g.is_admin, g.user_id = True, uid
             return fn(*args, **kwargs)
         try:
-            rows = sb_select('users', {'select': 'id,email,phone,is_blocked,session_id', 'id': f'eq.{uid}', 'limit': '1'})
+            row = _auth_row(uid)
         except RuntimeError as e:
             return service_unavailable(e)
-        if not rows:
+        if not row:
             return jsonify({'error': 'Session imeisha. Tafadhali ingia tena.'}), 401
-        if rows[0].get('is_blocked'):
+        if row.get('is_blocked'):
             return jsonify({'error': 'Akaunti yako imezuiwa. Tafadhali wasiliana na msaada.'}), 403
-        g.is_admin = is_admin_row(rows[0])
+        g.is_admin = is_admin_row(row)
         if g.is_admin:
             if len(_ADMIN_AUTH) > 50:
                 _ADMIN_AUTH.clear()
             _ADMIN_AUTH[uid] = now_ms()
         # One device at a time (admins are exempt). Tokens from before this feature carry no sid and
         # stay valid only until the account's next login stores a session id.
-        stored_sid = rows[0].get('session_id') or ''
+        stored_sid = row.get('session_id') or ''
         if not g.is_admin and stored_sid and token_sid != stored_sid:
-            return session_replaced_response()
+            # Rekodi ya kumbukumbu inaweza kuwa ya zamani (mtumiaji ameingia upya sasa hivi): soma upya kabla ya kukataa.
+            try:
+                row = _auth_row(uid, fresh=True)
+            except RuntimeError as e:
+                return service_unavailable(e)
+            if not row:
+                return jsonify({'error': 'Session imeisha. Tafadhali ingia tena.'}), 401
+            if row.get('is_blocked'):
+                return jsonify({'error': 'Akaunti yako imezuiwa. Tafadhali wasiliana na msaada.'}), 403
+            stored_sid = row.get('session_id') or ''
+            if stored_sid and token_sid != stored_sid:
+                return session_replaced_response()
         g.user_id = uid
         track_seen(uid)
         return fn(*args, **kwargs)
@@ -1277,12 +1309,23 @@ def live_events(st=None, now=None):
     return sorted(evs, key=lambda e: (-_event_rank(e), e['endMs'] or 0))
 
 
+_PAID_CACHE = {}
+
+
 def user_ever_paid(uid):
+    # Aliyewahi kulipa anabaki hivyo: "ndiyo" inakumbukwa kabisa, "hapana" dakika 2 tu.
+    c = _PAID_CACHE.get(uid)
+    if c and (c[1] or now_ms() - c[0] < 120000):
+        return c[1]
     try:
-        return bool(sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
+        v = bool(sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
     except Exception as ex:
         print(f'[Events] {ex}', flush=True)
         return False
+    if len(_PAID_CACHE) > 5000:
+        _PAID_CACHE.clear()
+    _PAID_CACHE[uid] = (now_ms(), v)
+    return v
 
 
 def user_paid_today(uid, now=None):
@@ -2932,6 +2975,10 @@ def api_push_unsubscribe():
     return jsonify({'ok': True})
 
 
+_NOTIF_CACHE = {'at': 0, 'rows': []}
+_NOTIF_USER_TS = {}
+
+
 @app.route('/api/notifications', methods=['GET'])
 def api_notifications():
     """In-app notification inbox: the latest broadcasts sent by admin (same list for everyone)."""
@@ -2942,12 +2989,18 @@ def api_notifications():
         return jsonify({'items': []})
     try:
         # Mtumiaji mpya haoni arifa zilizotumwa kabla hajajisajili: ni zile za baada ya akaunti yake kuundwa tu.
-        u = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
-        since = int((u[0].get('created_at') if u else 0) or 0)
-        q = {'select': 'id,title,body,url,created_at', 'order': 'id.desc', 'limit': '30'}
-        if since:
-            q['created_at'] = f'gte.{since}'
-        rows = sb_select('push_messages', q)
+        since = _NOTIF_USER_TS.get(uid)
+        if since is None:
+            u = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
+            since = int((u[0].get('created_at') if u else 0) or 0)
+            if len(_NOTIF_USER_TS) > 5000:
+                _NOTIF_USER_TS.clear()
+            _NOTIF_USER_TS[uid] = since
+        # Orodha ya arifa ni ile ile kwa kila mtu: inasomwa mara moja kila sekunde 45, kisha kuchujwa kwenye server.
+        if now_ms() - _NOTIF_CACHE['at'] > 45000:
+            _NOTIF_CACHE['rows'] = sb_select('push_messages', {'select': 'id,title,body,url,created_at', 'order': 'id.desc', 'limit': '30'})
+            _NOTIF_CACHE['at'] = now_ms()
+        rows = [r for r in _NOTIF_CACHE['rows'] if not since or int(r.get('created_at') or 0) >= since]
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
