@@ -30,3 +30,6 @@
 #oeHero .kh-ev .xm-btns{margin-top:10px}
 #oeHero .kh-ev .xm-btns button,#oeHero .kh-ev.ev-mini .xm-btns button{min-height:38px!important;padding:0 14px!important;border-radius:14px!important;font-size:.82rem!important}
 #oeHero .kh-ev .xm-tree{display:none}
+
+/* Home: maneno ya "Huduma za Biashara & Studio" hayaonekani ili kadi nne zikae kwenye skrini moja bila kutikisika */
+body:not(.is-admin) #home-panel .kp-sec-title{display:none!important}
