@@ -1459,6 +1459,25 @@ def api_events():
         mine = event_gift_for(uid, st) if uid is not None and live else None
         upcoming = sorted([e for e in evs if e['mode'] == 'auto' and e['startMs'] > now], key=lambda e: e['startMs'])
         teasing = sorted([e for e in evs if e['state'] == 'upcoming'], key=lambda e: e['startMs'])   # mapambo kabla ya tukio
+        # Matukio mengine (yanayowaka au yanayokuja karibu) kwa slaidi za Home, bila mzigo wa ziada kwa database
+        _main = mine or theme_ev
+        if not _main and upcoming and upcoming[0]['startMs'] - now <= max(10 * _EV_DAY, int(upcoming[0].get('teaserDays') or 0) * _EV_DAY):
+            _main = upcoming[0]
+        _memo = {}
+
+        def _elig(e):
+            if uid is None or e['gift']['type'] == 'none':
+                return False
+            if e['audience'] not in _memo:
+                _memo[e['audience']] = event_user_eligible(e, uid)
+            return _memo[e['audience']]
+        _cand = [e for e in evs if e['id'] != (_main['id'] if _main else None) and (
+            e['state'] == 'live' or (e.get('mode') == 'auto' and e['startMs'] > now
+                                     and e['startMs'] - now <= max(10 * _EV_DAY, int(e.get('teaserDays') or 0) * _EV_DAY)))]
+        _cand.sort(key=lambda e: (e['state'] != 'live', e['startMs'] or 0))
+        others = [{'id': e['id'], 'name': e['name'], 'emoji': e['emoji'], 'theme': e['theme'], 'message': e['message'],
+                   'state': e['state'], 'startMs': e['startMs'], 'endMs': e['endMs'], 'gift': e['gift'],
+                   'audience': e['audience'], 'fx': e['fx'], 'eligible': _elig(e)} for e in _cand[:5]]
         costs = generation_costs(st)
         if mine and mine['gift']['type'] in ('free', 'discount'):
             costs = {k: event_cost(v, mine['gift']) for k, v in costs.items()}
@@ -1470,6 +1489,7 @@ def api_events():
             'teaser': _public_event(teasing[0]) if (teasing and not theme_ev) else None,
             'nextEligible': bool(upcoming and uid is not None and upcoming[0]['gift']['type'] != 'none' and event_user_eligible(upcoming[0], uid)),
             'myCosts': costs,
+            'others': others,
         })
     except Exception as e:
         print(f'[Events] {e}', flush=True)
