@@ -89,7 +89,7 @@
             if (!authToken || document.hidden) return;
             fetch('/api/auth/ping', { headers: authHeaders(), credentials: 'include' }).catch(() => {});
         }
-        setInterval(pingSession, 90000);
+        setInterval(pingSession, 120000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pingSession(); });
 
         function authHeaders(extra) {
@@ -962,7 +962,7 @@
                 if (r.ok) chBadgeSet((await r.json()).unread || 0);
             } catch (e) {}
         }
-        setInterval(() => { if (!document.hidden) chBadgePoll(); }, 60000);
+        setInterval(() => { if (!document.hidden) chBadgePoll(); }, 120000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { chBadgePoll(); if (chU.open) chatPoll(false); } });
 
         /* ---------- Picha ya profile ---------- */
@@ -2543,7 +2543,7 @@
             document.getElementById('offerModal').classList.add('open');
         }
         function closeOfferModal() { document.getElementById('offerModal').classList.remove('open'); }
-        setInterval(() => { if (!document.hidden) loadPackages(); }, 60000);
+        setInterval(() => { if (!document.hidden) loadPackages(); }, 180000);
 
         const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         async function kpClaim(id, btn) {

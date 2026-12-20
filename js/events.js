@@ -317,7 +317,7 @@
     window.KP_EV = { previewEv: function () { return curPreview; }, theme: function (id) { return T[id] || null; }, refresh: refresh, get: function () { return data; }, now: function () { return Date.now() + skew; }, themes: Object.keys(T) };
     var prevHook = window.onUserUiUpdated;
     window.onUserUiUpdated = function () { try { if (prevHook) prevHook.apply(this, arguments); } catch (e) {} if (uid() !== lastUid) { lastFetch = 0; refresh(); } };
-    setInterval(function () { if (!document.hidden) { lastFetch = 0; refresh(); } }, 60000);
+    setInterval(function () { if (!document.hidden) { lastFetch = 0; refresh(); } }, 120000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
     function boot() { show(); refresh(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

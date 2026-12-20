@@ -432,7 +432,7 @@
             const r = e.target.closest && e.target.closest('#nxRefresh'); if (!r) return;
             r.classList.add('spin'); failed = false; loadInbox().finally(() => setTimeout(() => r.classList.remove('spin'), 500));
         });
-        setInterval(() => { if (!document.hidden) loadInbox(); }, 60000);
+        setInterval(() => { if (!document.hidden) loadInbox(); }, 180000);
 
         window.onUserUiUpdated = function () { sync(); refresh(); scheduleBar(); };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); sync(); loadInbox(); } });
