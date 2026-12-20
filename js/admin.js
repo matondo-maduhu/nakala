@@ -894,7 +894,7 @@
         let aAdsList = [], aAdDraft = null, aAdIdx = -1;
         const AD_BGS = [['ocean', 'Bahari', 'linear-gradient(135deg,#0ea5e9,#2563eb)'], ['emerald', 'Kijani', 'linear-gradient(135deg,#10b981,#0f766e)'], ['sunset', 'Machweo', 'linear-gradient(135deg,#fb923c,#e11d48)'], ['berry', 'Zambarau', 'linear-gradient(135deg,#a855f7,#ec4899)'], ['night', 'Usiku', 'linear-gradient(135deg,#334155,#0f172a)'], ['gold', 'Dhahabu', 'linear-gradient(135deg,#fbbf24,#ea580c)']];
         const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=chat', '💬 Chat na sisi moja kwa moja'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA'], ['/?view=cardcopy', 'Nakala ya Kadi'], ['/?view=wakala', 'Bando la Wakala'], ['/?view=nauli', 'Stika ya Nauli'], ['/?view=tozo', 'Bango la Tozo'], ['/?view=passport', 'Passport Size'], ['/?view=sigstamp', 'Sahihi & Muhuri'], ['/?view=idcard', 'Kadi ya Kazi']];
-        const AD_TYPE_L = { text: 'Maandishi', image: 'Picha', video: 'Video' };
+        const AD_TYPE_L = { text: 'Maandishi', image: 'Picha + maandishi' };
         const AD_MAX = 12;
 
         async function aAds() {
@@ -910,11 +910,11 @@
             const n = aAdsList.length;
             let h = '<div class="ad-head"><div><h3>Matangazo ya Home</h3><p>Yanaonekana juu ya Home kama slaidi (' + n + '/' + AD_MAX + '). Ukiweka hata moja, matangazo ya kawaida yanaondoka.</p></div>'
                 + (n < AD_MAX ? '<button class="a-btn v" onclick="aAdEdit(-1)">' + aIc('plus', 16) + 'Ongeza</button>' : '') + '</div>';
-            if (!n) h += '<div class="ad-empty">Bado hujaweka tangazo lolote.<br>Bonyeza <b>Ongeza</b> uweke picha, video, maandishi au link.</div>';
+            if (!n) h += '<div class="ad-empty">Bado hujaweka tangazo lolote.<br>Bonyeza <b>Ongeza</b> uweke picha, maandishi au link.</div>';
             aAdsList.forEach((a, i) => {
                 const off = a.active === false;
                 h += '<div class="ad-card' + (off ? ' off' : '') + '"><div class="ad-prev" id="adp' + i + '"></div>'
-                    + '<div class="ad-meta"><span class="ad-tag">' + esc(AD_TYPE_L[a.type] || 'Maandishi') + '</span><b>' + esc(a.title || a.text || '(bila kichwa)') + '</b>' + (off ? '<em>Imezimwa</em>' : '') + '</div>'
+                    + '<div class="ad-meta"><span class="ad-tag">' + esc(a.image ? AD_TYPE_L.image : AD_TYPE_L.text) + '</span><b>' + esc(a.title || a.text || '(bila kichwa)') + '</b>' + (off ? '<em>Imezimwa</em>' : '') + '</div>'
                     + '<div class="ad-act"><button class="a-btn s" onclick="aAdEdit(' + i + ')">Hariri</button>'
                     + '<button class="a-btn s" aria-label="Juu" ' + (i === 0 ? 'disabled style="opacity:.4"' : '') + ' onclick="aAdMove(' + i + ',-1)">↑</button>'
                     + '<button class="a-btn s" aria-label="Chini" ' + (i === n - 1 ? 'disabled style="opacity:.4"' : '') + ' onclick="aAdMove(' + i + ',1)">↓</button>'
@@ -953,10 +953,10 @@
         /* ----- Fomu ya kuongeza / kuhariri ----- */
         function aAdEdit(i) {
             aAdIdx = i;
-            aAdDraft = i >= 0 ? JSON.parse(JSON.stringify(aAdsList[i])) : { type: 'text', title: '', text: '', button: '', link: '', image: '', video: '', bg: 'ocean', active: true };
+            aAdDraft = i >= 0 ? JSON.parse(JSON.stringify(aAdsList[i])) : { type: 'text', title: '', text: '', button: '', link: '', image: '', bg: 'ocean', active: true };
             aAdForm();
         }
-        function aAdSet(k, v, redraw) { aAdDraft[k] = v; if (redraw) aAdForm(); else aAdPrev(); }
+        function aAdSet(k, v, redraw) { aAdDraft[k] = v; aAdDraft.type = aAdDraft.image ? 'image' : 'text'; delete aAdDraft.video; if (redraw) aAdForm(); else aAdPrev(); }
         function aAdPrev() {
             const box = $a('adPv'); if (!box || !window.khBuildSlide) return;
             box.textContent = '';
@@ -965,38 +965,32 @@
             if (th) th.style.backgroundImage = aAdDraft.image ? 'url("' + String(aAdDraft.image).replace(/["\\\n]/g, '') + '")' : 'none';
         }
         function aAdForm() {
-            const d = aAdDraft, t = d.type;
-            const seg = ['text', 'image', 'video'].map(k => '<button type="button" class="' + (t === k ? 'on' : '') + '" onclick="aAdSet(\'type\',\'' + k + '\',1)">' + AD_TYPE_L[k] + '</button>').join('');
+            const d = aAdDraft;
+            d.type = d.image ? 'image' : 'text';
             const sw = AD_BGS.map(b => '<button type="button" aria-label="' + b[1] + '" title="' + b[1] + '" class="' + (d.bg === b[0] ? 'on' : '') + '" style="background:' + b[2] + '" onclick="aAdSet(\'bg\',\'' + b[0] + '\',1)"></button>').join('');
             const dest = AD_DEST.map(o => '<option value="' + esc(o[0]) + '"' + (d.link === o[0] && o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
             const imgShown = String(d.image || '').indexOf('data:') === 0 ? '' : d.image || '';
-            const imgBlock = t === 'text' ? '' :
-                '<div class="a-field"><span>' + (t === 'video' ? 'Picha ya mbele (hiari)' : 'Picha') + '</span>'
+            const step = (n, t) => '<div class="a-field" style="margin:14px 0 4px"><span><b>' + n + '. ' + t + '</b></span></div>';
+            aOpen('<div class="ad-form"><h4>' + (aAdIdx >= 0 ? 'Hariri tangazo' : 'Tangazo jipya') + '</h4>'
+                + '<div class="ad-pvbox" id="adPv"></div>'
+                + step(1, 'Picha (hiari)')
+                + '<div class="a-field">'
                 + '<div class="ad-imgbox"><div class="ad-thumb" id="adThumb"></div><div class="ad-imgact">'
                 + '<label class="a-btn s" for="adFile" style="cursor:pointer">' + aIc('plus', 14) + 'Pakia picha</label>'
                 + '<input id="adFile" type="file" accept="image/*" hidden onchange="aAdFile(this)">'
                 + (d.image ? '<button type="button" class="a-btn s" onclick="aAdSet(\'image\',\'\',1)">Ondoa</button>' : '') + '</div></div>'
-                + '<input id="adImgUrl" placeholder="au weka link ya picha (https://...)" value="' + esc(imgShown) + '" oninput="aAdSet(\'image\',this.value)"></div>';
-            const vidBlock = t !== 'video' ? '' :
-                '<div class="a-field"><span>Video</span>'
-                + '<div class="ad-imgact" style="margin-bottom:8px"><label class="a-btn s" for="adVidFile" style="cursor:pointer">' + aIc('plus', 14) + 'Pakia video kutoka kwenye simu/folder</label>'
-                + '<input id="adVidFile" type="file" accept="video/mp4,video/webm,.mp4,.webm" hidden onchange="aAdVideoFile(this)">'
-                + (d.video ? '<button type="button" class="a-btn s" onclick="aAdSet(\'video\',\'\',1)">Ondoa</button>' : '') + '</div>'
-                + '<div id="adVidProg" class="ad-hint" style="display:none;margin-bottom:6px"></div>'
-                + '<input id="adVid" placeholder="au weka link: YouTube, Vimeo au .mp4" value="' + esc(d.video || '') + '" oninput="aAdSet(\'video\',this.value)">'
-                + '<small class="ad-hint">Video ya MP4/WEBM (isizidi MB 30; fupi, kama MB 15 au chini, inafunguka haraka kwenye data). Inacheza yenyewe bila sauti, mtumiaji anaweza kuwasha sauti. YouTube/Vimeo: mtumiaji anabonyeza play.</small></div>';
-            aOpen('<div class="ad-form"><h4>' + (aAdIdx >= 0 ? 'Hariri tangazo' : 'Tangazo jipya') + '</h4>'
-                + '<div class="ad-pvbox" id="adPv"></div>'
-                + '<div class="ad-seg">' + seg + '</div>'
-                + imgBlock + vidBlock
+                + '<input id="adImgUrl" placeholder="au weka link ya picha (https://...)" value="' + esc(imgShown) + '" oninput="aAdSet(\'image\',this.value)">'
+                + '<small class="ad-hint">Picha inabanwa yenyewe. Bila picha, tangazo linakuwa la maandishi kwenye rangi uliyochagua.</small></div>'
+                + step(2, 'Maandishi')
                 + '<div class="a-field"><span>Kichwa</span><input maxlength="80" placeholder="Mfano: Punguzo la Sikukuu 🎉" value="' + esc(d.title || '') + '" oninput="aAdSet(\'title\',this.value)"></div>'
                 + '<div class="a-field"><span>Maelezo</span><textarea rows="3" maxlength="300" placeholder="Maelezo mafupi ya tangazo..." oninput="aAdSet(\'text\',this.value)">' + esc(d.text || '') + '</textarea></div>'
-                + '<div class="a-field"><span>Maandishi ya button (hiari)</span><input maxlength="24" placeholder="Mfano: Nunua sasa" value="' + esc(d.button || '') + '" oninput="aAdSet(\'button\',this.value)"></div>'
-                + '<div class="a-field"><span>Likipelekwa wapi mtu akibonyeza</span><select onchange="if(this.value){if(this.value===\'/?view=chat\'&&!aAdDraft.button)aAdDraft.button=\'Chat nasi\';aAdSet(\'link\',this.value,1)}">' + dest + '</select>'
+                + step(3, 'Kitufe na link (hiari)')
+                + '<div class="a-field"><span>Maandishi ya kitufe</span><input maxlength="24" placeholder="Mfano: Nunua sasa" value="' + esc(d.button || '') + '" oninput="aAdSet(\'button\',this.value)"></div>'
+                + '<div class="a-field"><span>Mtu akibonyeza apelekwe wapi</span><select onchange="if(this.value){if(this.value===\'/?view=chat\'&&!aAdDraft.button)aAdDraft.button=\'Chat nasi\';aAdSet(\'link\',this.value,1)}">' + dest + '</select>'
                 + '<input id="adLink" placeholder="https://... au tel:+255... " value="' + esc(d.link || '') + '" oninput="aAdSet(\'link\',this.value)"></div>'
-                + (t === 'video' ? '' : '<div class="a-field"><span>Rangi ya nyuma' + (t === 'image' ? ' (ikikosa picha)' : '') + '</span></div>')
-                + (t === 'video' ? '' : '<div class="ad-sw">' + sw + '</div>')
-                + '<label class="a-check"><input type="checkbox" ' + (d.active !== false ? 'checked' : '') + ' onchange="aAdSet(\'active\',this.checked)">Onyesha tangazo hili sasa</label>'
+                + step(4, 'Rangi ya nyuma')
+                + '<div class="ad-sw">' + sw + '</div>'
+                + '<label class="a-check" style="margin-top:12px"><input type="checkbox" ' + (d.active !== false ? 'checked' : '') + ' onchange="aAdSet(\'active\',this.checked)">Onyesha tangazo hili sasa</label>'
                 + '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="a-btn s" onclick="aClose()">Ghairi</button><button class="a-btn v" id="adSaveBtn" onclick="aAdSave()">' + aIc('save', 16) + 'Hifadhi</button></div></div>');
             aAdPrev();
         }
@@ -1021,38 +1015,6 @@
             });
         }
 
-        /* Pakia video moja kwa moja kwenda Supabase Storage (browser -> Supabase), kisha link yake inawekwa kwenye tangazo */
-        async function aAdVideoFile(inp) {
-            const f = inp.files && inp.files[0]; if (!f) return;
-            inp.value = '';
-            const prog = $a('adVidProg'), say = t => { if (prog) { prog.style.display = 'block'; prog.textContent = t; } };
-            const ext = (f.name.split('.').pop() || '').toLowerCase();
-            if (ext !== 'mp4' && ext !== 'webm') { aToast('Tumia video ya MP4 au WEBM tu.', 1); return; }
-            if (f.size > 30 * 1024 * 1024) { aToast('Video ni kubwa. Isizidi MB 30.', 1); return; }
-            try {
-                say('Inaandaa upakiaji...');
-                const u = await adminApi('/ads/upload-url', 'POST', { name: f.name, size: f.size, type: f.type });
-                const send = (raw) => new Promise((res, rej) => {
-                    const x = new XMLHttpRequest();
-                    x.open('PUT', u.uploadUrl);
-                    x.setRequestHeader('x-upsert', 'true');
-                    let body;
-                    if (raw) { x.setRequestHeader('Content-Type', u.contentType); body = f; }
-                    else { body = new FormData(); body.append('cacheControl', '31536000'); body.append('', f); }
-                    x.upload.onprogress = e => { if (e.lengthComputable) say('Inapakia video... ' + Math.round(e.loaded / e.total * 100) + '%'); };
-                    x.onload = () => (x.status >= 200 && x.status < 300) ? res() : rej(new Error('HTTP ' + x.status));
-                    x.onerror = () => rej(new Error('Mtandao umekatika.'));
-                    x.send(body);
-                });
-                try { await send(false); } catch (e1) { await send(true); }
-                aAdSet('video', u.publicUrl, 1);
-                aToast('Video imepakiwa. Bonyeza Hifadhi.');
-            } catch (e) {
-                say('');
-                if (prog) prog.style.display = 'none';
-                aToast('Video haikupakiwa: ' + e.message, 1);
-            }
-        }
         async function aAdFile(inp) {
             const f = inp.files && inp.files[0]; if (!f) return;
             try { const data = await aAdCompress(f); aAdSet('image', data, 1); aToast('Picha imeongezwa. Bonyeza Hifadhi.'); }
@@ -1061,9 +1023,8 @@
         }
         async function aAdSave() {
             const d = aAdDraft, b = $a('adSaveBtn');
-            if (d.type === 'text' && !(d.title || d.text)) return aToast('Weka kichwa au maelezo.', 1);
-            if (d.type === 'image' && !d.image) return aToast('Pakia picha au weka link ya picha.', 1);
-            if (d.type === 'video' && !String(d.video || '').trim()) return aToast('Weka link ya video.', 1);
+            d.type = d.image ? 'image' : 'text'; delete d.video;
+            if (!d.image && !(d.title || d.text)) return aToast('Weka picha, kichwa au maelezo.', 1);
             const l = aAdsList.slice();
             if (aAdIdx >= 0) l[aAdIdx] = d; else l.push(d);
             if (b) { b.disabled = true; b.style.opacity = '.6'; }

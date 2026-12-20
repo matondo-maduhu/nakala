@@ -87,11 +87,12 @@
         /* Inajenga slaidi moja. opt.preview = admin preview (hakuna video inayocheza, hakuna link) */
         window.khBuildSlide = function (ad, opt) {
             opt = opt || {};
-            const type = ad.type === 'image' || ad.type === 'video' ? ad.type : 'text';
+            /* Matangazo ni picha na maandishi tu (video ziliondolewa kuokoa egress ya Supabase) */
+            const type = (ad.type === 'image' || ad.type === 'video') && khUrl(ad.image) ? 'image' : 'text';
             const s = khEl('div', 'kh-slide ' + (type === 'text' ? 'is-text' : 'is-media'));
             s.dataset.bg = KH_BG.indexOf(ad.bg) >= 0 ? ad.bg : 'ocean';
             s.dataset.type = type;
-            const img = khUrl(ad.image), vid = khUrl(ad.video), link = khLinkOk(ad.link);
+            const img = khUrl(ad.image), link = khLinkOk(ad.link);
             const hasTxt = !!(ad.title || ad.text || ad.button);
             // Picha inaonekana yote; nyuma yake ni nakala yenye ukungu ili pasibaki nafasi tupu
             if (type === 'image' && img) {
@@ -103,41 +104,6 @@
                 const i = khEl('img', 'kh-media'); i.alt = ad.title || 'Tangazo'; i.decoding = 'async'; i.onerror = () => i.remove(); i.src = img;
                 if (!opt.preview) i.loading = 'lazy';
                 s.appendChild(i);
-            }
-            if (type === 'video' && vid) {
-                const yt = khYt(vid), vm = yt ? '' : khVimeo(vid);
-                const poster = img || (yt ? 'https://i.ytimg.com/vi/' + yt + '/hqdefault.jpg' : '');
-                if (yt || vm) {
-                    if (poster) { const i = khEl('img', 'kh-media'); i.alt = ''; i.onerror = () => i.remove(); i.src = poster; s.appendChild(i); }
-                    const pb = khEl('button', 'kh-play'); pb.type = 'button'; pb.setAttribute('aria-label', 'Cheza video'); pb.innerHTML = KH_ICON_PLAY;
-                    if (!opt.preview) pb.addEventListener('click', () => {
-                        khStopFrames();
-                        const f = khEl('iframe', 'kh-frame');
-                        f.src = yt ? 'https://www.youtube-nocookie.com/embed/' + yt + '?autoplay=1&playsinline=1&rel=0&modestbranding=1'
-                                   : 'https://player.vimeo.com/video/' + vm + '?autoplay=1&playsinline=1';
-                        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = ad.title || 'Video';
-                        s.appendChild(f); khFrameOn = true;
-                    });
-                    s.appendChild(pb);
-                } else {
-                    const v = khEl('video', 'kh-media');
-                    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
-                    if (poster) v.poster = poster;
-                    v.src = vid;
-                    s.appendChild(v);
-                    if (!opt.preview) {
-                        const mb = khEl('button', 'kh-mute'); mb.type = 'button'; mb.setAttribute('aria-label', 'Sauti'); mb.innerHTML = KH_ICON_MUTE;
-                        mb.addEventListener('click', () => {
-                            v.muted = !v.muted; mb.classList.toggle('on', !v.muted);
-                            v.loop = v.muted;
-                            if (!v.muted) { v.currentTime = 0; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
-                        });
-                        v.addEventListener('ended', () => v.dispatchEvent(new CustomEvent('kh:done', { bubbles: true })));
-                        s.appendChild(mb);
-                    } else {
-                        const pb = khEl('span', 'kh-play'); pb.innerHTML = KH_ICON_PLAY; s.appendChild(pb);
-                    }
-                }
             }
             if (type !== 'text' && hasTxt) s.appendChild(khEl('div', 'kh-scrim'));
             if (link && !opt.preview) {
