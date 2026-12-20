@@ -4107,11 +4107,18 @@ def api_delete_account():
     return resp
 
 
+def _page_cached(resp):
+    # HTML ya app haibadiliki kwa kila mtumiaji: CDN ya Vercel iihifadhi dakika 10 (na ioneshe ya zamani wakati inasasisha).
+    # Hii inazuia kila ziara kupita kwenye function ya Python (ndiyo inayojaza "Fast Origin Transfer").
+    resp.headers['Cache-Control'] = 'public, max-age=0, must-revalidate, s-maxage=600, stale-while-revalidate=86400'
+    return resp
+
+
 @app.route('/delete-account')
 @app.route('/futa-akaunti')
 def delete_account_page():
     # Public URL for Google Play "Data safety -> account deletion" (same app, opens the deletion form).
-    return send_from_directory('.', 'index.html')
+    return _page_cached(send_from_directory('.', 'index.html'))
 
 
 @app.route('/sw.js')
@@ -4133,7 +4140,7 @@ def web_manifest():
 
 @app.route('/')
 def index():
-    return send_from_directory('.', 'index.html')
+    return _page_cached(send_from_directory('.', 'index.html'))
 
 
 @app.route('/api/packages', methods=['GET'])
@@ -4988,7 +4995,7 @@ mimetypes.add_type('application/octet-stream', '.onnx')
 @app.route('/nida')
 @app.route('/nida/')
 def nida_app():
-    return send_from_directory('nida', 'index.html')
+    return _page_cached(send_from_directory('nida', 'index.html'))
 
 BLOCKED_STATIC_NAMES = {
     'app.py', 'server.js', 'vercel.json', 'package.json', 'package-lock.json',
@@ -5006,7 +5013,7 @@ def logo_alias(filename):
     if not full_path.startswith(os.path.realpath(logo_dir) + os.sep) or not os.path.isfile(full_path):
         abort(404)
     resp = send_from_directory(logo_dir, filename)
-    resp.headers['Cache-Control'] = 'public, max-age=86400'
+    resp.headers['Cache-Control'] = 'public, max-age=86400, s-maxage=31536000'
     return resp
 
 
@@ -5025,7 +5032,7 @@ def download_apk():
         mimetype='application/vnd.android.package-archive',
         as_attachment=True, download_name='KarataPro.apk',
     )
-    resp.headers['Cache-Control'] = 'public, max-age=300'
+    resp.headers['Cache-Control'] = 'public, max-age=300, s-maxage=86400'
     return resp
 
 
@@ -5059,12 +5066,18 @@ def static_files(path):
         abort(404)
     if os.path.splitext(parts[-1])[1].lower() not in ALLOWED_STATIC_EXT:
         abort(404)
+    ext = os.path.splitext(parts[-1])[1].lower()
     resp = send_from_directory('.', path)
-    if parts[0] in ('css', 'js'):
-        # Faili za css/js zina ?v=<hash ya maudhui> kwenye index.html: zikibadilika link inabadilika.
-        # Bila ?v= (ombi la moja kwa moja) usi-cache kwa muda mrefu ili kuepuka toleo la zamani.
+    if parts[0] in ('css', 'js') or ext in ('.js', '.css', '.html'):
+        # css/js zina ?v=<toleo> kwenye index.html: zikibadilika link inabadilika.
         resp.headers['Cache-Control'] = ('public, max-age=31536000, immutable'
-                                         if request.args.get('v') else 'no-cache')
+                                         if request.args.get('v')
+                                         else 'public, max-age=0, must-revalidate, s-maxage=3600')
+    elif ext in ('.mp3', '.mp4', '.webm', '.wav', '.ogg', '.onnx', '.wasm', '.tflite',
+                 '.woff', '.woff2', '.ttf', '.otf'):
+        resp.headers['Cache-Control'] = 'public, max-age=2592000, s-maxage=31536000'
+    else:   # picha (png/jpg/svg/ico...)
+        resp.headers['Cache-Control'] = 'public, max-age=86400, s-maxage=31536000'
     return resp
 
 
