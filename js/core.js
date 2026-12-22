@@ -2568,17 +2568,11 @@
             })]).then(() => {});
         }
         function kpLoadAdminCss() {
-            const pro = () => document.querySelector('link[href*="admin-pro.css"]') ? Promise.resolve() : new Promise(ok => {
-                const p = document.createElement('link');
-                p.rel = 'stylesheet'; p.href = '/css/admin-pro.css?v=1';
-                p.onload = p.onerror = () => ok();
-                document.head.appendChild(p);
-            });
-            if (document.querySelector('link[href*="app.full.css"]')) return pro();
+            if (document.querySelector('link[href*="app.full.css"]')) return Promise.resolve();
             return new Promise(ok => {
                 const l = document.createElement('link');
                 l.rel = 'stylesheet'; l.href = window.KP_FULLCSS_SRC || '/css/app.full.css';
-                l.onload = l.onerror = () => pro().then(ok);
+                l.onload = l.onerror = () => ok();
                 document.head.appendChild(l);
             });
         }
