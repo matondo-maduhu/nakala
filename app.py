@@ -2975,6 +2975,205 @@ def api_push_unsubscribe():
     return jsonify({'ok': True})
 
 
+# ===== Streak ya kuingia kila siku (ngao, zawadi, kurudisha, kalenda, viongozi) =====
+STREAK_MILESTONES = [(3, 'Mgeni mwaminifu'), (7, 'Wiki nzima'), (14, 'Mtumiaji sugu'), (30, 'Bingwa wa mwezi'), (60, 'Gwiji wa KarataPro'), (100, 'Hadithi')]
+# Zawadi za kila badge. Badilisha namba hapa; weka 'coins': 0 (au ondoa) kuzima coin za zawadi.
+STREAK_REWARDS = {3: {'freeze': 1}, 7: {'freeze': 1, 'coins': 1}, 14: {'coins': 2}, 30: {'freeze': 1, 'coins': 5},
+                  60: {'coins': 10}, 100: {'freeze': 2, 'coins': 20}}
+STREAK_MAX_FREEZES = 2      # ngao nyingi zaidi mtu anazoweza kuwa nazo
+STREAK_REPAIR_COST = 2      # coin za kurudisha streak iliyokatika
+STREAK_REPAIR_MIN = 3       # streak lazima iwe angalau siku ngapi ili irudishwe
+STREAK_COLS = 'streak_count,streak_best,streak_last,streak_badges,streak_freezes,streak_log,streak_lost,streak_lost_on'
+
+
+def _eat_day(offset_days=0):
+    """Tarehe ya Afrika Mashariki (UTC+3), YYYY-MM-DD."""
+    import datetime as _dt
+    t = _dt.datetime.utcfromtimestamp(now_ms() / 1000 + 10800) + _dt.timedelta(days=offset_days)
+    return t.strftime('%Y-%m-%d')
+
+
+def _day_add(day, n):
+    import datetime as _dt
+    return (_dt.date.fromisoformat(day) + _dt.timedelta(days=n)).isoformat()
+
+
+def _day_gap(a, b):
+    import datetime as _dt
+    return (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days
+
+
+def _streak_state(r):
+    return {
+        'count': int(r.get('streak_count') or 0), 'best': int(r.get('streak_best') or 0), 'last': r.get('streak_last') or '',
+        'badges': {int(x) for x in str(r.get('streak_badges') or '').split(',') if x.strip().isdigit()},
+        'freezes': int(r.get('streak_freezes') or 0), 'log': [x for x in str(r.get('streak_log') or '').split(',') if x],
+        'lost': int(r.get('streak_lost') or 0), 'lost_on': r.get('streak_lost_on') or '',
+    }
+
+
+def _streak_save(uid, st):
+    log = sorted(set(st['log']), key=lambda x: x[:10])[-62:]
+    st['log'] = log
+    sb_update('users', {'id': f'eq.{uid}'}, {
+        'streak_count': st['count'], 'streak_best': st['best'], 'streak_last': st['last'],
+        'streak_badges': ','.join(str(x) for x in sorted(st['badges'])), 'streak_freezes': st['freezes'],
+        'streak_log': ','.join(log), 'streak_lost': st['lost'], 'streak_lost_on': st['lost_on']})
+
+
+def _streak_view(st, today, **extra):
+    count = st['count']
+    nxt = next(((d, n) for d, n in STREAK_MILESTONES if d > count), None)
+    prv = max([d for d, _ in STREAK_MILESTONES if d <= count] or [0])
+    can_fix = st['lost'] >= STREAK_REPAIR_MIN and st['lost_on'] == today and count == 1 and st['last'] == today
+    v = {
+        'enabled': True, 'count': count, 'best': st['best'], 'last': st['last'], 'today': today,
+        'freezes': st['freezes'], 'maxFreezes': STREAK_MAX_FREEZES, 'log': st['log'][-62:],
+        'next': {'days': nxt[0], 'name': nxt[1], 'left': nxt[0] - count, 'from': prv, 'reward': STREAK_REWARDS.get(nxt[0], {})} if nxt else None,
+        'badges': [{'days': d, 'name': n, 'earned': d in st['badges'], 'reward': STREAK_REWARDS.get(d, {})} for d, n in STREAK_MILESTONES],
+        'repair': {'lost': st['lost'], 'cost': STREAK_REPAIR_COST} if can_fix else None,
+        'new': False, 'frozen': 0, 'broke': 0, 'newBadge': None, 'reward': None,
+    }
+    v.update(extra)
+    return v
+
+
+def _streak_coins(uid, delta, reason, ref):
+    """Inatumia admin_adjust_coins iliyopo (atomic, na rekodi kwenye Miamala). Inarudisha salio jipya au None."""
+    res = sb_rpc('admin_adjust_coins', {'p_user_id': uid, 'p_delta': delta, 'p_reason': reason, 'p_admin_id': 0,
+                                        'p_now_ms': now_ms(), 'p_ref': ref})
+    if isinstance(res, dict) and res.get('ok'):
+        return int(res.get('coins') or 0)
+    return None
+
+
+@app.route('/api/streak/checkin', methods=['POST'])
+@require_auth
+def api_streak_checkin():
+    """Mara moja kila siku mtu anapoingia: ongeza streak, tumia ngao au vunja, toa zawadi, rudisha hali yote."""
+    if getattr(g, 'is_admin', False):
+        return jsonify({'enabled': False})
+    uid = g.user_id
+    try:
+        rows = sb_select('users', {'select': STREAK_COLS, 'id': f'eq.{uid}', 'limit': '1'})
+        if not rows:
+            return jsonify({'enabled': False})
+        st = _streak_state(rows[0])
+        today = _eat_day()
+        if st['last'] == today:
+            return jsonify(_streak_view(st, today))
+        prev, frozen, broke = st['count'], 0, 0
+        if not st['last']:
+            st['count'] = 1
+        else:
+            gap = _day_gap(st['last'], today)
+            if gap <= 1:
+                st['count'] += 1
+            elif gap - 1 <= st['freezes']:        # ngao zinalinda siku zilizokosekana
+                frozen = gap - 1
+                st['freezes'] -= frozen
+                st['log'] += [_day_add(st['last'], k) + 'f' for k in range(1, frozen + 1)]
+                st['count'] += 1
+            else:                                  # streak imekatika
+                broke = prev
+                st['lost'], st['lost_on'], st['count'] = prev, today, 1
+        st['last'] = today
+        st['log'].append(today)
+        st['best'] = max(st['best'], st['count'])
+        new_badge = None
+        for d, n in STREAK_MILESTONES:
+            if st['count'] >= d and d not in st['badges']:
+                st['badges'].add(d)
+                new_badge = (d, n)
+        reward = None
+        if new_badge:
+            rw = STREAK_REWARDS.get(new_badge[0], {})
+            add_f = min(int(rw.get('freeze') or 0), max(0, STREAK_MAX_FREEZES - st['freezes']))
+            st['freezes'] += add_f
+            reward = {'freeze': add_f, 'coins': int(rw.get('coins') or 0)}
+        _streak_save(uid, st)
+        extra = {'new': True, 'frozen': frozen, 'broke': broke if broke >= 2 else 0,
+                 'newBadge': {'days': new_badge[0], 'name': new_badge[1]} if new_badge else None, 'reward': reward}
+        if reward and reward['coins'] > 0:
+            try:
+                bal = _streak_coins(uid, reward['coins'], f'Zawadi ya streak (siku {new_badge[0]})', f'STRK-{uid}-{new_badge[0]}-{today}')
+                if bal is not None:
+                    extra['coins'] = bal
+            except Exception as ex:
+                print(f'[Streak coins] {ex}', flush=True)
+                reward['coins'] = 0
+        return jsonify(_streak_view(st, today, **extra))
+    except Exception as ex:   # safu hazijaongezwa kwenye database bado: kipengele kinabaki kimezimwa, hakuna kinachoharibika
+        print(f'[Streak] {ex}', flush=True)
+        return jsonify({'enabled': False})
+
+
+@app.route('/api/streak/repair', methods=['POST'])
+@require_auth
+def api_streak_repair():
+    """Kurudisha streak iliyokatika leo kwa coin chache."""
+    if getattr(g, 'is_admin', False):
+        return jsonify({'error': 'Haipatikani.'}), 400
+    uid = g.user_id
+    try:
+        rows = sb_select('users', {'select': STREAK_COLS + ',coins', 'id': f'eq.{uid}', 'limit': '1'})
+        if not rows:
+            return jsonify({'error': 'Akaunti haipatikani.'}), 404
+        st, today = _streak_state(rows[0]), _eat_day()
+        coins = int(rows[0].get('coins') or 0)
+        if not (st['lost'] >= STREAK_REPAIR_MIN and st['lost_on'] == today and st['count'] == 1 and st['last'] == today):
+            return jsonify({'error': 'Huwezi kurudisha streak sasa.'}), 400
+        if coins < STREAK_REPAIR_COST:
+            return jsonify({'error': f'Unahitaji coin {STREAK_REPAIR_COST}, una coin {coins}.', 'needCoins': True}), 402
+        bal = _streak_coins(uid, -STREAK_REPAIR_COST, f'Kurudisha streak ya siku {st["lost"]}', f'STRK-FIX-{uid}-{today}')
+        if bal is None:
+            return jsonify({'error': 'Imeshindwa kutoa coin. Jaribu tena.'}), 400
+        lost = st['lost']
+        st['count'] = lost + 1
+        st['best'] = max(st['best'], st['count'])
+        st['lost'], st['lost_on'] = 0, ''
+        for d, _n in STREAK_MILESTONES:
+            if st['count'] >= d:
+                st['badges'].add(d)
+        _streak_save(uid, st)
+        return jsonify(_streak_view(st, today, repaired=True, coins=bal))
+    except requests.HTTPError as ex:
+        if getattr(getattr(ex, 'response', None), 'status_code', None) == 409:
+            return jsonify({'error': 'Umeshairudisha leo.'}), 409
+        print(f'[Streak repair] {ex}', flush=True)
+        return jsonify({'error': 'Imeshindwa. Jaribu tena.'}), 400
+    except Exception as ex:
+        print(f'[Streak repair] {ex}', flush=True)
+        return jsonify({'error': 'Imeshindwa. Jaribu tena.'}), 400
+
+
+_STREAK_TOP = {'at': 0, 'rows': []}
+
+
+def _mask_name(full):
+    p = str(full or '').strip().split()
+    if not p:
+        return 'Mtumiaji'
+    return p[0][:14].capitalize() + (f' {p[1][0].upper()}.' if len(p) > 1 else '')
+
+
+@app.route('/api/streak/top', methods=['GET'])
+@require_auth
+def api_streak_top():
+    """Wenye streak ndefu zaidi (wanaoendelea sasa). Majina yanafichwa nusu; orodha inahifadhiwa dakika 5."""
+    try:
+        if now_ms() - _STREAK_TOP['at'] > 300000:
+            rows = sb_select('users', {'select': 'id,full_name,streak_count', 'streak_last': f'gte.{_eat_day(-1)}', 'streak_count': 'gt.0',
+                                       'order': 'streak_count.desc,id.asc', 'limit': '10'})
+            _STREAK_TOP['rows'] = [{'id': int(x['id']), 'name': _mask_name(x.get('full_name')), 'days': int(x.get('streak_count') or 0)} for x in rows]
+            _STREAK_TOP['at'] = now_ms()
+        return jsonify({'ok': True, 'top': [{'rank': i + 1, 'name': x['name'], 'days': x['days'], 'me': x['id'] == g.user_id}
+                                            for i, x in enumerate(_STREAK_TOP['rows'])]})
+    except Exception as ex:
+        print(f'[Streak top] {ex}', flush=True)
+        return jsonify({'ok': False, 'top': []})
+
+
 _NOTIF_CACHE = {'at': 0, 'rows': []}
 _NOTIF_USER_TS = {}
 

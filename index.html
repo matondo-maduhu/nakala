@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="/css/events.css?v=5">
     <link rel="stylesheet" href="/css/chatx.css?v=8">
     <link rel="stylesheet" href="/css/welcome.css?v=1">
+    <link rel="stylesheet" href="/css/streak.css?v=2">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank13">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
@@ -1146,6 +1147,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                 </section>
 
+                <section class="pf-streak" id="pfStreak" hidden></section>
                 <section class="pf-done" id="pfDone"></section>
                 <section id="pfStats"></section>
                 <section class="pf-help"><i>💬</i><div><h3>Msaada wa moja kwa moja</h3><p>Tatizo la malipo, coins au akaunti? Ongea na admin hapa hapa, hata kwa picha.</p></div><button type="button" onclick="switchView('chat')">Anza Chat<span id="pfChatBadge" class="pf-badge" style="display:none">0</span></button></section>
@@ -1771,6 +1773,7 @@ function wmLoading(on, title, sub) {
 <script src="/js/events.js?v=10" defer></script>
 <script src="/js/evscene.js?v=2" defer></script>
 <script src="/js/evgift.js?v=7" defer></script>
+<script src="/js/streak.js?v=2" defer></script>
 <script src="/js/evmusic.js?v=5" defer></script>
 <script src="/js/welcome.js?v=1" defer></script>
 <script src="/js/account.js?v=1" defer></script>
