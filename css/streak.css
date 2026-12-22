@@ -146,3 +146,48 @@ body.sk-open{overflow:hidden}
 .sk-key{display:flex;justify-content:center;gap:12px;margin:10px 0 0;font-size:.66rem;font-weight:700;color:#64748b}
 .sk-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 0;vertical-align:middle}
 .sk-key .d{background:#10b981}.sk-key .f{background:#38bdf8}.sk-key .t{background:#ff9100}
+
+/* ===== Mafanikio: badge za kisasa ===== */
+.sk-pc-h b{white-space:nowrap}
+.sk-pc-h em.ck{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}
+.sk-st .vio b{margin-top:0}
+.sk-st .vio svg{color:#7c3aed}
+.sk-sec{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}
+.sk-sec h3{margin:0;font-size:1rem;font-weight:900;color:#0c1240}
+.sk-sec span{padding:3px 11px;border-radius:99px;background:#f1eaff;color:#6d28d9;font-size:.74rem;font-weight:900}
+.sk-money{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:0 0 12px}
+.sk-money>div{padding:10px 8px;border-radius:16px;background:linear-gradient(180deg,#f7f8ff,#eef0ff);border:1px solid #e3e7fb;text-align:center}
+.sk-money b{display:block;font-size:.92rem;font-weight:900;color:#312e81;white-space:nowrap}
+.sk-money small{display:block;margin-top:2px;font-size:.6rem;font-weight:700;color:#64748b}
+.sk-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.sk-tabs::-webkit-scrollbar{display:none}
+.sk-tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border:1px solid #e0e5fb;border-radius:99px;background:#fff;color:#475569;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+.sk-tabs button i{padding:1px 7px;border-radius:99px;background:#eef0ff;color:#4338ca;font-style:normal;font-size:.66rem}
+.sk-tabs button.on{background:linear-gradient(135deg,#4f46e5,#7c3aed);border-color:transparent;color:#fff;box-shadow:0 10px 18px -12px #4f46e5}
+.sk-tabs button.on i{background:rgba(255,255,255,.22);color:#fff}
+.sk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}
+.sk-ac{display:grid;justify-items:center;align-content:start;gap:4px;padding:6px 2px;border:0;background:transparent;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;min-width:0}
+.sk-ac:active .sk-bd{transform:scale(.94)}
+.sk-ac b{font-size:.7rem;font-weight:800;line-height:1.2;color:#1e293b;text-align:center}
+.sk-ac.off b{color:#64748b}
+.sk-ac em{font-style:normal;font-size:.62rem;font-weight:800;line-height:1.2;text-align:center}
+.sk-ac em.pg{color:#94a3b8}
+.sk-bd{position:relative;flex:none;transition:transform .15s}
+.sk-bd svg{display:block;overflow:visible}
+.sk-bd.on{filter:drop-shadow(0 8px 12px color-mix(in srgb,var(--c) 55%,transparent))}
+.tn{display:inline-block;padding:2px 9px;border-radius:99px;font-style:normal;font-size:.62rem;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.tn.bronze{background:#fde9d3;color:#9a4a12}.tn.silver{background:#e8ecf3;color:#475569}.tn.gold{background:#fff1b8;color:#a16207}
+.tn.diamond{background:#d7f3ff;color:#0369a1}.tn.legend{background:#f6d9ff;color:#86198f}
+/* dirisha la maelezo na badge mpya */
+.sk-dt{display:grid;justify-items:center;gap:6px}
+.sk-dt h2{margin:6px 0 0}
+.sk-dt .sk-sub{margin:0 0 6px}
+.sk-ok{display:inline-flex;align-items:center;gap:6px;margin:4px 0 14px;padding:7px 16px;border-radius:99px;background:rgba(52,211,153,.18);border:1px solid rgba(110,231,183,.45);color:#a7f3d0;font-weight:800;font-size:.86rem}
+.sk-dt .sk-bar{width:100%;margin-top:6px}
+.sk-dt .sk-go{margin-top:6px}
+.sk-dt .tn{margin-top:2px}
+.sk-new{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 10px;margin:4px 0 18px}
+.sk-nw{display:grid;justify-items:center;gap:6px;width:92px}
+.sk-nw b{font-size:.7rem;font-weight:800;line-height:1.2;color:#e0e7ff}
+.sk-new .sk-nw:only-child{width:auto}
+.sk-new .sk-nw:only-child b{font-size:.9rem}
