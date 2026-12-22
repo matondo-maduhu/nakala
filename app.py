@@ -3147,6 +3147,80 @@ def api_streak_repair():
         return jsonify({'error': 'Imeshindwa. Jaribu tena.'}), 400
 
 
+# ===== Mafanikio (badge za malipo, hati na maalum) =====
+# tier: bronze | silver | gold | diamond | legend. metric: spent (Tsh), buys (ununuzi), docs (hati), types (huduma tofauti), age (siku)
+ACH_CATALOG = [
+    {'id': 'p_first', 'cat': 'malipo', 'tier': 'bronze', 'glyph': 'coin', 'name': 'Ununuzi wa kwanza', 'desc': 'Nunua coin au kifurushi mara ya kwanza.', 'metric': 'buys', 'target': 1},
+    {'id': 'p_5k', 'cat': 'malipo', 'tier': 'bronze', 'glyph': 'coin', 'name': 'Mnunuzi', 'desc': 'Fikisha jumla ya malipo ya Tsh 5,000.', 'metric': 'spent', 'target': 5000},
+    {'id': 'p_20k', 'cat': 'malipo', 'tier': 'silver', 'glyph': 'coin', 'name': 'Mteja thabiti', 'desc': 'Fikisha jumla ya malipo ya Tsh 20,000.', 'metric': 'spent', 'target': 20000},
+    {'id': 'p_50k', 'cat': 'malipo', 'tier': 'gold', 'glyph': 'crown', 'name': 'Mteja wa Dhahabu', 'desc': 'Fikisha jumla ya malipo ya Tsh 50,000.', 'metric': 'spent', 'target': 50000},
+    {'id': 'p_100k', 'cat': 'malipo', 'tier': 'diamond', 'glyph': 'gem', 'name': 'Mteja wa Almasi', 'desc': 'Fikisha jumla ya malipo ya Tsh 100,000.', 'metric': 'spent', 'target': 100000},
+    {'id': 'p_250k', 'cat': 'malipo', 'tier': 'legend', 'glyph': 'gem', 'name': 'Mfalme wa KarataPro', 'desc': 'Fikisha jumla ya malipo ya Tsh 250,000.', 'metric': 'spent', 'target': 250000},
+    {'id': 'd_1', 'cat': 'hati', 'tier': 'bronze', 'glyph': 'doc', 'name': 'Hati ya kwanza', 'desc': 'Tengeneza hati yako ya kwanza.', 'metric': 'docs', 'target': 1},
+    {'id': 'd_10', 'cat': 'hati', 'tier': 'silver', 'glyph': 'doc', 'name': 'Mtengenezaji', 'desc': 'Tengeneza hati 10.', 'metric': 'docs', 'target': 10},
+    {'id': 'd_50', 'cat': 'hati', 'tier': 'gold', 'glyph': 'doc', 'name': 'Mtaalamu', 'desc': 'Tengeneza hati 50.', 'metric': 'docs', 'target': 50},
+    {'id': 'd_100', 'cat': 'hati', 'tier': 'diamond', 'glyph': 'doc', 'name': 'Bingwa wa hati', 'desc': 'Tengeneza hati 100.', 'metric': 'docs', 'target': 100},
+    {'id': 'd_250', 'cat': 'hati', 'tier': 'legend', 'glyph': 'doc', 'name': 'Gwiji wa hati', 'desc': 'Tengeneza hati 250.', 'metric': 'docs', 'target': 250},
+    {'id': 'x_types', 'cat': 'maalum', 'tier': 'gold', 'glyph': 'star', 'name': 'Mtaalamu wa huduma zote', 'desc': 'Tumia huduma zote 4: TIN, Business License, Sticker na NIDA.', 'metric': 'types', 'target': 4},
+    {'id': 'x_age30', 'cat': 'maalum', 'tier': 'silver', 'glyph': 'cal', 'name': 'Rafiki wa KarataPro', 'desc': 'Kuwa mwanachama kwa siku 30.', 'metric': 'age', 'target': 30},
+    {'id': 'x_age180', 'cat': 'maalum', 'tier': 'diamond', 'glyph': 'shield', 'name': 'Mwanachama sugu', 'desc': 'Kuwa mwanachama kwa siku 180.', 'metric': 'age', 'target': 180},
+]
+_ACH_CACHE = {}
+
+
+def _ach_metrics(uid, created_at):
+    gens = sb_select('generations', {'select': 'doc_type', 'user_id': f'eq.{uid}', 'limit': '5000'})
+    pays = sb_select('payments', {'select': 'amount_tzs', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'amount_tzs': 'gt.0', 'limit': '5000'})
+    kinds = {x.get('doc_type') for x in gens} & {'tin', 'bl', 'sticker', 'nida'}
+    return {'spent': sum(int(x.get('amount_tzs') or 0) for x in pays), 'buys': len(pays), 'docs': len(gens), 'types': len(kinds),
+            'age': max(0, int((now_ms() - int(created_at or now_ms())) / 86400000))}
+
+
+@app.route('/api/achievements', methods=['GET'])
+@require_auth
+def api_achievements():
+    """Badge za malipo/hati/maalum. Vipimo vinahifadhiwa sekunde 45; badge mpya zinatambuliwa na kuhifadhiwa mara moja."""
+    if getattr(g, 'is_admin', False):
+        return jsonify({'enabled': False})
+    uid = g.user_id
+    try:
+        c = _ACH_CACHE.get(uid)
+        if not c or now_ms() - c['at'] > 45000:
+            persist = True
+            try:
+                u = sb_select('users', {'select': 'created_at,ach_earned', 'id': f'eq.{uid}', 'limit': '1'})
+            except requests.HTTPError:      # safu ya ach_earned haijaongezwa bado: badge zinaonekana, bila kuhifadhi
+                persist = False
+                u = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
+            if not u:
+                return jsonify({'enabled': False})
+            c = {'at': now_ms(), 'm': _ach_metrics(uid, u[0].get('created_at')), 'persist': persist,
+                 'stored': {x for x in str(u[0].get('ach_earned') or '').split(',') if x}}
+            if len(_ACH_CACHE) > 3000:
+                _ACH_CACHE.clear()
+            _ACH_CACHE[uid] = c
+        items, earned = [], set()
+        for a in ACH_CATALOG:
+            v, t = c['m'].get(a['metric'], 0), a['target']
+            ok = v >= t
+            if ok:
+                earned.add(a['id'])
+            items.append({**a, 'value': min(v, t) if ok else v, 'earned': ok, 'pct': min(100, int(v * 100 / t))})
+        new = sorted(earned - c['stored'])
+        if new:
+            if c['persist']:
+                try:
+                    sb_update('users', {'id': f'eq.{uid}'}, {'ach_earned': ','.join(sorted(earned | c['stored']))})
+                except Exception as ex:
+                    print(f'[Ach save] {ex}', flush=True)
+                    new = []
+            c['stored'] |= earned
+        return jsonify({'enabled': True, 'metrics': c['m'], 'items': items, 'new': new})
+    except Exception as ex:
+        print(f'[Ach] {ex}', flush=True)
+        return jsonify({'enabled': False})
+
+
 _STREAK_TOP = {'at': 0, 'rows': []}
 
 
