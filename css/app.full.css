@@ -2672,3 +2672,33 @@ body:has(#adminApp.nav-open) #evMusic { visibility:hidden; }
 #adminApp .au-row .a-t, #adminApp .au-row .a-s, #adminApp .ap-row .a-t, #adminApp .ap-row .a-s { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #adminApp .au-row .a-mid, #adminApp .ap-row .a-mid { flex:1; min-width:0; }
 #adminApp .au-row .a-end, #adminApp .ap-row .a-end { flex:none; }
+
+/* ===== Bottom nav ya admin ===== */
+#adminApp .a-bot { position:fixed; left:0; right:0; bottom:0; z-index:54; display:grid; grid-template-columns:repeat(5,1fr); padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px)); background:#fff; border-top:1px solid #e8e6df; }
+#adminApp .a-bot button { position:relative; display:flex; flex-direction:column; align-items:center; gap:3px; padding:4px 0; border:0; background:none; font:inherit; font-size:.68rem; font-weight:700; color:#6b7280; }
+#adminApp .a-bot svg, #adminApp .a-bot b { box-sizing:content-box; width:20px; height:20px; padding:4px 14px; border-radius:99px; font-size:18px; line-height:20px; text-align:center; }
+#adminApp .a-bot button.active { color:#3730a3; }
+#adminApp .a-bot button.active svg { background:#e0e3ff; }
+#adminApp .a-bot em { position:absolute; top:0; left:calc(50% + 6px); min-width:18px; padding:1px 4px; border-radius:99px; background:#ef4444; color:#fff; font-style:normal; font-size:.62rem; }
+body.kb-open #adminApp .a-bot { display:none; }
+@media (max-width:899px) { body.is-admin #adminApp { padding-bottom:calc(88px + env(safe-area-inset-bottom,0px)); } }
+@media (min-width:900px) { #adminApp .a-bot { display:none; } }
+
+/* ===== Ukurasa wa mtumiaji (sheet): mfupi na tulivu ===== */
+.a-sheet .au-sh { padding:12px 14px !important; background:#fff !important; color:#111827 !important; border-bottom:1px solid #eceef3; }
+.a-sheet .au-sh::before, .a-sheet .au-sh::after { display:none; }
+.a-sheet .au-sh h3 { color:#111827 !important; font-size:1rem; }
+.a-sheet .au-sh .au-av.big { width:46px; height:46px; font-size:1.2rem; }
+.a-sheet .au-sh .a-sh-x { background:#f1f2f6 !important; color:#374151 !important; }
+.a-sheet .au-sh .uh-info { display:flex; flex-wrap:wrap; gap:2px 14px; width:100%; margin-top:8px; }
+.a-sheet .au-sh .uh-info > div { display:flex; gap:5px; align-items:baseline; min-width:0; padding:0; border:0; background:none; }
+.a-sheet .au-sh .uh-info small { color:#6b7280 !important; font-size:.68rem; text-transform:none; letter-spacing:0; }
+.a-sheet .au-sh .uh-info b { color:#111827 !important; font-size:.76rem; overflow-wrap:anywhere; }
+.a-sheet .up .up-hero { margin-top:0; }
+.a-sheet .up .up-card { padding:12px 14px; }
+.a-sheet .up .up-led > * { padding-top:6px; padding-bottom:6px; }
+.a-sheet .up .up-dock { padding:10px 6px; }
+.a-sheet .up .up-tabs { background:#fff; border:1px solid #e5e7eb; }
+.a-sheet .up .up-tabs button { color:#6b7280; }
+.a-sheet .up .up-tabs button.sel { background:#e0e3ff; color:#3730a3; box-shadow:none; }
+.a-sheet .up .up-tabs button em { background:#e5e7eb; color:#374151; }
