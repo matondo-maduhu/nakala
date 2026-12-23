@@ -2710,3 +2710,26 @@ body.kb-open #adminApp .a-bot { display:none; }
 .a-sheet-bg .a-sheet:has(.up) .up { display:block; overflow:visible; min-height:0; padding:10px 14px 0; }
 .a-sheet-bg .a-sheet:has(.up) #upBody { overflow:visible; height:auto; min-height:45vh; padding-bottom:10px; }
 .a-sheet-bg .a-sheet:has(.up) .up-tabs { position:sticky; bottom:0; z-index:6; margin:0 -6px; margin-bottom:0; box-shadow:0 -6px 16px -12px rgba(15,23,42,.35); }
+
+/* ===== Ukurasa wa mtumiaji: muundo mpya ===== */
+.a-sheet-bg .a-sheet:has(.up) { background:#f5f6fa; }
+.a-sheet-bg .a-sheet:has(.up) .au-sh { flex-wrap:nowrap; align-items:center; }
+.a-sheet .au-sh > div { flex:1; min-width:0; text-align:left; }
+.a-sheet .uh-sub { font-size:.76rem; color:#6b7280; margin:1px 0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.a-sheet .up .wl { background:#fff !important; border:1px solid #e5e7eb; box-shadow:none; color:#111827; }
+.a-sheet .up .wl::before, .a-sheet .up .wl::after { display:none; }
+.a-sheet .up .wl-bal, .a-sheet .up .wl-bal b { color:#111827 !important; }
+.a-sheet .up .wl-top em { background:#f1f2f6; color:#4b5563; }
+.a-sheet .up .wl-ch div { background:#f5f6fa; border:0; color:#111827; text-align:center; }
+.a-sheet .up .wl-ch small { color:#6b7280; }
+.a-sheet .up .wl-ch b { color:#111827; font-size:.85rem; }
+.a-sheet .up .up-dock { background:#fff; border-color:#e5e7eb; }
+.a-sheet .up .up-dock a i { background:#eef0ff !important; color:#4338ca !important; }
+.a-sheet .up .up-dock a.c5 i, .a-sheet .up .up-dock a.c4:not(.un) i { background:#fef2f2 !important; color:#b91c1c !important; }
+.a-sheet .up .up-card { margin:0 0 8px; border-radius:16px; box-shadow:none; }
+.a-sheet .up details.up-card > summary { display:flex; align-items:center; gap:8px; min-height:30px; font-weight:800; font-size:.92rem; cursor:pointer; list-style:none; }
+.a-sheet .up details.up-card > summary::-webkit-details-marker { display:none; }
+.a-sheet .up details.up-card > summary::after { content:"›"; margin-left:auto; font-size:1.3rem; color:#9ca3af; transition:transform .2s; }
+.a-sheet .up details.up-card[open] > summary { margin-bottom:8px; }
+.a-sheet .up details.up-card[open] > summary::after { transform:rotate(90deg); }
+.a-sheet .up .up-info dd { overflow-wrap:anywhere; }
