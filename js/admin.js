@@ -78,8 +78,31 @@
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
         function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'events', 'ads', 'push', 'send', 'dalipay'].includes(t) ? t : 'stats'); }
+        const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Coins na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], events: ['Matukio', 'Sikukuu na muonekano wake'], ads: ['Matangazo', 'Slaidi za Home'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
+        function aPageHead(tab) {
+            const el = $a('aPageHd'), p = A_PAGES[tab]; if (!el) return;
+            el.hidden = !p;
+            $a('adminApp').dataset.page = tab;
+            const src = document.querySelector('.a-tabs button[data-atab="' + tab + '"] svg'), ic = src ? src.outerHTML : '';
+            if (p) el.innerHTML = '<i>' + ic + '</i><div><h2>' + p[0] + '</h2><p>' + p[1] + '</p></div>' + (tab === 'users' ? '<button type="button" onclick="aUsersCsv()">CSV</button>' : '') + '<button type="button" aria-label="Pakia upya" onclick="adminShow(aCur)">↻</button>';
+        }
+        function aUsersCsv() {
+            if (!aUsrs || !aUsrs.length) return aToast('Hakuna watumiaji wa kupakua.', 1);
+            const q = v => { let t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+            const rows = [['ID', 'Jina', 'Simu', 'Barua pepe', 'Coins', 'Unlimited', 'Amezuiwa']].concat(aUsrs.map(u => [u.id, u.full_name, localPhone(u.phone), u.email, u.coins, u.isUnlimited ? 'Ndiyo' : 'Hapana', u.is_blocked ? 'Ndiyo' : 'Hapana']));
+            const l = document.createElement('a');
+            l.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+            l.download = 'watumiaji.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
+            aToast('Watumiaji ' + aUsrs.length + ' walioonyeshwa wamepakuliwa.');
+        }
+        function aMenuFind(v) {
+            v = v.trim().toLowerCase();
+            document.querySelectorAll('.a-tabs button[data-atab]').forEach(b => { b.hidden = !!v && !(b.textContent + ' ' + (A_PAGES[b.dataset.atab] || []).join(' ')).toLowerCase().includes(v); });
+            document.querySelectorAll('.a-tabs .a-grp').forEach(g => { g.hidden = !!v; });
+        }
         function adminShow(tab) {
             aCur = tab;
+            aPageHead(tab);
             try { sessionStorage.setItem('malimi_admin_tab', tab); } catch (e) {}
             if (tab !== 'chat') { clearInterval(aC.timer); clearInterval(aC.listTimer); }
             document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === (tab === 'docs' ? 'stats' : tab)));
