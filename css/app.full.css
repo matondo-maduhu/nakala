@@ -2814,3 +2814,11 @@ body.kb-open #adminApp .a-bot { display:none; }
 /* Hati */
 #adminApp #adminBody .a-subhead { margin-bottom:10px; }
 @media (min-width:900px) { #adminApp #adminBody .as { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* ===== Huduma: kadi wima, hakuna kinachotoka nje ===== */
+#adminApp #adminBody .as .as-c { position:relative; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:10px; width:100%; min-width:0; box-sizing:border-box; padding:14px 12px; overflow:hidden; border-left-width:1px; border-top:3px solid var(--c); }
+#adminApp #adminBody .as .as-c div { flex:none; width:100%; min-width:0; }
+#adminApp #adminBody .as .as-c b { font-size:.9rem; line-height:1.25; overflow-wrap:break-word; }
+#adminApp #adminBody .as .as-c small { display:block; margin-top:2px; line-height:1.35; }
+#adminApp #adminBody .as .as-c em { position:absolute; top:12px; right:10px; }
+#adminApp .au-csv { width:100%; min-height:40px; margin-top:10px; border:1px solid rgba(255,255,255,.3); border-radius:12px; background:rgba(255,255,255,.14); color:#fff; font:inherit; font-weight:800; }
