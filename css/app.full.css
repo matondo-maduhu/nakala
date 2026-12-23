@@ -2742,3 +2742,75 @@ body.kb-open #adminApp .a-bot { display:none; }
 .a-sheet .up .up-info .a-dl > div:last-child { border-bottom:0; }
 .a-sheet-bg .a-sheet:has(.up) .up-tabs { margin:0; }
 .a-sheet .up .up-tabs button { min-width:0; }
+
+/* ===== Kurasa zote za admin: mtindo mmoja ===== */
+#adminApp #aPageHd { display:flex; align-items:center; gap:8px; max-width:860px; margin:0 auto 12px; }
+#adminApp #aPageHd[hidden], #adminApp .a-tabs [hidden] { display:none !important; }
+#adminApp:has(.ch-wrap) #aPageHd { display:none; }
+#adminApp #aPageHd > div { flex:1; min-width:0; }
+#adminApp #aPageHd h2 { margin:0; font-size:1.35rem; color:#111827; }
+#adminApp #aPageHd p { margin:0; font-size:.78rem; color:#6b7280; }
+#adminApp #aPageHd button { min-width:40px; height:40px; padding:0 12px; border:1px solid #e5e7eb; border-radius:12px; background:#fff; font:inherit; font-weight:800; color:#374151; }
+#adminApp .a-find { flex:none; box-sizing:border-box; width:100%; margin:6px 0; padding:10px 14px; border:1px solid #e5e7eb; border-radius:12px; font:inherit; font-size:16px; }
+#adminApp #adminBody :is(.as-c,.a-pcard,.kpc,.ofc,.ad-card,.table-card) { border:1px solid #e5e7eb; border-radius:16px; box-shadow:none; }
+#adminApp #adminBody :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),select,textarea) { max-width:100%; min-height:44px; box-sizing:border-box; border-radius:12px; font-size:16px; }
+#adminApp #adminBody :is(.a-btn,.ax-btn,.kpc-save) { min-height:44px; border-radius:12px; box-shadow:none; }
+#adminApp #adminBody :is(.oftabs,.ofbar) { flex-wrap:wrap; gap:6px; }
+#adminApp #adminBody :is(h3,h4) { overflow-wrap:anywhere; }
+#adminApp #adminBody .a-savebar { position:sticky; bottom:calc(70px + env(safe-area-inset-bottom,0px)); z-index:20; }
+@media (min-width:900px) { #adminApp #adminBody .a-savebar { bottom:12px; } }
+
+/* ===== Kurasa za admin: bango + mpangilio wa kila ukurasa ===== */
+#adminApp { --pg:#4f46e5; }
+#adminApp[data-page=services] { --pg:#0f766e; } #adminApp[data-page=prices] { --pg:#b45309; }
+#adminApp[data-page=offer] { --pg:#be185d; } #adminApp[data-page=events] { --pg:#15803d; }
+#adminApp[data-page=ads] { --pg:#7c3aed; } #adminApp[data-page=push] { --pg:#c2410c; }
+#adminApp[data-page=send] { --pg:#0369a1; } #adminApp[data-page=dalipay] { --pg:#334155; }
+#adminApp #aPageHd { padding:14px; border-radius:20px; color:#fff; background:linear-gradient(135deg,var(--pg),color-mix(in srgb,var(--pg) 60%,#0f172a)); }
+#adminApp #aPageHd > i { display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:rgba(255,255,255,.18); }
+#adminApp #aPageHd > i svg { width:22px; height:22px; }
+#adminApp #aPageHd h2 { color:#fff; }
+#adminApp #aPageHd p { color:rgba(255,255,255,.85); }
+#adminApp #aPageHd button { background:rgba(255,255,255,.16); border-color:transparent; color:#fff; }
+#adminApp #adminBody :is(.as-c,.a-pcard,.ofc,.ad-card,.ask-card,.ax,.kpc,.pu) { background:#fff; border:1px solid #e5e7eb; border-radius:18px; box-shadow:0 8px 20px -18px rgba(15,23,42,.5); }
+#adminApp #adminBody :is(.a-btn:not(.s),.kpc-save,.ax-btn):not(.d):not(.r) { font-weight:800; }
+/* Huduma */
+#adminApp #adminBody .as-h { display:none; }
+#adminApp #adminBody .as { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; }
+#adminApp #adminBody .as > :not(.as-c) { grid-column:1/-1; }
+#adminApp #adminBody .as-c { min-width:0; margin:0; border-top:3px solid var(--pg); }
+/* Bei */
+#adminApp #adminBody .a-pgrid { gap:10px; }
+#adminApp #adminBody .a-pcard { min-width:0; border-top:3px solid var(--pg); }
+#adminApp #adminBody .a-pcard.add { border:2px dashed #d1d5db; box-shadow:none; }
+/* Offer + Arifa: takwimu tatu + kadi */
+#adminApp #adminBody .ofh { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-bottom:12px; padding:0; background:none; box-shadow:none; }
+#adminApp #adminBody .ofh > * { min-width:0; margin:0; padding:12px 6px; text-align:center; background:#fff; color:#111827; border:1px solid #e5e7eb; border-radius:16px; }
+#adminApp #adminBody .ofh > * * { color:inherit; }
+#adminApp #adminBody .ofc { padding:14px; margin-bottom:10px; border-left:4px solid var(--pg); }
+#adminApp #adminBody .ofc footer { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+#adminApp #adminBody .ofc footer button { flex:1 1 auto; min-height:40px; }
+#adminApp #adminBody .oftabs { display:flex; flex-wrap:nowrap; overflow-x:auto; padding:4px; background:#eef0f4; border-radius:14px; }
+#adminApp #adminBody .oftabs button { flex:1 0 auto; }
+/* Matukio */
+#adminApp #adminBody :is(.ask-now,.ask-push) { border-radius:16px; margin-bottom:10px; }
+#adminApp #adminBody .ask-card { padding:14px; margin-bottom:10px; }
+#adminApp #adminBody .ask-acts { display:flex; flex-wrap:wrap; gap:6px; }
+#adminApp #adminBody .ask-acts > * { flex:1 1 auto; min-height:40px; }
+/* Matangazo */
+#adminApp #adminBody .ad-head { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; margin-bottom:10px; }
+#adminApp #adminBody .ad-card { overflow:hidden; margin-bottom:12px; }
+#adminApp #adminBody .ad-prev { width:100%; max-width:100%; }
+#adminApp #adminBody .ad-prev img { width:100%; object-fit:cover; }
+#adminApp #adminBody .ad-act { display:flex; flex-wrap:wrap; gap:6px; }
+#adminApp #adminBody .ad-act > * { flex:1 1 auto; min-height:40px; }
+/* Tuma: historia */
+#adminApp #adminBody .ax { padding:14px; margin-bottom:10px; border-left:4px solid var(--pg); }
+/* Mipangilio + fomu */
+#adminApp #adminBody .kpc { padding:14px; margin-bottom:10px; }
+#adminApp #adminBody .a-field { margin-bottom:12px; }
+#adminApp #adminBody .a-field :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { width:100%; }
+#adminApp #adminBody :is(input,select,textarea):focus-visible { outline:2px solid var(--pg); outline-offset:1px; }
+/* Hati */
+#adminApp #adminBody .a-subhead { margin-bottom:10px; }
+@media (min-width:900px) { #adminApp #adminBody .as { grid-template-columns:repeat(3,minmax(0,1fr)); } }
