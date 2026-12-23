@@ -2637,3 +2637,19 @@ body.is-admin #adminApp { padding-top:calc(80px + env(safe-area-inset-top,0px));
 #adminApp .dh-todo small { font-size:.7rem; }
 #adminApp .dh-todo button.hot { background:#fff7ed; border-color:#fdba74; color:#9a3412; }
 #adminApp .dh-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+/* ===== Menyu ya admin: muundo mpya ===== */
+#adminApp .a-tabs { width:min(300px,84vw); background:#fff; padding-left:12px; padding-right:12px; border-radius:0 22px 22px 0; }
+#adminApp .a-dh { display:flex; align-items:center; gap:10px; position:sticky; top:calc(-14px - env(safe-area-inset-top,0px)); z-index:2; margin:calc(-14px - env(safe-area-inset-top,0px)) -12px 4px; padding:calc(14px + env(safe-area-inset-top,0px)) 14px 12px; background:#fff; border-bottom:1px solid #eceef3; }
+#adminApp .a-dh img { width:40px; height:40px; border-radius:12px; }
+#adminApp .a-dh b { display:block; font-size:1rem; color:#111827; }
+#adminApp .a-dh small { font-size:.72rem; color:#6b7280; }
+#adminApp .a-dh button { margin-left:auto; width:36px; height:36px; border:0; border-radius:50%; background:#f1f2f6; color:#374151; font-size:.9rem; }
+#adminApp .a-tabs .a-grp { margin:12px 10px 4px; color:#8a90a0; }
+#adminApp .a-tabs button[data-atab] { min-height:46px; padding:6px 10px; gap:12px; font-size:.92rem; font-weight:600; color:#1f2937; }
+#adminApp .a-tabs button[data-atab] svg { width:18px; height:18px; box-sizing:content-box; padding:7px; border-radius:10px; background:#f1f2f6; color:#4b5563; }
+#adminApp .a-tabs button[data-atab].active { background:#eef0ff !important; color:#3730a3 !important; }
+#adminApp .a-tabs button[data-atab].active svg { background:#4f46e5; color:#fff; }
+#adminApp .a-tabs .a-tb { background:#ef4444; color:#fff; border-radius:99px; min-width:20px; padding:2px 6px; font-size:.68rem; font-style:normal; text-align:center; }
+body:has(#adminApp.nav-open) #evMusic { visibility:hidden; }
+@media (min-width:900px) { #adminApp .a-tabs { width:260px; border-radius:0; } #adminApp .a-dh button { display:none; } }
