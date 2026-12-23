@@ -2584,3 +2584,33 @@ body:not(.is-admin) #profile-panel .pf-av{overflow:hidden;padding:0;border:0;cur
 
 .oe-nav .bnav-wa{color:#047857!important}
 .oe-nav .bnav-wa svg{color:#16a34a}
+
+/* ===== Admin: mpangilio wa sidebar (tulivu) ===== */
+body.is-admin { background:#faf9f5 !important; }
+body.is-admin #adminApp { max-width:none; padding:0 16px 40px; overflow-x:clip; }
+#adminApp .a-top { position:sticky; top:0; margin:0 -16px 16px; padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px; justify-content:flex-start; background:#faf9f5 !important; color:#1f1e1d !important; border-bottom:1px solid #e8e6df; border-radius:0; box-shadow:none !important; }
+#adminApp .a-top::before, #adminApp .a-top::after { display:none; }
+#adminApp .a-top-act { margin-left:auto; }
+#adminApp .a-top .a-ic-btn { background:transparent; color:#3d3d3a; border:1px solid #e8e6df; box-shadow:none; }
+#adminApp .a-top .a-me { overflow:hidden; }
+#adminApp .a-scrim { display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:80; }
+#adminApp .a-tabs { position:fixed; inset:0 auto 0 0; width:260px; z-index:90; display:flex; flex-direction:column; gap:2px; margin:0; padding:calc(14px + env(safe-area-inset-top,0px)) 10px calc(14px + env(safe-area-inset-bottom,0px)); overflow-y:auto; overflow-x:hidden; background:#f0eee6; border-right:1px solid #e3e0d6; }
+#adminApp .a-tabs .a-grp { margin:14px 10px 4px; font-size:.72rem; font-weight:600; color:#73726c; }
+#adminApp .a-tabs .a-grp:first-child { margin-top:0; }
+#adminApp .a-tabs button[data-atab] { display:flex; flex:none; flex-direction:row; justify-content:flex-start; gap:12px; width:100%; padding:11px 12px; font-size:.9rem; font-weight:500; text-align:left; color:#3d3d3a; background:transparent; border:0; border-radius:10px; box-shadow:none; }
+#adminApp .a-tabs button[data-atab]:hover { background:#e8e5da; }
+#adminApp .a-tabs button[data-atab].active { background:#e3dfd3 !important; color:#1f1e1d !important; font-weight:700; box-shadow:none !important; }
+#adminApp .a-tabs .a-more { display:none !important; }
+#adminApp .a-tabs .a-tb { position:static; margin-left:auto; }
+#adminApp #adminBody { max-width:860px; margin:0 auto; }
+@media (min-width:900px) {
+  body.is-admin #adminApp { padding:0 28px 40px 288px; }
+  #adminApp .a-top { margin:0 -28px 20px; padding-left:28px; padding-right:28px; }
+  #adminApp .a-burger { display:none; }
+}
+@media (max-width:899px) {
+  #adminApp .a-tabs { transform:translateX(-105%); visibility:hidden; transition:transform .2s, visibility .2s; }
+  #adminApp.nav-open .a-tabs { transform:none; visibility:visible; }
+  #adminApp.nav-open .a-scrim { display:block; }
+}
+@media (prefers-reduced-motion:reduce) { #adminApp .a-tabs { transition:none; } }
