@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=9">
     <link rel="stylesheet" href="/css/welcome.css?v=1">
     <link rel="stylesheet" href="/css/streak.css?v=3">
-    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=side1">')}}catch(e){}</script>
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=dash1">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -1233,7 +1233,6 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <div class="a-brand"><span class="a-logo" style="background:none;border:0;padding:0;overflow:hidden"><img src="/icons/icon-192.png" alt="" style="width:100%;height:100%;display:block;border-radius:inherit"></span><span>KarataPro<small>Admin Panel</small></span></div>
             <div class="a-top-act">
                 <button class="a-ic-btn a-me" id="aMeBtn" aria-label="Profile yangu" onclick="aMe()"></button>
-                <button class="a-ic-btn" aria-label="Toka" onclick="logoutUser()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
             </div>
         </div>
         <div class="a-scrim" onclick="document.getElementById('adminApp').classList.remove('nav-open')"></div>
@@ -1434,9 +1433,9 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     <script src="/js/chatx.js?v=7"></script>
     <script src="/js/core.js?v=pro14"></script>
     <script src="/js/pro-services.js?v=12"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=side1";window.KP_ADMIN_SRC="/js/admin.js?v=side1";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=dash1";window.KP_ADMIN_SRC="/js/admin.js?v=dash1";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=pro7a"></script>
-<script src="/js/ptr.js?v=chat1"></script>
+<script src="/js/ptr.js?v=nav2"></script>
 
     <script src="/js/pwa.js?v=notif7p8"></script>
     <div id="dlBackdrop" class="dl-bg">
