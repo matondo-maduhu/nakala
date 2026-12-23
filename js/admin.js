@@ -356,11 +356,12 @@
                 + '<button id="aTrashChip" class="a-chip trash' + (aPayF === 'trash' ? ' active' : '') + '" onclick="aPayF=\'trash\';aPay()">' + aIc('trash', 12) + ' Trash' + (aTrashN ? ' (' + aTrashN + ')' : '') + '</button>';
             const bar = aPayF === 'trash' ? '<div class="a-trashbar" id="aTrashBar"><span>Yanasubiri na yaliyoshindwa huhamia hapa baada ya saa 3. Yaliyoshindwa unaweza kuyafuta wakati wowote; yanayosubiri yanafutika baada ya siku 7 (mteja anaweza kuwa amelipa na malipo yakachelewa).</span></div>' : '';
             const q = axQ || (axFrom || axTo ? '' : 'all');
-            const qb = [['all', 'Zote'], ['today', 'Leo'], ['yest', 'Jana'], ['w7', 'Siku 7'], ['d30', 'Siku 30']].map(x => '<button type="button" data-k="' + x[0] + '" class="' + (q === x[0] ? 'on' : '') + '" onclick="aPayRange(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
-            $a('adminBody').innerHTML = '<section class="ap-hero" id="axPay"><div class="ap-h1"><div><small>Mauzo ya kipindi</small><h2 id="axTot">TZS …</h2><span id="axCnt">Miamala …</span></div><button type="button" class="ap-csv" onclick="aPayCsv()" aria-label="Pakua Excel (CSV)">' + aIc('save', 16) + '<span>CSV</span></button></div>'
-                + '<div class="ap-bal" id="axBal"></div><div class="ap-st" id="axSt"></div><div class="ap-q" id="axQ">' + qb + '</div>'
-                + '<div class="ap-d"><label>Kuanzia<input id="axF" type="date" value="' + axFrom + '" onchange="aPayCustom(\'f\',this.value)"></label><label>Hadi<input id="axT" type="date" value="' + axTo + '" onchange="aPayCustom(\'t\',this.value)"></label></div></section>'
-                + '<div class="a-search au-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips ap-chips">' + chips + '</div>' + bar + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
+            const qb = [['all', 'Zote'], ['today', 'Leo'], ['yest', 'Jana'], ['w7', 'Siku 7'], ['d30', 'Siku 30']].map(x => '<button type="button" data-k="' + x[0] + '" class="' + (q === x[0] ? 'on' : '') + '" onclick="aPayRange(\'' + x[0] + '\')">' + x[1] + '</button>').join('')
+                + '<button type="button" onclick="this.closest(\'#axPay\').classList.toggle(\'dates\')">Chagua tarehe</button>';
+            $a('adminBody').innerHTML = '<section class="ap-hero' + (q ? '' : ' dates') + '" id="axPay"><div class="ap-h1"><div><small>Mauzo ya kipindi</small><h2 id="axTot">TZS …</h2><span id="axCnt">Miamala …</span></div><button type="button" class="ap-csv" onclick="aPayCsv()" aria-label="Pakua Excel (CSV)">' + aIc('save', 16) + '<span>CSV</span></button></div>'
+                + '<div class="ap-q" id="axQ">' + qb + '</div>'
+                + '<div class="ap-d"><label>Kuanzia<input id="axF" type="date" value="' + axFrom + '" onchange="aPayCustom(\'f\',this.value)"></label><label>Hadi<input id="axT" type="date" value="' + axTo + '" onchange="aPayCustom(\'t\',this.value)"></label></div></section><div class="ax-stick">'
+                + '<div class="a-search au-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips ap-chips">' + chips + '</div></div>' + bar + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
             aPayStat();
             if (!aCache.stats) adminApi('/stats').then(d => { aCache.stats = d; aPayStat(); }).catch(() => {});
             aPayLoad();
@@ -381,7 +382,7 @@
             const st = PAY_STATUS[p.status] || { label: p.status, cls: 'neutral' }, u = p.user || {};
             const ic = p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fail' : 'wait';
             const k = aPayF === 'trash' ? 'tr' : p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fl' : 'wt';
-            return '<button class="a-row ap-row ' + k + '" onclick="aPayOpen(' + i + ')"><span class="a-ri ' + ic + '">' + aIc(ic, 20) + '</span><span class="a-mid"><div class="a-t">' + esc(p.package_label) + '</div><div class="a-s">' + esc(u.name || localPhone(p.phone_number)) + '</div><div class="au-ago">' + esc(aAgo(p.created_at)) + '</div></span><span class="a-end"><span class="ap-amt' + (p.status === 'completed' ? ' ok' : '') + '">' + (p.status === 'completed' ? '+' : '') + tzs(p.amount_tzs) + '</span><span class="badge ' + st.cls + '">' + st.label + '</span></span></button>';
+            return '<button class="a-row ap-row ' + k + '" onclick="aPayOpen(' + i + ')"><span class="a-ri ' + ic + '">' + aIc(ic, 20) + '</span><span class="a-mid"><div class="a-t">' + esc(u.name || localPhone(p.phone_number)) + '</div><div class="a-s">' + esc(p.package_label) + ' · ' + esc(aAgo(p.created_at)) + '</div></span><span class="a-end"><span class="ap-amt' + (p.status === 'completed' ? ' ok' : '') + '">' + (p.status === 'completed' ? '+' : '') + tzs(p.amount_tzs) + '</span><span class="badge ' + st.cls + '">' + st.label + '</span></span></button>';
         }
         async function aPayLoad() {
             await aRun(async () => {
@@ -487,7 +488,7 @@
             el.innerHTML = '<div class="au-h1"><small>Watumiaji wote</small><h2>' + tzs(d.users || 0) + '</h2></div><div class="au-h3">' + t('Wapya leo', d.newToday) + t('Siku 7', d.newWeek) + t('Unlimited', d.unlimitedActive) + t('Waliozuiwa', d.blocked) + '</div>';
         }
         function aUsers() {
-            $a('adminBody').innerHTML = '<section class="au-hero" id="auHero"></section><div class="a-search au-search">' + aIc('search', 18) + '<input id="auq" placeholder="Tafuta jina, simu au barua pepe..." oninput="clearTimeout(aT);aT=setTimeout(aUsersLoad,300)"></div><div id="aList" class="a-list">' + (aCache.users ? '' : aSkel(6)) + '</div>';
+            $a('adminBody').innerHTML = '<section class="au-hero" id="auHero"></section><div class="ax-stick"><div class="a-search au-search">' + aIc('search', 18) + '<input id="auq" placeholder="Tafuta jina, simu au barua pepe..." oninput="clearTimeout(aT);aT=setTimeout(aUsersLoad,300)"></div><nav id="axChips" class="au-tabs"></nav></div><div id="aList" class="a-list">' + (aCache.users ? '' : aSkel(6)) + '</div>';
             aUsersHero(); aUserChips();
             adminApi('/stats').then(d => { aCache.stats = d; if (aCur === 'users') { aUsersHero(); aUserChips(); } }).catch(() => {});
             if (aCache.users && !auF) { aUsrs = aCache.users; aUsersDraw(); }
@@ -498,7 +499,7 @@
             $a('aList').innerHTML = aUsrs.map((u, i) => {
                 const k = u.is_blocked ? 'bl' : u.isUnlimited ? 'un' : 'ok';
                 const pill = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : u.isUnlimited ? '<span class="au-pill un">∞ Unlimited</span>' : '<span class="au-pill co"><span class="mcoin"></span>' + tzs(u.coins) + '</span>';
-                return '<button class="a-row au-row ' + k + '" onclick="aUserOpen(' + i + ',1)"><span class="au-av" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '<i class="au-dot ' + k + '"></i></span><span class="a-mid"><div class="a-t">' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</div><div class="a-s">' + esc(localPhone(u.phone) || u.email || '—') + '</div><div class="au-ago">Alijiunga: ' + esc(aAgo(u.created_at)) + '</div></span><span class="a-end">' + pill + '<svg class="au-go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>';
+                return '<button class="a-row au-row ' + k + '" onclick="aUserOpen(' + i + ',1)"><span class="au-av" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '<i class="au-dot ' + k + '"></i></span><span class="a-mid"><div class="a-t">' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</div><div class="a-s">' + esc(localPhone(u.phone) || u.email || '—') + ' · ' + esc(aAgo(u.created_at)) + '</div></span><span class="a-end">' + pill + '<svg class="au-go" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span></button>';
             }).join('') || '<div class="a-empty au-empty">' + aIc('users', 34) + '<b>Hakuna watumiaji</b><span>Jaribu kutafuta kwa jina au namba nyingine.</span></div>';
         }
         async function aUsersLoad() {
