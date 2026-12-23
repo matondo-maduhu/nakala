@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=9">
     <link rel="stylesheet" href="/css/welcome.css?v=1">
     <link rel="stylesheet" href="/css/streak.css?v=3">
-    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=list1">')}}catch(e){}</script>
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bot1">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -1257,6 +1257,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <button type="button" class="a-more" id="aMoreBtn" onclick="aMoreMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Zaidi</button>
         </div>
         <div id="adminBody"></div>
+        <nav class="a-bot"><button type="button" data-atab="stats" onclick="adminShow('stats')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Muhtasari</span></button><button type="button" data-atab="pay" onclick="adminShow('pay')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Miamala</span></button><button type="button" data-atab="users" onclick="auF='';adminShow('users')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Watumiaji</span></button><button type="button" data-atab="chat" onclick="adminShow('chat')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><em id="aChatBadge2" style="display:none">0</em></button><button type="button" onclick="document.getElementById('adminApp').classList.add('nav-open')"><b>☰</b><span>Menyu</span></button></nav>
         <div id="aToast"></div>
         <div id="aSheetBg" class="a-sheet-bg" onclick="if(event.target===this)aClose()"><div class="a-sheet" id="aSheet"></div></div>
         <div id="aCfBg" class="a-cf-bg" onclick="if(event.target===this)aCfDone(false)"><div class="a-cf" id="aCf" role="alertdialog" aria-modal="true" aria-labelledby="aCfT" aria-describedby="aCfM"><div class="a-cf-ic" id="aCfI"></div><h3 id="aCfT"></h3><p id="aCfM"></p><div class="a-btns"><button type="button" class="a-btn s" id="aCfNo"></button><button type="button" class="a-btn" id="aCfYes"></button></div></div></div>
@@ -1434,7 +1435,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     <script src="/js/chatx.js?v=7"></script>
     <script src="/js/core.js?v=pro14"></script>
     <script src="/js/pro-services.js?v=12"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=list1";window.KP_ADMIN_SRC="/js/admin.js?v=list1";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bot1";window.KP_ADMIN_SRC="/js/admin.js?v=bot1";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=pro7a"></script>
 <script src="/js/ptr.js?v=nav2"></script>
 
