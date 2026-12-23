@@ -2653,3 +2653,22 @@ body.is-admin #adminApp { padding-top:calc(80px + env(safe-area-inset-top,0px));
 #adminApp .a-tabs .a-tb { background:#ef4444; color:#fff; border-radius:99px; min-width:20px; padding:2px 6px; font-size:.68rem; font-style:normal; text-align:center; }
 body:has(#adminApp.nav-open) #evMusic { visibility:hidden; }
 @media (min-width:900px) { #adminApp .a-tabs { width:260px; border-radius:0; } #adminApp .a-dh button { display:none; } }
+
+/* ===== Watumiaji + Miamala: orodha safi ===== */
+#adminApp .au-hero, #adminApp .ap-hero { padding:14px 16px; margin-bottom:10px; border-radius:20px; }
+#adminApp .au-h3 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-top:8px; }
+#adminApp .au-h3 p { margin:0; min-width:0; padding:6px 2px; text-align:center; }
+#adminApp .ap-hero .ap-q { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+#adminApp .ap-hero .ap-q button { flex:1 0 auto; }
+#adminApp .ap-hero .ap-d { display:none; }
+#adminApp .ap-hero.dates .ap-d { display:flex; gap:8px; margin-top:8px; }
+#adminApp .ap-d label { flex:1; min-width:0; }
+#adminApp .ap-d input { width:100%; box-sizing:border-box; }
+#adminApp .ax-stick { position:sticky; top:calc(64px + env(safe-area-inset-top,0px)); z-index:20; margin:0 -4px 8px; padding:8px 4px; background:#faf9f5; }
+#adminApp .ax-stick .au-search { margin:0 0 8px; }
+#adminApp .ax-stick .au-tabs, #adminApp .ax-stick .ap-chips { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:0; scrollbar-width:none; }
+#adminApp .ax-stick .au-tabs button, #adminApp .ax-stick .a-chip { flex:none; white-space:nowrap; }
+#adminApp .au-row, #adminApp .ap-row { padding:10px 12px 10px 16px; border-radius:16px; gap:10px; }
+#adminApp .au-row .a-t, #adminApp .au-row .a-s, #adminApp .ap-row .a-t, #adminApp .ap-row .a-s { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#adminApp .au-row .a-mid, #adminApp .ap-row .a-mid { flex:1; min-width:0; }
+#adminApp .au-row .a-end, #adminApp .ap-row .a-end { flex:none; }
