@@ -322,3 +322,16 @@
         };
     };
 })();
+
+/* Kibodi ya simu: chat ifuate sehemu ya skrini inayoonekana */
+(function () {
+    var v = window.visualViewport; if (!v) return;
+    function fit() {
+        var r = document.documentElement.style;
+        if (v.scale > 1.05) return;
+        r.setProperty('--vvh', v.height + 'px'); r.setProperty('--vvt', v.offsetTop + 'px');
+        document.body.classList.toggle('kb-open', window.innerHeight - v.height > 150);
+        document.querySelectorAll('.ch-body').forEach(function (b) { if (b.dataset.stick !== '0') b.scrollTop = b.scrollHeight; });
+    }
+    v.addEventListener('resize', fit); v.addEventListener('scroll', fit); fit();
+})();
