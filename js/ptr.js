@@ -21,7 +21,7 @@
         el.classList.toggle('go', d >= TRIG);
     }
     document.addEventListener('touchstart', function (e) {
-        if (busy || e.touches.length !== 1 || !top() || blocked(e.target) || (e.target.closest && e.target.closest('.ch-wrap'))) { on = false; return; }
+        if (busy || e.touches.length !== 1 || !top() || blocked(e.target) || (e.target.closest && e.target.closest('.ch-wrap, #adminApp .a-tabs'))) { on = false; return; }
         y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = true; el.classList.remove('snap');
     }, { passive: true });
     document.addEventListener('touchmove', function (e) {
