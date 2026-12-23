@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=8">
     <link rel="stylesheet" href="/css/welcome.css?v=1">
     <link rel="stylesheet" href="/css/streak.css?v=3">
-    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=bank13">')}}catch(e){}</script>
+    <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=side1">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -1229,25 +1229,31 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     <div id="admBack"><button type="button" onclick="admSvcBack()">‹ Rudi Admin</button><span>Unatumia huduma BURE</span></div>
     <div id="adminApp">
         <div class="a-top">
+            <button type="button" class="a-ic-btn a-burger" aria-label="Menyu" onclick="document.getElementById('adminApp').classList.toggle('nav-open')">☰</button>
             <div class="a-brand"><span class="a-logo" style="background:none;border:0;padding:0;overflow:hidden"><img src="/icons/icon-192.png" alt="" style="width:100%;height:100%;display:block;border-radius:inherit"></span><span>KarataPro<small>Admin Panel</small></span></div>
             <div class="a-top-act">
                 <button class="a-ic-btn a-me" id="aMeBtn" aria-label="Profile yangu" onclick="aMe()"></button>
                 <button class="a-ic-btn" aria-label="Toka" onclick="logoutUser()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
             </div>
         </div>
-        <div class="a-tabs">
+        <div class="a-scrim" onclick="document.getElementById('adminApp').classList.remove('nav-open')"></div>
+        <div class="a-tabs" onclick="if(event.target.closest('button'))document.getElementById('adminApp').classList.remove('nav-open')">
+            <p class="a-grp">Kuu</p>
             <button data-atab="stats" onclick="adminShow('stats')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Muhtasari</span></button>
             <button data-atab="pay" onclick="adminShow('pay')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg><span>Miamala</span></button>
             <button data-atab="users" onclick="auF='';adminShow('users')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Watumiaji</span></button>
             <button data-atab="chat" onclick="adminShow('chat')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Chat</span><em class="a-tb" id="aChatBadge" style="display:none">0</em></button>
+            <p class="a-grp">Biashara</p>
             <button data-atab="ads" data-more="1" onclick="adminShow('ads')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Matangazo</button>
             <button data-atab="services" data-more="1" onclick="adminShow('services')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg><span>Huduma</span></button>
             <button data-atab="prices" data-more="1" onclick="adminShow('prices')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.2"/></svg><span>Bei</span></button>
             <button data-atab="offer" data-more="1" onclick="adminShow('offer')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Offer</span></button>
             <button data-atab="events" data-more="1" onclick="adminShow('events')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>Matukio</span></button>
+            <p class="a-grp">Mawasiliano</p>
             <button data-atab="push" data-more="1" onclick="adminShow('push')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Arifa</span></button>
             <button data-atab="send" data-more="1" onclick="adminShow('send')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span>Tuma</span></button>
-            <button data-atab="dalipay" data-more="1" onclick="adminShow('dalipay')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Env</span></button>
+            <p class="a-grp">Mfumo</p>
+            <button data-atab="dalipay" data-more="1" onclick="adminShow('dalipay')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Mipangilio</span></button>
             <button type="button" class="a-more" id="aMoreBtn" onclick="aMoreMenu()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Zaidi</button>
         </div>
         <div id="adminBody"></div>
@@ -1428,7 +1434,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     <script src="/js/chatx.js?v=6"></script>
     <script src="/js/core.js?v=pro14"></script>
     <script src="/js/pro-services.js?v=12"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=bank13";window.KP_ADMIN_SRC="/js/admin.js?v=pro11";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=side1";window.KP_ADMIN_SRC="/js/admin.js?v=side1";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=pro7a"></script>
 <script src="/js/ptr.js?v=49b062e6"></script>
 
