@@ -2702,3 +2702,11 @@ body.kb-open #adminApp .a-bot { display:none; }
 .a-sheet .up .up-tabs button { color:#6b7280; }
 .a-sheet .up .up-tabs button.sel { background:#e0e3ff; color:#3730a3; box-shadow:none; }
 .a-sheet .up .up-tabs button em { background:#e5e7eb; color:#374151; }
+
+/* ===== Ukurasa wa mtumiaji: unascroll wote, tabs zinatulia chini ===== */
+.a-sheet-bg .a-sheet:has(.up) { display:block; overflow-y:auto; overscroll-behavior:contain; }
+.a-sheet-bg .a-sheet:has(.up) .au-sh { background:#fff !important; border-bottom:1px solid #e5e7eb; }
+.a-sheet-bg .a-sheet:has(.up) .au-sh .au-av.big { box-shadow:none; }
+.a-sheet-bg .a-sheet:has(.up) .up { display:block; overflow:visible; min-height:0; padding:10px 14px 0; }
+.a-sheet-bg .a-sheet:has(.up) #upBody { overflow:visible; height:auto; min-height:45vh; padding-bottom:10px; }
+.a-sheet-bg .a-sheet:has(.up) .up-tabs { position:sticky; bottom:0; z-index:6; margin:0 -6px; margin-bottom:0; box-shadow:0 -6px 16px -12px rgba(15,23,42,.35); }
