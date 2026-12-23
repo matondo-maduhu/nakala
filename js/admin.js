@@ -80,6 +80,7 @@
         function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'events', 'ads', 'push', 'send', 'dalipay'].includes(t) ? t : 'stats'); }
         const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Coins na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], events: ['Matukio', 'Sikukuu na muonekano wake'], ads: ['Matangazo', 'Slaidi za Home'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
         function aPageHead(tab) {
+            $a('adminApp').dataset.page = tab;
             const el = $a('aPageHd'), p = A_PAGES[tab]; if (!el) return;
             el.hidden = !p;
             $a('adminApp').dataset.page = tab;
@@ -508,7 +509,7 @@
             const el = $a('auHero'), d = aCache.stats; if (!el) return;
             if (!d) { el.innerHTML = ''; return; }
             const t = (l, v) => '<p><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
-            el.innerHTML = '<div class="au-h1"><small>Watumiaji wote</small><h2>' + tzs(d.users || 0) + '</h2></div><div class="au-h3">' + t('Wapya leo', d.newToday) + t('Siku 7', d.newWeek) + t('Unlimited', d.unlimitedActive) + t('Waliozuiwa', d.blocked) + '</div>';
+            el.innerHTML = '<div class="au-h1"><small>Watumiaji wote</small><h2>' + tzs(d.users || 0) + '</h2></div><div class="au-h3">' + t('Wapya leo', d.newToday) + t('Siku 7', d.newWeek) + t('Unlimited', d.unlimitedActive) + t('Waliozuiwa', d.blocked) + '</div><button type="button" class="au-csv" onclick="aUsersCsv()">Pakua orodha (CSV)</button>';
         }
         function aUsers() {
             $a('adminBody').innerHTML = '<section class="au-hero" id="auHero"></section><div class="ax-stick"><div class="a-search au-search">' + aIc('search', 18) + '<input id="auq" placeholder="Tafuta jina, simu au barua pepe..." oninput="clearTimeout(aT);aT=setTimeout(aUsersLoad,300)"></div><nav id="axChips" class="au-tabs"></nav></div><div id="aList" class="a-list">' + (aCache.users ? '' : aSkel(6)) + '</div>';
