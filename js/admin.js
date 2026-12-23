@@ -548,8 +548,8 @@
             aProfI = i;
             const stt = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : '<span class="au-pill ok">Akaunti hai</span>';
             const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u);
-            aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><p>' + stt + (u.isUnlimited ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button>'
-                + '<div class="uh-info"><div><small>Simu</small><b>' + esc(localPhone(u.phone) || '—') + '</b></div><div><small>ID</small><b>#' + Number(u.id) + '</b></div><div><small>Barua pepe</small><b>' + esc(u.email || '—') + '</b></div><div><small>Alijiunga</small><b>' + esc(fmtDate(u.created_at, true)) + '</b></div></div></div>'
+            aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><div class="uh-sub">' + esc(localPhone(u.phone) || u.email || '—') + ' · #' + Number(u.id) + '</div><p>' + stt + (u.isUnlimited ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button>'
+                + '</div>'
                 + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
                 + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
                 + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + aIc(u.is_blocked ? 'unlock' : 'ban', 22) + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>' + aIc('trash', 22) + '</i>Futa</a>') + '</div>'
@@ -615,35 +615,36 @@
             const pk = s.topPackages;
             const peak = s.hours.indexOf(Math.max(...s.hours)), h2 = n => String(n % 24).padStart(2, '0') + ':00';
             return (al.length ? '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>' : '')
-                + '<section class="up-card"><h4>Hesabu ya coins ' + okLed + '</h4><div class="up-led">'
+                + '<section class="up-card up-info"><dl class="a-dl">' + upDl('Barua pepe', esc(u.email || '—')) + upDl('Alijiunga', esc(fmtDate(u.created_at, true))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl></section>'
+                + '<details class="up-card"><summary>Hesabu ya coins ' + okLed + '</summary><div class="up-led">'
                 + led('Zilizonunuliwa', '+' + tzs(c.bought), 'pos') + led('Zawadi', '+' + tzs(c.gifts), 'pos') + led('Admin aliongeza', '+' + tzs(c.adminAdded), 'pos') + led('Admin alipunguza', '-' + tzs(c.adminRemoved), 'neg')
                 + led('Zimeingia jumla', tzs(c.credited), 'tot') + led('Zimetumika kwa hati', '-' + tzs(c.used), 'neg')
-                + led('Salio linalotarajiwa', tzs(c.expected), 'tot') + led('Salio halisi sasa', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot') + '</div></section>'
-                + '<section class="up-card"><h4>Pesa na miamala</h4><dl class="a-dl">'
+                + led('Salio linalotarajiwa', tzs(c.expected), 'tot') + led('Salio halisi sasa', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot') + '</div></details>'
+                + '<details class="up-card"><summary>Pesa na miamala</summary><dl class="a-dl">'
                 + upDl('Amelipa jumla', 'TZS ' + tzs(s.spentTzs)) + upDl('Idadi ya manunuzi', tzs(s.buyCount)) + upDl('Wastani kwa ununuzi', 'TZS ' + tzs(s.avgBuyTzs)) + upDl('Ununuzi mkubwa zaidi', 'TZS ' + tzs(s.maxBuyTzs))
                 + upDl('Ununuzi wa offer', tzs(s.offerBuys)) + (s.unlimitedDaysBought ? upDl('Siku za Unlimited alizonunua', tzs(s.unlimitedDaysBought)) : '')
                 + upDl('Zinasubiri / Zimeshindwa (zote) / Zilizo Trash', tzs(s.pending) + ' / ' + tzs(s.failed) + ' / ' + tzs(s.trashed))
                 + upDl('Ununuzi wa kwanza', esc(upDt(s.firstPay))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + '</dl>'
-                + (pk.length ? '<h5>Vifurushi anavyonunua zaidi</h5>' + pk.map(x => '<div class="up-pk"><span>' + esc(x.label) + '</span><em>' + tzs(x.count) + '×</em><b>TZS ' + tzs(x.tzs) + '</b></div>').join('') : '') + '</section>'
-                + '<section class="up-card"><h4>Hati alizotengeneza <small>Jumla ' + tzs(s.docs) + ' · bure ' + tzs(s.docsFree) + '</small></h4>'
+                + (pk.length ? '<h5>Vifurushi anavyonunua zaidi</h5>' + pk.map(x => '<div class="up-pk"><span>' + esc(x.label) + '</span><em>' + tzs(x.count) + '×</em><b>TZS ' + tzs(x.tzs) + '</b></div>').join('') : '') + '</details>'
+                + '<details class="up-card"><summary>Hati alizotengeneza <small>Jumla ' + tzs(s.docs) + ' · bure ' + tzs(s.docsFree) + '</small></summary>'
                 + (types.map(t => { const d = s.byType[t], m = docT(t); return '<div class="up-tr"><span>' + esc(m.l) + '</span><i><u style="width:' + Math.round(d.count / tmax * 100) + '%"></u></i><b>' + tzs(d.count) + '<small> · ' + tzs(d.coins) + ' coin</small></b></div>'; }).join('') || '<p class="up-hint">Hajatengeneza hati yoyote.</p>')
-                + (s.docs ? '<dl class="a-dl" style="margin-top:10px">' + upDl('Hati ya kwanza', esc(upDt(s.firstDoc))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl>' : '') + '</section>'
-                + '<section class="up-card"><h4>Shughuli ya siku 30 <small>Siku alizotumia app: ' + tzs(s.activeDays) + '</small></h4>'
+                + (s.docs ? '<dl class="a-dl" style="margin-top:10px">' + upDl('Hati ya kwanza', esc(upDt(s.firstDoc))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl>' : '') + '</details>'
+                + '<details class="up-card"><summary>Shughuli ya siku 30 <small>Siku alizotumia app: ' + tzs(s.activeDays) + '</small></summary>'
                 + '<h5>Hati kwa siku</h5>' + upBars(s.dailyDocs, 'd', (i, v) => upAgoDays(29 - i) + ': hati ' + v)
                 + '<h5>Malipo kwa siku (TZS)</h5>' + upBars(s.dailyTzs, 'm', (i, v) => upAgoDays(29 - i) + ': TZS ' + tzs(v))
                 + '<div class="up-ax"><span>Siku 30 zilizopita</span><span>Leo</span></div>'
                 + '<h5>Saa anazotumia zaidi (saa za Afrika Mashariki)</h5>' + upBars(s.hours, 'h', (i, v) => h2(i) + ': ' + v)
                 + '<div class="up-ax"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>'
-                + (Math.max(...s.hours) ? '<p class="up-hint">Hutumia app zaidi kati ya <b>' + h2(peak) + ' – ' + h2(peak + 1) + '</b>.</p>' : '') + '</section>'
-                + '<section class="up-card"><h4>Taarifa za akaunti</h4><dl class="a-dl">'
+                + (Math.max(...s.hours) ? '<p class="up-hint">Hutumia app zaidi kati ya <b>' + h2(peak) + ' – ' + h2(peak + 1) + '</b>.</p>' : '') + '</details>'
+                + '<details class="up-card"><summary>Taarifa za akaunti</summary><dl class="a-dl">'
                 + upDl('Jina', esc(us.fullName)) + upDl('Simu', esc(localPhone(us.phone) || '—')) + upDl('Barua pepe', esc(us.email || '—'))
                 + upDl('Tarehe ya kujiunga', esc(upDt(us.createdAt))) + upDl('ID', '#' + us.id)
                 + upDl('Unlimited', us.isUnlimited ? 'Hadi ' + esc(upDt(us.unlimitedUntil)) : (us.unlimitedUntil ? 'Iliisha ' + esc(upDt(us.unlimitedUntil)) : 'Hana'))
                 + upDl('Login ya mwisho', esc(upDt(us.lastLoginAt))) + upDl('Alionekana mara ya mwisho', esc(upDt(us.lastSeenAt))) + upDl('Idadi ya login', tzs(us.loginCount))
-                + '</dl>' + (us.trackingReady ? '' : '<p class="up-hint">Kumbukumbu ya login na "alionekana mara ya mwisho" haijawashwa. Endesha migration mpya mwishoni mwa <b>supabase_schema.sql</b> kwenye Supabase SQL Editor.</p>') + '</section>'
-                + '<section class="up-card up-note"><h4>Maelezo yako ya faragha <small>Mteja haoni</small></h4>'
+                + '</dl>' + (us.trackingReady ? '' : '<p class="up-hint">Kumbukumbu ya login na "alionekana mara ya mwisho" haijawashwa. Endesha migration mpya mwishoni mwa <b>supabase_schema.sql</b> kwenye Supabase SQL Editor.</p>') + '</details>'
+                + '<section class="up-card up-note"><h4>Maelezo yako ya faragha <small>Mteja haoni</small></summary>'
                 + '<textarea id="upNote" maxlength="600" placeholder="Mfano: Analipa kupitia M-Pesa tu, amemwahidi kurudishiwa coins..."' + (us.noteReady ? '' : ' disabled') + '>' + esc(us.adminNote) + '</textarea>'
-                + (us.noteReady ? '<button type="button" class="a-btn v full" style="margin-top:8px;width:100%" onclick="aUpNoteSave()">' + aIc('save', 16) + 'Hifadhi maelezo</button>' : '<p class="up-hint">Maelezo yanahitaji migration mpya ya <b>supabase_schema.sql</b>.</p>') + '</section>'
+                + (us.noteReady ? '<button type="button" class="a-btn v full" style="margin-top:8px;width:100%" onclick="aUpNoteSave()">' + aIc('save', 16) + 'Hifadhi maelezo</button>' : '<p class="up-hint">Maelezo yanahitaji migration mpya ya <b>supabase_schema.sql</b>.</p>') + '</details>'
                 + '<button type="button" class="ax-btn" onclick="aUpCsv()">' + aIc('dl', 16) + ' Pakua ripoti kamili ya mtumiaji (CSV)</button>'
                 + (p.truncated ? '<p class="up-hint">Historia ni ndefu: inaonyesha miamala na hati 1,000 za hivi karibuni.</p>' : '');
         }
