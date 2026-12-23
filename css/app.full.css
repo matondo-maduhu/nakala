@@ -2733,3 +2733,12 @@ body.kb-open #adminApp .a-bot { display:none; }
 .a-sheet .up details.up-card[open] > summary { margin-bottom:8px; }
 .a-sheet .up details.up-card[open] > summary::after { transform:rotate(90deg); }
 .a-sheet .up .up-info dd { overflow-wrap:anywhere; }
+
+/* ===== Marekebisho: maelezo ya faragha + tabs ===== */
+.a-sheet .up section.up-note { display:block; }
+.a-sheet .up .up-note h4 { display:flex; align-items:center; gap:8px; margin:0 0 10px; }
+.a-sheet .up .up-note textarea { display:block; width:100%; box-sizing:border-box; min-height:90px; margin:0 0 8px; }
+.a-sheet .up .up-note button, .a-sheet .up .up-note a { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; box-sizing:border-box; margin:0 0 8px; }
+.a-sheet .up .up-info .a-dl > div:last-child { border-bottom:0; }
+.a-sheet-bg .a-sheet:has(.up) .up-tabs { margin:0; }
+.a-sheet .up .up-tabs button { min-width:0; }
