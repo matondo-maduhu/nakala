@@ -249,11 +249,20 @@ body .ch-row.sel{background:rgba(31,168,85,.22)}
 body .chx-bar .chx-x{margin-left:2px}
 
 
-/* ===== Admin: chat kubwa (inajaza skrini juu ya tabs za chini) ===== */
-@media (max-width:768px){
-  body.is-admin .ch-wrap.adm{position:fixed;z-index:55;left:0;right:0;top:0;bottom:calc(60px + env(safe-area-inset-bottom,0px));height:auto;min-height:0;max-width:none;margin:0;border-radius:0;border:0;box-shadow:none}
-  body.is-admin .ch-wrap.adm .ch-head{padding-top:calc(9px + env(safe-area-inset-top,0px))}
-  body.is-admin:has(.ch-wrap.adm){overflow:hidden}
+/* ===== Chat: skrini nzima, sehemu ya ujumbe pekee ndiyo inascroll ===== */
+body .ch-body{overscroll-behavior:contain;touch-action:pan-y}
+body .ch-body>*{flex-shrink:0}
+body .ch-head,body .ch-quick,body .ch-prev,body .ch-comp{flex:none}
+body .ch-quick{overscroll-behavior-x:contain}
+@media (max-width:899px){
+  body #chat-panel.active .ch-wrap,body.is-admin .ch-wrap.adm{position:fixed;z-index:65;left:0;right:0;top:var(--vvt,0px);bottom:auto;height:100vh;height:var(--vvh,100dvh);min-height:0;max-width:none;margin:0;border-radius:0;border:0;box-shadow:none}
+  body #chat-panel.active .ch-head,body.is-admin .ch-wrap.adm .ch-head{padding-top:calc(9px + env(safe-area-inset-top,0px))}
+  body:has(#chat-panel.active),body.is-admin:has(.ch-wrap.adm){overflow:hidden}
+  body.kb-open .ch-quick{display:none}
+  body.kb-open .ch-comp{padding-bottom:7px}
+}
+@media (min-width:900px){
+  body.is-admin .ch-wrap.adm{height:calc(100vh - 100px);height:calc(100dvh - 100px);min-height:0}
 }
 body .ch-body{overflow-x:hidden}
 body .ch-b{font-size:.95rem}
