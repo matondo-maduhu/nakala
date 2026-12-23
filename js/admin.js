@@ -1549,6 +1549,7 @@
         const aC = { uid: null, user: null, msgs: [], pending: [], seen: 0, img: null, pid: 0, timer: null, listTimer: null, threads: [], total: 0, unread: 0, q: '' };
         const A_CANNED = ['Tumepokea, tunalishughulikia sasa hivi 🙏', 'Tafadhali tuma screenshot ya muamala', 'Tuma namba ya simu uliyotumia kulipa', 'Imeshughulikiwa ✅ Tafadhali jaribu tena', 'Asante kwa kutumia KarataPro 💙'];
         function aChatBadge(n) {
+            const b2 = document.getElementById('aChatBadge2'); if (b2) { b2.textContent = n > 99 ? '99+' : n; b2.style.display = n > 0 ? '' : 'none'; }
             aC.unread = n;
             const e = $a('aChatBadge'); if (!e) return;
             e.textContent = n > 99 ? '99+' : String(n); e.style.display = n ? '' : 'none';
