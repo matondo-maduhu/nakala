@@ -46,7 +46,7 @@
         function aToast(m, bad) { const t = $a('aToast'); t.textContent = m; t.className = bad ? 'bad' : 'ok'; t.style.display = 'block'; clearTimeout(aToast.t); aToast.t = setTimeout(() => { t.style.display = 'none'; }, 2500); }
         async function aRun(fn) { try { await fn(); } catch (e) { aToast(e.message, 1); } }
         function aMoreMenu() {
-            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], events: ['Matukio', 'Christmas, Mwaka Mpya na sikukuu', 340], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Env', 'Mipangilio yote ya app', 160] };
+            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], events: ['Matukio', 'Christmas, Mwaka Mpya na sikukuu', 340], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Mipangilio', 'Mipangilio yote ya app', 160] };
             const tiles = [...document.querySelectorAll('.a-tabs button[data-more]')].map(b => {
                 const t = b.dataset.atab, m = meta[t] || [b.textContent.trim(), '', 224];
                 const ic = b.querySelector('svg') ? b.querySelector('svg').outerHTML.replace('width="16" height="16"', 'width="24" height="24"') : '';
