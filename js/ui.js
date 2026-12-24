@@ -21,23 +21,29 @@
         let mode = 'create';
         window.oeOpenSheet = function (m) {
             mode = m;
-            $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : 'Tuma Huduma';
-            $('oeSheetS').textContent = m === 'search' ? '' : 'Chagua huduma unayotaka kuanza nayo';
+            const u = typeof currentUser !== 'undefined' ? currentUser : null;
+            $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : (u && (u.name || u.full_name)) || 'KarataPro';
+            $('oeSheetS').textContent = m === 'search' ? '' : !u ? 'Chagua huduma' : u.isAdmin ? 'Admin · huduma zote bure' : u.isUnlimited ? 'Unlimited' : 'Salio: coins ' + (Number(u.coins) || 0);
             $('oeSheetBg').classList.toggle('center', m !== 'search' && m !== 'create');
             $('oeSheetBg').classList.toggle('side', m === 'create');
-            const inp = $('oeSearchIn'); inp.style.display = m === 'search' ? '' : 'none'; inp.value = '';
+            const inp = $('oeSearchIn'); inp.style.display = m === 'search' || m === 'create' ? '' : 'none'; inp.value = '';
             oeRenderSheet();
             $('oeSheetBg').classList.add('open');
             if (m === 'search') setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80);
         };
         window.oeCloseSheet = function () { $('oeSheetBg').classList.remove('open'); };
         window.oeRenderSheet = function () {
-            const q = (mode === 'search' ? $('oeSearchIn').value : '').trim().toLowerCase();
+            const q = $('oeSearchIn').value.trim().toLowerCase();
             const list = SERVICES.filter(x => (x.k !== 'notif' || (typeof currentUser !== 'undefined' && currentUser)) && (mode === 'search' || ['tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard'].includes(x.k)) && (!q || (x.t + ' ' + x.s).toLowerCase().includes(q)));
             const box = $('oeSheetList');
             box.textContent = '';
             if (!list.length) { const d = document.createElement('div'); d.className = 'oe-empty'; d.textContent = 'Hakuna huduma iliyopatikana.'; box.appendChild(d); return; }
+            const ID = ['nida', 'cardcopy', 'passport', 'sigstamp', 'idcard'];
+            if (mode === 'create') list.sort((a, b) => ID.includes(a.k) - ID.includes(b.k));
+            let group = '';
             list.forEach(x => {
+                const g = mode === 'create' ? (ID.includes(x.k) ? 'Vitambulisho na picha' : 'Biashara') : '';
+                if (g !== group) { group = g; const h = document.createElement('h3'); h.className = 'oe-grp'; h.textContent = g; box.appendChild(h); }
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'oe-li ' + x.c;
                 b.innerHTML = '<span class="oe-lico">' + I(x.i, 22) + '</span><span><b></b><small></small></span>' + I('<path d="m9 6 6 6-6 6"/>', 18);
