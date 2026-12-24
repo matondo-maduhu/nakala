@@ -79,13 +79,36 @@
             const box = document.querySelector('#kpHub .kp-hg'); if (!box) return;
             const COL = { tin: '#4f46e5', bl: '#059669', sticker: '#ea580c', nida: '#9333ea', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#b45309', tozo: '#334155', passport: '#0369a1', sigstamp: '#4338ca', idcard: '#0e7490' };
             const list = SERVICES.filter(x => COL[x.k]); let n = 0;
+            /* Picha ya kila huduma: A=rangi ya huduma, W=karatasi, G=dhahabu */
+            const R = (x, y, w, h, f, r) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r === undefined ? 3 : r) + '" fill="' + f + '"/>';
+            const C = (x, y, r, f) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>';
+            const P = (d, f, w) => '<path d="' + d + '" ' + (w ? 'fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"' : 'fill="' + f + '"') + '/>';
+            const A = 'var(--s)', W = '#fff', G = '#fbbf24', L = '#cbd5e1', D = '#1e293b';
+            const lines = (x, y, w, k) => Array.from({ length: k }, (_, i) => R(x, y + i * 9, i % 2 ? w * .7 : w, 4, L, 2)).join('');
+            const qr = (x, y) => R(x, y, 34, 34, W) + [[3, 3], [21, 3], [3, 21]].map(q => R(x + q[0], y + q[1], 10, 10, D, 1) + R(x + q[0] + 3, y + q[1] + 3, 4, 4, W, 0)).join('') + [[17, 17], [24, 22], [18, 27], [28, 28], [16, 6]].map(q => R(x + q[0], y + q[1], 4, 4, D, 0)).join('');
+            const person = (x, y, k) => C(x, y, 9 * k, '#d6a27a') + P('M' + (x - 16 * k) + ' ' + (y + 27 * k) + 'q' + 2 * k + ' ' + -16 * k + ' ' + 16 * k + ' ' + -16 * k + 't' + 16 * k + ' ' + 16 * k + 'z', D);
+            const seal = (x, y) => C(x, y, 13, G) + P('M' + (x - 6) + ' ' + y + 'l4 4 8-9', W, 3);
+            const sheet = R(18, 8, 82, 112, W, 7) + R(18, 8, 82, 20, A, 7);
+            const ART = {
+                tin: sheet + R(40, 15, 38, 6, W) + lines(28, 40, 62, 6) + seal(86, 104),
+                bl: sheet + P('M34 62l6-18h38l6 18z', G) + R(40, 62, 38, 24, A, 1) + R(53, 70, 12, 16, W, 1) + lines(28, 94, 62, 3) + seal(98, 30),
+                sticker: R(14, 14, 92, 108, W, 14) + R(14, 14, 92, 30, A, 14) + R(32, 25, 56, 8, W, 4) + qr(43, 56) + R(28, 100, 64, 12, G, 6),
+                nida: '<g transform="rotate(8 60 65)">' + R(8, 30, 104, 68, '#dbeafe', 9) + R(8, 30, 104, 14, A, 9) + person(32, 62, .9) + lines(54, 54, 48, 4) + R(16, 90, 24, 4, G) + '</g>',
+                cardcopy: '<g transform="rotate(-14 60 65)">' + R(14, 18, 90, 56, '#99f6e4', 8) + '</g>' + R(14, 46, 92, 58, W, 8) + R(22, 56, 18, 14, G) + lines(22, 78, 60, 2) + C(88, 88, 9, A) + C(78, 88, 9, G),
+                wakala: R(30, 6, 62, 100, W, 5) + R(30, 6, 62, 24, A, 5) + ['#16a34a', '#2563eb', '#ea580c', '#dc2626'].map((c, i) => R(38 + (i % 2) * 24, 38 + (i > 1) * 22, 20, 16, c, 4)).join('') + qr(44, 70) + R(58, 106, 6, 16, L) + R(38, 120, 46, 6, L),
+                nauli: C(28, 100, 17, D) + C(28, 100, 7, L) + C(96, 100, 17, D) + C(96, 100, 7, L) + P('M28 100l22-30h24l22 30M50 70l12 30H28M74 70l8-18h12', W, 7) + R(42, 60, 32, 9, G, 4) + person(62, 24, 1),
+                tozo: sheet + R(38, 15, 42, 6, W) + [0, 1, 2, 3, 4].map(i => R(26, 36 + i * 15, 66, 11, i % 2 ? '#f1f5f9' : '#e2e8f0') + R(31, 40 + i * 15, 26, 3, '#64748b') + R(70, 39 + i * 15, 17, 5, A)).join(''),
+                passport: R(20, 8, 80, 108, W, 6) + R(27, 15, 66, 78, '#bae6fd', 3) + person(60, 46, 1.7) + P('M60 68l-4 6 4 17 4-17z', '#dc2626') + lines(34, 100, 52, 2),
+                sigstamp: R(12, 30, 92, 90, W, 8) + P('M22 98c14-30 20 8 30-10s10-14 16 2 14-10 26-4', A, 4) + '<g transform="rotate(14 82 44)">' + R(74, 6, 18, 30, G, 8) + R(62, 34, 42, 16, D, 4) + '</g>' + C(40, 60, 16, 'none') + P('M26 60a15 15 0 1 0 30 0a15 15 0 1 0-30 0M33 60l5 5 9-10', '#dc2626', 3),
+                idcard: P('M40 0l20 30 20-30', G, 5) + R(26, 26, 68, 100, W, 9) + R(26, 26, 68, 26, A, 9) + R(50, 30, 20, 5, W) + person(60, 66, 1.2) + lines(38, 100, 44, 3)
+            };
             box.innerHTML = '<button type="button" class="kp-slide"></button>';
             const b = box.firstChild;
             function show() {
                 const x = list[n % list.length];
                 const price = Array.from(document.querySelectorAll('[data-k="' + x.k + '"]')).find(e => !b.contains(e));
                 b.style.setProperty('--s', COL[x.k]);
-                b.innerHTML = '<span class="ks-orb"></span><span class="ks-orb two"></span><span class="ks-mark">' + I(x.i, 120) + '</span><span class="ks-num">' + (n % list.length + 1) + '/' + list.length + '</span><span class="ks-in"><span class="ks-top"><i>' + I(x.i, 24) + '</i><span><small>UNAHITAJI</small><b></b></span></span><span class="ks-d"></span>'
+                b.innerHTML = '<span class="ks-orb"></span><span class="ks-orb two"></span><svg class="ks-art" viewBox="0 0 120 130" aria-hidden="true">' + ART[x.k] + '</svg><span class="ks-num">' + (n % list.length + 1) + '/' + list.length + '</span><span class="ks-in"><span class="ks-top"><i>' + I(x.i, 24) + '</i><span><small>UNAHITAJI</small><b></b></span></span><span class="ks-d"></span>'
                     + '<span class="ks-f"><em></em><strong>Bofya kutengeneza →</strong></span></span><span class="ks-bar"></span><span class="ks-dots">' + list.map((y, k) => '<u' + (k === n % list.length ? ' class="on"' : '') + '></u>').join('') + '</span>';
                 b.querySelector('b').textContent = x.t; b.querySelector('.ks-d').textContent = x.s;
                 b.querySelector('em').textContent = price ? price.textContent : '';
