@@ -21,3 +21,13 @@
 #drawerBackdrop .kp-grid .kp-tile i{flex:none;width:40px;height:40px;margin:0;border-radius:12px;box-shadow:none;color:var(--td);background:color-mix(in srgb,var(--tc) 14%,#fff)!important}
 #drawerBackdrop .kp-grid .kp-tile.on{background:#f1f3ff;box-shadow:inset 4px 0 0 var(--tc)}
 #drawerBackdrop .kp-grid .kp-tile:active{background:#f4f5fc}
+
+/* ===== Kitufe cha +: menyu inayoteleza kutoka pembeni kama ya admin ===== */
+body .oe-sheet-bg.side { display:flex; justify-content:flex-start; align-items:stretch; padding:0; backdrop-filter:none; background:rgba(0,0,0,.35); visibility:hidden; opacity:0; transition:opacity .2s, visibility .2s; }
+body .oe-sheet-bg.side.open { visibility:visible; opacity:1; }
+body .oe-sheet-bg.side .oe-sheet { width:min(300px,84vw); max-width:none; height:100%; max-height:none; box-sizing:border-box; border-radius:0 22px 22px 0; padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px)); overflow-y:auto; overscroll-behavior:contain; animation:none; transform:translateX(-105%); transition:transform .2s; }
+body .oe-sheet-bg.side.open .oe-sheet { transform:none; }
+body .oe-sheet-bg.side .oe-grab { display:none; }
+body .oe-sheet-bg.side #oeSheetList { display:flex; flex-direction:column; gap:6px; }
+body .oe-sheet-bg.side #oeSheetList .oe-li { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; flex:none; gap:12px; width:100%; min-height:58px; margin:0; text-align:left; }
+@media (prefers-reduced-motion:reduce) { body .oe-sheet-bg.side, body .oe-sheet-bg.side .oe-sheet { transition:none; } }
