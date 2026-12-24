@@ -23,7 +23,8 @@
             mode = m;
             $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : 'Tuma Huduma';
             $('oeSheetS').textContent = m === 'search' ? '' : 'Chagua huduma unayotaka kuanza nayo';
-            $('oeSheetBg').classList.toggle('center', m !== 'search');
+            $('oeSheetBg').classList.toggle('center', m !== 'search' && m !== 'create');
+            $('oeSheetBg').classList.toggle('side', m === 'create');
             const inp = $('oeSearchIn'); inp.style.display = m === 'search' ? '' : 'none'; inp.value = '';
             oeRenderSheet();
             $('oeSheetBg').classList.add('open');
