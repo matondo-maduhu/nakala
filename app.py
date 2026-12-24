@@ -1699,6 +1699,8 @@ def _eligible_offers_core(st, user_id=None):
         return []
     out, recent = [], now_ms() - 15 * 60000
     for o in live:
+        if o.get('userId') and int(o['userId']) != int(user_id or 0):
+            continue
         used = [r for r in rows if r['package_id'].endswith('@' + o['id'])
                 and (r['status'] == 'completed' or (r['status'] == 'pending' and r['created_at'] > recent))]
         if o.get('maxBuyers') and len({_buyer_key(r) for r in used}) >= o['maxBuyers']:
@@ -1737,7 +1739,7 @@ def public_offer(st, offers):
         return None
     first = min(offers, key=lambda o: o['liveEnd'])
     return {'title': first['title'], 'description': first.get('description', ''), 'endsAt': first['liveEnd'],
-            'list': [dict({k: o.get(k) for k in ('id', 'type', 'title', 'description', 'coins', 'percent', 'bonus', 'days', 'amountTzs', 'docType', 'cost')},
+            'list': [dict({k: o.get(k) for k in ('id', 'type', 'title', 'description', 'coins', 'percent', 'bonus', 'days', 'amountTzs', 'docType', 'cost', 'packageId', 'packageIds')},
                           endsAt=o['liveEnd']) for o in offers]}
 
 
@@ -1750,7 +1752,7 @@ def effective_packages(st, user_id=None, offers=None):
         base = dict(p, originalAmountTzs=p['amountTzs'], originalCoins=p['coins'], bonusCoins=0)
         best = base
         for o in offers:   # offer moja bora kwa kila kifurushi; hazijumlishwi
-            if o['type'] not in ('bonus', 'discount', 'newbie', 'happy', 'comeback') or o.get('packageId') not in (None, '', p['id']):
+            if o['type'] not in ('bonus', 'discount', 'newbie', 'happy', 'comeback') or p['id'] not in (o.get('packageIds') or ([o['packageId']] if o.get('packageId') else [p['id']])):
                 continue
             q = dict(base, offerId=o['id'], offerTitle=o['title'])
             q['amountTzs'] = max(100, round(p['amountTzs'] * (100 - int(o.get('percent') or 0)) / 100))
@@ -2462,7 +2464,9 @@ def build_offer(d):
     o = {'id': secrets.token_hex(4), 'type': kind, 'active': True, 'title': clean_text(d.get('title'), 60),
          'description': clean_text(d.get('description'), 300), 'startsAt': int(d.get('startsAt') or now_ms()),
          'endsAt': int(d.get('endsAt') or 0), 'perUser': num('perUser', 0, 100, 'Mara kwa mtu'),
-         'maxBuyers': num('maxBuyers', 0, 5000, 'Wanunuzi wa kwanza'), 'packageId': sanitize_identifier(d.get('packageId')) or ''}
+         'maxBuyers': num('maxBuyers', 0, 5000, 'Wanunuzi wa kwanza'),
+         'userId': 0 if kind == 'service' else num('userId', 0, 2**53, 'ID ya mtumiaji'), 'packageId': sanitize_identifier(d.get('packageId')) or '',
+         'packageIds': [x for x in (sanitize_identifier(i) for i in (d.get('packageIds') if isinstance(d.get('packageIds'), list) else [])[:20]) if x]}
     if not o['title'] or o['endsAt'] <= max(now_ms(), o['startsAt']):
         raise ValueError('Jaza kichwa na muda sahihi wa kuisha.')
     if kind in ('discount', 'happy'):
@@ -2510,7 +2514,14 @@ def admin_offer():
             return jsonify({'offers': items, 'packages': base_packages(st), 'serverNow': now_ms()})
         d = get_json_dict()
         if request.method == 'POST':
-            items.insert(0, build_offer(d))
+            new = build_offer(d)
+            if d.get('id'):   # kuhariri: id ileile ili wanunuzi na mapato yabaki
+                i = next((n for n, o in enumerate(items) if o['id'] == d['id']), None)
+                if i is None:
+                    return jsonify({'error': 'Offer haipo.'}), 404
+                items[i] = dict(new, id=items[i]['id'], active=items[i].get('active', True))
+            else:
+                items.insert(0, new)
         else:
             target = next((o for o in items if o['id'] == d.get('id')), None)
             if not target:

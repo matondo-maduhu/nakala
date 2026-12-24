@@ -527,6 +527,7 @@ function eligibleOffers(st, userId = null) {
   const out = [];
   const recent = nowMs() - 15 * 60000;
   for (const o of live) {
+    if (o.userId && String(o.userId) !== String(userId)) continue;
     const used = rows.filter(
       (r) =>
         r.package_id.endsWith('@' + o.id) &&
@@ -558,7 +559,7 @@ function publicOffer(offers) {
     title: first.title,
     description: first.description || '',
     endsAt: first.liveEnd,
-    list: offers.map((o) => ({ id: o.id, type: o.type, title: o.title, description: o.description, coins: o.coins })),
+    list: offers.map((o) => ({ packageId: o.packageId, packageIds: o.packageIds, id: o.id, type: o.type, title: o.title, description: o.description, coins: o.coins })),
   };
 }
 
@@ -571,7 +572,8 @@ function effectivePackages(st, userId = null, offersArg = null) {
     let best = base;
     for (const o of offers) {
       if (!['bonus', 'discount', 'newbie', 'happy', 'comeback'].includes(o.type)) continue;
-      if (o.packageId && o.packageId !== p.id) continue;
+      const ids = o.packageIds?.length ? o.packageIds : (o.packageId ? [o.packageId] : []);
+      if (ids.length && !ids.includes(p.id)) continue;
       const q = { ...base, offerId: o.id, offerTitle: o.title };
       q.amountTzs = Math.max(100, Math.round((p.amountTzs * (100 - Number(o.percent || 0))) / 100));
       if (p.category !== 'unlimited') {
@@ -2652,6 +2654,8 @@ app.all('/api/admin/offer', requireAuth, requireAdmin, (req, res) => {
       perUser: Number(d.perUser || 0),
       maxBuyers: Number(d.maxBuyers || 0),
       packageId: sanitizeIdentifier(d.packageId) || '',
+      userId: kind === 'service' ? 0 : Math.max(0, Math.floor(Number(d.userId) || 0)),
+      packageIds: (Array.isArray(d.packageIds) ? d.packageIds : []).slice(0, 20).map((i) => sanitizeIdentifier(i)).filter(Boolean),
     };
     if (!o.title || o.endsAt <= Math.max(nowMs(), o.startsAt)) {
       return res.status(400).json({ error: 'Jaza kichwa na muda sahihi wa kuisha.' });
