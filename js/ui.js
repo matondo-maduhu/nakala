@@ -65,18 +65,22 @@
                 const x = list[n % list.length];
                 const price = Array.from(document.querySelectorAll('[data-k="' + x.k + '"]')).find(e => !b.contains(e));
                 b.style.setProperty('--s', COL[x.k]);
-                b.innerHTML = '<span class="ks-in"><span class="ks-top"><i>' + I(x.i, 24) + '</i><span><small>UNAHITAJI</small><b></b></span></span><span class="ks-d"></span>'
-                    + '<span class="ks-f"><em></em><strong>Bofya kutengeneza →</strong></span></span><span class="ks-bar"></span>';
+                b.innerHTML = '<span class="ks-orb"></span><span class="ks-orb two"></span><span class="ks-mark">' + I(x.i, 120) + '</span><span class="ks-num">' + (n % list.length + 1) + '/' + list.length + '</span><span class="ks-in"><span class="ks-top"><i>' + I(x.i, 24) + '</i><span><small>UNAHITAJI</small><b></b></span></span><span class="ks-d"></span>'
+                    + '<span class="ks-f"><em></em><strong>Bofya kutengeneza →</strong></span></span><span class="ks-bar"></span><span class="ks-dots">' + list.map((y, k) => '<u' + (k === n % list.length ? ' class="on"' : '') + '></u>').join('') + '</span>';
                 b.querySelector('b').textContent = x.t; b.querySelector('.ks-d').textContent = x.s;
                 b.querySelector('em').textContent = price ? price.textContent : '';
-                b.onclick = () => { switchView(x.k); window.scrollTo(0, 0); };
+                b.onclick = () => { if (swiped) { swiped = false; return; } switchView(x.k); window.scrollTo(0, 0); };
             }
             function clock() {
                 const e = $('kpHubClock'); if (!e) return;
                 const d = new Date(); e.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
             }
-            show(); clock();
-            setInterval(() => { clock(); if (!document.hidden && !b.matches(':active')) { n++; show(); } }, 3000);
+            let swiped = false, x0 = null, timer;
+            const play = () => { clearInterval(timer); timer = setInterval(() => { if (!document.hidden && x0 === null) { n++; show(); } }, 5000); };
+            b.addEventListener('pointerdown', e => { x0 = e.clientX; swiped = false; });
+            b.addEventListener('pointerup', e => { const d = x0 === null ? 0 : e.clientX - x0; x0 = null; if (Math.abs(d) > 40) { swiped = true; n = (n + (d < 0 ? 1 : list.length - 1)) % list.length; show(); play(); } });
+            b.addEventListener('pointercancel', () => { x0 = null; });
+            show(); clock(); play(); setInterval(clock, 1000);
         })();
 
         /* ===== Home mpya: salamu + matangazo (carousel) ===== */
