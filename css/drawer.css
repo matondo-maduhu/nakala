@@ -22,36 +22,29 @@
 #drawerBackdrop .kp-grid .kp-tile.on{background:#f1f3ff;box-shadow:inset 4px 0 0 var(--tc)}
 #drawerBackdrop .kp-grid .kp-tile:active{background:#f4f5fc}
 
-/* ===== Kitufe cha +: menyu inayoteleza kutoka pembeni kama ya admin ===== */
-body .oe-sheet-bg.side { display:flex; justify-content:flex-start; align-items:stretch; padding:0; backdrop-filter:none; background:rgba(0,0,0,.35); visibility:hidden; opacity:0; transition:opacity .2s, visibility .2s; }
+/* ===== Menyu ya +: kadi inayoteleza kutoka kushoto ===== */
+body .oe-sheet-bg.side { display:flex; justify-content:flex-start; align-items:flex-start; padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px; background:rgba(15,23,42,.45); backdrop-filter:blur(3px); visibility:hidden; opacity:0; transition:opacity .2s, visibility .2s; }
 body .oe-sheet-bg.side.open { visibility:visible; opacity:1; }
-body .oe-sheet-bg.side .oe-sheet { width:min(300px,84vw); max-width:none; height:100%; max-height:none; box-sizing:border-box; border-radius:0 22px 22px 0; padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(24px + env(safe-area-inset-bottom,0px)); overflow-y:auto; overscroll-behavior:contain; animation:none; transform:translateX(-105%); transition:transform .2s; }
+body .oe-sheet-bg.side .oe-sheet { width:min(290px,82vw); max-height:100%; box-sizing:border-box; padding:0 0 10px; border-radius:22px; background:#fff; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; animation:none; transform:translateX(-115%); transition:transform .2s; }
 body .oe-sheet-bg.side.open .oe-sheet { transform:none; }
 body .oe-sheet-bg.side .oe-grab { display:none; }
-body .oe-sheet-bg.side #oeSheetList { display:flex; flex-direction:column; gap:6px; }
-body .oe-sheet-bg.side #oeSheetList .oe-li { display:flex; flex-direction:row; align-items:center; justify-content:flex-start; flex:none; gap:12px; width:100%; min-height:58px; margin:0; text-align:left; }
-@media (prefers-reduced-motion:reduce) { body .oe-sheet-bg.side, body .oe-sheet-bg.side .oe-sheet { transition:none; } }
-
-/* ===== Menyu ya +: kadi ya mtumiaji, utafutaji, makundi ===== */
-body .oe-sheet-bg.side .oe-sheet { width:min(330px,87vw); background:#f6f7fb; scrollbar-width:none; }
-body .oe-sheet-bg.side .oe-sheet-head { display:flex; align-items:center; gap:10px; margin:0 0 10px; padding:14px; border-radius:18px; color:#fff; background:linear-gradient(135deg,#4f46e5,#7c3aed); }
-body .oe-sheet-bg.side .oe-sheet-head::before { content:""; flex:none; width:44px; height:44px; border-radius:13px; background:url(/icons/icon-192.png) center/cover; }
+body .oe-sheet-bg.side .oe-sheet-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; margin:0; padding:16px 12px; color:#fff; background:linear-gradient(135deg,#0f1747,#2b44d6); }
+body .oe-sheet-bg.side .oe-sheet-head::before { content:attr(data-in); display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#5b7cfa,#2b44d6); font-weight:900; }
 body .oe-sheet-bg.side .oe-sheet-head > div { flex:1; min-width:0; }
-body .oe-sheet-bg.side .oe-sheet-head h2 { margin:0; color:#fff; font-size:1.02rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-body .oe-sheet-bg.side .oe-sheet-head p { margin:2px 0 0; color:#e0e7ff; font-size:.78rem; }
-body .oe-sheet-bg.side .oe-x { flex:none; background:rgba(255,255,255,.18); color:#fff; }
-body .oe-sheet-bg.side .oe-search { width:100%; box-sizing:border-box; margin:0 0 4px; padding:11px 14px; font-size:16px; border:1px solid #e5e7eb; border-radius:14px; background:#fff; }
-body .oe-sheet-bg.side #oeSheetList .oe-grp { margin:12px 4px 2px; font-size:.76rem; font-weight:800; color:#6b7280; }
-body .oe-sheet-bg.side #oeSheetList .oe-li { min-height:60px; padding:9px 10px; background:#fff; border:1px solid #eceef3; border-radius:16px; box-shadow:0 8px 16px -14px rgba(15,23,42,.5); }
-body .oe-sheet-bg.side #oeSheetList .oe-li:active { transform:scale(.98); background:#eef0ff; }
-body .oe-sheet-bg.side #oeSheetList .oe-lico { flex:none; width:40px; height:40px; border-radius:12px; }
-body .oe-sheet-bg.side #oeSheetList .oe-li > span:nth-child(2) { flex:1; min-width:0; }
-body .oe-sheet-bg.side #oeSheetList .oe-li b { display:block; font-size:.9rem; }
-body .oe-sheet-bg.side #oeSheetList .oe-li small { display:block; font-size:.72rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-body .oe-sheet-bg.side #oeSheetList .oe-li > svg { flex:none; color:#c0c4cf; }
-
-/* Picha ya nyuma ya menyu ya + */
-body .oe-sheet-bg.side .oe-sheet { background:#f3f2ff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22330%22%20height%3D%22800%22%20viewBox%3D%220%200%20330%20800%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef0ff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23f7f0ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6f7f4%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22330%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Ccircle%20cx%3D%22300%22%20cy%3D%22140%22%20r%3D%22110%22%20fill%3D%22%23c7d2fe%22%20opacity%3D%22.45%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22470%22%20r%3D%22130%22%20fill%3D%22%23e9d5ff%22%20opacity%3D%22.45%22/%3E%0A%3Cpath%20d%3D%22M0%20690Q90%20630%20180%20690T330%20670V800H0Z%22%20fill%3D%22%23a7e3d8%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M0%20740Q110%20690%20220%20745T330%20730V800H0Z%22%20fill%3D%22%23c7d2fe%22%20opacity%3D%22.7%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%236366f1%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.22%22%3E%0A%3Cpath%20transform%3D%22translate%28236%20210%29%20rotate%2814%29%22%20d%3D%22M0%200h42l18%2018v62H0ZM42%200v18h18M12%2034h36M12%2048h36M12%2062h22%22/%3E%0A%3Cg%20transform%3D%22translate%2822%20320%29%20rotate%28-12%29%22%3E%3Crect%20width%3D%2286%22%20height%3D%2254%22%20rx%3D%228%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2222%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%2042q12-14%2024%200M48%2018h26M48%2030h26M48%2042h16%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28232%20500%29%20rotate%28-8%29%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2224%22/%3E%3Cpath%20d%3D%22m22%2035%208%208%2017-18%22/%3E%3C/g%3E%0A%3Cpath%20transform%3D%22translate%2840%20640%29%20rotate%2810%29%22%20d%3D%22M0%2040%2034%206l12%2012-34%2034H0ZM26%2014l12%2012%22/%3E%0A%3C/g%3E%3C/svg%3E") center/cover no-repeat; }
+body .oe-sheet-bg.side .oe-sheet-head h2 { margin:0; color:#fff; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body .oe-sheet-bg.side .oe-sheet-head p { margin:0; color:#c7d2fe; font-size:.72rem; }
+body .oe-sheet-bg.side .oe-x { flex:none; background:none; color:#fff; }
+body .oe-sheet-bg.side #oeSheetList { display:flex; flex-direction:column; gap:2px; padding:0 8px; }
+body .oe-sheet-bg.side #oeSheetList .dm-cta { flex:none; margin:10px 4px 8px; min-height:42px; border:0; border-radius:99px; font:inherit; font-weight:800; color:#fff; background:linear-gradient(180deg,#5b7cfa,#2b44d6); box-shadow:0 12px 20px -10px #2b44d6; }
+body .oe-sheet-bg.side #oeSheetList .oe-li.dm { display:flex; flex:none; align-items:center; justify-content:flex-start; gap:12px; width:100%; min-height:46px; margin:0; padding:5px 8px; border:0; border-radius:14px; background:none; box-shadow:none; text-align:left; }
+body .oe-sheet-bg.side #oeSheetList .dm .oe-lico { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:10px; background:#f1f4f9; color:#334155; box-shadow:none; }
+body .oe-sheet-bg.side #oeSheetList .dm b { font-size:.9rem; color:#334155; }
+body .oe-sheet-bg.side #oeSheetList .dm.on { background:#e8edff; }
+body .oe-sheet-bg.side #oeSheetList .dm.on .oe-lico { background:linear-gradient(145deg,#5b7cfa,#2b44d6); color:#fff; }
+body .oe-sheet-bg.side #oeSheetList .dm.on b { color:#1e2fa8; }
+body .oe-sheet-bg.side #oeSheetList .dm.call .oe-lico { background:#dcfce7; color:#15803d; }
+body .oe-sheet-bg.side hr { width:90%; margin:6px auto; border:0; border-top:1px solid #e5e7eb; }
+@media (prefers-reduced-motion:reduce) { body .oe-sheet-bg.side, body .oe-sheet-bg.side .oe-sheet { transition:none; } }
 
 /* ===== Home: salamu kubwa + huduma zinazopita ===== */
 body #kpHub .kp-av { width:54px; height:54px; font-size:1.4rem; }
