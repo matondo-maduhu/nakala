@@ -2685,47 +2685,18 @@ body.kb-open #adminApp .a-bot { display:none; }
 @media (min-width:900px) { #adminApp .a-bot { display:none; } }
 
 /* ===== Ukurasa wa mtumiaji (sheet): mfupi na tulivu ===== */
-.a-sheet .au-sh { padding:12px 14px !important; background:#fff !important; color:#111827 !important; border-bottom:1px solid #eceef3; }
-.a-sheet .au-sh::before, .a-sheet .au-sh::after { display:none; }
-.a-sheet .au-sh h3 { color:#111827 !important; font-size:1rem; }
-.a-sheet .au-sh .au-av.big { width:46px; height:46px; font-size:1.2rem; }
-.a-sheet .au-sh .a-sh-x { background:#f1f2f6 !important; color:#374151 !important; }
-.a-sheet .au-sh .uh-info { display:flex; flex-wrap:wrap; gap:2px 14px; width:100%; margin-top:8px; }
-.a-sheet .au-sh .uh-info > div { display:flex; gap:5px; align-items:baseline; min-width:0; padding:0; border:0; background:none; }
-.a-sheet .au-sh .uh-info small { color:#6b7280 !important; font-size:.68rem; text-transform:none; letter-spacing:0; }
-.a-sheet .au-sh .uh-info b { color:#111827 !important; font-size:.76rem; overflow-wrap:anywhere; }
 .a-sheet .up .up-hero { margin-top:0; }
 .a-sheet .up .up-card { padding:12px 14px; }
 .a-sheet .up .up-led > * { padding-top:6px; padding-bottom:6px; }
-.a-sheet .up .up-dock { padding:10px 6px; }
-.a-sheet .up .up-tabs { background:#fff; border:1px solid #e5e7eb; }
-.a-sheet .up .up-tabs button { color:#6b7280; }
-.a-sheet .up .up-tabs button.sel { background:#e0e3ff; color:#3730a3; box-shadow:none; }
-.a-sheet .up .up-tabs button em { background:#e5e7eb; color:#374151; }
 
 /* ===== Ukurasa wa mtumiaji: unascroll wote, tabs zinatulia chini ===== */
 .a-sheet-bg .a-sheet:has(.up) { display:block; overflow-y:auto; overscroll-behavior:contain; }
-.a-sheet-bg .a-sheet:has(.up) .au-sh { background:#fff !important; border-bottom:1px solid #e5e7eb; }
-.a-sheet-bg .a-sheet:has(.up) .au-sh .au-av.big { box-shadow:none; }
 .a-sheet-bg .a-sheet:has(.up) .up { display:block; overflow:visible; min-height:0; padding:10px 14px 0; }
 .a-sheet-bg .a-sheet:has(.up) #upBody { overflow:visible; height:auto; min-height:45vh; padding-bottom:10px; }
 .a-sheet-bg .a-sheet:has(.up) .up-tabs { position:sticky; bottom:0; z-index:6; margin:0 -6px; margin-bottom:0; box-shadow:0 -6px 16px -12px rgba(15,23,42,.35); }
 
 /* ===== Ukurasa wa mtumiaji: muundo mpya ===== */
-.a-sheet-bg .a-sheet:has(.up) { background:#f5f6fa; }
-.a-sheet-bg .a-sheet:has(.up) .au-sh { flex-wrap:nowrap; align-items:center; }
-.a-sheet .au-sh > div { flex:1; min-width:0; text-align:left; }
 .a-sheet .uh-sub { font-size:.76rem; color:#6b7280; margin:1px 0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.a-sheet .up .wl { background:#fff !important; border:1px solid #e5e7eb; box-shadow:none; color:#111827; }
-.a-sheet .up .wl::before, .a-sheet .up .wl::after { display:none; }
-.a-sheet .up .wl-bal, .a-sheet .up .wl-bal b { color:#111827 !important; }
-.a-sheet .up .wl-top em { background:#f1f2f6; color:#4b5563; }
-.a-sheet .up .wl-ch div { background:#f5f6fa; border:0; color:#111827; text-align:center; }
-.a-sheet .up .wl-ch small { color:#6b7280; }
-.a-sheet .up .wl-ch b { color:#111827; font-size:.85rem; }
-.a-sheet .up .up-dock { background:#fff; border-color:#e5e7eb; }
-.a-sheet .up .up-dock a i { background:#eef0ff !important; color:#4338ca !important; }
-.a-sheet .up .up-dock a.c5 i, .a-sheet .up .up-dock a.c4:not(.un) i { background:#fef2f2 !important; color:#b91c1c !important; }
 .a-sheet .up .up-card { margin:0 0 8px; border-radius:16px; box-shadow:none; }
 .a-sheet .up details.up-card > summary { display:flex; align-items:center; gap:8px; min-height:30px; font-weight:800; font-size:.92rem; cursor:pointer; list-style:none; }
 .a-sheet .up details.up-card > summary::-webkit-details-marker { display:none; }
@@ -2740,8 +2711,9 @@ body.kb-open #adminApp .a-bot { display:none; }
 .a-sheet .up .up-note textarea { display:block; width:100%; box-sizing:border-box; min-height:90px; margin:0 0 8px; }
 .a-sheet .up .up-note button, .a-sheet .up .up-note a { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; box-sizing:border-box; margin:0 0 8px; }
 .a-sheet .up .up-info .a-dl > div:last-child { border-bottom:0; }
-.a-sheet-bg .a-sheet:has(.up) .up-tabs { margin:0; }
-.a-sheet .up .up-tabs button { min-width:0; }
+.a-sheet .au-sh > div { flex:1; min-width:0; text-align:left; }
+.a-sheet .au-sh .uh-sub { color:inherit; opacity:.85; }
+.a-sheet .up .up-tabs { grid-template-columns:repeat(5,1fr); }
 
 /* ===== Kurasa zote za admin: mtindo mmoja ===== */
 #adminApp #aPageHd { display:flex; align-items:center; gap:8px; max-width:860px; margin:0 auto 12px; }
