@@ -74,3 +74,27 @@ body #kpHub .ks-bar { position:absolute; left:0; bottom:0; height:3px; width:100
 @keyframes ksIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }
 @keyframes ksBar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 @media (prefers-reduced-motion:reduce) { body #kpHub .ks-in, body #kpHub .ks-bar { animation:none; } }
+
+/* ===== Slaidi ya huduma: muonekano wa juu ===== */
+body #kpHub .kp-slide { touch-action:pan-y; isolation:isolate; border:1px solid rgba(255,255,255,.28); box-shadow:0 18px 28px -16px var(--s), inset 0 1px 0 rgba(255,255,255,.3); background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--s) 72%,#fff),var(--s) 42%,color-mix(in srgb,var(--s) 38%,#050818)); transition:transform .15s; }
+body #kpHub .kp-slide:active { transform:scale(.98); }
+body #kpHub .ks-orb { position:absolute; z-index:-1; right:-30px; top:-50px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.16); animation:ksFloat 5s ease-in-out infinite alternate; }
+body #kpHub .ks-orb.two { right:auto; top:auto; left:-40px; bottom:-80px; }
+body #kpHub .ks-mark { position:absolute; z-index:-1; right:-8px; top:8px; opacity:.14; transform:rotate(-12deg); animation:ksMark .7s ease both; }
+body #kpHub .ks-num { position:absolute; right:12px; top:10px; padding:2px 9px; border-radius:99px; background:rgba(0,0,0,.25); font-size:.68rem; font-weight:800; }
+body #kpHub .ks-in { padding-bottom:8px; }
+body #kpHub .ks-top { padding-right:38px; }
+body #kpHub .ks-top i { box-shadow:0 10px 18px -8px rgba(0,0,0,.5); animation:ksPop .55s cubic-bezier(.2,1.4,.4,1); }
+body #kpHub .ks-f em { padding:5px 10px; border-radius:99px; background:rgba(255,255,255,.18); }
+body #kpHub .ks-f em:empty { display:none; }
+body #kpHub .ks-f strong { position:relative; overflow:hidden; }
+body #kpHub .ks-f strong::after { content:""; position:absolute; top:0; bottom:0; left:-40%; width:30%; transform:skewX(-20deg); background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--s) 35%,transparent),transparent); animation:ksShine 2.4s ease-in-out infinite; }
+body #kpHub .ks-bar { height:3px; animation-duration:5s; }
+body #kpHub .ks-dots { position:absolute; left:0; right:0; bottom:8px; display:flex; justify-content:center; gap:4px; }
+body #kpHub .ks-dots u { width:5px; height:5px; border-radius:99px; background:rgba(255,255,255,.4); }
+body #kpHub .ks-dots u.on { width:16px; background:#fff; }
+@keyframes ksFloat { to { transform:translate(-18px,16px) scale(1.12); } }
+@keyframes ksMark { from { opacity:0; transform:rotate(12deg) scale(.6); } }
+@keyframes ksPop { from { transform:scale(.4) rotate(-20deg); } }
+@keyframes ksShine { 60%,100% { left:130%; } }
+@media (prefers-reduced-motion:reduce) { body #kpHub .kp-slide *, body #kpHub .kp-slide *::after { animation:none !important; } }
