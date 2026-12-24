@@ -2772,7 +2772,7 @@ body.kb-open #adminApp .a-bot { display:none; }
 #adminApp #aPageHd h2 { color:#fff; }
 #adminApp #aPageHd p { color:rgba(255,255,255,.85); }
 #adminApp #aPageHd button { background:rgba(255,255,255,.16); border-color:transparent; color:#fff; }
-#adminApp #adminBody :is(.as-c,.a-pcard,.ofc,.ad-card,.ask-card,.ax,.kpc,.pu) { background:#fff; border:1px solid #e5e7eb; border-radius:18px; box-shadow:0 8px 20px -18px rgba(15,23,42,.5); }
+#adminApp #adminBody :is(.as-c,.a-pcard,.ofc,.ad-card,.ask-card,.ax,.kpc,.pu) { border:1px solid #e5e7eb; border-radius:18px; box-shadow:0 8px 20px -18px rgba(15,23,42,.5); }
 #adminApp #adminBody :is(.a-btn:not(.s),.kpc-save,.ax-btn):not(.d):not(.r) { font-weight:800; }
 /* Huduma */
 #adminApp #adminBody .as-h { display:none; }
