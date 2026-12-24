@@ -29,21 +29,17 @@ body .oe-sheet-bg.side .oe-sheet { width:min(290px,82vw); max-height:100%; box-s
 body .oe-sheet-bg.side.open .oe-sheet { transform:none; }
 body .oe-sheet-bg.side .oe-grab { display:none; }
 body .oe-sheet-bg.side .oe-sheet-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; margin:0; padding:16px 12px; color:#fff; background:linear-gradient(135deg,#0f1747,#2b44d6); }
-body .oe-sheet-bg.side .oe-sheet-head::before { content:attr(data-in); display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#5b7cfa,#2b44d6); font-weight:900; }
+body .oe-sheet-bg.side .oe-sheet-head::before { content:"+"; display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#5b7cfa,#2b44d6); font-weight:900; }
 body .oe-sheet-bg.side .oe-sheet-head > div { flex:1; min-width:0; }
 body .oe-sheet-bg.side .oe-sheet-head h2 { margin:0; color:#fff; font-size:1rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 body .oe-sheet-bg.side .oe-sheet-head p { margin:0; color:#c7d2fe; font-size:.72rem; }
 body .oe-sheet-bg.side .oe-x { flex:none; background:none; color:#fff; }
-body .oe-sheet-bg.side #oeSheetList { display:flex; flex-direction:column; gap:2px; padding:0 8px; }
-body .oe-sheet-bg.side #oeSheetList .dm-cta { flex:none; margin:10px 4px 8px; min-height:42px; border:0; border-radius:99px; font:inherit; font-weight:800; color:#fff; background:linear-gradient(180deg,#5b7cfa,#2b44d6); box-shadow:0 12px 20px -10px #2b44d6; }
-body .oe-sheet-bg.side #oeSheetList .oe-li.dm { display:flex; flex:none; align-items:center; justify-content:flex-start; gap:12px; width:100%; min-height:46px; margin:0; padding:5px 8px; border:0; border-radius:14px; background:none; box-shadow:none; text-align:left; }
-body .oe-sheet-bg.side #oeSheetList .dm .oe-lico { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:10px; background:#f1f4f9; color:#334155; box-shadow:none; }
-body .oe-sheet-bg.side #oeSheetList .dm b { font-size:.9rem; color:#334155; }
-body .oe-sheet-bg.side #oeSheetList .dm.on { background:#e8edff; }
-body .oe-sheet-bg.side #oeSheetList .dm.on .oe-lico { background:linear-gradient(145deg,#5b7cfa,#2b44d6); color:#fff; }
-body .oe-sheet-bg.side #oeSheetList .dm.on b { color:#1e2fa8; }
-body .oe-sheet-bg.side #oeSheetList .dm.call .oe-lico { background:#dcfce7; color:#15803d; }
-body .oe-sheet-bg.side hr { width:90%; margin:6px auto; border:0; border-top:1px solid #e5e7eb; }
+body .oe-sheet-bg.side #oeSheetList { display:flex; flex-direction:column; gap:2px; padding:6px 8px 0; }
+body .oe-sheet-bg.side #oeSheetList .oe-li { display:flex; flex:none; align-items:center; gap:12px; width:100%; margin:0; padding:8px; text-align:left; border-radius:14px; }
+body .oe-sheet-bg.side #oeSheetList .oe-li > span:nth-child(2) { flex:1; min-width:0; }
+body .oe-sheet-bg.side #oeSheetList .oe-li b { display:block; }
+body .oe-sheet-bg.side #oeSheetList .oe-li small { display:block; }
+body .oe-sheet-bg.side #oeSheetList .oe-lico { flex:none; width:40px; height:40px; border-radius:12px; }
 @media (prefers-reduced-motion:reduce) { body .oe-sheet-bg.side, body .oe-sheet-bg.side .oe-sheet { transition:none; } }
 
 /* ===== Home: salamu kubwa + huduma zinazopita ===== */
