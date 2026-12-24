@@ -86,10 +86,11 @@
             };
         })();
         function pingSession() {
-            if (!authToken || document.hidden) return;
+            if (!authToken || document.hidden || Date.now() - (pingSession.at || 0) < 60000) return;
+            pingSession.at = Date.now();
             fetch('/api/auth/ping', { headers: authHeaders(), credentials: 'include' }).catch(() => {});
         }
-        setInterval(pingSession, 120000);
+        setInterval(pingSession, 300000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pingSession(); });
 
         function authHeaders(extra) {
@@ -185,7 +186,7 @@
             clearInterval(window._kpMaintTimer);
             if (!on) return;
             kpMaintCheck();
-            window._kpMaintTimer = setInterval(() => { if (!document.hidden) kpMaintCheck(); }, 120000);
+            window._kpMaintTimer = setInterval(() => { if (!document.hidden) kpMaintCheck(); }, 600000);
         }
         function kpMaintCheck() {
             return fetch('/api/maintenance').then(r => r.ok ? r.json() : null).then(d => {
@@ -884,7 +885,7 @@
             if (currentUser.isAdmin && !window._admSvc) { /* admin anatumia tab ya Chat kwenye Admin Panel */ }
             chU.open = true; chU.loaded = false; chBadgeSet(0); if (chxU) chxU.reset();
             chatRender(true); chatPoll(true);
-            clearInterval(chU.timer); chU.timer = setInterval(() => { if (!document.hidden) chatPoll(false); }, 6000);
+            clearInterval(chU.timer); chU.len = -1; chU.gap = 6000; chU.skip = 0; chU.timer = setInterval(() => { if (document.hidden) return; if (chU.msgs.length !== chU.len) { chU.len = chU.msgs.length; chU.gap = 6000; chU.skip = 0; } if (++chU.skip * 6000 < chU.gap) return; chU.skip = 0; chU.gap = Math.min(30000, chU.gap + 6000); chatPoll(false); }, 6000);
         }
         function chatClose() { chU.open = false; clearInterval(chU.timer); }
         function chatLast() { return chU.msgs.reduce((m, x) => Math.max(m, x.id), 0); }
@@ -962,7 +963,7 @@
                 if (r.ok) chBadgeSet((await r.json()).unread || 0);
             } catch (e) {}
         }
-        setInterval(() => { if (!document.hidden) chBadgePoll(); }, 120000);
+        setInterval(() => { if (!document.hidden) chBadgePoll(); }, 600000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { chBadgePoll(); if (chU.open) chatPoll(false); } });
 
         /* ---------- Picha ya profile ---------- */
@@ -2543,7 +2544,7 @@
             document.getElementById('offerModal').classList.add('open');
         }
         function closeOfferModal() { document.getElementById('offerModal').classList.remove('open'); }
-        setInterval(() => { if (!document.hidden) loadPackages(); }, 180000);
+        setInterval(() => { if (!document.hidden) loadPackages(); }, 600000);
 
         const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         async function kpClaim(id, btn) {

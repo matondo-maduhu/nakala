@@ -1597,7 +1597,7 @@
             if (!currentUser || !currentUser.isAdmin || window._admSvc || document.hidden) return;
             try { aChatBadge((await adminApi('/support/unread')).unread || 0); } catch (e) {}
         }
-        setInterval(() => { if (!document.hidden) aChatBadgePoll(); }, 45000);
+        setInterval(() => { if (!document.hidden) aChatBadgePoll(); }, 180000);
         setTimeout(aChatBadgePoll, 3000);
         const aShortTime = ms => chDay(ms) === 'Leo' ? chTime(ms) : chDay(ms);
         function aChat() {
@@ -1631,7 +1631,7 @@
             $a('adminBody').innerHTML = '<section class="ac-hero" id="acHero"></section><div class="a-search au-search">' + aIc('search', 18) + '<input id="acq" placeholder="Tafuta jina au namba..." value="' + esc(aC.q) + '" oninput="aC.q=this.value;$a(\'aList\').innerHTML=aChatRows()"></div><div id="aList" class="a-list">' + (aC.threads.length ? '' : aSkel(5)) + '</div>';
             if (aC.threads.length) aChatListDraw();
             aRun(aChatLoadList);
-            aC.listTimer = setInterval(() => { if (aCur !== 'chat' || aC.uid || document.hidden) return; aChatLoadList().catch(() => {}); }, 20000);
+            aC.listTimer = setInterval(() => { if (aCur !== 'chat' || aC.uid || document.hidden) return; aChatLoadList().catch(() => {}); }, 60000);
         }
         /* ----- mazungumzo na mtumiaji mmoja ----- */
         function aChatOpen(uid) { aC.uid = uid; aC.msgs = []; aC.pending = []; aC.user = null; aC.seen = 0; aC.img = null; adminShow('chat'); }
@@ -1685,7 +1685,7 @@
                 + '<form class="ch-comp" onsubmit="return aChatSend(event)"><button type="button" class="ch-att" aria-label="Ambatisha picha" onclick="$a(\'acFile\').click()">' + aIc('plus', 20) + '</button><input type="file" id="acFile" accept="image/*" hidden onchange="aChatPick(this)">'
                 + '<textarea id="acIn" rows="1" maxlength="2000" placeholder="Andika jibu..." oninput="chGrow(this)" onkeydown="aChatKey(event)"></textarea><button type="submit" class="ch-send" aria-label="Tuma"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12.9a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.2L4.2 11l9.3 1-9.3 1L2 19.2a1 1 0 0 0 1.4 1.2z"/></svg></button></form></div>';
             aRun(() => aChatPoll(true));
-            aC.timer = setInterval(() => { if (!document.hidden) aChatPoll(false).catch(() => {}); }, 6000);
+            aC.len = -1; aC.gap = 6000; aC.skip = 0; aC.timer = setInterval(() => { if (document.hidden) return; if (aC.msgs.length !== aC.len) { aC.len = aC.msgs.length; aC.gap = 6000; aC.skip = 0; } if (++aC.skip * 6000 < aC.gap) return; aC.skip = 0; aC.gap = Math.min(30000, aC.gap + 6000); aChatPoll(false).catch(() => {}); }, 6000);
         }
         function aChatGroup() {
             const l = (typeof _groupLink !== 'undefined' && _groupLink) || '';

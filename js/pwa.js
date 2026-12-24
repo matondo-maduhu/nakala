@@ -432,10 +432,10 @@
             const r = e.target.closest && e.target.closest('#nxRefresh'); if (!r) return;
             r.classList.add('spin'); failed = false; loadInbox().finally(() => setTimeout(() => r.classList.remove('spin'), 500));
         });
-        setInterval(() => { if (!document.hidden) loadInbox(); }, 180000);
+        setInterval(() => { if (!document.hidden) loadInbox(); }, 600000);
 
         window.onUserUiUpdated = function () { sync(); refresh(); scheduleBar(); };
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); sync(); loadInbox(); } });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); sync(); if (Date.now() - (loadInbox.at || 0) > 120000) { loadInbox.at = Date.now(); loadInbox(); } } });
         loadKey().catch(() => {});
         refresh(); sync(); scheduleBar(); loadInbox();
 

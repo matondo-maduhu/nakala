@@ -302,7 +302,7 @@
     function hdr() { var h = {}; try { h = authHeaders ? authHeaders() : {}; } catch (e) {} return h; }
     function refresh() {
         var t0 = Date.now();
-        if (t0 - lastFetch < 4000) return Promise.resolve();
+        if (t0 - lastFetch < 30000) return Promise.resolve();
         lastFetch = t0;
         return fetch('/api/events', { cache: 'no-store', credentials: 'include', headers: hdr() })
             .then(function (r) { return r.ok ? r.json() : null; })
@@ -317,7 +317,7 @@
     window.KP_EV = { previewEv: function () { return curPreview; }, theme: function (id) { return T[id] || null; }, refresh: refresh, get: function () { return data; }, now: function () { return Date.now() + skew; }, themes: Object.keys(T) };
     var prevHook = window.onUserUiUpdated;
     window.onUserUiUpdated = function () { try { if (prevHook) prevHook.apply(this, arguments); } catch (e) {} if (uid() !== lastUid) { lastFetch = 0; refresh(); } };
-    setInterval(function () { if (!document.hidden) { lastFetch = 0; refresh(); } }, 120000);
+    setInterval(function () { if (!document.hidden) { lastFetch = 0; refresh(); } }, 900000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
     function boot() { show(); refresh(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
