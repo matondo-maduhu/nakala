@@ -19,10 +19,14 @@
 
     function note(f, dur) {
         if (!ctx || !f) return;
-        var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = 'triangle'; o.frequency.value = f;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2 * vol, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + dur * .95);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur);
+        var t = ctx.currentTime;
+        if (!ctx.kpOut) { ctx.kpOut = ctx.createDynamicsCompressor(); ctx.kpOut.connect(ctx.destination); }   // sauti kubwa bila kukwaruza
+        [[1, 'triangle', 1], [2, 'square', .18], [.5, 'sine', .5]].forEach(function (p) {
+            var o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = p[1]; o.frequency.value = f * p[0];
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(Math.min(1, 1.3 * vol) * p[2], t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + dur * .95);
+            o.connect(g); g.connect(ctx.kpOut); o.start(t); o.stop(t + dur);
+        });
     }
     function loop() {
         if (!started || document.hidden) { timer = 0; return; }
@@ -93,7 +97,7 @@
             var v = ev && ev.volume != null ? Math.max(0, Math.min(100, +ev.volume)) / 100 : .7;
             if (on === want && th === cur && u === url) { vol = v; if (audio) audio.volume = vol; return; }
             vol = v;
-            halt(); want = on; cur = th; url = u; list = pl.map(String); shuf = !!(ev && ev.shuffle); drawBtn();
+            halt(); want = on; cur = th; url = u; list = pl.map(String).filter(function (x) { return !/(^|\/)music\//.test(x); });   // mp3 za folder music/ hazitumiki tena: muziki wa ndani unacheza shuf = !!(ev && ev.shuffle); drawBtn();
             if (want && !muted()) { arm(); }
         }
     };

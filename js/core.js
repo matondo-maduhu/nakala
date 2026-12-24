@@ -90,7 +90,7 @@
             pingSession.at = Date.now();
             fetch('/api/auth/ping', { headers: authHeaders(), credentials: 'include' }).catch(() => {});
         }
-        setInterval(pingSession, 300000);
+        setInterval(pingSession, 900000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) pingSession(); });
 
         function authHeaders(extra) {
