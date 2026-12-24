@@ -52,3 +52,25 @@ body .oe-sheet-bg.side #oeSheetList .oe-li > svg { flex:none; color:#c0c4cf; }
 
 /* Picha ya nyuma ya menyu ya + */
 body .oe-sheet-bg.side .oe-sheet { background:#f3f2ff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22330%22%20height%3D%22800%22%20viewBox%3D%220%200%20330%20800%22%20preserveAspectRatio%3D%22xMidYMid%20slice%22%3E%0A%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23eef0ff%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23f7f0ff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e6f7f4%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Crect%20width%3D%22330%22%20height%3D%22800%22%20fill%3D%22url%28%23g%29%22/%3E%0A%3Ccircle%20cx%3D%22300%22%20cy%3D%22140%22%20r%3D%22110%22%20fill%3D%22%23c7d2fe%22%20opacity%3D%22.45%22/%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%22470%22%20r%3D%22130%22%20fill%3D%22%23e9d5ff%22%20opacity%3D%22.45%22/%3E%0A%3Cpath%20d%3D%22M0%20690Q90%20630%20180%20690T330%20670V800H0Z%22%20fill%3D%22%23a7e3d8%22%20opacity%3D%22.55%22/%3E%3Cpath%20d%3D%22M0%20740Q110%20690%20220%20745T330%20730V800H0Z%22%20fill%3D%22%23c7d2fe%22%20opacity%3D%22.7%22/%3E%0A%3Cg%20fill%3D%22none%22%20stroke%3D%22%236366f1%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.22%22%3E%0A%3Cpath%20transform%3D%22translate%28236%20210%29%20rotate%2814%29%22%20d%3D%22M0%200h42l18%2018v62H0ZM42%200v18h18M12%2034h36M12%2048h36M12%2062h22%22/%3E%0A%3Cg%20transform%3D%22translate%2822%20320%29%20rotate%28-12%29%22%3E%3Crect%20width%3D%2286%22%20height%3D%2254%22%20rx%3D%228%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2222%22%20r%3D%229%22/%3E%3Cpath%20d%3D%22M12%2042q12-14%2024%200M48%2018h26M48%2030h26M48%2042h16%22/%3E%3C/g%3E%0A%3Cg%20transform%3D%22translate%28232%20500%29%20rotate%28-8%29%22%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2234%22/%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%2234%22%20r%3D%2224%22/%3E%3Cpath%20d%3D%22m22%2035%208%208%2017-18%22/%3E%3C/g%3E%0A%3Cpath%20transform%3D%22translate%2840%20640%29%20rotate%2810%29%22%20d%3D%22M0%2040%2034%206l12%2012-34%2034H0ZM26%2014l12%2012%22/%3E%0A%3C/g%3E%3C/svg%3E") center/cover no-repeat; }
+
+/* ===== Home: salamu kubwa + huduma zinazopita ===== */
+body #kpHub .kp-av { width:54px; height:54px; font-size:1.4rem; }
+body #kpHub .kp-hn b { display:block; font-size:1.3rem; line-height:1.2; }
+body #kpHub .kp-when { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+body #kpHub .kp-when small { font-size:.9rem; }
+body #kpHub .kp-when strong { font-size:1.15rem; color:#fde047; font-variant-numeric:tabular-nums; }
+body #kpHub .kp-hg { display:block; height:160px; }
+body #kpHub .kp-slide { position:relative; display:block; width:100%; height:100%; box-sizing:border-box; overflow:hidden; border:0; border-radius:20px; padding:14px; text-align:left; font:inherit; color:#fff; cursor:pointer; background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--s) 62%,#0b1035)); }
+body #kpHub .ks-in { display:flex; flex-direction:column; justify-content:space-between; height:100%; animation:ksIn .45s ease; }
+body #kpHub .ks-top { display:flex; align-items:center; gap:12px; }
+body #kpHub .ks-top i { display:grid; place-items:center; flex:none; width:46px; height:46px; border-radius:14px; background:#fff; color:var(--s); }
+body #kpHub .ks-top small { display:block; font-size:.66rem; font-weight:800; letter-spacing:.12em; opacity:.8; }
+body #kpHub .ks-top b { display:block; font-size:1.25rem; line-height:1.15; }
+body #kpHub .ks-d { font-size:.85rem; line-height:1.3; opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+body #kpHub .ks-f { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+body #kpHub .ks-f em { font-style:normal; font-weight:800; font-size:.85rem; }
+body #kpHub .ks-f strong { margin-left:auto; padding:9px 14px; border-radius:99px; background:#fff; color:var(--s); font-size:.82rem; }
+body #kpHub .ks-bar { position:absolute; left:0; bottom:0; height:3px; width:100%; background:rgba(255,255,255,.75); transform-origin:left; animation:ksBar 3s linear; }
+@keyframes ksIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }
+@keyframes ksBar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@media (prefers-reduced-motion:reduce) { body #kpHub .ks-in, body #kpHub .ks-bar { animation:none; } }
