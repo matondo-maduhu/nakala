@@ -538,7 +538,7 @@
         /* Karatasi moja yenye tabs: Muhtasari · Miamala · Hati · Shughuli · Usalama · Vitendo.
            Data yote inatoka kwenye /api/admin/users/<id>/profile (ombi moja). */
         let aProf = null, aProfI = -1, aProfTab = 'sum', aPf = { pay: '', doc: '' }, aTlN = 60, aProfBusy = 0;
-        const UP_TABS = [['sum', 'Muhtasari', 'chart'], ['pay', 'Miamala', 'card'], ['doc', 'Hati', 'doc'], ['tl', 'Shughuli', 'bolt'], ['sec', 'Usalama', 'shield'], ['act', 'Vitendo', 'sliders']];
+        const UP_TABS = [['sum', 'Muhtasari', 'chart'], ['pay', 'Miamala', 'card'], ['doc', 'Hati', 'doc'], ['tl', 'Shughuli', 'bolt'], ['act', 'Vitendo', 'sliders']];
         const UP_KIND = { buy: 'Ununuzi', gift: 'Zawadi', admin: 'Marekebisho ya admin', other: 'Mengineyo' };
         const UP_DAY = 86400000;
         const upSign = n => (n > 0 ? '+' : '') + tzs(n);
@@ -576,7 +576,7 @@
                 + '</div>'
                 + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
                 + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
-                + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a><a class="c4' + (u.is_blocked ? ' un' : '') + '" onclick="aBlock(' + i + ')"><i>' + aIc(u.is_blocked ? 'unlock' : 'ban', 22) + '</i>' + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</a><a class="c5" onclick="aDel(' + i + ')"><i>' + aIc('trash', 22) + '</i>Futa</a>') + '</div>'
+                + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a>') + '</div>'
                 + '<div id="upBody"></div><nav class="au-tabs up-tabs" id="upTabs"></nav></div>');
             aUpPaint();
             aUpLoad(i);
@@ -604,7 +604,7 @@
             const cnt = { pay: p ? p.payments.length : null, doc: p ? p.documents.length : null };
             $a('upKpi').innerHTML = aUpKpi(u, p);
             $a('upTabs').innerHTML = UP_TABS.map(t => '<button type="button" class="' + (aProfTab === t[0] ? 'sel' : '') + '" onclick="aUpGo(\'' + t[0] + '\')">' + aIc(t[2], 15) + t[1] + (cnt[t[0]] != null ? '<em>' + tzs(cnt[t[0]]) + '</em>' : '') + '</button>').join('');
-            const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, sec: aUpSec, act: aUpAct }[aProfTab];
+            const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, act: (u, p) => aUpAct(u, p) + (p ? aUpSec(u, p) : '') }[aProfTab];
             $a('upBody').innerHTML = (!p && aProfTab !== 'act') ? aSkel(5) : draw(u, p);
         }
         let aUpAnim = 0;
@@ -622,7 +622,7 @@
             if (us.isBlocked) a.push(['bad', 'Akaunti hii imezuiwa.']);
             if (us.resetLockedUntil > now) a.push(['bad', 'Kuweka upya nenosiri kumefungwa hadi ' + upDt(us.resetLockedUntil) + ' (majaribio ' + us.resetFails + ' yameshindwa).']);
             if (c.diff !== 0) a.push(['warn', 'Salio halilingani na historia: tofauti ya ' + (c.diff > 0 ? '+' : '') + c.diff + ' coin. Inaweza kutokana na bonasi ya awali au marekebisho ya zamani yasiyorekodiwa.']);
-            if (p.related.length) a.push(['warn', 'Kifaa/kivinjari chake pia kimetumika na akaunti ' + p.related.length + ' nyingine (angalia tab ya Usalama).']);
+            if (p.related.length) a.push(['warn', 'Kifaa/kivinjari chake pia kimetumika na akaunti ' + p.related.length + ' nyingine (angalia tab ya Vitendo).']);
             if (s.failed >= 3) a.push(['warn', 'Malipo ' + s.failed + ' yameshindwa — huenda ana tatizo la kulipa.']);
             if (s.pending) a.push(['info', 'Ana malipo ' + s.pending + ' yanayosubiri (tab ya Miamala).']);
             if (us.mustChangePassword) a.push(['info', 'Bado hajabadilisha nenosiri la muda alilopewa na admin.']);
@@ -641,9 +641,10 @@
             return (al.length ? '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>' : '')
                 + '<section class="up-card up-info"><dl class="a-dl">' + upDl('Barua pepe', esc(u.email || '—')) + upDl('Alijiunga', esc(fmtDate(u.created_at, true))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl></section>'
                 + '<details class="up-card"><summary>Hesabu ya coins ' + okLed + '</summary><div class="up-led">'
-                + led('Zilizonunuliwa', '+' + tzs(c.bought), 'pos') + led('Zawadi', '+' + tzs(c.gifts), 'pos') + led('Admin aliongeza', '+' + tzs(c.adminAdded), 'pos') + led('Admin alipunguza', '-' + tzs(c.adminRemoved), 'neg')
-                + led('Zimeingia jumla', tzs(c.credited), 'tot') + led('Zimetumika kwa hati', '-' + tzs(c.used), 'neg')
-                + led('Salio linalotarajiwa', tzs(c.expected), 'tot') + led('Salio halisi sasa', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot') + '</div></details>'
+                + led('Zimeingia', tzs(c.credited), 'pos') + led('Zimetumika', '-' + tzs(c.used), 'neg') + led('Salio halisi', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot')
+                + (c.diff === 0 ? '' : led('Salio linalotarajiwa', tzs(c.expected)))
+                + '</div><details><summary class="up-hint">Zimeingiaje?</summary><div class="up-led">' + led('Zilizonunuliwa', '+' + tzs(c.bought), 'pos') + led('Zawadi', '+' + tzs(c.gifts), 'pos') + led('Admin aliongeza', '+' + tzs(c.adminAdded), 'pos') + led('Admin alipunguza', '-' + tzs(c.adminRemoved), 'neg')
+                + '</div></details></details>'
                 + '<details class="up-card"><summary>Pesa na miamala</summary><dl class="a-dl">'
                 + upDl('Amelipa jumla', 'TZS ' + tzs(s.spentTzs)) + upDl('Idadi ya manunuzi', tzs(s.buyCount)) + upDl('Wastani kwa ununuzi', 'TZS ' + tzs(s.avgBuyTzs)) + upDl('Ununuzi mkubwa zaidi', 'TZS ' + tzs(s.maxBuyTzs))
                 + upDl('Ununuzi wa offer', tzs(s.offerBuys)) + (s.unlimitedDaysBought ? upDl('Siku za Unlimited alizonunua', tzs(s.unlimitedDaysBought)) : '')
