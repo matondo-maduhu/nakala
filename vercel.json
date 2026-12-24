@@ -2,7 +2,6 @@
   "version": 2,
   "builds": [
     { "src": "app.py", "use": "@vercel/python" },
-    { "src": "music/**", "use": "@vercel/static" },
     { "src": "stickers/**", "use": "@vercel/static" },
     { "src": "icons/**", "use": "@vercel/static" },
     { "src": "Logo/**", "use": "@vercel/static" },

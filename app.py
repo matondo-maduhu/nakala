@@ -563,6 +563,9 @@ def add_security_headers(resp):
     if request.path == '/api/ads' and request.method == 'GET':
         # Matangazo ni sawa kwa kila mtu: CDN iyahifadhi dakika 1 ili database isisomwe kila ziara.
         resp.headers['Cache-Control'] = 'public, max-age=30, s-maxage=60, stale-while-revalidate=300'
+    elif (request.path == '/api/events' and request.method == 'GET' and resp.status_code == 200 and not request.headers.get('Authorization')
+          and not request.cookies.get(SESSION_COOKIE_NAME) and 'Set-Cookie' not in resp.headers):
+        resp.headers['Cache-Control'] = 'public, max-age=0, s-maxage=60'   # mgeni: jibu ni lilelile kwa wote
     elif request.path.startswith('/api/') and request.path != '/api/maintenance':
         resp.headers['Cache-Control'] = 'no-store'
     return resp
@@ -926,7 +929,7 @@ def sb_delete(table, params):
 
 
 _SETTINGS_CACHE = {'t': 0.0, 'v': None}
-SETTINGS_TTL_SEC = 5
+SETTINGS_TTL_SEC = 60
 
 
 def get_settings(fresh=False):
@@ -1460,7 +1463,7 @@ def api_maintenance():
     st = get_settings()
     resp = jsonify(dict(maintenance_state(st), **{'all': maintenance_global()['on'], 'message': _maint_from(st.get('maintenance'))['message'], 'eta': _maint_from(st.get('maintenance'))['eta']}))
     # Jibu ni la kila mtu (si la mtu mmoja): CDN ya Vercel iliweke sekunde 10 ili function isiitwe kila ombi
-    resp.headers['Cache-Control'] = 'public, max-age=0, s-maxage=10'
+    resp.headers['Cache-Control'] = 'public, max-age=0, s-maxage=60'
     return resp
 
 
