@@ -538,7 +538,7 @@
         /* Karatasi moja yenye tabs: Muhtasari · Miamala · Hati · Shughuli · Usalama · Vitendo.
            Data yote inatoka kwenye /api/admin/users/<id>/profile (ombi moja). */
         let aProf = null, aProfI = -1, aProfTab = 'sum', aPf = { pay: '', doc: '' }, aTlN = 60, aProfBusy = 0;
-        const UP_TABS = [['sum', 'Muhtasari', 'chart'], ['pay', 'Miamala', 'card'], ['doc', 'Hati', 'doc'], ['tl', 'Shughuli', 'bolt'], ['act', 'Vitendo', 'sliders']];
+        const UP_TABS = [['sum', 'Safari', 'chart'], ['pay', 'Miamala', 'card'], ['doc', 'Hati', 'doc'], ['act', 'Vitendo', 'sliders']];
         const UP_KIND = { buy: 'Ununuzi', gift: 'Zawadi', admin: 'Marekebisho ya admin', other: 'Mengineyo' };
         const UP_DAY = 86400000;
         const upSign = n => (n > 0 ? '+' : '') + tzs(n);
@@ -572,8 +572,7 @@
             aProfI = i;
             const stt = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : '<span class="au-pill ok">Akaunti hai</span>';
             const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u);
-            aOpen('<div class="a-sh-head au-sh"><span class="au-av big" style="background:' + avBg(u.full_name) + '">' + auInit(u) + '</span><div><h3>' + esc(u.full_name) + (u.isAdmin ? ' <span class="au-adm">ADMIN</span>' : '') + '</h3><div class="uh-sub">' + esc(localPhone(u.phone) || u.email || '—') + ' · #' + Number(u.id) + '</div><p>' + stt + (u.isUnlimited ? ' <span class="au-pill un">∞ Unlimited</span>' : '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button>'
-                + '</div>'
+            aOpen('<div class="a-sh-head au-sh"><div><h3>Mteja #' + Number(u.id) + '</h3></div><button class="a-sh-x" aria-label="Funga" onclick="aClose()">&times;</button></div>'
                 + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
                 + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
                 + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a>') + '</div>'
@@ -604,18 +603,24 @@
             const cnt = { pay: p ? p.payments.length : null, doc: p ? p.documents.length : null };
             $a('upKpi').innerHTML = aUpKpi(u, p);
             $a('upTabs').innerHTML = UP_TABS.map(t => '<button type="button" class="' + (aProfTab === t[0] ? 'sel' : '') + '" onclick="aUpGo(\'' + t[0] + '\')">' + aIc(t[2], 15) + t[1] + (cnt[t[0]] != null ? '<em>' + tzs(cnt[t[0]]) + '</em>' : '') + '</button>').join('');
-            const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, act: (u, p) => aUpAct(u, p) + (p ? aUpSec(u, p) : '') }[aProfTab];
+            const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, act: (u, p) => '<section class="up-card">' + aUpAct(u, p) + '</section>' + (p ? aUpSec(u, p) : '') }[aProfTab];
             $a('upBody').innerHTML = (!p && aProfTab !== 'act') ? aSkel(5) : draw(u, p);
         }
         let aUpAnim = 0;
         function aUpKpi(u, p) {
-            const s = p && p.summary, d = s ? s.dailyDocs : new Array(30).fill(0), mx = Math.max(1, ...d), on = p && Date.now() - (p.user.lastSeenAt || 0) < 300000 && p.user.lastSeenAt;
-            const c = (l, v) => '<div><small>' + l + '</small><b>' + v + '</b></div>', fresh = aUpAnim !== u.id; aUpAnim = u.id;
-            if (fresh) setTimeout(() => { const e = document.querySelector('.wl-bal b'); if (!e) return; const n = Number(e.dataset.n) || 0, t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 900); e.textContent = tzs(Math.round(n * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); })(t0); }, 30);
-            return '<div class="wl"><div class="wl-top"><span>Salio la coins</span><em class="' + (on ? 'on' : '') + '"><i></i>' + (on ? 'Yuko mtandaoni' : (s ? 'Mwisho: ' + esc(upAgo(s.lastActivity)) : '…')) + '</em></div>'
-                + '<div class="wl-bal">' + (u.isUnlimited ? '∞ Unlimited' : '<span class="mcoin"></span><b data-n="' + (Number(u.coins) || 0) + '">' + (fresh ? 0 : tzs(u.coins)) + '</b>') + '</div>'
-                + '<div class="wl-sp">' + d.map((v, k) => '<i style="height:' + (v ? Math.max(16, Math.round(v / mx * 100)) : 6) + '%;animation-delay:' + k * 18 + 'ms"></i>').join('') + '</div>'
-                + '<div class="wl-ch">' + c('Amelipa', s ? 'TZS ' + tzs(s.spentTzs) : '…') + c('Manunuzi', s ? tzs(s.buyCount) : '…') + c('Hati', s ? tzs(s.docs) : '…') + '</div></div>';
+            const s = p && p.summary;
+            return '<div class="kt"><div class="kt-band"></div><div class="kt-top"><span class="kt-photo">' + auInit(u) + '</span><div><h2>' + esc(u.full_name) + '</h2><b>' + esc(localPhone(u.phone) || u.email || '—') + '</b><small>Alijiunga ' + esc(fmtDate(u.created_at, true)) + '</small>' + (u.isAdmin ? '<small>ADMIN</small>' : '') + '</div>'
+                + '<em class="kt-stamp' + (u.is_blocked ? ' bad' : '') + '">' + (u.is_blocked ? 'AMEZUIWA' : 'HAI') + '</em></div>'
+                + '<div class="kt-bal"><p>' + (u.isUnlimited ? '<b>∞</b> Unlimited' : '<b>' + tzs(u.coins) + '</b> coins') + '</p><span>Amelipa <b>' + (s ? 'TZS ' + tzs(s.spentTzs) : '…') + '</b></span></div></div>';
+        }
+        function upJourney(u, p) {
+            const s = p.summary, step = (done, t, d) => '<li class="' + (done ? 'done' : '') + '"><b>' + t + '</b><small>' + d + '</small></li>';
+            return '<section class="up-card kt-way"><h4>Safari yake</h4><ol>'
+                + step(true, 'Amejisajili', esc(upDt(p.user.createdAt)))
+                + step(s.buyCount, s.buyCount ? 'Amenunua mara ' + tzs(s.buyCount) : 'Bado hajanunua', s.buyCount ? 'Mwisho: ' + esc(upDt(s.lastPay)) : 'Hajalipa bado.')
+                + step(s.docs, s.docs ? 'Ametengeneza hati ' + tzs(s.docs) : 'Bado hajatengeneza hati', s.docs ? 'Mwisho: ' + esc(upDt(s.lastDoc)) : (Number(u.coins) > 0 ? 'Ana coins, msaidie aanze.' : 'Msaidie aanze.'))
+                + '</ol>' + (u.isAdmin ? '' : '<button type="button" class="kt-go" onclick="aClose();aChatOpen(' + Number(u.id) + ')">Mtumie ujumbe</button>')
+                + '<button type="button" class="kt-more" onclick="aUpGo(\'tl\')">Historia yote</button></section>';
         }
         function upAlerts(p) {
             const a = [], s = p.summary, c = p.coins, us = p.user, now = Date.now();
@@ -639,6 +644,7 @@
             const pk = s.topPackages;
             const peak = s.hours.indexOf(Math.max(...s.hours)), h2 = n => String(n % 24).padStart(2, '0') + ':00';
             return (al.length ? '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>' : '')
+                + upJourney(u, p)
                 + '<section class="up-card up-info"><dl class="a-dl">' + upDl('Barua pepe', esc(u.email || '—')) + upDl('Alijiunga', esc(fmtDate(u.created_at, true))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl></section>'
                 + '<details class="up-card"><summary>Hesabu ya coins ' + okLed + '</summary><div class="up-led">'
                 + led('Zimeingia', tzs(c.credited), 'pos') + led('Zimetumika', '-' + tzs(c.used), 'neg') + led('Salio halisi', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot')
