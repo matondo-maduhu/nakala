@@ -14,7 +14,7 @@
     const num = n => Number(n || 0).toLocaleString('en-US');
 
     function info(o) {
-        const buy = (tag, value, cta) => ({ tag, value, cta: cta || 'Nunua coins', go: () => wallet() });
+        const buy = (tag, value, cta) => ({ tag, value, cta: cta || 'Nunua coins', go: () => wallet(o) });
         if (o.type === 'gift') return { tag: 'Zawadi', value: 'Coin ' + num(o.coins) + ' bure', cta: 'Chukua sasa' };
         if (o.type === 'service') return { tag: 'Bei ya huduma', value: (DOCS[o.docType] || 'Huduma') + ' kwa coin ' + num(o.cost), cta: 'Fungua ' + (DOCS[o.docType] || 'huduma'), go: () => switchView(o.docType) };
         if (o.type === 'special') return buy('Kifurushi maalum', (o.coins ? 'Coin ' + num(o.coins) : 'Unlimited siku ' + o.days) + ' kwa TZS ' + num(o.amountTzs), 'Chukua kifurushi');
@@ -22,9 +22,23 @@
         const value = [o.percent ? 'Punguzo ' + o.percent + '%' : '', o.bonus ? '+' + num(o.bonus) + ' coin' : ''].filter(Boolean).join(' na ');
         return buy({ newbie: 'Kwa wapya', comeback: 'Karibu tena', happy: 'Saa za offer', discount: 'Punguzo' }[o.type] || 'Offer', value || o.title);
     }
-    function wallet() {
+    function wallet(o) {
         switchView('wallet');
-        setTimeout(() => { const c = document.querySelector('#wallet-panel .has-offer'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 350);
+        const find = () => {
+            const list = typeof packagesList !== 'undefined' ? packagesList : [];
+            const ids = (o && o.packageIds && o.packageIds.length) ? o.packageIds : (o && o.packageId ? [o.packageId] : []);
+            return list.find(p => o && p.offerId === o.id) || list.find(p => ids.includes(p.id)) || list.find(p => p.offerId);
+        };
+        setTimeout(async () => {
+            let p = find();
+            if (!(p && o && p.offerId === o.id) && typeof loadPackages === 'function') { try { await loadPackages(); } catch (e) {} p = find(); }
+            if (!p) return;
+            const tab = document.querySelector('[data-wtab="' + (p.category === 'unlimited' ? 'unlimited' : 'coins') + '"]');
+            if (tab) tab.click();
+            selectPackage(p.id);
+            const card = document.querySelector('#wallet-panel [data-pkg="' + CSS.escape(p.id) + '"]');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 350);
     }
     async function share() {
         const text = '🎁 ' + (offerData.title || 'Offer') + ' kwenye KarataPro. ' + (offerData.description || '');

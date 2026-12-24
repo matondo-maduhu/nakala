@@ -1498,7 +1498,7 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'coin-card' + (sel ? ' active' : '');
-                btn.onclick = () => selectPackage(p.id);
+                btn.onclick = () => selectPackage(p.id); btn.dataset.pkg = p.id;
 
                 const top = document.createElement('div');
                 top.className = 'coin-card-top';
@@ -1554,7 +1554,7 @@
                 const uBtn = document.createElement('button');
                 uBtn.type = 'button';
                 uBtn.className = 'unlim-card' + (sel ? ' active' : '');
-                uBtn.onclick = () => selectPackage(p.id);
+                uBtn.onclick = () => selectPackage(p.id); uBtn.dataset.pkg = p.id; if (p.offerId) uBtn.classList.add('has-offer');
 
                 const left = document.createElement('div');
                 const uTitle = document.createElement('div');
