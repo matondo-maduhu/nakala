@@ -23,10 +23,11 @@
             mode = m;
             const u = typeof currentUser !== 'undefined' ? currentUser : null;
             $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : (u && (u.fullName || u.name)) || 'KarataPro';
+            $('oeSheetT').parentNode.parentNode.dataset.in = $('oeSheetT').textContent.charAt(0).toUpperCase();
             $('oeSheetS').textContent = m === 'search' ? '' : !u ? 'Chagua huduma' : u.isAdmin ? 'Admin · huduma zote bure' : u.isUnlimited ? 'Unlimited' : 'Salio: coins ' + (Number(u.coins) || 0);
             $('oeSheetBg').classList.toggle('center', m !== 'search' && m !== 'create');
             $('oeSheetBg').classList.toggle('side', m === 'create');
-            const inp = $('oeSearchIn'); inp.style.display = m === 'search' || m === 'create' ? '' : 'none'; inp.value = '';
+            const inp = $('oeSearchIn'); inp.style.display = m === 'search' ? '' : 'none'; inp.value = '';
             oeRenderSheet();
             $('oeSheetBg').classList.add('open');
             if (m === 'search') setTimeout(() => { try { inp.focus(); } catch (e) {} }, 80);
@@ -38,12 +39,8 @@
             const box = $('oeSheetList');
             box.textContent = '';
             if (!list.length) { const d = document.createElement('div'); d.className = 'oe-empty'; d.textContent = 'Hakuna huduma iliyopatikana.'; box.appendChild(d); return; }
-            const ID = ['nida', 'cardcopy', 'passport', 'sigstamp', 'idcard'];
-            if (mode === 'create') list.sort((a, b) => ID.includes(a.k) - ID.includes(b.k));
-            let group = '';
+            if (mode === 'create') { drawer(box); return; }
             list.forEach(x => {
-                const g = mode === 'create' ? (ID.includes(x.k) ? 'Vitambulisho na picha' : 'Biashara') : '';
-                if (g !== group) { group = g; const h = document.createElement('h3'); h.className = 'oe-grp'; h.textContent = g; box.appendChild(h); }
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'oe-li ' + x.c;
                 b.innerHTML = '<span class="oe-lico">' + I(x.i, 22) + '</span><span><b></b><small></small></span>' + I('<path d="m9 6 6 6-6 6"/>', 18);
@@ -52,6 +49,29 @@
                 box.appendChild(b);
             });
         };
+        /* Menyu ya + (mtindo wa kadi): kurasa na huduma zote */
+        function drawer(box) {
+            const u = typeof currentUser !== 'undefined' ? currentUser : null, now = document.body.dataset.v || 'home';
+            const find = k => SERVICES.find(x => x.k === k);
+            const add = (label, icon, run, cls) => {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'oe-li dm' + (cls ? ' ' + cls : '');
+                b.innerHTML = '<span class="oe-lico">' + icon + '</span><b></b>'; b.querySelector('b').textContent = label;
+                b.onclick = () => { oeCloseSheet(); run(); }; box.appendChild(b);
+            };
+            const go = k => () => { switchView(k); window.scrollTo(0, 0); };
+            const item = (k, label, icon) => add(label, icon, go(k), now === k ? 'on' : '');
+            const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'dm-cta';
+            cta.textContent = u ? 'Nunua Coins' : 'Fungua Akaunti';
+            cta.onclick = () => { oeCloseSheet(); if (u) go('wallet')(); else openAuthModal('register'); };
+            box.appendChild(cta);
+            item('home', 'Nyumbani', I('<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>', 18));
+            SERVICES.filter(x => !['wallet', 'notif', 'profile'].includes(x.k)).forEach(x => item(x.k, x.t, I(x.i, 18)));
+            box.appendChild(document.createElement('hr'));
+            item('wallet', 'Buy Coins', '<span class="mcoin"></span>');
+            if (find('profile')) item('profile', 'Profile', I(find('profile').i, 18));
+            if (u && find('notif')) item('notif', 'Arifa', I(find('notif').i, 18));
+            add('Contact', I('<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', 18), () => openContactModal(), 'call');
+        }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') oeCloseSheet(); });
 
         /* ===== Home: huduma zote zinapita moja moja kila sekunde 3 ===== */
