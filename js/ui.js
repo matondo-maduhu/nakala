@@ -22,7 +22,7 @@
         window.oeOpenSheet = function (m) {
             mode = m;
             const u = typeof currentUser !== 'undefined' ? currentUser : null;
-            $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : (u && (u.name || u.full_name)) || 'KarataPro';
+            $('oeSheetT').textContent = m === 'search' ? 'Tafuta' : (u && (u.fullName || u.name)) || 'KarataPro';
             $('oeSheetS').textContent = m === 'search' ? '' : !u ? 'Chagua huduma' : u.isAdmin ? 'Admin · huduma zote bure' : u.isUnlimited ? 'Unlimited' : 'Salio: coins ' + (Number(u.coins) || 0);
             $('oeSheetBg').classList.toggle('center', m !== 'search' && m !== 'create');
             $('oeSheetBg').classList.toggle('side', m === 'create');
@@ -53,6 +53,31 @@
             });
         };
         document.addEventListener('keydown', e => { if (e.key === 'Escape') oeCloseSheet(); });
+
+        /* ===== Home: huduma zote zinapita moja moja kila sekunde 3 ===== */
+        (function () {
+            const box = document.querySelector('#kpHub .kp-hg'); if (!box) return;
+            const COL = { tin: '#4f46e5', bl: '#059669', sticker: '#ea580c', nida: '#9333ea', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#b45309', tozo: '#334155', passport: '#0369a1', sigstamp: '#4338ca', idcard: '#0e7490' };
+            const list = SERVICES.filter(x => COL[x.k]); let n = 0;
+            box.innerHTML = '<button type="button" class="kp-slide"></button>';
+            const b = box.firstChild;
+            function show() {
+                const x = list[n % list.length];
+                const price = Array.from(document.querySelectorAll('[data-k="' + x.k + '"]')).find(e => !b.contains(e));
+                b.style.setProperty('--s', COL[x.k]);
+                b.innerHTML = '<span class="ks-in"><span class="ks-top"><i>' + I(x.i, 24) + '</i><span><small>UNAHITAJI</small><b></b></span></span><span class="ks-d"></span>'
+                    + '<span class="ks-f"><em></em><strong>Bofya kutengeneza →</strong></span></span><span class="ks-bar"></span>';
+                b.querySelector('b').textContent = x.t; b.querySelector('.ks-d').textContent = x.s;
+                b.querySelector('em').textContent = price ? price.textContent : '';
+                b.onclick = () => { switchView(x.k); window.scrollTo(0, 0); };
+            }
+            function clock() {
+                const e = $('kpHubClock'); if (!e) return;
+                const d = new Date(); e.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+            show(); clock();
+            setInterval(() => { clock(); if (!document.hidden && !b.matches(':active')) { n++; show(); } }, 3000);
+        })();
 
         /* ===== Home mpya: salamu + matangazo (carousel) ===== */
         const K = id => document.getElementById(id);
