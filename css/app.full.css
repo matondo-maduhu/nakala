@@ -2822,3 +2822,35 @@ body.kb-open #adminApp .a-bot { display:none; }
 #adminApp #adminBody .as .as-c small { display:block; margin-top:2px; line-height:1.35; }
 #adminApp #adminBody .as .as-c em { position:absolute; top:12px; right:10px; }
 #adminApp .au-csv { width:100%; min-height:40px; margin-top:10px; border:1px solid rgba(255,255,255,.3); border-radius:12px; background:rgba(255,255,255,.14); color:#fff; font:inherit; font-weight:800; }
+
+/* ===== Fomu ya offer ===== */
+#adminApp .of-pk { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px; padding:0; border:0; min-width:0; }
+#adminApp .of-pk legend { grid-column:1/-1; margin-bottom:6px; font-weight:800; font-size:.8rem; }
+#adminApp .of-pk label { display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 10px; border:1px solid #e5e7eb; border-radius:12px; font-size:.8rem; font-weight:700; }
+#adminApp .of-pk label:has(:checked) { border-color:#be185d; background:#fdf2f8; }
+#adminApp .of-pk small { display:block; font-weight:500; color:#6b7280; }
+#adminApp .of-dur { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+#adminApp .of-dur button { flex:1; min-height:40px; border:1px solid #e5e7eb; border-radius:10px; background:#fff; font:inherit; font-weight:700; }
+#adminApp .of-prev { font-size:.8rem; line-height:1.6; }
+#adminApp .of-prev:empty { display:none; }
+
+/* ===== Mipangilio ===== */
+#adminApp .ev-hero { padding:12px 14px; border-radius:18px; gap:12px; }
+#adminApp .ev-hero p { margin:0 0 6px; }
+#adminApp .ev-search { position:sticky; top:calc(72px + env(safe-area-inset-top,0px)); z-index:20; background:#fff; border-radius:14px; box-shadow:0 0 0 8px #faf9f5; }
+#adminApp .ev-chips { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; scrollbar-width:none; }
+#adminApp .ev-chips button { flex:none; }
+#adminApp .ev-gb { min-width:0; }
+#adminApp .ev-btns { display:flex; flex-wrap:wrap; gap:6px; }
+#adminApp .ev-btns button { min-height:40px; }
+#adminApp .ev-bar { bottom:calc(72px + env(safe-area-inset-bottom,0px)); }
+@media (min-width:900px) { #adminApp .ev-bar { bottom:14px; } }
+/* ===== Hati ===== */
+#adminApp .a-subhead p { margin:0; font-size:.8rem; color:#6b7280; }
+#adminApp .ax-stick .a-search { margin:0 0 8px; }
+#adminApp .ax-stick .ad-tiles { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; margin:0; scrollbar-width:none; }
+#adminApp .ax-stick .ad-tiles > * { flex:none; min-width:84px; }
+#adminApp .ad-row { padding:10px 12px; gap:10px; border-radius:16px; }
+#adminApp .ad-row .a-mid { flex:1; min-width:0; }
+#adminApp .ad-row .a-t, #adminApp .ad-row .a-s { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#adminApp .ad-row .a-end { flex:none; }
