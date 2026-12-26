@@ -146,6 +146,7 @@
         }
 
         function switchView(view) {
+            if (view === 'wallet' || view === 'profile') setTimeout(() => kpReconcile(), 300);
             if (view === 'notif' && !currentUser) { view = 'home'; setTimeout(() => openAuthModal('login'), 0); }
             ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'].forEach(v => {
                 const el = document.getElementById(v + '-panel');
@@ -1679,17 +1680,23 @@
                 box.id = 'payWaitBox';
                 box.setAttribute('role', 'status');
                 box.style.cssText = 'margin-top:12px;padding:14px 16px;border-radius:14px;background:#fffbeb;border:2px solid #f59e0b;color:#78350f;text-align:left;font-size:.9rem;line-height:1.5;';
+                box.dataset.ready = '';
                 box.innerHTML = '<b style="display:block;font-size:1rem;">⏳ Subiri, usibonyeze tena (<span id="payWaitTime"></span>)</b>'
                     + '<ol style="margin:8px 0 0;padding-left:20px;"><li>Ujumbe wa kuweka PIN utatokea kwenye simu yako.</li>'
                     + '<li>Weka PIN <b>mara moja</b>.</li><li>Baki hapa, salio litasasishwa lenyewe.</li></ol>';
+                box.dataset.ready = box.innerHTML + '<div style="height:8px;margin-top:10px;border-radius:8px;background:#fde68a;overflow:hidden"><i id="payWaitBar" style="display:block;height:100%;width:100%;background:#f59e0b;transition:width 1s linear"></i></div>';
                 pb.insertAdjacentElement('afterend', box);
             }
+            box.innerHTML = box.dataset.ready;
+            box.style.background = '#fffbeb'; box.style.borderColor = '#f59e0b'; box.style.color = '#78350f';
             box.style.display = 'block';
             const paint = () => {
                 const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
                 pb.innerHTML = '<span class="pay-spin" aria-hidden="true"></span><span>Inasubiri malipo… ' + left + 's</span>';
                 const t = document.getElementById('payWaitTime');
                 if (t) t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+                const bar = document.getElementById('payWaitBar');
+                if (bar) bar.style.width = Math.min(100, left * 1000 / PAY_WAIT_MS * 100) + '%';
                 if (left <= 0) payWaitEnd('timeout');
             };
             paint();
@@ -1701,14 +1708,51 @@
             if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
             try { sessionStorage.removeItem('kp_pay_wait'); } catch (e) {}
             const box = document.getElementById('payWaitBox');
-            if (box) box.style.display = 'none';
+            if (box) payResult(box, reason);
             payBusy = false;
             setPayBtnLoading(false);
             const hint = document.getElementById('dalipayHint');
-            if (hint && reason === 'timeout') {
+            if (hint && reason === 'timeout' && !box) {
                 hint.style.display = 'block'; hint.style.color = '#b45309';
                 hint.textContent = 'Hatujapokea uthibitisho bado. Kama umeshalipa, coins zitaingia zenyewe. Kama hukupata push, unaweza kujaribu tena.';
             }
+        }
+        function payResult(box, reason) {
+            const v = {
+                completed: ['#ecfdf5', '#10b981', '#065f46', '✅ Malipo yamekamilika', 'Salio lako limesasishwa.'],
+                failed: ['#fef2f2', '#ef4444', '#991b1b', '❌ Malipo hayakukamilika', 'Unaweza kujaribu tena.'],
+                timeout: ['#eff6ff', '#3b82f6', '#1e3a8a', '🕓 Bado hatujapata uthibitisho', 'Kama umeshaweka PIN, usilipe tena. Bonyeza hapa chini kuhakiki.']
+            }[reason];
+            if (!v) { box.style.display = 'none'; return; }
+            box.style.background = v[0]; box.style.borderColor = v[1]; box.style.color = v[2];
+            box.textContent = '';
+            const h = document.createElement('b'); h.style.display = 'block'; h.textContent = v[3];
+            const p = document.createElement('span'); p.textContent = v[4];
+            box.append(h, p);
+            if (reason === 'timeout') {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-soft'; b.style.marginTop = '10px'; b.textContent = 'Hakiki malipo sasa';
+                b.onclick = async () => {
+                    b.disabled = true; b.textContent = 'Inahakiki...';
+                    const r = await kpReconcile(true);
+                    if (r && r.completed) payResult(box, 'completed');
+                    else if (r && r.failed) payResult(box, 'failed');
+                    else { b.disabled = false; b.textContent = 'Bado. Hakiki tena'; }
+                };
+                box.appendChild(b);
+            }
+        }
+        let kpReconAt = 0;
+        async function kpReconcile(force) {
+            if (!currentUser || (!force && Date.now() - kpReconAt < 120000)) return null;
+            kpReconAt = Date.now();
+            try {
+                const r = await fetch('/api/payments/reconcile', { method: 'POST', headers: authHeaders(), credentials: 'include' });
+                if (!r.ok) return null;
+                const d = await r.json();
+                if (d.completed || d.failed) await refreshProfile();
+                if (d.completed) showNotice('Malipo yako yamethibitishwa! Salio limesasishwa.', 'success');
+                return d;
+            } catch (e) { return null; }
         }
         function payWatch(reference) {
             if (pollTimer) clearInterval(pollTimer);

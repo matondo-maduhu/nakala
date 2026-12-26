@@ -385,10 +385,32 @@
             $a('adminBody').innerHTML = '<section class="ap-hero' + (q ? '' : ' dates') + '" id="axPay"><div class="ap-h1"><div><small>Mauzo ya kipindi</small><h2 id="axTot">TZS …</h2><span id="axCnt">Miamala …</span></div><button type="button" class="ap-csv" onclick="aPayCsv()" aria-label="Pakua Excel (CSV)">' + aIc('save', 16) + '<span>CSV</span></button></div>'
                 + '<div class="ap-q" id="axQ">' + qb + '</div>'
                 + '<div class="ap-d"><label>Kuanzia<input id="axF" type="date" value="' + axFrom + '" onchange="aPayCustom(\'f\',this.value)"></label><label>Hadi<input id="axT" type="date" value="' + axTo + '" onchange="aPayCustom(\'t\',this.value)"></label></div></section><div class="ax-stick">'
-                + '<div class="a-search au-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips ap-chips">' + chips + '</div></div>' + bar + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
+                + '<div class="a-search au-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips ap-chips">' + chips + '</div></div>' + bar + aReconCard() + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
             aPayStat();
             if (!aCache.stats) adminApi('/stats').then(d => { aCache.stats = d; aPayStat(); }).catch(() => {});
             aPayLoad();
+            aReconcile(false);
+        }
+        let aReconLast = null, aReconAt = 0, aReconBusy = false;
+        function aReconInner() {
+            const d = aReconLast;
+            const chip = (bg, fg, n, l) => '<span style="background:' + bg + ';color:' + fg + ';padding:6px 10px;border-radius:999px;font-size:.75rem;font-weight:700">' + Number(n) + ' ' + l + '</span>';
+            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b style="display:block;font-size:.9rem">Uhakiki wa Dalipay</b><small style="opacity:.7">'
+                + (aReconBusy ? 'Inahakiki miamala...' : d ? 'Imehakikiwa ' + esc(aAgo(aReconAt)) : 'Hakiki miamala inayosubiri') + '</small></div>'
+                + '<button type="button" class="ax-btn" style="width:auto;margin:0" onclick="aReconcile(true)"' + (aReconBusy ? ' disabled' : '') + '>' + (aReconBusy ? '…' : 'Hakiki sasa') + '</button></div>'
+                + (d ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + chip('#dcfce7', '#166534', d.completed, 'zimekamilika') + chip('#fee2e2', '#991b1b', d.failed, 'zimeshindwa')
+                    + chip('#fef3c7', '#92400e', d.pending, 'bado') + (d.error ? chip('#e5e7eb', '#374151', d.error, 'hazikujibu') : '') + (d.noRef ? chip('#e5e7eb', '#374151', d.noRef, 'hazina ref (angalia Dalipay)') : '') + '</div>' : '');
+        }
+        function aReconCard() { return '<div id="axRec" style="margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid rgba(99,102,241,.35);background:rgba(99,102,241,.07)">' + aReconInner() + '</div>'; }
+        function aReconDraw() { const el = $a('axRec'); if (el) el.innerHTML = aReconInner(); }
+        async function aReconcile(force) {
+            if (aReconBusy || (!force && Date.now() - aReconAt < 120000)) return;
+            aReconBusy = true; aReconDraw();
+            await aRun(async () => {
+                aReconLast = await adminApi('/payments/reconcile', 'POST'); aReconAt = Date.now();
+                if (aReconLast.completed || aReconLast.failed) { aCache.stats = null; aPayLoad(); }
+            });
+            aReconBusy = false; aReconDraw();
         }
         function aTrashBarDraw() {
             const b = $a('aTrashBar'); if (!b) return;
@@ -1151,7 +1173,7 @@
             contact: ['phone', '#059669', '#064e45'], security: ['shield', '#4c1493', '#8b30e8'], locked: ['unlock', '#475569', '#0f172a']
         };
         const EV_SRC = { admin: 'Admin', env: 'Vercel', none: 'Haijawekwa' };
-        const EV_GEN = { DALIPAY_CALLBACK_SECRET: 'Weka thamani hiyo hiyo kwenye dashboard ya Dalipay.' };
+        const EV_GEN = { CRON_SECRET: 'Weka thamani hiyo hiyo kwenye Vercel (CRON_SECRET), ili cron ya kila siku ifanye kazi.', DALIPAY_CALLBACK_SECRET: 'Weka thamani hiyo hiyo kwenye dashboard ya Dalipay.' };
         let aEv = null;
         const aEvOn = () => aEv && aCur === 'dalipay' && $a('evList');
         const aEvAll = () => aEv.data.groups.flatMap(g => g.items);
