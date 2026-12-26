@@ -1672,11 +1672,24 @@
             let hint = document.getElementById('dalipayHint');
             if (!hint) { setPayBtnLoading(true); hint = document.getElementById('dalipayHint'); clearTimeout(payHintTimer); clearTimeout(payStuckTimer); }
             pb.disabled = true; pb.classList.add('is-loading'); pb.setAttribute('aria-busy', 'true');
-            hint.style.display = 'block'; hint.style.color = '#0f766e';
-            hint.textContent = 'Angalia simu yako, weka PIN kukamilisha malipo. Usibonyeze tena.';
+            hint.style.display = 'none';
+            let box = document.getElementById('payWaitBox');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'payWaitBox';
+                box.setAttribute('role', 'status');
+                box.style.cssText = 'margin-top:12px;padding:14px 16px;border-radius:14px;background:#fffbeb;border:2px solid #f59e0b;color:#78350f;text-align:left;font-size:.9rem;line-height:1.5;';
+                box.innerHTML = '<b style="display:block;font-size:1rem;">⏳ Subiri, usibonyeze tena (<span id="payWaitTime"></span>)</b>'
+                    + '<ol style="margin:8px 0 0;padding-left:20px;"><li>Ujumbe wa kuweka PIN utatokea kwenye simu yako.</li>'
+                    + '<li>Weka PIN <b>mara moja</b>.</li><li>Baki hapa, salio litasasishwa lenyewe.</li></ol>';
+                pb.insertAdjacentElement('afterend', box);
+            }
+            box.style.display = 'block';
             const paint = () => {
                 const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
                 pb.innerHTML = '<span class="pay-spin" aria-hidden="true"></span><span>Inasubiri malipo… ' + left + 's</span>';
+                const t = document.getElementById('payWaitTime');
+                if (t) t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
                 if (left <= 0) payWaitEnd('timeout');
             };
             paint();
@@ -1687,6 +1700,8 @@
             clearInterval(payWaitTick); payWaitTick = null;
             if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
             try { sessionStorage.removeItem('kp_pay_wait'); } catch (e) {}
+            const box = document.getElementById('payWaitBox');
+            if (box) box.style.display = 'none';
             payBusy = false;
             setPayBtnLoading(false);
             const hint = document.getElementById('dalipayHint');
