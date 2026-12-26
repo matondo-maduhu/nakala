@@ -775,6 +775,7 @@ ENV_GROUPS = (
         ('CONTACT_WHATSAPP_GROUP', 'Link ya WhatsApp Group', False, 'https://chat.whatsapp.com/...'),
     )),
     ('security', 'Usalama na Msimamizi', (
+        ('CRON_SECRET', 'Cron Secret (herufi 16 au zaidi)', True, 'Bandika hapa'),
         ('ADMIN_EMAILS', 'Barua pepe za admin (tenganisha kwa koma)', False, 'admin@example.com'),
         ('ALLOWED_ORIGINS', 'Origins zinazoruhusiwa (koma)', False, 'https://example.com'),
         ('FRAME_ANCESTORS', 'Frame ancestors (iframe)', False, "'self' https://example.com"),
@@ -2781,6 +2782,8 @@ def _validate_env_value(name, v, current_email):
         return 'VAPID_SUBJECT ianze na mailto: au https://'
     if name == 'FRAME_ANCESTORS' and any(c in v for c in ';,'):
         return 'FRAME_ANCESTORS isiwe na ; au , (tenganisha kwa nafasi).'
+    if name == 'CRON_SECRET' and (len(v) < 16 or not v.isascii() or ' ' in v):
+        return 'CRON_SECRET iwe herufi 16 au zaidi, bila nafasi.'
     if name == 'VERBOSE_ERRORS' and v not in ('0', '1'):
         return 'VERBOSE_ERRORS iwe 0 au 1.'
     if name == 'ADMIN_EMAILS':
@@ -3521,10 +3524,18 @@ def cron_events():
     secret = get_setting('CRON_SECRET')
     if not secret:
         return jsonify({'error': 'CRON_SECRET haijawekwa kwenye Vercel Environment Variables.'}), 503
-    if not hmac.compare_digest(request.headers.get('Authorization', ''), f'Bearer {secret}'):
+    # Cron ya Vercel hutuma thamani ya Environment Variable; cron ya nje inaweza kutumia ya Admin. Zote zinakubaliwa.
+    sent = request.headers.get('Authorization', '').encode('utf-8')
+    allowed = [s for s in (secret, os.environ.get('CRON_SECRET', '').strip()) if s]
+    if not any(hmac.compare_digest(sent, f'Bearer {s}'.encode('utf-8')) for s in allowed):
         return jsonify({'error': 'Hairuhusiwi.'}), 401
     try:
-        return jsonify(run_event_push_cycle())
+        payments = reconcile_pending_payments()
+    except Exception as ex:
+        print(f'[Dalipay] cron reconcile failed: {ex}', flush=True)
+        payments = None
+    try:
+        return jsonify(dict(run_event_push_cycle(), payments=payments))
     except (RuntimeError, requests.RequestException) as e:
         return service_unavailable(e)
 
@@ -5055,10 +5066,6 @@ def api_dalipay_initiate():
     if not phone_clean:
         return jsonify({'error': 'Weka namba sahihi ya simu ya Tanzania (mfano 0754123456).'}), 400
 
-    # Each request sends a USSD push to a phone: limit per user and per phone number.
-    if rate_limited(f'pay:user:{g.user_id}', 5, 10 * 60) or rate_limited(f'pay:phone:{phone_clean}', 3, 10 * 60):
-        return too_many_requests('Umejaribu malipo mara nyingi. Subiri dakika chache kisha ujaribu tena.')
-
     pkg = next((x for x in effective_packages(get_settings(fresh=True), int(g.user_id)) if x['id'] == package_id), None)
     if not pkg:
         return jsonify({'error': 'Kifurushi kilichochaguliwa hakipo.'}), 400
@@ -5075,6 +5082,10 @@ def api_dalipay_initiate():
         left = max(5000, PENDING_WINDOW_MS - (now_ms() - int(live[0].get('created_at') or 0)))
         return jsonify({'error': 'Una ombi la malipo linalosubiri. Angalia simu yako na uweke PIN, usibonyeze tena.',
                         'reference': live[0]['reference'], 'retryAfterMs': left}), 409
+    # Each request sends a USSD push to a phone: limit per user and per phone number.
+    if rate_limited(f'pay:user:{g.user_id}', 5, 10 * 60) or rate_limited(f'pay:phone:{phone_clean}', 3, 10 * 60):
+        return too_many_requests('Umejaribu malipo mara nyingi. Subiri dakika chache kisha ujaribu tena.')
+
     amount_tzs = pkg['amountTzs']
     coins_awarded = pkg['coins']
     unlimited_days = pkg['unlimitedDays']
@@ -5204,6 +5215,78 @@ def api_dalipay_initiate():
         return jsonify({'error': 'Imeshindwa kuwasiliana na mfumo wa malipo.', 'reference': reference}), 502
 
 
+PAY_OK_STATES = ('success', 'succeeded', 'completed', 'paid')
+PAY_FAIL_STATES = ('failed', 'cancelled', 'canceled', 'expired', 'rejected', 'declined', 'timeout', 'timed_out')
+
+
+def sync_dalipay_payment(payment, dp, timeout=8):
+    """Uliza Dalipay hali ya muamala unaosubiri. Inarudisha 'completed', 'failed', 'pending' au 'error'."""
+    reference = payment.get('reference')
+    provider_ref = sanitize_identifier(str(payment.get('provider_ref') or ''))  # goes into a URL path
+    if not (provider_ref and dp['public_key'] and dp['secret_key']):
+        return 'pending'
+    try:
+        base_url, _ = resolve_dalipay_urls(dp)
+        resp = requests.get(
+            f'{base_url}/api/v1/collections/{provider_ref}/status',
+            headers={'Accept': 'application/json', 'X-Public-Key': dp['public_key'], 'X-Secret-Key': dp['secret_key']},
+            timeout=timeout,
+        )
+        if not resp.ok or not resp.content:
+            return 'error'
+        body = resp.json()
+        nested = body.get('data') if isinstance(body.get('data'), dict) else {}
+        state = str(nested.get('status') or body.get('status') or '').lower()
+        if state in PAY_OK_STATES:
+            res = sb_rpc('settle_dalipay_payment', {'p_reference': reference, 'p_provider_ref': provider_ref, 'p_now_ms': now_ms()})
+            return 'completed' if isinstance(res, dict) and res.get('ok') else 'error'
+        if state in PAY_FAIL_STATES:
+            sb_update('payments', {'reference': f'eq.{reference}', 'status': 'eq.pending'}, {'status': 'failed'})
+            return 'failed'
+        return 'pending'
+    except Exception as ex:
+        print(f'[Dalipay] status check failed: {ex}', flush=True)
+        return 'error'
+
+
+def reconcile_pending_payments(user_id=None, limit=16):
+    """Hakiki miamala inayosubiri ya siku 7 zilizopita (kwa makundi, ili isizidi muda wa serverless)."""
+    params = {'select': 'reference,provider_ref', 'status': 'eq.pending',
+              'created_at': f'gt.{now_ms() - 7 * DAY_MS}', 'order': 'created_at.desc', 'limit': str(limit)}
+    if user_id is not None:
+        params['user_id'] = f'eq.{user_id}'
+    rows = sb_select('payments', params)
+    out = {'checked': 0, 'completed': 0, 'failed': 0, 'pending': 0, 'error': 0, 'noRef': 0}
+    todo = [r for r in rows if r.get('provider_ref')]
+    out['noRef'] = len(rows) - len(todo)
+    dp = get_dalipay_config()
+    for state in _pool.map(lambda r: sync_dalipay_payment(r, dp, timeout=6), todo):
+        out['checked'] += 1
+        out[state] += 1
+    return out
+
+
+@app.route('/api/payments/reconcile', methods=['POST'])
+@require_auth
+def api_reconcile_mine():
+    if rate_limited(f'reconcile:user:{g.user_id}', 6, 10 * 60):
+        return too_many_requests()
+    try:
+        return jsonify(reconcile_pending_payments(int(g.user_id), limit=5))
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
+
+
+@app.route('/api/admin/payments/reconcile', methods=['POST'])
+@require_auth
+@require_admin
+def admin_reconcile():
+    try:
+        return jsonify(reconcile_pending_payments())
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
+
+
 @app.route('/api/payments/status/<reference>', methods=['GET'])
 @require_auth
 def api_payment_status(reference):
@@ -5219,41 +5302,10 @@ def api_payment_status(reference):
             return jsonify({'error': 'Muamala haupatikani.'}), 404
         payment = payments[0]
 
-        dp = get_dalipay_config()
-        public_key, secret_key = dp['public_key'], dp['secret_key']
-        provider_ref = sanitize_identifier(str(payment.get('provider_ref') or ''))  # goes into a URL path
-        if payment.get('status') == 'pending' and provider_ref and public_key and secret_key:
-            try:
-                base_url, _ = resolve_dalipay_urls(dp)
-                st_resp = requests.get(
-                    f'{base_url}/api/v1/collections/{provider_ref}/status',
-                    headers={
-                        'Accept': 'application/json',
-                        'X-Public-Key': public_key,
-                        'X-Secret-Key': secret_key,
-                    },
-                    timeout=8,
-                )
-                if st_resp.ok and st_resp.content:
-                    st_json = st_resp.json()
-                    nested = st_json.get('data') if isinstance(st_json.get('data'), dict) else {}
-                    upstream_status = str(nested.get('status') or st_json.get('status') or '').lower()
-                    if upstream_status in ('success', 'succeeded', 'completed', 'paid'):
-                        sb_rpc(
-                            'settle_dalipay_payment',
-                            {'p_reference': reference, 'p_provider_ref': provider_ref, 'p_now_ms': now_ms()},
-                        )
-                        refreshed = sb_select(
-                            'payments',
-                            {'select': '*', 'reference': f'eq.{reference}', 'user_id': f'eq.{g.user_id}', 'limit': '1'},
-                        )
-                        if refreshed:
-                            payment = refreshed[0]
-                    elif upstream_status in ('failed', 'cancelled', 'canceled', 'expired'):
-                        sb_update('payments', {'reference': f'eq.{reference}', 'status': 'eq.pending'}, {'status': 'failed'})
-                        payment['status'] = 'failed'
-            except Exception:
-                pass
+        if payment.get('status') == 'pending':
+            state = sync_dalipay_payment(payment, get_dalipay_config())
+            if state in ('completed', 'failed'):
+                payment['status'] = state
 
         user_row = sb_select('users', {'select': '*', 'id': f'eq.{g.user_id}', 'limit': '1'})[0]
         return jsonify(
@@ -5316,7 +5368,7 @@ def _handle_dalipay_webhook():
     if not reference:
         return jsonify({'error': 'Missing payment reference.'}), 400
 
-    if status_raw in ('success', 'succeeded', 'completed', 'paid', 'payment.success', 'collection.success'):
+    if status_raw in PAY_OK_STATES + ('payment.success', 'collection.success'):
         res = sb_rpc(
             'settle_dalipay_payment',
             {'p_reference': reference, 'p_provider_ref': provider_ref, 'p_now_ms': now_ms()},
@@ -5327,7 +5379,7 @@ def _handle_dalipay_webhook():
             return jsonify({'error': err}), code
         return jsonify({'received': True, 'status': 'completed'})
 
-    if status_raw in ('failed', 'cancelled', 'canceled', 'expired', 'payment.failed', 'collection.failed'):
+    if status_raw in PAY_FAIL_STATES + ('payment.failed', 'collection.failed', 'payment.rejected', 'collection.rejected'):
         sb_update('payments', {'reference': f'eq.{reference}', 'status': 'eq.pending'}, {'status': 'failed'})
         return jsonify({'received': True, 'status': 'failed'})
 
