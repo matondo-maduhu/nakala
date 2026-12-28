@@ -74,3 +74,22 @@ html body #home-panel .nk-grid .nk-t .kp-i,html body #home-panel .nk-grid .nk-t 
 html body #home-panel .nk-title{margin-bottom:8px!important}
 html body #home-panel .kp-duo>button{min-height:48px!important;padding-top:6px!important;padding-bottom:6px!important}
 html body:has(#home-panel.active) .topbar #walletChip[style*="flex"]{align-items:center!important;justify-content:center;gap:6px;line-height:1!important}
+/* Rangi ya juu */
+html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#2e1a9e!important}
+html body #home-panel section.kh-ads#oeHero{background:linear-gradient(180deg,#2e1a9e 0%,#5b34e0 70%,#7c4dff 100%)!important}
+html body #home-panel #oeHero .kh-track,html body #home-panel #oeHero .kh-slide{background:transparent!important}
+/* Sehemu mbili na mshale */
+html body #home-panel .nk-more:not(.open)>:nth-child(n+5){display:none}
+html body #home-panel .nk-more{margin-bottom:0!important}
+.nk-arrow{display:block;margin:2px auto 14px;background:none;border:0;padding:6px 24px;color:var(--pm-ink,inherit);cursor:pointer}
+.nk-arrow[aria-expanded="true"] svg{transform:rotate(180deg)}
+/* Matangazo ya chini */
+.nk-promos{display:grid;gap:12px;margin-bottom:14px}
+#home-panel .nk-promos .kh-slide{position:relative;width:100%;min-height:132px;border-radius:20px;overflow:hidden;transform:none;cursor:pointer}
+body.is-admin #home-panel .nk-promos,body.is-admin #home-panel .nk-arrow{display:none}
+/* Kadi za chini ndogo na tulivu */
+html body #home-panel .nk-promos .kh-slide{height:96px!important;min-height:0!important;border-radius:16px}
+html body #home-panel .nk-promos .kh-body{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px;padding:8px 118px 8px 14px!important}
+html body #home-panel .nk-promos h2{font-size:.9rem!important;margin:0!important}
+html body #home-panel .nk-promos p{font-size:.68rem!important;line-height:1.3!important;margin:0!important}
+html body #home-panel .nk-promos .kh-cta{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0!important;min-height:30px!important;padding:5px 10px!important;font-size:.68rem!important;white-space:nowrap}
