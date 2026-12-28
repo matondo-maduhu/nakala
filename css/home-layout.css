@@ -57,3 +57,20 @@ html body #home-panel #oeHero .kh-body{top:14px!important;bottom:auto!important;
 html body #home-panel #oeHero .kh-slide::before,html body #home-panel #oeHero .kh-slide::after{display:none!important}
 html body #home-panel #oeHero .kh-dots{position:absolute;bottom:6px;left:0;right:0}
 @media(min-width:760px){html body #home-panel section.kh-ads#oeHero{width:100%!important}}
+/* Tangazo lenye hesabu ya muda: liwe refu zaidi ili vitone visilifunike */
+html body #home-panel section.kh-ads#oeHero:has(.kh-ev){height:262px!important}
+html body #home-panel #oeHero:has(.kh-ev) .kh-track,html body #home-panel #oeHero:has(.kh-ev) .kh-slide{height:262px!important}
+html body #home-panel #oeHero .kh-slide.kh-ev{padding-bottom:30px!important;box-sizing:border-box}
+/* Vitufe vya juu bila boksi */
+html body:has(#home-panel.active) .topbar .icon-btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html body:has(#home-panel.active) .topbar .icon-btn>svg{stroke:#fff!important}
+html body:has(#home-panel.active) .topbar .coin-chip{min-height:32px!important;padding:4px 10px!important;background:rgba(255,255,255,.16)!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html body:has(#home-panel.active) .topbar .coin-chip *:not(.mcoin){color:#fff!important}
+/* Majina mstari mmoja inapowezekana, nafasi zilizobanwa */
+html body #home-panel .nk-grid{gap:8px 4px!important;margin-bottom:10px!important}
+html body #home-panel .nk-grid .nk-t{gap:2px!important}
+html body #home-panel .nk-grid .nk-t h3{font-size:.68rem!important;letter-spacing:-.01em}
+html body #home-panel .nk-grid .nk-t .kp-i,html body #home-panel .nk-grid .nk-t .oe-ico{width:46px!important;height:46px!important}
+html body #home-panel .nk-title{margin-bottom:8px!important}
+html body #home-panel .kp-duo>button{min-height:48px!important;padding-top:6px!important;padding-bottom:6px!important}
+html body:has(#home-panel.active) .topbar #walletChip[style*="flex"]{align-items:center!important;justify-content:center;gap:6px;line-height:1!important}
