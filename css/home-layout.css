@@ -158,3 +158,9 @@ body.is-admin #home-panel .nk-guides{display:none}
 .nk-tx small::after{content:" · Soma ›"}
 .nk-book[open] .nk-tx small{opacity:1}
 .nk-book[open] .nk-tx small::after{content:" · Funga"}
+
+/* Picha moja kwa kila hatua */
+.nk-book ol{padding:4px 14px 2px}
+.nk-book li{padding-left:0;margin-bottom:26px}
+.nk-book li p{margin:0 0 10px;padding-left:44px;min-height:32px;font-weight:600}
+.nk-book li .nk-shot{width:100%;max-width:390px;height:auto;margin:0 auto;border:1px solid rgba(127,127,127,.3);border-radius:18px;box-shadow:0 8px 18px rgba(27,17,71,.14)}
