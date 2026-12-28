@@ -40,7 +40,7 @@ html body #home-panel .kp-duo>*{width:100%!important;background:var(--pm-card,#f
 html body #home-panel .kp-duo>*+*{border-top:1px solid rgba(127,127,127,.18)!important}
 html body #home-panel .kp-duo>* *:not(svg):not(img):not(span[class*=ic]){color:inherit!important}
 html body #home-panel .kp-duo>*::after{content:"›";margin-left:auto;font-size:1.4rem;opacity:.45}
-html body:has(#home-panel.active) .bottom-nav.oe-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:22px 22px 0 0!important;background:var(--pm-card,#fff)!important;box-shadow:0 -6px 20px rgba(27,17,71,.1)!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+
 html body:has(#home-panel.active){background:#f4f4f8}
 :root[data-theme="dark"] body:has(#home-panel.active){background:#0f0c22}
 html body #home-panel .nk-title{font-size:.95rem!important;margin:0!important;padding:14px 14px 10px;background:var(--pm-card,#fff);border-radius:20px 20px 0 0}
@@ -191,3 +191,50 @@ html body #home-panel .kp-duo>button::after{content:none!important}
 html body #home-panel .kp-duo .kd-ic{width:50px!important;height:50px!important;border-radius:17px!important;display:grid!important;place-items:center;margin:0!important;background:#e8e6fb!important;color:#4635d6!important;box-shadow:none!important}
 html body #home-panel .kp-duo .kd-ic.grp{background:#e0f2ec!important;color:#0f766e!important}
 html body #home-panel .kp-duo .kd-tx{margin:0!important;font-size:.8rem!important;font-weight:700}
+
+/* Menyu ya chini: safi na tulivu */
+html body:not(#_) .bottom-nav.oe-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important;height:calc(68px + env(safe-area-inset-bottom,0px))!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;border:0!important;border-radius:0!important;background:var(--pm-card,#fff)!important;box-shadow:0 -1px 0 rgba(127,127,127,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body:not(#_) .bottom-nav.oe-nav .bottom-nav-inner{grid-template-columns:repeat(5,minmax(0,1fr));height:68px;max-width:520px;margin:0 auto;padding:6px 4px;gap:0}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 0 3px;border-radius:14px;font-size:11px;color:#7b7f8c!important;background:transparent!important;box-shadow:none!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn>svg,html body:not(#_) .bottom-nav.oe-nav .bnav-btn>.mcoin,html body:not(#_) .bottom-nav.oe-nav .bnav-create .plus{width:44px!important;height:28px!important;margin:0!important;border-radius:14px;box-sizing:border-box;transform:none!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn>svg{padding:3px 11px}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn>.mcoin{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn.active{color:#173b45!important;font-weight:700}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn.active>svg{background:#dcebee}
+html body:not(#_) .bottom-nav.oe-nav .bnav-btn.active>.mcoin{background-color:#dcebee!important;background-size:auto 24px!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-wa>svg{color:#25d366!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-create{color:#173b45!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-create .plus{display:grid;place-items:center;border:0!important;border-radius:12px;color:#fff;background:#b5653b!important;box-shadow:none!important}
+html body:not(#_) .bottom-nav.oe-nav .bnav-create .plus svg{width:20px;height:20px}
+
+/* Sehemu ya juu ya Home: salio kubwa katikati (chaguo B) */
+@media (max-width:768px){html body:not(.is-admin):has(#home-panel.active) .topbar{display:none!important}}
+@media (min-width:769px){html body:not(.is-admin) #home-panel .nk-head .nk-in{display:none}}
+html body:not(.is-admin) #home-panel .nk-head{display:block;background:none;color:#173b45;margin:0 0 18px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0;border:0;border-radius:0;box-shadow:none;min-height:0;overflow:visible}
+html body:not(.is-admin) #home-panel .nk-head::before,html body:not(.is-admin) #home-panel .nk-head::after{display:none}
+html body:not(.is-admin) #home-panel .nk-head .kh-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html body:not(.is-admin) #home-panel .nk-head .nk-hi{flex:1;max-width:none;color:#173b45}
+html body:not(.is-admin) #home-panel .nk-head .nk-hi .kp-av{width:42px;height:42px;font-size:1rem;background:#173b45;color:#fff!important;border:0;box-shadow:none}
+html body:not(.is-admin) #home-panel .nk-head .nk-hi small{font-size:.75rem;opacity:.65}
+html body:not(.is-admin) #home-panel .nk-head .nk-hi b{font-size:1rem}
+html body:not(.is-admin) #home-panel .nk-head button{font-family:inherit;cursor:pointer}
+html body:not(.is-admin) #home-panel .nk-head .nk-in{border:0;border-radius:999px;padding:10px 20px;background:#173b45;color:#fff;font-size:.82rem;font-weight:700}
+html[data-auth] #home-panel .nk-in{display:none}
+html body:not(.is-admin) #home-panel .nk-head .kh-coin{text-align:center;margin:18px 0}
+html body:not(.is-admin) #home-panel .nk-head .kh-lbl{display:flex;align-items:center;justify-content:center;gap:2px;font-size:.8rem;color:#5d7177}
+html body:not(.is-admin) #home-panel .nk-head .kh-eye{border:0;background:none;color:inherit;padding:6px;display:grid}
+html body:not(.is-admin) #home-panel .nk-head .kh-eye svg{width:17px;height:17px}
+html body:not(.is-admin) #home-panel .nk-head .kh-slash{display:none}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-slash{display:inline}
+html body:not(.is-admin) #home-panel .nk-head .kh-amt{display:flex;align-items:center;justify-content:center;gap:10px}
+html body:not(.is-admin) #home-panel .nk-head .kh-amt .mcoin{width:40px;height:40px}
+html body:not(.is-admin) #home-panel .nk-head .kh-amt strong{font-size:2.7rem;line-height:1.1;font-weight:800;letter-spacing:-1px;color:#173b45}
+html body:not(.is-admin) #home-panel .nk-head .kh-amt em{font-style:normal;font-size:1rem;font-weight:700;letter-spacing:0;color:#b5653b}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt strong{font-size:0}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt strong::after{content:"••••";font-size:2.4rem;letter-spacing:3px}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts{display:grid;grid-template-columns:repeat(3,1fr)}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;color:#173b45;font-size:.76rem;font-weight:600}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts i{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(23,59,69,.1)}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts button:first-child i{background:#173b45;color:#fff}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts .n-badge{position:absolute;top:-2px;right:-4px}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt em{display:none}
