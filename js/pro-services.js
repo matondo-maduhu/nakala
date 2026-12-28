@@ -3113,13 +3113,13 @@
         const swEl = $('id_acct_swatches');
         if (codeEl) codeEl.textContent = T.isGuest ? (FREE_PREVIEW() ? 'OFFICIAL' : 'INGIA KWANZA') : T.code;
         if (nameEl) nameEl.textContent = T.isGuest
-            ? (FREE_PREVIEW() ? P.name + ' · ' + T.headerLabel : 'Ingia Kuona Muonekano Wako Maalum')
+            ? (FREE_PREVIEW() ? P.name + ' · ' + T.headerLabel : 'Ingia Kuona Muonekano Wako')
             : P.name + ' · ' + T.headerLabel;
         if (descEl) descEl.textContent = T.isGuest
             ? (FREE_PREVIEW()
                 ? 'Hali ya majaribio: Rangi rasmi ya kifahari imewashwa. Sahihi ya mkono ya kiofisi inatolewa yenyewe (au pakia yako).'
                 : 'Kila akaunti ya KarataPro inapewa muonekano wake mmoja wa kipekee uliolindwa. Akaunti moja haiwezi kuwa na muonekano zaidi ya mmoja.')
-            : 'Muonekano huu ni maalum kwa akaunti yako pekee — umefungwa na hauwezi kubadilishwa.';
+            : 'Muonekano huu ni wa akaunti yako pekee na hauwezi kubadilishwa.';
         if (swEl) {
             swEl.innerHTML =
                 '<i style="background:' + P.p1 + '"></i>' +
