@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=9">
     <link rel="stylesheet" href="/css/welcome.css?v=1">
     <link rel="stylesheet" href="/css/streak.css?v=3">
-    <link rel="stylesheet" href="/css/home-layout.css?v=6">
+    <link rel="stylesheet" href="/css/home-layout.css?v=8">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=plus16">')}}catch(e){}</script>
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
@@ -228,6 +228,9 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <button class="nk-t nk-dup" type="button" onclick="switchView('bl')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><h3>Business License</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="bl" data-ct="{c}">2 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t nk-dup" type="button" onclick="switchView('sticker')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/></svg></span><h3>Sticker</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="sticker" data-ct="{c}">1 Coin</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t nk-dup" type="button" onclick="switchView('nida')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14.5 10h4M14.5 13.5h3"/></svg></span><h3>Copy ya NIDA</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="nida" data-ct="{c}">3 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            </div>
+            <h2 class="nk-title">Huduma za Biashara &amp; Studio</h2>
+            <div class="nk-grid nk-more">
             <button class="nk-t" type="button" onclick="switchView('cardcopy')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg></span><h3>Nakala ya Kadi</h3><p>NHIF, Mpiga Kura, Leseni, Gari (A4 safi)</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="cardcopy" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t" type="button" onclick="switchView('wakala')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><h3>Bando la Wakala</h3><p>Bango la kuvutia, Standee &amp; Dirishani + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="wakala" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t" type="button" onclick="switchView('nauli')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/></svg></span><h3>Stika ya Nauli</h3><p>Bodaboda, Bajaji, Taxi, Daladala + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="nauli" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
@@ -238,6 +241,9 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </div>
 
             </div>
+
+            <button type="button" class="nk-arrow" aria-label="Huduma zaidi" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('.nk-more').classList.toggle('open'))"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+            <div id="nkPromos" class="nk-promos"></div>
 
             <div class="kp-duo">
                 <button type="button" class="kh-dl" id="pwaHomeCard" onclick="khDownloadApp()"><span class="kd-ic"><img src="/icons/icon-192.png" alt="" width="38" height="38" decoding="async"></span><span class="kd-tx">Pakua App</span></button>
@@ -1813,5 +1819,6 @@ function wmLoading(on, title, sub) {
         </div>
     </div>
 </div>
+<script src="/js/home-layout.js?v=1" defer></script>
 </body>
 </html>
