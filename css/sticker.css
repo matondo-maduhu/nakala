@@ -1,4 +1,3 @@
-/* Kuchagua sticker: onyesho kama stika halisi */
 #sticker-panel#sticker-panel :is(#stkStepType,#stkStepNet){background:none!important;border:0!important;box-shadow:none!important;overflow:visible}
 #sticker-panel#sticker-panel :is(#stkStepType,#stkStepNet) .form-shell-head{border:0;background:none;padding:6px 4px 14px}
 #sticker-panel#sticker-panel .form-shell-head h2{font-size:1.25rem;font-weight:800;color:#0c1240}
@@ -27,4 +26,6 @@
 #stkTypeGrid#stkTypeGrid>.stk-card>div::after{content:"Chagua";align-self:flex-start;margin-top:14px;padding:8px 18px;border-radius:12px;font-size:.76rem;font-weight:800;color:#fff;background:var(--d)}
 @keyframes stkIn{from{opacity:0;transform:translateY(16px)}}
 @keyframes stkShine{0%,65%{left:-70%}100%{left:140%}}
-@media (prefers-reduced-motion:reduce){#sticker-panel#sticker-panel .stk-card,#sticker-panel#sticker-panel .stk-card::after{animation:none!important}}
+@media (prefers-reduced-motion:reduce){
+#sticker-panel#sticker-panel .stk-card,#sticker-panel#sticker-panel .stk-card::after{animation:none!important}
+}

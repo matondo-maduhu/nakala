@@ -1,4 +1,3 @@
-/* Mandhari za matukio (mapambo tu, hayazuii kubonyeza chochote) */
 #evFx{position:fixed;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:45;background:transparent;border-radius:0;box-shadow:none;filter:none}
 #evTop{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:34px;overflow:hidden;pointer-events:none;z-index:46;user-select:none;-webkit-user-select:none}
 .ev-sw{position:relative;height:34px}
@@ -10,33 +9,39 @@
 #evSide span{position:absolute;bottom:0;font-size:34px;line-height:1;filter:drop-shadow(0 6px 6px rgba(15,23,42,.22));animation:evBob 3.4s ease-in-out infinite}
 #evSide .l{left:4px;transform-origin:50% 100%}
 #evSide .r{right:4px;transform-origin:50% 100%;animation-delay:-1.4s}
-@media (min-width:769px){#evSide{bottom:10px}#evSide span{font-size:44px}#evSide .l{left:12px}#evSide .r{right:12px}}
+@media (min-width:769px){
+#evSide{bottom:10px}
+#evSide span{font-size:44px}
+#evSide .l{left:12px}
+#evSide .r{right:12px}
+}
 #evLogo{position:fixed;z-index:47;font-size:19px;line-height:1;pointer-events:none;transform:rotate(14deg);filter:drop-shadow(0 2px 3px rgba(15,23,42,.3))}
 body.ev-on .kp-c{position:relative}
 .ev-pin{position:absolute;right:3px;top:2px;z-index:5;font-style:normal;font-size:16px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(15,23,42,.35));animation:evBob 3s ease-in-out infinite}
-/* rangi za tukio kwenye vipande vilivyopo (mwonekano tu) */
 html body.ev-on .topbar{box-shadow:0 12px 26px -18px var(--ev-a)!important}
 html body.ev-on .bottom-nav{box-shadow:0 16px 34px -16px var(--ev-a)!important}
 body.ev-on::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:44;background:radial-gradient(460px 300px at 0% 0%,color-mix(in srgb,var(--ev-a) 12%,transparent),transparent 72%),radial-gradient(460px 300px at 100% 100%,color-mix(in srgb,var(--ev-b) 13%,transparent),transparent 72%)}
 body.ev-on .sub-header,body.ev-on .ow-title{position:relative}
 body.ev-pins .sub-header h2::after,body.ev-pins .ow-title h1::after{content:" " var(--ev-emoji);font-size:.9em}
-/* admin: mapambo yasisumbue Admin Panel (isipokuwa wakati wa hakiki) */
 body.is-admin:not(.adm-svc):not([data-evprev]) #evFx,body.is-admin:not(.adm-svc):not([data-evprev]) #evTop,body.is-admin:not(.adm-svc):not([data-evprev]) #evSide,body.is-admin:not(.adm-svc):not([data-evprev]) #evLogo{display:none}
 body.is-admin:not(.adm-svc):not([data-evprev])::before{display:none}
-/* kitufe cha kutoka kwenye hakiki */
 #evPrev{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:61;border:0;border-radius:99px;padding:9px 16px;font:inherit;font-size:.74rem;font-weight:800;color:#fff;background:rgba(15,23,42,.88);box-shadow:0 12px 24px -10px rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
 @keyframes evTw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.86)}}
 @keyframes evSway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes evBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
-@media (prefers-reduced-motion:reduce){.ev-bulb,.ev-em,#evSide span,.ev-pin{animation:none!important}}
-@media print{#evFx,#evTop,#evSide,#evLogo,#evPrev,.ev-pin{display:none!important}body.ev-on::before{display:none!important}}
-/* Kadi na popup za matukio mengine (si Christmas) */
+@media (prefers-reduced-motion:reduce){
+.ev-bulb,.ev-em,#evSide span,.ev-pin{animation:none!important}
+}
+@media print{
+#evFx,#evTop,#evSide,#evLogo,#evPrev,.ev-pin{display:none!important}
+body.ev-on::before{display:none!important}
+}
 .xm-card.ev-gen .xm-art{display:grid;place-items:center}
-.xm-emo{font-size:3.6rem;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));animation:xmBob 2.6s ease-in-out infinite}
 .xm-rv-emo{font-size:6.2rem;line-height:1.1;margin:0 auto;animation:xmIn .8s cubic-bezier(.2,1.2,.3,1) both,xmBob 2.4s ease-in-out .8s infinite;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
 body.ev-disc .oe-svc .oe-foot em{background:linear-gradient(180deg,#fde68a,#fbbf24)!important;color:#7c2d12!important}
-@media (prefers-reduced-motion:reduce){.xm-emo,.xm-rv-emo{animation:none!important}}
-/* Kuingia kwa mapambo kwa upole (mwonekano wa kitaalamu) */
+@media (prefers-reduced-motion:reduce){
+.xm-rv-emo{animation:none!important}
+}
 #evFx{animation:evFade 1.4s ease both}
 #evTop .ev-sw{animation:evDrop 1s cubic-bezier(.2,.9,.3,1) both}
 #evSide span{animation:evBob 3.4s ease-in-out infinite,evPop .9s cubic-bezier(.2,1.3,.4,1) both}
@@ -45,8 +50,9 @@ body.ev-disc .oe-svc .oe-foot em{background:linear-gradient(180deg,#fde68a,#fbbf
 @keyframes evDrop{from{transform:translateY(-100%);opacity:0}}
 @keyframes evPop{from{opacity:0;scale:.3}}
 body.ev-teaser::before{opacity:.7}
-@media (prefers-reduced-motion:reduce){#evFx,#evTop .ev-sw,#evSide span,#evLogo{animation:none!important}}
-/* Bango kubwa la Home lenye picha ya tukio */
+@media (prefers-reduced-motion:reduce){
+#evFx,#evTop .ev-sw,#evSide span,#evLogo{animation:none!important}
+}
 .xm-card.ev-hero{display:flex;flex-direction:column;justify-content:flex-end;min-height:272px;padding:18px 16px 14px;background:#0b1220;box-shadow:0 26px 44px -22px rgba(2,6,23,.65)}
 .xm-card.ev-hero::before{display:none}
 .xm-card.ev-hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(2,6,23,.74) 0%,rgba(2,6,23,.4) 46%,rgba(2,6,23,0) 78%),linear-gradient(0deg,rgba(2,6,23,.6),transparent 52%)}
@@ -74,9 +80,10 @@ body.ev-teaser::before{opacity:.7}
 @keyframes scBurst{0%{transform:scale(.15);opacity:0}12%{opacity:1}55%{transform:scale(1);opacity:1}80%{transform:scale(1.12);opacity:0}100%{opacity:0}}
 @keyframes scRot{to{transform:rotate(360deg)}}
 @keyframes scWave{0%,100%{transform:translateX(-14px)}50%{transform:translateX(14px)}}
-@media (prefers-reduced-motion:reduce){.sc-tw,.sc-bob,.sc-sw,.sc-sway,.sc-burst,.sc-rot,.sc-rot-r,.sc-wave{animation:none!important}.sc-burst{opacity:1}}
-
-/* Kadi ndogo (chaguo-msingi): mstari mmoja tu */
+@media (prefers-reduced-motion:reduce){
+.sc-tw,.sc-bob,.sc-sw,.sc-sway,.sc-burst,.sc-rot,.sc-rot-r,.sc-wave{animation:none!important}
+.sc-burst{opacity:1}
+}
 .xm-card.ev-hero.ev-mini{min-height:0;padding:10px 12px;margin:10px 0;border-radius:18px;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px;background:linear-gradient(100deg,var(--ev-a,#4f46e5),var(--ev-b,#7c3aed));box-shadow:0 10px 20px -14px var(--ev-a,#4f46e5)}
 .xm-card.ev-mini::after,.xm-card.ev-mini::before{display:none}
 .xm-card.ev-mini .xm-art,.xm-card.ev-mini .xm-tx p,.xm-card.ev-mini .xm-cdw small{display:none}
@@ -86,7 +93,8 @@ body.ev-teaser::before{opacity:.7}
 .xm-card.ev-hero.ev-mini .xm-cdw{margin:0;transform:scale(.78);transform-origin:left center}
 .xm-card.ev-mini .xm-btns{margin:0;gap:6px}
 .xm-card.ev-mini .xm-btns button{padding:7px 12px!important;font-size:.76rem!important;min-height:0!important;border-radius:99px!important}
-/* Kitufe cha muziki */
 #evMusic{position:fixed;left:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:62;width:40px;height:40px;border:0;border-radius:50%;font-size:1.05rem;line-height:1;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--ev-a,#4f46e5),var(--ev-b,#7c3aed));box-shadow:0 8px 18px -8px rgba(15,23,42,.55);display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
 #evMusic:active{transform:scale(.94)}
-@media print{#evMusic{display:none!important}}
+@media print{
+#evMusic{display:none!important}
+}

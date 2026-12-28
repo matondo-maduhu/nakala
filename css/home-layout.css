@@ -1,16 +1,11 @@
-/* Mpangilio wa ukurasa wa mwanzo */
 .nk-head{background:#4635d6;border-radius:22px;padding:12px;margin-bottom:10px}
 .nk-head .kp-hh{width:100%}
 body.is-admin #home-panel .nk-head,body.is-admin #home-panel .nk-dup{display:none}
 body:not(.is-admin) #home-panel .oe-home>.oe-svc-grid:not(.kp-pro-grid){display:none!important}
-.nk-main{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 18px;border:1px solid rgba(127,127,127,.2);border-radius:999px;padding:6px}
-.nk-main .nk-t{flex-direction:row;justify-content:center;align-items:center;padding:8px}
-.nk-main .nk-t+.nk-t{border-left:1px solid rgba(127,127,127,.25)}
 .nk-title{font-size:1.05rem;margin:0 0 12px;color:var(--pm-ink,inherit)}
 .nk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin-bottom:18px}
 .nk-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;background:none;border:0;padding:0;cursor:pointer;text-align:center;color:var(--pm-ink,inherit);font:inherit}
 .nk-t .kp-i,.nk-t .oe-ico{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:50%;background:rgba(127,127,127,.12);color:#4635d6}
-.nk-main .nk-t .kp-i{width:34px;height:34px}
 .nk-t svg{width:22px;height:22px;stroke:currentColor}
 .nk-t h3{margin:0;font-size:.74rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .nk-t p,.nk-t .oe-go{display:none}
@@ -21,30 +16,23 @@ body:not(.is-admin) #home-panel .oe-home>.oe-svc-grid:not(.kp-pro-grid){display:
 #home-panel .nk-t .kp-f{display:flex;justify-content:center}
 #home-panel .nk-t .kp-p{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;font-style:normal;font-size:.62rem}
 #home-panel .nk-t .kp-p span:not(.mcoin){color:var(--pm-ink,#111)!important}
-#home-panel .nk-main .nk-t{flex-direction:column;gap:4px}
-#home-panel .nk-title .kp-leo{color:inherit}
 html body #home-panel .nk-grid .nk-t .oe-ico{width:52px!important;height:52px!important;border-radius:50%!important;background:rgba(127,127,127,.12)!important;border:0!important;box-shadow:none!important;margin:0!important}
 html body #home-panel .nk-t .oe-foot{margin:0!important;padding:0!important}
 html body #home-panel .nk-t .oe-foot *:not(.mcoin){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:.62rem!important}
-html body #home-panel .nk-title .kp-leo{color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor!important}
 #home-panel .nk-head{padding:8px 12px}
 #home-panel .nk-grid{gap:12px 6px}
 #home-panel .nk-grid .nk-t{gap:4px}
 html body #home-panel .nk-grid .nk-t .kp-i{width:52px!important;height:52px!important;border-radius:50%!important;display:grid!important;place-items:center}
 html body #home-panel .nk-grid .nk-t .kp-i svg{width:22px!important;height:22px!important}
-/* Juu: header na tangazo ni kitu kimoja */
 #home-panel .nk-head{display:none}
 html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#4635d6!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-top:0!important;margin-bottom:0!important}
 html body:has(#home-panel.active) .topbar{padding-bottom:0!important}
 html body:has(#home-panel.active) .oe-brand-t,html body:has(#home-panel.active) .oe-brand-s{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important}
 html body:has(#home-panel.active) main.container{padding-top:0!important;margin-top:0!important}
-/* Tangazo lenye hesabu ya muda: liwe refu zaidi ili vitone visilifunike */
-/* Vitufe vya juu bila boksi */
 html body:has(#home-panel.active) .topbar .icon-btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
 html body:has(#home-panel.active) .topbar .icon-btn>svg{stroke:#fff!important}
 html body:has(#home-panel.active) .topbar .coin-chip{min-height:32px!important;padding:4px 10px!important;background:rgba(255,255,255,.16)!important;border:0!important;box-shadow:none!important;color:#fff!important}
 html body:has(#home-panel.active) .topbar .coin-chip *:not(.mcoin){color:#fff!important}
-/* Majina mstari mmoja inapowezekana, nafasi zilizobanwa */
 html body #home-panel .nk-grid{gap:8px 4px!important;margin-bottom:10px!important}
 html body #home-panel .nk-grid .nk-t{gap:2px!important}
 html body #home-panel .nk-grid .nk-t h3{font-size:.68rem!important;letter-spacing:-.01em}
@@ -52,24 +40,19 @@ html body #home-panel .nk-grid .nk-t .kp-i,html body #home-panel .nk-grid .nk-t 
 html body #home-panel .nk-title{margin-bottom:8px!important}
 html body #home-panel .kp-duo>button{min-height:48px!important;padding-top:6px!important;padding-bottom:6px!important}
 html body:has(#home-panel.active) .topbar #walletChip[style*="flex"]{align-items:center!important;justify-content:center;gap:6px;line-height:1!important}
-/* Rangi ya juu */
 html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#2e1a9e!important}
-/* Sehemu mbili na mshale */
 html body #home-panel .nk-more:not(.open)>:nth-child(n+5){display:none}
 html body #home-panel .nk-more{margin-bottom:0!important}
 .nk-arrow{display:block;margin:2px auto 14px;background:none;border:0;padding:6px 24px;color:var(--pm-ink,inherit);cursor:pointer}
 .nk-arrow[aria-expanded="true"] svg{transform:rotate(180deg)}
-/* Matangazo ya chini */
 .nk-promos{display:grid;gap:12px;margin-bottom:14px}
 #home-panel .nk-promos .kh-slide{position:relative;width:100%;min-height:132px;border-radius:20px;overflow:hidden;transform:none;cursor:pointer}
 body.is-admin #home-panel .nk-promos,body.is-admin #home-panel .nk-arrow{display:none}
-/* Kadi za chini ndogo na tulivu */
 html body #home-panel .nk-promos .kh-slide{height:96px!important;min-height:0!important;border-radius:16px}
 html body #home-panel .nk-promos .kh-body{position:absolute!important;inset:0!important;display:flex!important;flex-direction:column;justify-content:center;gap:2px;padding:8px 118px 8px 14px!important}
 html body #home-panel .nk-promos h2{font-size:.9rem!important;margin:0!important}
 html body #home-panel .nk-promos p{font-size:.68rem!important;line-height:1.3!important;margin:0!important}
 html body #home-panel .nk-promos .kh-cta{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0!important;min-height:30px!important;padding:5px 10px!important;font-size:.68rem!important;white-space:nowrap}
-/* === JUU: jukwaa la zambarau nzito, tangazo ni kadi inayoelea === */
 html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#1b1147!important}
 html body #home-panel section.kh-ads#oeHero{position:relative;width:auto!important;margin:0 0 18px!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible;height:auto!important;aspect-ratio:auto!important;min-height:0!important}
 html body #home-panel #oeHero::before{content:"";position:absolute;left:calc(50% - 50vw);width:100vw;top:-2px;height:70px;background:#1b1147;border-radius:0 0 32px 32px}
@@ -80,7 +63,6 @@ html body #home-panel #oeHero .kh-body{padding:12px 18px!important}
 html body #home-panel #oeHero .kh-dots{position:static!important;display:flex;justify-content:center;margin-top:8px}
 html body #home-panel #oeHero .kh-dots>*{background-color:rgba(70,53,214,.35)!important}
 html body #home-panel #oeHero .kh-dots>.on,html body #home-panel #oeHero .kh-dots>.active,html body #home-panel #oeHero .kh-dots>[aria-selected="true"]{background-color:#4635d6!important}
-/* === CHINI: matangazo ya kuteleza pembeni, kisha orodha safi === */
 html body #home-panel .nk-promos{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;margin-bottom:16px}
 html body #home-panel .nk-promos .kh-slide{flex:0 0 78%!important;height:128px!important;scroll-snap-align:start}
 html body #home-panel .nk-promos .kh-body{padding:12px 14px!important;justify-content:space-between;align-items:flex-start}
@@ -90,9 +72,7 @@ html body #home-panel .kp-duo>*{width:100%!important;background:var(--pm-card,#f
 html body #home-panel .kp-duo>*+*{border-top:1px solid rgba(127,127,127,.18)!important}
 html body #home-panel .kp-duo>* *:not(svg):not(img):not(span[class*=ic]){color:inherit!important}
 html body #home-panel .kp-duo>*::after{content:"›";margin-left:auto;font-size:1.4rem;opacity:.45}
-/* === Menyu ya chini: bapa, imeshikana na skrini === */
 html body:has(#home-panel.active) .bottom-nav.oe-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:22px 22px 0 0!important;background:var(--pm-card,#fff)!important;box-shadow:0 -6px 20px rgba(27,17,71,.1)!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
-/* === Toleo la kisasa: kadi nyeupe, icon zenye rangi, bei tulivu === */
 html body:has(#home-panel.active){background:#f4f4f8}
 :root[data-theme="dark"] body:has(#home-panel.active){background:#0f0c22}
 html body #home-panel .nk-title{font-size:.95rem!important;margin:0!important;padding:14px 14px 10px;background:var(--pm-card,#fff);border-radius:20px 20px 0 0}
@@ -102,14 +82,22 @@ html body #home-panel .nk-arrow{width:100%;margin:0 0 14px;padding:4px 0 8px;bac
 html body #home-panel .nk-grid .nk-t h3{min-height:2.5em;display:flex;align-items:flex-start;justify-content:center;font-weight:600}
 html body #home-panel .nk-grid .nk-t .kp-i,html body #home-panel .nk-grid .nk-t .oe-ico{width:50px!important;height:50px!important;border-radius:17px!important;background:color-mix(in srgb,var(--c,#4635d6) 13%,transparent)!important;color:var(--c,#4635d6)!important}
 html body #home-panel .nk-grid .nk-t svg{stroke:var(--c,#4635d6)!important;width:24px!important;height:24px!important}
-.nk-grid>:nth-child(1){--c:#4635d6}.nk-grid>:nth-child(2){--c:#0e8f6e}.nk-grid>:nth-child(3){--c:#d9467a}.nk-grid>:nth-child(4){--c:#d97706}
-.nk-more>:nth-child(1){--c:#0b7fc4}.nk-more>:nth-child(2){--c:#7c3aed}.nk-more>:nth-child(3){--c:#dc4c3f}.nk-more>:nth-child(4){--c:#0d9488}.nk-more>:nth-child(5){--c:#4635d6}.nk-more>:nth-child(6){--c:#d9467a}.nk-more>:nth-child(7){--c:#0e8f6e}
+.nk-grid>:nth-child(1){--c:#4635d6}
+.nk-grid>:nth-child(2){--c:#0e8f6e}
+.nk-grid>:nth-child(3){--c:#d9467a}
+.nk-grid>:nth-child(4){--c:#d97706}
+.nk-more>:nth-child(1){--c:#0b7fc4}
+.nk-more>:nth-child(2){--c:#7c3aed}
+.nk-more>:nth-child(3){--c:#dc4c3f}
+.nk-more>:nth-child(4){--c:#0d9488}
+.nk-more>:nth-child(5){--c:#4635d6}
+.nk-more>:nth-child(6){--c:#d9467a}
+.nk-more>:nth-child(7){--c:#0e8f6e}
 html body #home-panel .nk-grid .mcoin{display:none!important}
 html body #home-panel .nk-grid .kp-p span,html body #home-panel .nk-grid .oe-foot *{color:#8a879e!important;font-weight:500!important}
 html body #home-panel #oeHero .kh-slide.is-text:not(.kh-ev){background:linear-gradient(120deg,#4635d6,#8b4dff)!important}
 html body #home-panel .nk-promos .kh-slide:nth-child(2){background:linear-gradient(120deg,#0d7c66,#14a98b)!important}
 html body #home-panel .kp-duo{border:0}
-/* Vitabu vya maelekezo */
 .nk-guides{margin-bottom:16px}
 .nk-guides h2{font-size:.95rem;margin:0 0 10px;color:var(--pm-ink,inherit)}
 .nk-book{background:var(--pm-card,#fff);color:var(--pm-ink,#14103a);border-radius:18px;margin-bottom:10px;overflow:hidden}
@@ -121,14 +109,9 @@ html body #home-panel .kp-duo{border:0}
 .nk-book ol{margin:0;padding:4px 16px 6px;font-size:.8rem;line-height:1.5;list-style:none;counter-reset:nk}
 .nk-book li{position:relative;counter-increment:nk;padding-left:32px;margin-bottom:10px;min-height:22px}
 .nk-book li::before{content:counter(nk);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:.68rem;font-weight:700}
-.nk-peek{border-top:1px solid rgba(127,127,127,.18);text-align:center}
-.nk-peek summary{cursor:pointer;list-style:none;padding:10px;font-size:.76rem;font-weight:600;opacity:.75}
-.nk-peek summary::-webkit-details-marker{display:none}
 .nk-book button{margin:0 14px 14px;border:0;border-radius:999px;background:var(--c);color:#fff;font:600 .78rem inherit;font-family:inherit;padding:9px 18px;cursor:pointer}
 body.is-admin #home-panel .nk-guides{display:none}
 .nk-shot{display:block;width:60%;max-width:220px;margin:4px auto 10px;border:6px solid #1b1147;border-radius:22px}
-
-/* Vitabu: toleo kubwa */
 .nk-guides h2{font-size:1.35rem;font-weight:800;margin:6px 0 14px}
 .nk-book{border-radius:24px;margin-bottom:14px;box-shadow:0 8px 20px rgba(27,17,71,.08)}
 .nk-book>summary{gap:16px;padding:18px;min-height:96px;box-sizing:border-box}
@@ -145,9 +128,7 @@ body.is-admin #home-panel .nk-guides{display:none}
 .nk-book li{padding-left:46px;margin-bottom:18px;min-height:32px}
 .nk-book li::before{width:32px;height:32px;font-size:.95rem;top:-3px}
 .nk-book button{display:block;width:calc(100% - 36px);margin:0 18px 18px;padding:15px;font-size:1rem;font-weight:700;border-radius:16px}
-.nk-peek summary{padding:15px;font-size:.92rem}
 .nk-shot{width:86%;max-width:320px}
-/* Vitabu kama mabango */
 .nk-book>summary{position:relative;min-height:150px;padding:20px 20px 20px 22px;justify-content:space-between;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));color:#fff;overflow:hidden}
 .nk-book[open]>summary{background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff))}
 .nk-book>summary::after{content:none}
@@ -158,8 +139,6 @@ body.is-admin #home-panel .nk-guides{display:none}
 .nk-tx small::after{content:" · Soma ›"}
 .nk-book[open] .nk-tx small{opacity:1}
 .nk-book[open] .nk-tx small::after{content:" · Funga"}
-
-/* Picha moja kwa kila hatua */
 .nk-book ol{padding:4px 14px 2px}
 .nk-book li{padding-left:0;margin-bottom:26px}
 .nk-book li p{margin:0 0 10px;padding-left:44px;min-height:32px;font-weight:600}
