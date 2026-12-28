@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=9c">
     <link rel="stylesheet" href="/css/welcome.css?v=1c">
     <link rel="stylesheet" href="/css/streak.css?v=3c">
-    <link rel="stylesheet" href="/css/home-layout.css?v=22">
+    <link rel="stylesheet" href="/css/home-layout.css?v=24">
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -205,10 +205,21 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="home-panel" class="panel active">
             <div class="oe-home">
             <div class="nk-head">
-            <button type="button" class="nk-hi" onclick="switchView('profile')" aria-label="Fungua profile yako"><span class="kp-av" id="kpHubAv">K</span><span><b id="kpHubName">Karibu KarataPro</b><small>Unataka kutengeneza nini leo?</small></span></button>
-            <div class="nk-wallet"><span><small>Salio lako</small><strong id="nkBal">0 Coins</strong></span><button type="button" onclick="switchView('wallet')">Nunua Coins</button></div>
+            <div class="kh-row">
+            <button type="button" class="nk-hi" onclick="switchView('profile')" aria-label="Fungua profile yako"><span class="kp-av" id="kpHubAv">K</span><span><small id="kpHubGreet">Habari</small><b id="kpHubName">Karibu KarataPro</b></span></button>
+            <button type="button" class="nk-in" onclick="openAuthModal('register')">Ingia</button>
             </div>
-
+            <div class="kh-coin">
+            <div class="kh-lbl">Salio lako<button type="button" class="kh-eye" id="kpEye" aria-label="Ficha salio" aria-pressed="false" onclick="kpToggleBal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="kh-slash" d="M4 4l16 16"/></svg></button></div>
+            <div class="kh-amt"><span class="mcoin" aria-hidden="true"></span><strong id="nkBal">0 <em>Coins</em></strong></div>
+            </div>
+            <div class="kh-acts">
+            <button type="button" onclick="switchView('wallet')"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i>Nunua Coins</button>
+            <button type="button" onclick="oeOpenSheet('create')"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></i>Huduma zote</button>
+            <button type="button" onclick="switchView('chat')"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.8A8 8 0 1 1 21 12z"/></svg><span class="n-badge" id="kpHubChatBadge" style="display:none">0</span></i>Msaada</button>
+            </div>
+            </div>
+            
             <div id="heroRight" hidden></div>
 
             <div class="oe-svc-grid">
@@ -1427,7 +1438,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
     <script src="/js/chatx.js?v=7"></script>
-    <script src="/js/core.js?v=synth24"></script>
+    <script src="/js/core.js?v=synth25"></script>
     <script src="/js/pro-services.js?v=12"></script>
 <script>window.KP_FULLCSS_SRC="/css/app.full.css?v=plus16cc";window.KP_ADMIN_SRC="/js/admin.js?v=poll24x";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=pro8"></script>
@@ -1452,7 +1463,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
     <script src="/js/download.js?v=blbold1"></script>
 
-    <script src="/js/ui.js?v=plus23"></script>
+    <script src="/js/ui.js?v=plus24"></script>
 <script>
 /* Home itulie (isi-scroll) pale tu kila kitu kinapoonekana juu ya menyu ya chini */
 (function () {
