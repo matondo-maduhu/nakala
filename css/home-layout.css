@@ -210,7 +210,7 @@ html body:not(#_) .bottom-nav.oe-nav .bnav-create .plus svg{width:20px;height:20
 /* Sehemu ya juu ya Home: salio kubwa katikati (chaguo B) */
 @media (max-width:768px){html body:not(.is-admin):has(#home-panel.active) .topbar{display:none!important}}
 @media (min-width:769px){html body:not(.is-admin) #home-panel .nk-head .nk-in{display:none}}
-html body:not(.is-admin) #home-panel .nk-head{display:block;background:none;color:#173b45;margin:0 0 18px;padding:calc(14px + env(safe-area-inset-top,0px)) 0 0;border:0;border-radius:0;box-shadow:none;min-height:0;overflow:visible}
+html body:not(.is-admin) #home-panel .nk-head{display:block;background:none;color:#173b45;margin:0 0 18px;padding:calc(38px + env(safe-area-inset-top,0px)) 0 0;border:0;border-radius:0;box-shadow:none;min-height:0;overflow:visible}
 html body:not(.is-admin) #home-panel .nk-head::before,html body:not(.is-admin) #home-panel .nk-head::after{display:none}
 html body:not(.is-admin) #home-panel .nk-head .kh-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 html body:not(.is-admin) #home-panel .nk-head .nk-hi{flex:1;max-width:none;color:#173b45}
@@ -242,3 +242,15 @@ html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt em{display:none}
 /* Mgeni (hajaingia): hakuna salio popote */
 html:not([data-auth]) body #home-panel .nk-head .kh-coin,html:not([data-auth]) body #wallet-panel .ow-hero-mid{display:none!important}
 html:not([data-auth]) body:not(.is-admin) #home-panel .nk-head .kh-acts{margin-top:20px}
+
+/* Home: kichwa chenye rangi kinachoungana na upau wa simu */
+@media (max-width:768px){
+html body:not(.is-admin) #home-panel .nk-head{background:linear-gradient(180deg,#12333c 0,#12333c 44px,#1f5a66 100%);color:#fff;margin:0 calc(50% - 50vw) 18px;padding:calc(30px + env(safe-area-inset-top,0px)) 18px 22px;border-radius:0 0 34px 34px;box-shadow:0 18px 30px -20px rgba(18,51,60,.75)}
+html body:not(.is-admin) #home-panel .nk-head .nk-hi,html body:not(.is-admin) #home-panel .nk-head .kh-lbl,html body:not(.is-admin) #home-panel .nk-head .kh-amt strong,html body:not(.is-admin) #home-panel .nk-head .kh-acts button{color:#fff!important}
+html body:not(.is-admin) #home-panel .nk-head .kh-amt em{color:#ffd58a}
+html body:not(.is-admin) #home-panel .nk-head .nk-hi .kp-av{background:rgba(255,255,255,.16);border:2px solid #e8b56b}
+html body:not(.is-admin) #home-panel .nk-head .nk-in{background:#fff;color:#12333c}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts{margin-top:20px}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts button i{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important}
+html body:not(.is-admin) #home-panel .nk-head .kh-acts button:first-child i{background:#fff!important;color:#12333c!important}
+}

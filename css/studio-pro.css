@@ -1208,3 +1208,6 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 .kpc.passport{--b:#0369a1}
 .kpc.sigstamp{--b:#3730a3}
 .kpc.idcard{--b:#047857}
+
+/* Kadi ya Kazi: Picha, Nembo, Sahihi mstari mmoja (sawa na vitufe vya "Ondoa") */
+#idcard-panel .sp-grid3{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
