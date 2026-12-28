@@ -21,7 +21,7 @@
         'Pakia picha ya MBELE na ya NYUMA. Piga kwenye mwanga mzuri.',
         'Tumia "Nyoosha" na kuzungusha mpaka kadi ikae sawa.',
         'Chagua rangi, mpangilio, idadi ya nakala na muhuri wa nakala ukihitaji.', P]],
-    ['wakala', 'Bando la Wakala', '#7c3aed', [
+    ['wakala', 'Bango la Wakala', '#7c3aed', [
         'Chagua aina (ukutani, mezani au dirishani) na rangi.',
         'Andika jina la duka, ujumbe, simu, mahali na saa za kazi.',
         'Weka alama kwenye huduma unazotoa.', P]],

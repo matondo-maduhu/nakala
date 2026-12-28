@@ -8,7 +8,7 @@
             { k: 'sticker', t: 'Sticker', s: 'Lipa Namba na Uwakala (M-Pesa, Mixx, Halopesa, Airtel)', c: 'orange', i: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/>' },
             { k: 'nida', t: 'Copy ya NIDA', s: 'Kitambulisho mbele, nyuma na A4', c: 'blue', i: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.5-1.5 1.7-2.2 3-2.2s2.5.7 3 2.2M14 9.5h4M14 12.5h4"/>' },
             { k: 'cardcopy', t: 'Nakala ya Kadi', s: 'NHIF, Mpiga Kura, Leseni, Gari (A4)', c: 'teal', i: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/>' },
-            { k: 'wakala', t: 'Bando la Wakala', s: 'Bango la mitandao yote + Standee + QR', c: 'rose', i: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>' },
+            { k: 'wakala', t: 'Bango la Wakala', s: 'Bango la mitandao yote + Standee + QR', c: 'rose', i: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>' },
             { k: 'nauli', t: 'Stika ya Nauli', s: 'Bodaboda, Bajaji, Taxi, Daladala + QR', c: 'amber', i: '<circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/>' },
             { k: 'tozo', t: 'Bango la Tozo', s: 'Jedwali la tozo linaloharirika (A4)', c: 'slate', i: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>' },
             { k: 'passport', t: 'Passport Size', s: 'Ondoa BG, Suti, Ajira/HESLB/TCU + A4', c: 'sky', i: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/>' },
@@ -103,10 +103,12 @@
         /* ===== Home: kidokezo cha mgeni ===== */
         const K = id => document.getElementById(id);
         /* Jicho: ficha/onyesha salio (kinakumbukwa kwenye simu hii) */
-        const balHide = on => { const h = document.querySelector('#home-panel .nk-head'), b = K('kpEye'); if (h) h.classList.toggle('bal-off', on); if (b) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Onyesha salio' : 'Ficha salio'); } };
-        window.kpToggleBal = function () { const on = !K('kpEye').closest('.nk-head').classList.contains('bal-off'); balHide(on); try { localStorage.setItem('kp_bal_off', on ? '1' : ''); } catch (e) {} };
+        const balHide = on => { document.querySelectorAll('#home-panel .nk-head, #profile-panel').forEach(h => h.classList.toggle('bal-off', on)); [K('kpEye'), K('pfEye')].forEach(b => { if (b) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Onyesha salio' : 'Ficha salio'); } }); };
+        window.kpToggleBal = function () { const on = !document.querySelector('#home-panel .nk-head').classList.contains('bal-off'); balHide(on); try { localStorage.setItem('kp_bal_off', on ? '1' : ''); } catch (e) {} };
         try { balHide(localStorage.getItem('kp_bal_off') === '1'); } catch (e) {}
         window.oeHomeSync = function (u) {
+            /* Mgeni haoneshwi salio popote: CSS inategemea data-auth */
+            document.documentElement.toggleAttribute('data-auth', !!u);
             const bal = K('nkBal'); if (bal) { const word = u && (u.isAdmin ? 'Bure' : u.isUnlimited ? 'Unlimited' : ''); bal.textContent = word || String(u ? u.coins : 0) + ' '; if (!word) { const em = document.createElement('em'); em.textContent = 'Coins'; bal.appendChild(em); } }
             const gin = document.querySelector('.nk-in'); if (gin) gin.style.display = u ? 'none' : '';
             const gh = K('owGuestHint'); if (gh) gh.style.display = u ? 'none' : 'flex';

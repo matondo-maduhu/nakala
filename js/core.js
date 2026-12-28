@@ -11,10 +11,10 @@
         let selectedPkgId = 'coins_55';
         let walletFilter = 'all';
         let packagesList = [];
-        let genCost = 1;
-        var kpCostsDefault = { tin: 1, bl: 2, sticker: 1, nida: 3, cardcopy: 1, wakala: 2, nauli: 1, tozo: 1, passport: 2, sigstamp: 1, idcard: 2 };
+        let genCost = 2;
+        var kpCostsDefault = { tin: 2, bl: 5, sticker: 2, nida: 3, cardcopy: 2, wakala: 2, nauli: 2, tozo: 2, passport: 2, sigstamp: 2, idcard: 2 };
         var kpCosts = Object.assign({}, kpCostsDefault);
-        function kpCoins(k) { const n = kpCosts[k] != null ? kpCosts[k] : (kpCostsDefault[k] != null ? kpCostsDefault[k] : 1); return n + (n === 1 ? ' Coin' : ' Coins'); }
+        function kpCoins(k) { const n = kpCosts[k] != null ? kpCosts[k] : (kpCostsDefault[k] != null ? kpCostsDefault[k] : 2); return n + (n === 1 ? ' Coin' : ' Coins'); }
         function kpMinus(k) { return '-' + kpCoins(k); }
         function kpGenLbl(name, k) { return 'Generate ' + name + ' (' + (currentUser && currentUser.isAdmin ? 'Bure' : currentUser && currentUser.isUnlimited ? 'Unlimited' : kpMinus(k)) + ')'; }
         function kpSummary() { return 'TIN ' + kpCosts.tin + ' · Leseni ' + kpCosts.bl + ' · Sticker ' + kpCosts.sticker + ' · NIDA ' + kpCosts.nida; }
@@ -1132,7 +1132,7 @@
             pending: { label: 'Inasubiri', cls: 'wait' },
             failed: { label: 'Imeshindwa', cls: 'fail' }
         };
-        const DOC_TYPES = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA', cardcopy: 'Nakala ya Kadi', wakala: 'Bando la Wakala', nauli: 'Stika ya Nauli', tozo: 'Bango la Tozo', passport: 'Passport Size', sigstamp: 'Sahihi & Muhuri', idcard: 'Kadi ya Kazi' };
+        const DOC_TYPES = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA', cardcopy: 'Nakala ya Kadi', wakala: 'Bango la Wakala', nauli: 'Stika ya Nauli', tozo: 'Bango la Tozo', passport: 'Passport Size', sigstamp: 'Sahihi & Muhuri', idcard: 'Kadi ya Kazi' };
         const ICON_PATHS = {
             ok: '<polyline points="20 6 9 17 4 12"/>',
             wait: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
@@ -1454,7 +1454,7 @@
         async function loadPackages() {
             const res = await fetch('/api/packages');
             const data = await res.json();
-            genCost = Number(data.generationCost) || 1;
+            genCost = Number(data.generationCost) || 2;
             kpApplyCosts(data.costs);
             packagesList = data.packages || [];
             renderContactActions(data.contact || {});

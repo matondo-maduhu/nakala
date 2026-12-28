@@ -1,6 +1,6 @@
 /* KarataPro — Studio Pro Engine (Huduma 7 Mpya za Kulipia — 300 DPI Ultra-Sharp)
  * 1. cardcopy  — Nakala ya Kadi (300 DPI A4)
- * 2. wakala    — Bando la Wakala All-in-One (300 DPI + Persuasive Copy + 6 Luxury Themes)
+ * 2. wakala    — Bango la Wakala All-in-One (300 DPI + Persuasive Copy + 6 Luxury Themes)
  * 3. nauli     — Stika ya Nauli (300 DPI A4 + TIPS QR)
  * 4. tozo      — Bango la Tozo (300 DPI A4 Editable Table)
  * 5. passport  — Passport Size (TZ Portals + AI/Fast BG Remove + Suits + 300 DPI Print Sheet)
@@ -19,7 +19,7 @@
 
     const SVC_NAMES = {
         cardcopy: 'Nakala ya Kadi',
-        wakala: 'Bando la Wakala',
+        wakala: 'Bango la Wakala',
         nauli: 'Stika ya Nauli',
         tozo: 'Bango la Tozo',
         passport: 'Passport Size',
@@ -374,7 +374,7 @@
         if (FREE_PREVIEW()) return 'Bure';
         if (typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin) return 'Bure';
         if (typeof currentUser !== 'undefined' && currentUser && currentUser.isUnlimited) return 'Unlimited';
-        return (typeof kpMinus === 'function') ? kpMinus(k) : '-1 Coin';
+        return (typeof kpMinus === 'function') ? kpMinus(k) : '-2 Coins';
     }
 
     function syncSvcUI(k) {
@@ -1416,7 +1416,7 @@
     };
 
     /* =====================================================================
-       2. BANDO LA WAKALA ALL-IN-ONE (wakala) — Agency-Grade 300 DPI
+       2. BANGO LA WAKALA ALL-IN-ONE (wakala) — Agency-Grade 300 DPI
        ===================================================================== */
     const WK_PROVS = [
         { k: 'mpesa', n: 'M-Pesa', mono: 'M', col: '#dc2626', col2: '#991b1b', on: true, num: '551234', name: 'JINA LA WAKALA' },
@@ -1920,7 +1920,7 @@
 
     window.spWKUnlock = () => {
         if (!WK_PROVS.some(p => p.on)) { notice('Chagua angalau mtandao mmoja.', 'error'); return; }
-        unlockSvc('wakala', 'Bando la Wakala · ' + (val('wk_shop') || 'Wakala'), () => wkRender(false));
+        unlockSvc('wakala', 'Bango la Wakala · ' + (val('wk_shop') || 'Wakala'), () => wkRender(false));
     };
     window.spWKDownload = async fmt => {
         if (!PAID.wakala) { notice('Fungua huduma kwanza kabla ya kupakua.', 'error'); return; }
