@@ -64,21 +64,26 @@
         tx.appendChild(el('small', '', 'Hatua ' + b[3].length));
         s.appendChild(tx);
         d.appendChild(s);
-        b[3].forEach(function (t) { ol.appendChild(el('li', '', t)); });
-        var more = el('details', 'nk-peek');
-        more.appendChild(el('summary', '', 'Tazama mwonekano'));
-        var img = el('img', 'nk-shot');
-        img.loading = 'lazy';
-        img.src = '/js/guides/' + b[0] + '.jpg';
-        img.alt = 'Mwonekano: ' + b[1];
-        more.appendChild(img);
+        b[3].forEach(function (t, i) {
+            var li = el('li'), img = el('img', 'nk-shot');
+            li.appendChild(el('p', '', t));
+            img.loading = 'lazy';
+            img.width = 390;
+            img.height = 420;
+            img.alt = 'Hatua ' + (i + 1) + ': ' + b[1];
+            img.onerror = function () { this.remove(); };
+            if (!(b[0] === 'sticker' && i === 3)) { // hatua ya kupakua haina picha
+                img.src = '/js/guides/' + b[0] + '-' + (i + 1) + '.jpg';
+                li.appendChild(img);
+            }
+            ol.appendChild(li);
+        });
         d.name = 'nk-book'; // kitabu kimoja tu hufunguka kwa wakati
         d.appendChild(ol);
         var go = el('button', '', b[0] === 'pay' ? 'Nunua Coins' : 'Anza sasa');
         go.type = 'button';
         go.onclick = function () { switchView(b[0] === 'pay' ? 'wallet' : b[0]); };
         d.appendChild(go);
-        d.appendChild(more);
         box.appendChild(d);
     });
 })();
