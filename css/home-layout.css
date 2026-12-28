@@ -238,3 +238,7 @@ html body:not(.is-admin) #home-panel .nk-head .kh-acts i{position:relative;displ
 html body:not(.is-admin) #home-panel .nk-head .kh-acts button:first-child i{background:#173b45;color:#fff}
 html body:not(.is-admin) #home-panel .nk-head .kh-acts .n-badge{position:absolute;top:-2px;right:-4px}
 html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt em{display:none}
+
+/* Mgeni (hajaingia): hakuna salio popote */
+html:not([data-auth]) body #home-panel .nk-head .kh-coin,html:not([data-auth]) body #wallet-panel .ow-hero-mid{display:none!important}
+html:not([data-auth]) body:not(.is-admin) #home-panel .nk-head .kh-acts{margin-top:20px}
