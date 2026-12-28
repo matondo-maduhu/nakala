@@ -113,13 +113,48 @@ html body #home-panel .kp-duo{border:0}
 .nk-guides{margin-bottom:16px}
 .nk-guides h2{font-size:.95rem;margin:0 0 10px;color:var(--pm-ink,inherit)}
 .nk-book{background:var(--pm-card,#fff);color:var(--pm-ink,#14103a);border-radius:18px;margin-bottom:10px;overflow:hidden}
-.nk-book summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none;font-size:.86rem}
+.nk-book>summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none;font-size:.86rem}
 .nk-book summary::-webkit-details-marker{display:none}
-.nk-book summary::after{content:"›";margin-left:auto;font-size:1.4rem;opacity:.45}
-.nk-book[open] summary::after{transform:rotate(90deg)}
+.nk-book>summary::after{content:"›";margin-left:auto;font-size:1.4rem;opacity:.45}
+.nk-book[open]>summary::after{transform:rotate(90deg)}
 .nk-cover{flex:none;width:30px;height:40px;border-radius:3px 7px 7px 3px;background:var(--c);box-shadow:inset 5px 0 0 rgba(0,0,0,.22),inset -3px 0 0 rgba(255,255,255,.55)}
-.nk-book ol{margin:0;padding:4px 16px 10px 34px;font-size:.8rem;line-height:1.55;list-style:decimal}
-.nk-book li{margin-bottom:6px}
+.nk-book ol{margin:0;padding:4px 16px 6px;font-size:.8rem;line-height:1.5;list-style:none;counter-reset:nk}
+.nk-book li{position:relative;counter-increment:nk;padding-left:32px;margin-bottom:10px;min-height:22px}
+.nk-book li::before{content:counter(nk);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:.68rem;font-weight:700}
+.nk-peek{border-top:1px solid rgba(127,127,127,.18);text-align:center}
+.nk-peek summary{cursor:pointer;list-style:none;padding:10px;font-size:.76rem;font-weight:600;opacity:.75}
+.nk-peek summary::-webkit-details-marker{display:none}
 .nk-book button{margin:0 14px 14px;border:0;border-radius:999px;background:var(--c);color:#fff;font:600 .78rem inherit;font-family:inherit;padding:9px 18px;cursor:pointer}
 body.is-admin #home-panel .nk-guides{display:none}
-.nk-shot{display:block;width:72%;max-width:260px;margin:4px auto 10px;border:6px solid #1b1147;border-radius:22px}
+.nk-shot{display:block;width:60%;max-width:220px;margin:4px auto 10px;border:6px solid #1b1147;border-radius:22px}
+
+/* Vitabu: toleo kubwa */
+.nk-guides h2{font-size:1.35rem;font-weight:800;margin:6px 0 14px}
+.nk-book{border-radius:24px;margin-bottom:14px;box-shadow:0 8px 20px rgba(27,17,71,.08)}
+.nk-book>summary{gap:16px;padding:18px;min-height:96px;box-sizing:border-box}
+.nk-book .nk-cover{width:46px;height:60px;border-radius:5px 11px 11px 5px}
+.nk-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.nk-tx b{font-size:1.1rem;line-height:1.25}
+.nk-tx small{font-size:.82rem;opacity:.6}
+.nk-book>summary::after{font-size:2rem}
+.nk-book[open]>summary{background:var(--c);color:#fff;margin-bottom:14px}
+.nk-book[open]>summary::after{opacity:1}
+.nk-book[open] .nk-cover{background:rgba(255,255,255,.28)}
+.nk-book[open] .nk-tx small{opacity:.9}
+.nk-book ol{padding:4px 18px 6px;font-size:1rem;line-height:1.55}
+.nk-book li{padding-left:46px;margin-bottom:18px;min-height:32px}
+.nk-book li::before{width:32px;height:32px;font-size:.95rem;top:-3px}
+.nk-book button{display:block;width:calc(100% - 36px);margin:0 18px 18px;padding:15px;font-size:1rem;font-weight:700;border-radius:16px}
+.nk-peek summary{padding:15px;font-size:.92rem}
+.nk-shot{width:86%;max-width:320px}
+/* Vitabu kama mabango */
+.nk-book>summary{position:relative;min-height:150px;padding:20px 20px 20px 22px;justify-content:space-between;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));color:#fff;overflow:hidden}
+.nk-book[open]>summary{background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff))}
+.nk-book>summary::after{content:none}
+.nk-book .nk-cover{order:2;width:78px;height:104px;border-radius:8px 16px 16px 8px;background:rgba(255,255,255,.3);box-shadow:inset 10px 0 0 rgba(0,0,0,.18),inset -5px 0 0 rgba(255,255,255,.7),0 10px 18px rgba(0,0,0,.22);transform:rotate(6deg);margin-right:4px}
+.nk-tx{gap:8px;align-items:flex-start}
+.nk-tx b{font-size:1.45rem;line-height:1.2;font-weight:800}
+.nk-tx small{opacity:1;font-size:.82rem;font-weight:700;background:#fff;color:#14103a;border-radius:999px;padding:7px 14px}
+.nk-tx small::after{content:" · Soma ›"}
+.nk-book[open] .nk-tx small{opacity:1}
+.nk-book[open] .nk-tx small::after{content:" · Funga"}
