@@ -27,40 +27,18 @@ html body #home-panel .nk-grid .nk-t .oe-ico{width:52px!important;height:52px!im
 html body #home-panel .nk-t .oe-foot{margin:0!important;padding:0!important}
 html body #home-panel .nk-t .oe-foot *:not(.mcoin){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:.62rem!important}
 html body #home-panel .nk-title .kp-leo{color:inherit!important;background:none!important;-webkit-text-fill-color:currentColor!important}
-html body #home-panel .kh-ads,html body #home-panel .kh-track,html body #home-panel .kh-track>*{height:132px!important;min-height:0!important;aspect-ratio:auto!important;box-sizing:border-box}
-html body #home-panel .kh-track>*{padding-top:8px!important;padding-bottom:18px!important;overflow:hidden}
-html body #home-panel .kh-ads{margin-bottom:14px!important}
-html body #home-panel .kh-track h1,html body #home-panel .kh-track h2{font-size:1.1rem!important;margin:0!important}
-html body #home-panel .kh-track p{font-size:.72rem!important;margin:2px 0!important}
-html body #home-panel .kh-track button{min-height:30px!important;padding-top:3px!important;padding-bottom:3px!important;margin-top:4px!important;font-size:.75rem!important}
 #home-panel .nk-head{padding:8px 12px}
 #home-panel .nk-grid{gap:12px 6px}
 #home-panel .nk-grid .nk-t{gap:4px}
 html body #home-panel .nk-grid .nk-t .kp-i{width:52px!important;height:52px!important;border-radius:50%!important;display:grid!important;place-items:center}
 html body #home-panel .nk-grid .nk-t .kp-i svg{width:22px!important;height:22px!important}
-html body #home-panel .kh-track .oe-hero{height:132px!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:8px 16px 18px!important}
-html body #home-panel .kh-track .oe-hero h1{line-height:1.25!important}
 /* Juu: header na tangazo ni kitu kimoja */
 #home-panel .nk-head{display:none}
 html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#4635d6!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin-top:0!important;margin-bottom:0!important}
 html body:has(#home-panel.active) .topbar{padding-bottom:0!important}
 html body:has(#home-panel.active) .oe-brand-t,html body:has(#home-panel.active) .oe-brand-s{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff!important}
 html body:has(#home-panel.active) main.container{padding-top:0!important;margin-top:0!important}
-html body #home-panel .kh-ads{margin:0 calc(50% - 50vw) 16px!important;border-radius:0 0 26px 26px!important;box-shadow:none!important;background:#4635d6!important;overflow:hidden}
-html body #home-panel .kh-track,html body #home-panel .kh-track .oe-hero{background:#4635d6!important;border-radius:0!important;box-shadow:none!important}
-html body #home-panel .kh-track .oe-hero{padding:14px 18px 20px!important}
-html body #home-panel .kh-track .oe-hero::before,html body #home-panel .kh-track .oe-hero::after{display:none!important}
-@media(min-width:760px){html body #home-panel .kh-ads{margin:0 0 16px!important}}
-html body #home-panel section.kh-ads#oeHero{width:100vw!important;max-width:none!important;height:158px!important;min-height:0!important;padding:0!important;aspect-ratio:auto!important}
-html body #home-panel #oeHero .kh-track,html body #home-panel #oeHero .kh-slide{height:158px!important;background:#4635d6!important}
-html body #home-panel #oeHero .kh-body{top:14px!important;bottom:auto!important;left:0;right:0}
-html body #home-panel #oeHero .kh-slide::before,html body #home-panel #oeHero .kh-slide::after{display:none!important}
-html body #home-panel #oeHero .kh-dots{position:absolute;bottom:6px;left:0;right:0}
-@media(min-width:760px){html body #home-panel section.kh-ads#oeHero{width:100%!important}}
 /* Tangazo lenye hesabu ya muda: liwe refu zaidi ili vitone visilifunike */
-html body #home-panel section.kh-ads#oeHero:has(.kh-ev){height:262px!important}
-html body #home-panel #oeHero:has(.kh-ev) .kh-track,html body #home-panel #oeHero:has(.kh-ev) .kh-slide{height:262px!important}
-html body #home-panel #oeHero .kh-slide.kh-ev{padding-bottom:30px!important;box-sizing:border-box}
 /* Vitufe vya juu bila boksi */
 html body:has(#home-panel.active) .topbar .icon-btn{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
 html body:has(#home-panel.active) .topbar .icon-btn>svg{stroke:#fff!important}
@@ -76,8 +54,6 @@ html body #home-panel .kp-duo>button{min-height:48px!important;padding-top:6px!i
 html body:has(#home-panel.active) .topbar #walletChip[style*="flex"]{align-items:center!important;justify-content:center;gap:6px;line-height:1!important}
 /* Rangi ya juu */
 html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#2e1a9e!important}
-html body #home-panel section.kh-ads#oeHero{background:linear-gradient(180deg,#2e1a9e 0%,#5b34e0 70%,#7c4dff 100%)!important}
-html body #home-panel #oeHero .kh-track,html body #home-panel #oeHero .kh-slide{background:transparent!important}
 /* Sehemu mbili na mshale */
 html body #home-panel .nk-more:not(.open)>:nth-child(n+5){display:none}
 html body #home-panel .nk-more{margin-bottom:0!important}
@@ -93,3 +69,43 @@ html body #home-panel .nk-promos .kh-body{position:absolute!important;inset:0!im
 html body #home-panel .nk-promos h2{font-size:.9rem!important;margin:0!important}
 html body #home-panel .nk-promos p{font-size:.68rem!important;line-height:1.3!important;margin:0!important}
 html body #home-panel .nk-promos .kh-cta{position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0!important;min-height:30px!important;padding:5px 10px!important;font-size:.68rem!important;white-space:nowrap}
+/* === JUU: jukwaa la zambarau nzito, tangazo ni kadi inayoelea === */
+html body:has(#home-panel.active) .topbar,html body:has(#home-panel.active) .topbar-inner{background:#1b1147!important}
+html body #home-panel section.kh-ads#oeHero{position:relative;width:auto!important;margin:0 0 18px!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible;height:auto!important;aspect-ratio:auto!important;min-height:0!important}
+html body #home-panel #oeHero::before{content:"";position:absolute;left:calc(50% - 50vw);width:100vw;top:-2px;height:70px;background:#1b1147;border-radius:0 0 32px 32px}
+html body #home-panel #oeHero .kh-track{position:relative;height:150px!important;border-radius:22px!important;background:none!important;box-shadow:0 14px 28px rgba(27,17,71,.25)!important}
+html body #home-panel #oeHero .kh-slide{height:150px!important;min-height:0!important}
+html body #home-panel #oeHero:has(.kh-ev) .kh-track,html body #home-panel #oeHero:has(.kh-ev) .kh-slide{height:250px!important}
+html body #home-panel #oeHero .kh-body{padding:12px 18px!important}
+html body #home-panel #oeHero .kh-dots{position:static!important;display:flex;justify-content:center;margin-top:8px}
+html body #home-panel #oeHero .kh-dots>*{background-color:rgba(70,53,214,.35)!important}
+html body #home-panel #oeHero .kh-dots>.on,html body #home-panel #oeHero .kh-dots>.active,html body #home-panel #oeHero .kh-dots>[aria-selected="true"]{background-color:#4635d6!important}
+/* === CHINI: matangazo ya kuteleza pembeni, kisha orodha safi === */
+html body #home-panel .nk-promos{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;scrollbar-width:none;margin-bottom:16px}
+html body #home-panel .nk-promos .kh-slide{flex:0 0 78%!important;height:128px!important;scroll-snap-align:start}
+html body #home-panel .nk-promos .kh-body{padding:12px 14px!important;justify-content:space-between;align-items:flex-start}
+html body #home-panel .nk-promos .kh-cta{position:static;transform:none}
+html body #home-panel .kp-duo{display:flex!important;flex-direction:column;gap:0!important;border:1px solid rgba(127,127,127,.18);border-radius:20px;overflow:hidden}
+html body #home-panel .kp-duo>*{width:100%!important;background:var(--pm-card,#fff)!important;color:var(--pm-ink,#14103a)!important;box-shadow:none!important;border:0!important;border-radius:0!important;justify-content:flex-start!important;padding:10px 14px!important;min-height:56px!important}
+html body #home-panel .kp-duo>*+*{border-top:1px solid rgba(127,127,127,.18)!important}
+html body #home-panel .kp-duo>* *:not(svg):not(img):not(span[class*=ic]){color:inherit!important}
+html body #home-panel .kp-duo>*::after{content:"›";margin-left:auto;font-size:1.4rem;opacity:.45}
+/* === Menyu ya chini: bapa, imeshikana na skrini === */
+html body:has(#home-panel.active) .bottom-nav.oe-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important;border-radius:22px 22px 0 0!important;background:var(--pm-card,#fff)!important;box-shadow:0 -6px 20px rgba(27,17,71,.1)!important;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+/* === Toleo la kisasa: kadi nyeupe, icon zenye rangi, bei tulivu === */
+html body:has(#home-panel.active){background:#f4f4f8}
+:root[data-theme="dark"] body:has(#home-panel.active){background:#0f0c22}
+html body #home-panel .nk-title{font-size:.95rem!important;margin:0!important;padding:14px 14px 10px;background:var(--pm-card,#fff);border-radius:20px 20px 0 0}
+html body #home-panel .nk-grid{background:var(--pm-card,#fff);border-radius:0 0 20px 20px;padding:2px 6px 14px;gap:14px 2px!important;margin:0 -0px 12px!important;align-items:start}
+html body #home-panel .nk-more{margin-bottom:0!important;border-radius:0;padding-bottom:4px}
+html body #home-panel .nk-arrow{width:100%;margin:0 0 14px;padding:4px 0 8px;background:var(--pm-card,#fff);border-radius:0 0 20px 20px;opacity:1;color:#4635d6}
+html body #home-panel .nk-grid .nk-t h3{min-height:2.5em;display:flex;align-items:flex-start;justify-content:center;font-weight:600}
+html body #home-panel .nk-grid .nk-t .kp-i,html body #home-panel .nk-grid .nk-t .oe-ico{width:50px!important;height:50px!important;border-radius:17px!important;background:color-mix(in srgb,var(--c,#4635d6) 13%,transparent)!important;color:var(--c,#4635d6)!important}
+html body #home-panel .nk-grid .nk-t svg{stroke:var(--c,#4635d6)!important;width:24px!important;height:24px!important}
+.nk-grid>:nth-child(1){--c:#4635d6}.nk-grid>:nth-child(2){--c:#0e8f6e}.nk-grid>:nth-child(3){--c:#d9467a}.nk-grid>:nth-child(4){--c:#d97706}
+.nk-more>:nth-child(1){--c:#0b7fc4}.nk-more>:nth-child(2){--c:#7c3aed}.nk-more>:nth-child(3){--c:#dc4c3f}.nk-more>:nth-child(4){--c:#0d9488}.nk-more>:nth-child(5){--c:#4635d6}.nk-more>:nth-child(6){--c:#d9467a}.nk-more>:nth-child(7){--c:#0e8f6e}
+html body #home-panel .nk-grid .mcoin{display:none!important}
+html body #home-panel .nk-grid .kp-p span,html body #home-panel .nk-grid .oe-foot *{color:#8a879e!important;font-weight:500!important}
+html body #home-panel #oeHero .kh-slide.is-text:not(.kh-ev){background:linear-gradient(120deg,#4635d6,#8b4dff)!important}
+html body #home-panel .nk-promos .kh-slide:nth-child(2){background:linear-gradient(120deg,#0d7c66,#14a98b)!important}
+html body #home-panel .kp-duo{border:0}
