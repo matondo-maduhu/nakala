@@ -46,7 +46,7 @@
         function aToast(m, bad) { const t = $a('aToast'); t.textContent = m; t.className = bad ? 'bad' : 'ok'; t.style.display = 'block'; clearTimeout(aToast.t); aToast.t = setTimeout(() => { t.style.display = 'none'; }, 2500); }
         async function aRun(fn) { try { await fn(); } catch (e) { aToast(e.message, 1); } }
         function aMoreMenu() {
-            const meta = { ads: ['Matangazo', 'Slaidi za Home', 330], services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], events: ['Matukio', 'Christmas, Mwaka Mpya na sikukuu', 340], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Mipangilio', 'Mipangilio yote ya app', 160] };
+            const meta = { services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Mipangilio', 'Mipangilio yote ya app', 160] };
             const tiles = [...document.querySelectorAll('.a-tabs button[data-more]')].map(b => {
                 const t = b.dataset.atab, m = meta[t] || [b.textContent.trim(), '', 224];
                 const ic = b.querySelector('svg') ? b.querySelector('svg').outerHTML.replace('width="16" height="16"', 'width="24" height="24"') : '';
@@ -78,7 +78,7 @@
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
         function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'events', 'ads', 'push', 'send', 'dalipay'].includes(t) ? t : 'stats'); }
-        const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Coins na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], events: ['Matukio', 'Sikukuu na muonekano wake'], ads: ['Matangazo', 'Slaidi za Home'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
+        const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Coins na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
         function aPageHead(tab) {
             $a('adminApp').dataset.page = tab;
             const el = $a('aPageHd'), p = A_PAGES[tab]; if (!el) return;
@@ -102,6 +102,7 @@
             document.querySelectorAll('.a-tabs .a-grp').forEach(g => { g.hidden = !!v; });
         }
         function adminShow(tab) {
+            if (!A_PAGES[tab] && tab !== 'docs') tab = 'stats';
             aCur = tab;
             aPageHead(tab);
             try { sessionStorage.setItem('malimi_admin_tab', tab); } catch (e) {}
@@ -109,7 +110,7 @@
             document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === (tab === 'docs' ? 'stats' : tab)));
             window.scrollTo(0, 0);
             const mb = document.getElementById('aMoreBtn'); if (mb) mb.classList.toggle('active', !!document.querySelector('.a-tabs button[data-more].active'));
-            ({ stats: aStats, pay: aPay, users: aUsers, chat: aChat, services: aServices, prices: aPrices, offer: aOffer, events: aSkTab, ads: aAds, push: aPush, send: aSend, dalipay: aDalipay, docs: aDocsView })[tab]();
+            ({ stats: aStats, pay: aPay, users: aUsers, chat: aChat, services: aServices, prices: aPrices, offer: aOffer, push: aPush, send: aSend, dalipay: aDalipay, docs: aDocsView })[tab]();
         }
 
         /* ---------- Muhtasari ---------- */
@@ -945,148 +946,6 @@
             comeback: ['👋', 'Rudi tena', ['idleDays', 'percent', 'bonus', 'packageIds']], gift: ['🎁', 'Zawadi ya bure', ['coins']] };
         const OFL = { bonus: 'Coin za bonus', packageId: 'Kifurushi', coins: 'Coins', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Coins mpya', idleDays: 'Siku bila kununua' };
         let ofEdit = null, ofType = 'bonus', ofFilter = 'all', ofData = { offers: [], packages: [] };
-        /* ---------- Matangazo (Ads ya Home) ---------- */
-        let aAdsList = [], aAdDraft = null, aAdIdx = -1;
-        const AD_BGS = [['ocean', 'Bahari', 'linear-gradient(135deg,#0ea5e9,#2563eb)'], ['emerald', 'Kijani', 'linear-gradient(135deg,#10b981,#0f766e)'], ['sunset', 'Machweo', 'linear-gradient(135deg,#fb923c,#e11d48)'], ['berry', 'Zambarau', 'linear-gradient(135deg,#a855f7,#ec4899)'], ['night', 'Usiku', 'linear-gradient(135deg,#334155,#0f172a)'], ['gold', 'Dhahabu', 'linear-gradient(135deg,#fbbf24,#ea580c)']];
-        const AD_DEST = [['', 'Link ya nje (andika chini)'], ['/?view=chat', '💬 Chat na sisi moja kwa moja'], ['/?view=wallet', 'Nunua Coins'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'], ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA'], ['/?view=cardcopy', 'Nakala ya Kadi'], ['/?view=wakala', 'Bando la Wakala'], ['/?view=nauli', 'Stika ya Nauli'], ['/?view=tozo', 'Bango la Tozo'], ['/?view=passport', 'Passport Size'], ['/?view=sigstamp', 'Sahihi & Muhuri'], ['/?view=idcard', 'Kadi ya Kazi']];
-        const AD_TYPE_L = { text: 'Maandishi', image: 'Picha + maandishi' };
-        const AD_MAX = 12;
-
-        async function aAds() {
-            $a('adminBody').innerHTML = aLoader();
-            await aRun(async () => {
-                const d = await adminApi('/ads');
-                if (aCur !== 'ads') return;
-                aAdsList = Array.isArray(d.ads) ? d.ads : [];
-                aAdsDraw();
-            });
-        }
-        function aAdsDraw() {
-            const n = aAdsList.length;
-            let h = '<div class="ad-head"><div><h3>Matangazo ya Home</h3><p>Yanaonekana juu ya Home kama slaidi (' + n + '/' + AD_MAX + '). Ukiweka hata moja, matangazo ya kawaida yanaondoka.</p></div>'
-                + (n < AD_MAX ? '<button class="a-btn v" onclick="aAdEdit(-1)">' + aIc('plus', 16) + 'Ongeza</button>' : '') + '</div>';
-            if (!n) h += '<div class="ad-empty">Bado hujaweka tangazo lolote.<br>Bonyeza <b>Ongeza</b> uweke picha, maandishi au link.</div>';
-            aAdsList.forEach((a, i) => {
-                const off = a.active === false;
-                h += '<div class="ad-card' + (off ? ' off' : '') + '"><div class="ad-prev" id="adp' + i + '"></div>'
-                    + '<div class="ad-meta"><span class="ad-tag">' + esc(a.image ? AD_TYPE_L.image : AD_TYPE_L.text) + '</span><b>' + esc(a.title || a.text || '(bila kichwa)') + '</b>' + (off ? '<em>Imezimwa</em>' : '') + '</div>'
-                    + '<div class="ad-act"><button class="a-btn s" onclick="aAdEdit(' + i + ')">Hariri</button>'
-                    + '<button class="a-btn s" aria-label="Juu" ' + (i === 0 ? 'disabled style="opacity:.4"' : '') + ' onclick="aAdMove(' + i + ',-1)">↑</button>'
-                    + '<button class="a-btn s" aria-label="Chini" ' + (i === n - 1 ? 'disabled style="opacity:.4"' : '') + ' onclick="aAdMove(' + i + ',1)">↓</button>'
-                    + '<button class="a-btn ' + (off ? 'g' : 'o') + '" onclick="aAdToggle(' + i + ')">' + (off ? 'Washa' : 'Zima') + '</button>'
-                    + '<button class="a-btn r" aria-label="Futa" onclick="aAdDel(' + i + ')">' + aIc('trash', 16) + '</button></div></div>';
-            });
-            $a('adminBody').innerHTML = h;
-            aAdsList.forEach((a, i) => { const b = $a('adp' + i); if (b && window.khBuildSlide) b.appendChild(window.khBuildSlide(a, { preview: true })); });
-        }
-        /* Inatuma orodha nzima kwa server. Inarudisha true ikifanikiwa. */
-        async function aAdsPush(list, msg) {
-            try {
-                const d = await adminApi('/ads', 'PUT', { ads: list });
-                aAdsList = d.ads || list;
-                aToast(msg || 'Imehifadhiwa.');
-                if (window.khLoadAds) window.khLoadAds();
-                if (aCur === 'ads') aAdsDraw();
-                return true;
-            } catch (e) { aToast(e.message, 1); return false; }
-        }
-        function aAdMove(i, dir) {
-            const j = i + dir; if (j < 0 || j >= aAdsList.length) return;
-            const l = aAdsList.slice(); const t = l[i]; l[i] = l[j]; l[j] = t;
-            aAdsPush(l, 'Mpangilio umebadilishwa.');
-        }
-        function aAdToggle(i) {
-            const l = aAdsList.map(a => Object.assign({}, a)); l[i].active = l[i].active === false;
-            aAdsPush(l, l[i].active ? 'Tangazo limewashwa.' : 'Tangazo limezimwa.');
-        }
-        async function aAdDel(i) {
-            if (!await aConfirm({ title: 'Futa tangazo?', msg: 'Tangazo hili litaondolewa kwenye Home la watumiaji wote.', ok: 'Futa', tone: 'red', icon: 'trash' })) return;
-            const l = aAdsList.slice(); l.splice(i, 1);
-            aAdsPush(l, 'Tangazo limefutwa.');
-        }
-
-        /* ----- Fomu ya kuongeza / kuhariri ----- */
-        function aAdEdit(i) {
-            aAdIdx = i;
-            aAdDraft = i >= 0 ? JSON.parse(JSON.stringify(aAdsList[i])) : { type: 'text', title: '', text: '', button: '', link: '', image: '', bg: 'ocean', active: true };
-            aAdForm();
-        }
-        function aAdSet(k, v, redraw) { aAdDraft[k] = v; aAdDraft.type = aAdDraft.image ? 'image' : 'text'; delete aAdDraft.video; if (redraw) aAdForm(); else aAdPrev(); }
-        function aAdPrev() {
-            const box = $a('adPv'); if (!box || !window.khBuildSlide) return;
-            box.textContent = '';
-            box.appendChild(window.khBuildSlide(aAdDraft, { preview: true }));
-            const th = $a('adThumb');
-            if (th) th.style.backgroundImage = aAdDraft.image ? 'url("' + String(aAdDraft.image).replace(/["\\\n]/g, '') + '")' : 'none';
-        }
-        function aAdForm() {
-            const d = aAdDraft;
-            d.type = d.image ? 'image' : 'text';
-            const sw = AD_BGS.map(b => '<button type="button" aria-label="' + b[1] + '" title="' + b[1] + '" class="' + (d.bg === b[0] ? 'on' : '') + '" style="background:' + b[2] + '" onclick="aAdSet(\'bg\',\'' + b[0] + '\',1)"></button>').join('');
-            const dest = AD_DEST.map(o => '<option value="' + esc(o[0]) + '"' + (d.link === o[0] && o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
-            const imgShown = String(d.image || '').indexOf('data:') === 0 ? '' : d.image || '';
-            const step = (n, t) => '<div class="a-field" style="margin:14px 0 4px"><span><b>' + n + '. ' + t + '</b></span></div>';
-            aOpen('<div class="ad-form"><h4>' + (aAdIdx >= 0 ? 'Hariri tangazo' : 'Tangazo jipya') + '</h4>'
-                + '<div class="ad-pvbox" id="adPv"></div>'
-                + step(1, 'Picha (hiari)')
-                + '<div class="a-field">'
-                + '<div class="ad-imgbox"><div class="ad-thumb" id="adThumb"></div><div class="ad-imgact">'
-                + '<label class="a-btn s" for="adFile" style="cursor:pointer">' + aIc('plus', 14) + 'Pakia picha</label>'
-                + '<input id="adFile" type="file" accept="image/*" hidden onchange="aAdFile(this)">'
-                + (d.image ? '<button type="button" class="a-btn s" onclick="aAdSet(\'image\',\'\',1)">Ondoa</button>' : '') + '</div></div>'
-                + '<input id="adImgUrl" placeholder="au weka link ya picha (https://...)" value="' + esc(imgShown) + '" oninput="aAdSet(\'image\',this.value)">'
-                + '<small class="ad-hint">Picha inabanwa yenyewe. Bila picha, tangazo linakuwa la maandishi kwenye rangi uliyochagua.</small></div>'
-                + step(2, 'Maandishi')
-                + '<div class="a-field"><span>Kichwa</span><input maxlength="80" placeholder="Mfano: Punguzo la Sikukuu 🎉" value="' + esc(d.title || '') + '" oninput="aAdSet(\'title\',this.value)"></div>'
-                + '<div class="a-field"><span>Maelezo</span><textarea rows="3" maxlength="300" placeholder="Maelezo mafupi ya tangazo..." oninput="aAdSet(\'text\',this.value)">' + esc(d.text || '') + '</textarea></div>'
-                + step(3, 'Kitufe na link (hiari)')
-                + '<div class="a-field"><span>Maandishi ya kitufe</span><input maxlength="24" placeholder="Mfano: Nunua sasa" value="' + esc(d.button || '') + '" oninput="aAdSet(\'button\',this.value)"></div>'
-                + '<div class="a-field"><span>Mtu akibonyeza apelekwe wapi</span><select onchange="if(this.value){if(this.value===\'/?view=chat\'&&!aAdDraft.button)aAdDraft.button=\'Chat nasi\';aAdSet(\'link\',this.value,1)}">' + dest + '</select>'
-                + '<input id="adLink" placeholder="https://... au tel:+255... " value="' + esc(d.link || '') + '" oninput="aAdSet(\'link\',this.value)"></div>'
-                + step(4, 'Rangi ya nyuma')
-                + '<div class="ad-sw">' + sw + '</div>'
-                + '<label class="a-check" style="margin-top:12px"><input type="checkbox" ' + (d.active !== false ? 'checked' : '') + ' onchange="aAdSet(\'active\',this.checked)">Onyesha tangazo hili sasa</label>'
-                + '<div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px"><button class="a-btn s" onclick="aClose()">Ghairi</button><button class="a-btn v" id="adSaveBtn" onclick="aAdSave()">' + aIc('save', 16) + 'Hifadhi</button></div></div>');
-            aAdPrev();
-        }
-        /* Picha inabanwa (max 960px, JPEG) ili ibaki ndogo na ipakie haraka */
-        function aAdCompress(file) {
-            return new Promise((res, rej) => {
-                if (!file || !/^image\//.test(file.type)) return rej(new Error('Chagua faili la picha.'));
-                const url = URL.createObjectURL(file), im = new Image();
-                im.onload = () => {
-                    const max = 960, sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
-                    const w = Math.max(1, Math.round(im.naturalWidth * sc)), h = Math.max(1, Math.round(im.naturalHeight * sc));
-                    const c = document.createElement('canvas'); c.width = w; c.height = h;
-                    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-                    URL.revokeObjectURL(url);
-                    let q = 0.82, out = c.toDataURL('image/jpeg', q);
-                    while (out.length > 480 * 1024 && q > 0.42) { q -= 0.08; out = c.toDataURL('image/jpeg', q); }
-                    if (out.length > 650 * 1024) return rej(new Error('Picha ni kubwa mno. Chagua ndogo zaidi.'));
-                    res(out);
-                };
-                im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Picha haisomeki.')); };
-                im.src = url;
-            });
-        }
-
-        async function aAdFile(inp) {
-            const f = inp.files && inp.files[0]; if (!f) return;
-            try { const data = await aAdCompress(f); aAdSet('image', data, 1); aToast('Picha imeongezwa. Bonyeza Hifadhi.'); }
-            catch (e) { aToast(e.message, 1); }
-            inp.value = '';
-        }
-        async function aAdSave() {
-            const d = aAdDraft, b = $a('adSaveBtn');
-            d.type = d.image ? 'image' : 'text'; delete d.video;
-            if (!d.image && !(d.title || d.text)) return aToast('Weka picha, kichwa au maelezo.', 1);
-            const l = aAdsList.slice();
-            if (aAdIdx >= 0) l[aAdIdx] = d; else l.push(d);
-            if (b) { b.disabled = true; b.style.opacity = '.6'; }
-            const ok = await aAdsPush(l, 'Tangazo limehifadhiwa.');
-            if (ok) aClose(); else if (b) { b.disabled = false; b.style.opacity = ''; }
-        }
-
         async function aOffer() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
@@ -1780,191 +1639,4 @@
                 + row('power', 'Toka', 'Ondoka kwenye akaunti', 'aClose();logoutUser()', 'out')
                 + '</div>');
         }
-        /* ---------- Matukio (Christmas, Mwaka Mpya, Boxing Day na sikukuu zote) ---------- */
-        let aSkData = [], aSkOpen = '', aSkPushInfo = { ready: false, cron: false };
-        const SK_MON = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ago', 'Sep', 'Okt', 'Nov', 'Des'];
-        const SK_MODE = [['auto', 'Otomatiki'], ['on', 'Washa sasa'], ['off', 'Zima']];
-        const SK_AUD = { paid: 'Waliowahi kununua', all: 'Wote waliosajiliwa', today: 'Wanunuzi wa leo tu' };
-        const SK_GIFT = { free: 'Huduma BURE siku nzima', discount: 'Punguzo la %', bonus: 'Coin za ziada akinunua', none: 'Mapambo na ujumbe tu (bila zawadi)' };
-        function aSkCss() {
-            if ($a('aSkCss')) return;
-            const st = document.createElement('style'); st.id = 'aSkCss';
-            st.textContent = '.ask{display:grid;gap:12px}.ask-now{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:#f1f5f9;color:#334155}.ask-now.on{background:linear-gradient(135deg,#059669,#10b981);color:#fff}'
-                + '.ask-now i{font-style:normal;font-size:1.8rem}.ask-now b{display:block;font-size:.9rem}.ask-now small{font-size:.72rem;font-weight:700;opacity:.9}'
-                + '.ask-card{background:#fff;border:1.5px solid #e2e8f0;border-radius:18px;padding:14px;display:grid;gap:10px}.ask-card.live{border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.14)}.ask-card.off{opacity:.78}'
-                + '.ask-top{display:flex;gap:11px;align-items:center}.ask-top>i{font-style:normal;font-size:1.7rem;line-height:1}.ask-top div{min-width:0;flex:1}.ask-top b{display:block;font-size:.92rem;color:#0f172a}.ask-top small{display:block;font-size:.7rem;font-weight:700;color:#64748b;margin-top:2px}'
-                + '.ask-chip{flex:none;font-size:.64rem;font-weight:900;padding:4px 9px;border-radius:99px;background:#e2e8f0;color:#475569;white-space:nowrap}.ask-chip.live{background:#d1fae5;color:#047857}.ask-chip.up{background:#fef3c7;color:#b45309}.ask-chip.warn{background:#fee2e2;color:#b91c1c}'
-                + '.ask-gift{font-size:.74rem;font-weight:800;color:#334155;display:flex;flex-wrap:wrap;gap:6px}.ask-gift span{background:#f1f5f9;padding:4px 9px;border-radius:9px}'
-                + '.ask-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f1f5f9;padding:4px;border-radius:13px}.ask-seg button{border:0;background:transparent;font:inherit;font-size:.74rem;font-weight:800;color:#64748b;padding:9px 4px;border-radius:10px;cursor:pointer}'
-                + '.ask-seg button.on{background:#fff;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.12)}.ask-seg button.on.m-on{background:#10b981;color:#fff}.ask-seg button.on.m-off{background:#64748b;color:#fff}'
-                + '.ask-acts{display:flex;gap:8px}.ask-acts .a-btn{flex:1;min-height:38px;font-size:.74rem}'
-                + '.ask-form{display:grid;gap:2px;border-top:1px dashed #e2e8f0;padding-top:12px}.ask-form textarea{padding:11px 12px;border:1.5px solid #d6dee8;border-radius:12px;font:inherit;font-size:.85rem;outline:none;resize:vertical;width:100%;min-height:64px}'
-                + '.ask-form .a-field input,.ask-form .a-field select{width:100%}.ask-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ask-note{font-size:.68rem;font-weight:700;color:#b45309;background:#fffbeb;border-radius:10px;padding:8px 10px;margin-bottom:10px}'
-                + '.ask-push{font-size:.72rem;font-weight:800;border-radius:14px;padding:10px 12px;line-height:1.4}.ask-push.ok{background:#ecfdf5;color:#047857}.ask-push.warn{background:#fffbeb;color:#b45309}';
-            document.head.appendChild(st);
-        }
-        const aSkDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? (Number(m[3]) + ' ' + SK_MON[Number(m[2]) - 1] + ' ' + m[1]) : ''; };
-        const aSkRange = e => !e.startDate ? 'Hakuna tarehe bado' : (e.startDate === e.endDate ? aSkDate(e.startDate) : aSkDate(e.startDate) + ' – ' + aSkDate(e.endDate));
-        const aSkGiftText = g => g.type === 'free' ? 'Huduma BURE' : g.type === 'discount' ? 'Punguzo la ' + g.value + '%' : g.type === 'bonus' ? 'Coin ' + g.value + ' za ziada akinunua' : 'Mapambo na ujumbe tu';
-
-        async function aSkTab() {
-            aSkCss();
-            $a('adminBody').innerHTML = aLoader();
-            await aRun(async () => {
-                const d = await adminApi('/events');
-                if (aCur !== 'events') return;
-                aSkData = d.events || []; aSkPushInfo = d.push || aSkPushInfo;
-                aSkDraw();
-            });
-        }
-        function aSkChip(e) {
-            if (e.state === 'off') return '<span class="ask-chip">Limezimwa</span>';
-            if (e.state === 'live') return '<span class="ask-chip live">● Linawaka sasa</span>';
-            if (e.needsDates) return '<span class="ask-chip warn">Weka tarehe</span>';
-            if (e.state === 'upcoming') return '<span class="ask-chip up">Linakuja</span>';
-            return '<span class="ask-chip">Linasubiri tarehe</span>';
-        }
-        const SK_FX = [['music', '🎵 Muziki wa tukio (huanza mtu akigusa app; ana kitufe cha kuzima)'], ['fire', '🎆 Vifataki (app nzima)'], ['fall', '❄️ Vitu vinavyoanguka (theluji, maua, confetti)'], ['top', '🎄 Taji ya taa/bendera juu'], ['side', '🎁 Emoji za pembeni chini'], ['pins', '✨ Alama ndogo kwenye vichwa na huduma']];
-        const SK_TRACKS = [['/music/01-christmas-jingle-bells.mp3', '🎄 Jingle Bells'], ['/music/02-christmas-we-wish-you.mp3', '🎄 We Wish You a Merry Christmas'], ['/music/03-christmas-deck-the-halls.mp3', '🎄 Deck the Halls'], ['/music/04-christmas-joy-to-the-world.mp3', '🎄 Joy to the World'], ['/music/05-christmas-silent-night.mp3', '🎄 Silent Night'], ['/music/06-christmas-o-come-all-ye-faithful.mp3', '🎄 O Come All Ye Faithful'], ['/music/07-newyear-auld-lang-syne.mp3', '🎆 Auld Lang Syne'], ['/music/08-newyear-countdown-party.mp3', '🎆 Countdown Party'], ['/music/09-newyear-fireworks-night.mp3', '🎆 Fireworks Night'], ['/music/10-newyear-new-beginnings.mp3', '🎆 New Beginnings']];
-        function aSkPlaylistUi(e) {
-            const pl = (e && (e.playlist && e.playlist.length ? e.playlist : e.musicUrl ? [e.musicUrl] : [])) || [], known = SK_TRACKS.map(t => t[0]);
-            const extra = pl.filter(u => !known.includes(u)).join('\n');
-            return '<div class="a-field"><span>Orodha ya nyimbo (zinacheza moja baada ya nyingine kisha zinarudia). Usichague yoyote ukitaka wimbo wa ndani wa app.</span>'
-                + SK_TRACKS.map(t => '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:600;text-align:left"><input type="checkbox" class="skTrk" style="width:22px;height:22px;flex:0 0 auto;margin:0" value="' + t[0] + '"' + (pl.includes(t[0]) ? ' checked' : '') + '> ' + t[1] + '</label>').join('')
-                + '</div><label class="a-field">Nyimbo zako nyingine (link moja kila mstari: /music/jina.mp3 au https://...)<textarea id="skTrkX" rows="3" placeholder="/music/wimbo-wangu.mp3">' + esc(extra) + '</textarea></label>'
-                + '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:700"><input type="checkbox" id="skShuf" style="width:22px;height:22px;margin:0"' + (e && e.shuffle ? ' checked' : '') + '> 🔀 Changanya mpangilio (shuffle)</label>';
-        }
-        function aSkPlaylistVal() {
-            const a = [...document.querySelectorAll('.skTrk')].filter(c => c.checked).map(c => c.value);
-            const x = ($a('skTrkX').value || '').split(/[\s,]+/).filter(Boolean);
-            return [...a, ...x];
-        }
-        function aSkFx(e) {
-            const f = (e && e.fx) || {}, cm = f.card || 'mini';
-            const vv = e && e.volume != null ? e.volume : 70;
-            return '<label class="a-field">Sauti ya muziki: <b id="skVolTxt">' + vv + '%</b> (inawahusu watumiaji wote)<input id="skVol" type="range" min="0" max="100" step="5" value="' + vv + '" oninput="document.getElementById(\'skVolTxt\').textContent=this.value+\'%\'" style="width:100%;accent-color:#7c3aed"></label>'
-                + aSkPlaylistUi(e)
-                + '<div class="a-field"><span>Vipande vya mapambo (washa/zima kimoja kimoja)</span>'
-                + SK_FX.map(x => '<label style="display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;padding:6px 0;font-weight:600;text-align:left"><input type="checkbox" style="width:22px;height:22px;flex:0 0 auto;margin:0" class="skFx" data-k="' + x[0] + '"' + ((x[0] === 'music' ? f.music === true : f[x[0]] !== false) ? ' checked' : '') + '> ' + x[1] + '</label>').join('')
-                + '</div><label class="a-field">Kadi ya Home<select id="skCard"><option value="mini"' + (cm === 'mini' ? ' selected' : '') + '>Ndogo (mstari mmoja)</option><option value="big"' + (cm === 'big' ? ' selected' : '') + '>Kubwa (yenye picha)</option><option value="off"' + (cm === 'off' ? ' selected' : '') + '>Isionekane kabisa</option></select></label>';
-        }
-        function aSkFxVal() {
-            const o = {}; document.querySelectorAll('.skFx').forEach(c => { o[c.dataset.k] = c.checked; }); o.card = $a('skCard').value; return o;
-        }
-        function aSkForm(e) {
-            const n = !e, g = e ? e.gift : { type: 'discount', value: 20 }, au = e ? e.audience : 'all';
-            const opt = (o, cur) => Object.keys(o).map(k => '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + esc(o[k]) + '</option>').join('');
-            return '<div class="ask-form">'
-                + '<div class="ask-2"><label class="a-field">Jina<input id="skName" maxlength="40" value="' + esc(e ? e.name : '') + '" placeholder="Mfano: Siku ya Mama"></label>'
-                + '<label class="a-field">Alama (emoji)<input id="skEmoji" maxlength="8" value="' + esc(e ? e.emoji : '🎉') + '"></label></div>'
-                + '<div class="ask-2"><label class="a-field">Inaanza<input id="skStart" type="date" value="' + esc(e ? e.startDate : '') + '" data-o="' + esc(e ? e.startDate : '') + '"></label>'
-                + '<label class="a-field">Inaisha<input id="skEnd" type="date" value="' + esc(e ? e.endDate : '') + '" data-o="' + esc(e ? e.endDate : '') + '"></label></div>'
-                + '<label class="a-field">Mapambo yaanze siku ngapi kabla (0 hadi 30)<input id="skTd" type="number" inputmode="numeric" min="0" max="30" value="' + Number(e && e.teaserDays != null ? e.teaserDays : 2) + '"></label>'
-                + '<label class="a-field">Ukumbusho wa push (siku moja kabla na siku yenyewe)<select id="skNotify"><option value="1"' + (!e || e.notify !== false ? ' selected' : '') + '>Tuma</option><option value="0"' + (e && e.notify === false ? ' selected' : '') + '>Usitume</option></select></label>'
-                + (e && e.needsDates ? '<div class="ask-note">Tukio hili halina tarehe maalum kila mwaka. Weka tarehe ya mwaka huu ili liwake lenyewe.</div>' : '')
-                + '<label class="a-field">Aina ya zawadi<select id="skGift" onchange="aSkGiftUi()">' + opt(SK_GIFT, g.type) + '</select></label>'
-                + '<label class="a-field" id="skValWrap"><span id="skValLbl"></span><input id="skVal" type="number" inputmode="numeric" min="1" value="' + Number(g.value || 0 || 20) + '"></label>'
-                + '<label class="a-field">Anayestahili<select id="skAud">' + opt(SK_AUD, au) + '</select></label>'
-                + '<label class="a-field">Emoji zako za mapambo (acha tupu kutumia za kawaida)<input id="skDecor" maxlength="60" value="' + esc(e && e.decor ? e.decor.join(' ') : '') + '" placeholder="Mfano: 🎂 🎈 🎉 (tenganisha kwa nafasi)"></label>'
-                + aSkFx(e)
-                + '<label class="a-field">Ujumbe kwa watumiaji<textarea id="skMsg" maxlength="200" placeholder="Maandishi yatakayoonekana kwenye popup ya zawadi">' + esc(e ? e.message : '') + '</textarea></label>'
-                + '<div class="ask-acts"><button type="button" class="a-btn s" onclick="aSkToggle(\'\')">Ghairi</button><button type="button" class="a-btn g" onclick="aSkSave(\'' + (n ? '' : esc(e.id)) + '\')">' + aIc('save', 16) + (n ? 'Ongeza tukio' : 'Hifadhi') + '</button></div></div>';
-        }
-        function aSkGiftUi() {
-            const t = $a('skGift').value, w = $a('skValWrap');
-            w.style.display = (t === 'discount' || t === 'bonus') ? '' : 'none';
-            $a('skValLbl').textContent = t === 'discount' ? 'Asilimia ya punguzo (1 hadi 90)' : 'Idadi ya coin za ziada';
-            if (t === 'discount' && Number($a('skVal').value) > 90) $a('skVal').value = 50;
-        }
-        function aSkDraw() {
-            const live = aSkData.filter(e => e.state === 'live');
-            const top = live.length ? live[0] : null;
-            const now = '<section class="ask-now' + (top ? ' on' : '') + '"><i>' + (top ? top.emoji : '📅') + '</i><div><b>' + (top ? esc(top.name) + ' linawaka sasa' : 'Hakuna tukio linalowaka sasa') + '</b><small>'
-                + (top ? aSkGiftText(top.gift) + ' · ' + SK_AUD[top.audience] : 'Matukio yatawaka yenyewe siku zake, au yawashe mwenyewe hapa chini.') + '</small></div></section>';
-            const cards = aSkData.map(e => {
-                const open = aSkOpen === e.id;
-                const seg = SK_MODE.map(m => '<button type="button" class="' + (e.mode === m[0] ? 'on m-' + m[0] : '') + '" onclick="aSkMode(\'' + esc(e.id) + '\',\'' + m[0] + '\')">' + m[1] + '</button>').join('');
-                return '<section class="ask-card ' + (e.state === 'live' ? 'live' : e.state === 'off' ? 'off' : '') + '"><div class="ask-top"><i>' + esc(e.emoji) + '</i><div><b>' + esc(e.name) + '</b><small>' + aSkRange(e) + '</small></div>' + aSkChip(e) + '</div>'
-                    + '<div class="ask-gift"><span>🎁 ' + aSkGiftText(e.gift) + '</span><span>👤 ' + SK_AUD[e.audience] + '</span>' + (e.teaserDays ? '<span>✨ Mapambo siku ' + e.teaserDays + ' kabla</span>' : '') + (e.gift.type !== 'none' ? '<span>' + (e.notify === false ? '🔕 Bila push' : '🔔 Push') + '</span>' : '') + '</div>'
-                    + '<div class="ask-seg" role="group" aria-label="Hali ya tukio">' + seg + '</div>'
-                    + (open ? aSkForm(e) : aSkQuickRow(e) + '<div class="ask-acts"><button type="button" class="a-btn s" onclick="aSkToggle(\'' + esc(e.id) + '\')">Hariri</button><a class="a-btn s" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="/?ev=' + encodeURIComponent(e.theme) + '" target="_blank" rel="noopener">Hakiki</a>'
-                        + (e.gift.type !== 'none' && (e.state === 'live' || e.state === 'upcoming') ? '<button type="button" class="a-btn s" onclick="aSkPush(\'' + esc(e.id) + '\',1)">Jaribu push</button><button type="button" class="a-btn s" onclick="aSkPush(\'' + esc(e.id) + '\',0)">Tuma push</button>' : '') + (e.custom ? '<button type="button" class="a-btn r" onclick="aSkDel(\'' + esc(e.id) + '\')">' + aIc('trash', 15) + 'Futa</button>' : (e.hasOverride ? '<button type="button" class="a-btn s" onclick="aSkDel(\'' + esc(e.id) + '\')">Rudisha ya awali</button>' : '')) + '</div>')
-                    + '</section>';
-            }).join('');
-            const addCard = aSkOpen === 'new' ? '<section class="ask-card"><div class="ask-top"><i>➕</i><div><b>Tukio jipya</b><small>Weka jina, tarehe na zawadi</small></div></div>' + aSkForm(null) + '</section>'
-                : '<button type="button" class="a-btn v full" onclick="aSkToggle(\'new\')">' + aIc('plus', 16) + 'Ongeza tukio jipya</button>';
-            const pi = aSkPushInfo, pushBox = !pi.ready ? '<div class="ask-push warn">Push haijawekwa: weka VAPID keys (tab ya Push) ili ukumbusho utumwe.</div>'
-                : !pi.cron ? '<div class="ask-push warn">Ukumbusho wa kiotomatiki bado umezimwa: weka CRON_SECRET kwenye Vercel Environment Variables, kisha deploy. Hadi hapo, tumia kitufe cha "Tuma push" kwa mkono.</div>'
-                : '<div class="ask-push ok">Ukumbusho wa kiotomatiki umewashwa: unatumwa kila siku saa 2:00 asubuhi (siku moja kabla na siku ya tukio).</div>';
-            $a('adminBody').innerHTML = '<div class="ask"><div class="a-subhead"><div><h2>Matukio</h2><p>Washa au zima sikukuu na zawadi zake bila kubadilisha code</p></div></div>' + now + pushBox + addCard + cards + '</div>';
-            if ($a('skGift')) aSkGiftUi();
-        }
-        function aSkToggle(id) { aSkOpen = id; aSkDraw(); if (id) { const f = document.querySelector('.ask-form'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
-        /* Sauti na muziki papo hapo kwenye kadi ya tukio (bila kufungua Hariri) */
-        function aSkQuickRow(e) {
-            const on = !!(e.fx && e.fx.music), v = e.volume != null ? e.volume : 70, n = (e.playlist && e.playlist.length) || 0;
-            return '<div style="display:grid;gap:8px;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:14px;background:#f8fafc">'
-                + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><b style="font-size:.82rem">🎵 Muziki wa tukio</b>'
-                + '<button type="button" class="a-btn s" onclick="aSkMusic(\'' + esc(e.id) + '\')" style="min-width:96px">' + (on ? '✅ Umewashwa' : '⛔ Umezimwa') + '</button></div>'
-                + '<div style="display:flex;align-items:center;gap:10px"><span>🔊</span><input type="range" min="0" max="100" step="5" value="' + v + '" style="flex:1;accent-color:#7c3aed" oninput="this.nextElementSibling.textContent=this.value+\'%\'" onchange="aSkVol(\'' + esc(e.id) + '\',this.value)"><b style="min-width:42px;text-align:right;font-size:.8rem">' + v + '%</b></div>'
-                + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.74rem;font-weight:700;color:#64748b"><span>' + (n ? 'Nyimbo ' + n + (e.shuffle ? ' · shuffle' : ' · kwa mpangilio') : 'Wimbo wa ndani wa app') + '</span><button type="button" class="a-btn s" onclick="aSkToggle(\'' + esc(e.id) + '\')">Chagua nyimbo</button></div></div>';
-        }
-        async function aSkQuickSave(id, patch, msg) {
-            await aRun(async () => {
-                const d = await adminApi('/events', 'PUT', Object.assign({ id }, patch));
-                aSkData = d.events || aSkData; aToast(msg); aSkDraw();
-            });
-        }
-        function aSkMusic(id) { const e = aSkData.find(x => x.id === id); if (!e) return; const on = !(e.fx && e.fx.music); aSkQuickSave(id, { fx: Object.assign({}, e.fx || {}, { music: on }) }, on ? 'Muziki umewashwa.' : 'Muziki umezimwa.'); }
-        function aSkVol(id, v) { aSkQuickSave(id, { volume: +v }, 'Sauti: ' + v + '%'); }
-        async function aSkMode(id, mode) {
-            const e = aSkData.find(x => x.id === id); if (!e || e.mode === mode) return;
-            if (mode === 'on' && e.gift.type !== 'none' && !await aConfirm({ title: 'Washa ' + e.name + ' sasa?', msg: aSkGiftText(e.gift) + ' kwa ' + SK_AUD[e.audience].toLowerCase() + ' kuanzia sasa hadi utakapolizima, hata nje ya tarehe yake.', ok: 'Washa sasa', tone: 'orange', icon: 'gift' })) return;
-            await aRun(async () => {
-                const d = await adminApi('/events', 'PUT', { id, mode });
-                aSkData = d.events || aSkData;
-                aToast(mode === 'on' ? e.name + ' limewashwa.' : mode === 'off' ? e.name + ' limezimwa.' : e.name + ' litawaka lenyewe siku yake.');
-                aSkDraw();
-            });
-        }
-        async function aSkSave(id) {
-            const e = id ? aSkData.find(x => x.id === id) : null;
-            const gt = $a('skGift').value, body = { name: $a('skName').value.trim(), emoji: $a('skEmoji').value.trim(), message: $a('skMsg').value.trim(), audience: $a('skAud').value, teaserDays: Math.max(0, Math.min(30, Number($a('skTd').value) || 0)), notify: $a('skNotify').value === '1', fx: aSkFxVal(), decor: $a('skDecor').value.trim(), playlist: aSkPlaylistVal(), shuffle: $a('skShuf').checked, musicUrl: '', volume: +$a('skVol').value, gift: { type: gt, value: gt === 'discount' || gt === 'bonus' ? Number($a('skVal').value) : 0 } };
-            if (!body.name) { aToast('Weka jina la tukio.', 1); return; }
-            const s = $a('skStart'), n = $a('skEnd');
-            if (!e || s.value !== s.dataset.o || n.value !== n.dataset.o) { body.startDate = s.value; body.endDate = n.value; }
-            if (!e && !body.startDate) { aToast('Weka tarehe ya kuanza na ya kuisha.', 1); return; }
-            await aRun(async () => {
-                if (e) body.id = e.id;
-                const d = await adminApi('/events', e ? 'PUT' : 'POST', body);
-                aSkData = d.events || aSkData; aSkOpen = '';
-                aToast(e ? 'Imehifadhiwa.' : 'Tukio jipya limeongezwa.');
-                aSkDraw();
-            });
-        }
-        async function aSkPush(id, test) {
-            const e = aSkData.find(x => x.id === id); if (!e) return;
-            const kind = e.state === 'upcoming' ? 'soon' : 'live';
-            if (!test && !await aConfirm({ title: 'Tuma ukumbusho wa ' + e.name + '?', msg: 'Ujumbe wa push utatumwa sasa kwa ' + SK_AUD[e.audience].toLowerCase() + ' wenye arifa zimewashwa. Unaweza kujaribu kwanza kwenye kifaa chako kwa "Jaribu push".', ok: 'Tuma kwa wote', tone: 'orange', icon: 'gift' })) return;
-            await aRun(async () => {
-                let st = { after: 0, sent: 0, failed: 0, total: null, msgId: null }, d, n = 0;
-                do {
-                    d = await adminApi('/events/push', 'POST', { id, kind, test: !!test, after: st.after, sent: st.sent, failed: st.failed, total: st.total, msgId: st.msgId });
-                    st = { after: d.after || st.after, sent: d.sent, failed: d.failed, total: d.total, msgId: d.msgId };
-                    if (!test && d.nextAfterId && ++n % 2 === 0) aToast('Inatuma… ' + d.sent + (d.total ? ' / ' + d.total : ''));
-                } while (d.nextAfterId && !test);
-                aToast(test ? (d.sent ? 'Jaribio limetumwa kwenye vifaa vyako (' + d.sent + ').' : 'Hakuna kifaa chako chenye arifa zilizowashwa.') : 'Imetumwa kwa ' + d.sent + (d.failed ? ', imeshindwa ' + d.failed : '') + '.', test ? !d.sent : d.sent === 0);
-            });
-        }
-        async function aSkDel(id) {
-            const e = aSkData.find(x => x.id === id); if (!e) return;
-            if (!await aConfirm({ title: e.custom ? 'Futa ' + e.name + '?' : 'Rudisha ' + e.name + ' kwenye mipangilio ya awali?', msg: e.custom ? 'Tukio hili litafutwa kabisa.' : 'Tarehe, zawadi na maandishi uliyobadilisha yatarudi kama yalivyokuwa mwanzo.', ok: e.custom ? 'Futa' : 'Rudisha', tone: e.custom ? 'red' : 'orange', icon: e.custom ? 'trash' : 'gift' })) return;
-            await aRun(async () => {
-                const d = await adminApi('/events', 'DELETE', { id });
-                aSkData = d.events || aSkData; aSkOpen = '';
-                aToast(e.custom ? 'Tukio limefutwa.' : 'Limerudishwa kwenye mipangilio ya awali.');
-                aSkDraw();
-            });
-        }
-
         setTimeout(aMePaint, 300);

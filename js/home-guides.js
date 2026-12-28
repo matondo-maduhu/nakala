@@ -58,7 +58,10 @@
     B.forEach(function (b) {
         var d = el('details', 'nk-book'), s = el('summary'), ol = el('ol');
         d.style.setProperty('--c', b[2]);
-        s.appendChild(el('span', 'nk-cover'));
+        var cover = el('span', 'nk-cover'), ic = document.querySelector('.oe-home .nk-t[onclick*="\'' + b[0] + '\'"] svg');
+        if (ic) cover.appendChild(ic.cloneNode(true));
+        else cover.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>';
+        s.appendChild(cover);
         var tx = el('span', 'nk-tx');
         tx.appendChild(el('b', '', b[1]));
         tx.appendChild(el('small', '', 'Hatua ' + b[3].length));

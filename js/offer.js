@@ -94,7 +94,7 @@
         if (!offerData || document.body.classList.contains('is-admin')) return;
         const key = (offerData.list || []).map(o => o.id).join(',') + '@' + new Date().toDateString();
         try { if (localStorage.getItem('kp_offer_seen') === key) return clearInterval(auto); } catch (e) {}
-        const home = document.querySelector('#oeHero');
+        const home = document.querySelector('#home-panel');
         const busy = document.querySelector('.modal-backdrop.open, #kpCard.open, #kpMaint.open, #drawerBackdrop.open');
         if (!home || !home.offsetParent || busy) return;
         clearInterval(auto);

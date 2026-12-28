@@ -17,7 +17,6 @@
     window.kpShowWelcome = function (user) {
         if (el) return;
         var first = esc(((user && user.fullName) || '').trim().split(/\s+/)[0] || 'Rafiki');
-        var xm = false; try { xm = window.kpXmasPhase && window.kpXmasPhase() === 'before'; } catch (e) {}
         el = document.createElement('div'); el.className = 'kw'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Karibu KarataPro');
         el.innerHTML = '<div class="kw-card">'
             + '<div class="kw-hero"><img class="kw-logo" src="/icons/icon-192.png" alt="" width="64" height="64"><h2>Karibu KarataPro, ' + first + '! 🎉</h2><p>Akaunti yako iko tayari. Tunafurahi kuwa nawe.</p></div>'
@@ -29,7 +28,6 @@
             + '<li><b>3</b><span><strong>Pakua PDF</strong>Hati yako iko tayari kwa dakika chache.</span></li>'
             + '</ol>'
             + '<div class="kw-chips"><span>TIN <em>' + esc(cost('tin')) + '</em></span><span>Business License <em>' + esc(cost('bl')) + '</em></span><span>Sticker <em>' + esc(cost('sticker')) + '</em></span><span>NIDA <em>' + esc(cost('nida')) + '</em></span></div>'
-            + (xm ? '<p class="kw-xm">🎄 Nunua coin yoyote kabla ya Des 25 upate huduma BURE siku nzima ya Christmas!</p>' : '')
             + '<button type="button" class="kw-main" data-a="buy">Nunua Coin ya Kwanza</button>'
             + '<div class="kw-row"><button type="button" class="kw-alt" data-a="go">Anza kutengeneza</button><button type="button" class="kw-alt wa" data-a="group">Join group</button></div>'
             + '<button type="button" class="kw-later" data-a="close">Baadaye</button>'
