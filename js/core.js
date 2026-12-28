@@ -2633,7 +2633,8 @@
                 const l = document.createElement('link');
                 l.rel = 'stylesheet'; l.href = window.KP_FULLCSS_SRC || '/css/app.full.css';
                 l.onload = l.onerror = () => ok();
-                document.head.appendChild(l);
+                const base = document.querySelector('link[href^="/css/app.css"]');
+                if (base) base.after(l); else document.head.appendChild(l);
             });
         }
 

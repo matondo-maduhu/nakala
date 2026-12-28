@@ -75,6 +75,8 @@
             const cap = ms => new Promise(r => setTimeout(r, ms));
             const needM = (() => { try { const v = sessionStorage.getItem(VIEW_KEY); return KP_SVC.includes(v) && currentUser; } catch (e) { return false; } })();
             const waits = [Promise.race([window.kpFontsReady || Promise.resolve(), cap(1200)])];
+            // Subiri script zote za "defer" (mpangilio mpya wa Home, drawer, matangazo) zimalize kabla ya kuonyesha ukurasa
+            waits.push(new Promise(r => document.readyState === 'complete' ? r() : document.addEventListener('DOMContentLoaded', () => r(), { once: true })));
             if (needM) waits.push(Promise.race([kpMaintCheck(), cap(1200)]));
             Promise.all(waits).then(() => requestAnimationFrame(done), done);
         })();
