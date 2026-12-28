@@ -102,8 +102,13 @@
 
         /* ===== Home: kidokezo cha mgeni ===== */
         const K = id => document.getElementById(id);
+        /* Jicho: ficha/onyesha salio (kinakumbukwa kwenye simu hii) */
+        const balHide = on => { const h = document.querySelector('#home-panel .nk-head'), b = K('kpEye'); if (h) h.classList.toggle('bal-off', on); if (b) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Onyesha salio' : 'Ficha salio'); } };
+        window.kpToggleBal = function () { const on = !K('kpEye').closest('.nk-head').classList.contains('bal-off'); balHide(on); try { localStorage.setItem('kp_bal_off', on ? '1' : ''); } catch (e) {} };
+        try { balHide(localStorage.getItem('kp_bal_off') === '1'); } catch (e) {}
         window.oeHomeSync = function (u) {
-            const bal = K('nkBal'); if (bal) bal.textContent = !u ? '0 Coins' : u.isAdmin ? 'Bure' : u.isUnlimited ? 'Unlimited' : u.coins + ' Coins';
+            const bal = K('nkBal'); if (bal) { const word = u && (u.isAdmin ? 'Bure' : u.isUnlimited ? 'Unlimited' : ''); bal.textContent = word || String(u ? u.coins : 0) + ' '; if (!word) { const em = document.createElement('em'); em.textContent = 'Coins'; bal.appendChild(em); } }
+            const gin = document.querySelector('.nk-in'); if (gin) gin.style.display = u ? 'none' : '';
             const gh = K('owGuestHint'); if (gh) gh.style.display = u ? 'none' : 'flex';
         };
         (function () {

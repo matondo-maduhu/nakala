@@ -516,6 +516,7 @@
             const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
             set('kpHubDate', D[d.getDay()] + ', ' + d.getDate() + ' ' + M[d.getMonth()]);
             set('kpHubName', 'Karibu ' + (first || 'KarataPro'));
+            const h = d.getHours(); set('kpHubGreet', h < 12 ? 'Habari za asubuhi' : h < 16 ? 'Habari za mchana' : h < 19 ? 'Habari za jioni' : 'Habari za usiku');
             const av = document.getElementById('kpHubAv');
             if (av) {
                 av.textContent = '';
@@ -954,7 +955,7 @@
         }
         /* Alama ya ujumbe ambao haujasomwa (Profile + bottom nav) */
         function chBadgeSet(n) {
-            ['bnavProfBadge', 'pfChatBadge', 'chatTopBadge'].forEach(id => { const e = gid(id); if (e) { e.textContent = n > 9 ? '9+' : String(n); e.style.display = n ? '' : 'none'; } });
+            ['bnavProfBadge', 'pfChatBadge', 'chatTopBadge', 'kpHubChatBadge'].forEach(id => { const e = gid(id); if (e) { e.textContent = n > 9 ? '9+' : String(n); e.style.display = n ? '' : 'none'; } });
         }
         async function chBadgePoll() {
             if (!currentUser || currentUser.isAdmin || document.hidden) return;
