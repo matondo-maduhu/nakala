@@ -39,6 +39,6 @@
     { "src": "/(.*)", "dest": "app.py" }
   ],
   "crons": [
-    { "path": "/api/cron/events", "schedule": "0 5 * * *" }
+    { "path": "/api/cron/payments", "schedule": "0 5 * * *" }
   ]
 }
