@@ -28,16 +28,16 @@
     <link rel="stylesheet" href="/css/app.css?v=bank13cc">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=plus16cc">')}}catch(e){}</script>
     <link rel="stylesheet" href="/css/notif.css?v=4c">
-    <link rel="stylesheet" href="/css/profile.css?v=3">
+    <link rel="stylesheet" href="/css/profile.css?v=4">
     <link rel="stylesheet" href="/css/sticker.css?v=1c">
     <link rel="stylesheet" href="/css/drawer.css?v=plus22c">
     <link rel="stylesheet" href="/css/offer.css?v=1c">
     <link rel="stylesheet" href="/css/account.css?v=1c">
-    <link rel="stylesheet" href="/css/studio-pro.css?v=9c">
+    <link rel="stylesheet" href="/css/studio-pro.css?v=10">
     <link rel="stylesheet" href="/css/chatx.css?v=9c">
     <link rel="stylesheet" href="/css/welcome.css?v=1c">
     <link rel="stylesheet" href="/css/streak.css?v=3c">
-    <link rel="stylesheet" href="/css/home-layout.css?v=25">
+    <link rel="stylesheet" href="/css/home-layout.css?v=27">
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -936,10 +936,10 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <div class="sp-card">
                     <div class="sp-card-head"><div><h2>Kadi ya Kazi / VICOBA (CR80)</h2><p>Mbele &amp; Nyuma + A4 PDF / PNG (Kadi 1 kama NIDA)</p></div><button class="mini-btn" type="button" onclick="spIDReset()">Mpya</button></div>
                     <div class="sp-body">
-                        <div class="sp-sec-lbl">Muonekano wa Akaunti Yako (Umelindwa)</div>
+                        <div class="sp-sec-lbl">Muonekano wa Akaunti Yako</div>
                         <div class="id-acct-card" id="id_acct_badge">
                             <div class="id-acct-top">
-                                <span class="id-acct-lock">🔒 Muonekano Maalum</span>
+                                <span class="id-acct-lock">🔒 Umelindwa</span>
                                 <span class="id-acct-code" id="id_acct_code">—</span>
                             </div>
                             <div class="id-acct-name" id="id_acct_name">Inapakia muonekano wa akaunti yako...</div>
@@ -1009,7 +1009,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </div>
 
             <div class="ow-hero">
-                <div class="ow-coins" aria-hidden="true"><span class="mcoin" style="width:46px;height:46px;left:0;top:22px"></span><span class="mcoin" style="width:54px;height:54px;left:12px;top:2px"></span><span class="mcoin" style="width:42px;height:42px;left:32px;top:26px"></span></div>
+                <div class="ow-coins" aria-hidden="true"><span class="mcoin" style="width:58px;height:58px;left:10px;top:8px"></span></div>
                 <div class="ow-hero-mid">
                     <div class="ow-hero-lbl">Salio Lako la Sasa</div>
                     <div id="walletHeroBalance" class="mono">0</div>
@@ -1447,7 +1447,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     <script src="/js/vendor.js?v=53dd6e70"></script>
     <script src="/js/chatx.js?v=7"></script>
     <script src="/js/core.js?v=synth27"></script>
-    <script src="/js/pro-services.js?v=14"></script>
+    <script src="/js/pro-services.js?v=15"></script>
 <script>window.KP_FULLCSS_SRC="/css/app.full.css?v=plus16cc";window.KP_ADMIN_SRC="/js/admin.js?v=poll25";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=pro8"></script>
 <script src="/js/ptr.js?v=plus12"></script>
@@ -1820,5 +1820,9 @@ function wmLoading(on, title, sub) {
     </div>
 </div>
 <script src="/js/home-guides.js?v=7" defer></script>
+<script>/* Rangi ya upau wa simu: inafuata kichwa cha Home */
+(function(){var m=document.querySelector('meta[name="theme-color"]'),h=document.getElementById('home-panel'),p=document.getElementById('profile-panel');if(!m||!h||!p)return;var d=m.content,q=matchMedia('(max-width:768px)');
+function f(){m.content=q.matches&&(h.classList.contains('active')||p.classList.contains('active'))&&!document.body.classList.contains('is-admin')?'#12333c':d}
+var o=new MutationObserver(f);[h,p].forEach(function(e){o.observe(e,{attributes:true,attributeFilter:['class']})});o.observe(document.body,{attributes:true,attributeFilter:['class']});q.addEventListener('change',f);f()})();</script>
 </body>
 </html>
