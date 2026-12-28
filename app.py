@@ -103,8 +103,8 @@ try:
 except ValueError:
     _session_days = 30
 SESSION_MAX_AGE_SEC = 60 * 60 * 24 * _session_days
-GENERATION_COIN_COST = 1
-GENERATION_COSTS = {'bl': 2, 'nida': 3, 'wakala': 2, 'passport': 2, 'idcard': 2}  # nyingine zote ni GENERATION_COIN_COST
+GENERATION_COIN_COST = 2
+GENERATION_COSTS = {'bl': 5, 'nida': 3}  # nyingine zote ni GENERATION_COIN_COST
 FREE_SIGNUP_COINS = 0  # hakuna coin za bure wakati wa kujisajili
 
 PACKAGES = {
@@ -963,7 +963,7 @@ MAINTENANCE_SERVICES = {
     'sticker': 'Sticker',
     'nida': 'Copy ya NIDA',
     'cardcopy': 'Nakala ya Kadi',
-    'wakala': 'Bando la Wakala',
+    'wakala': 'Bango la Wakala',
     'nauli': 'Stika ya Nauli',
     'tozo': 'Bango la Tozo',
     'passport': 'Passport Size',

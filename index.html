@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="/css/app.css?v=bank13cc">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=plus16cc">')}}catch(e){}</script>
     <link rel="stylesheet" href="/css/notif.css?v=4c">
-    <link rel="stylesheet" href="/css/profile.css?v=2c">
+    <link rel="stylesheet" href="/css/profile.css?v=3">
     <link rel="stylesheet" href="/css/sticker.css?v=1c">
     <link rel="stylesheet" href="/css/drawer.css?v=plus22c">
     <link rel="stylesheet" href="/css/offer.css?v=1c">
@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=9c">
     <link rel="stylesheet" href="/css/welcome.css?v=1c">
     <link rel="stylesheet" href="/css/streak.css?v=3c">
-    <link rel="stylesheet" href="/css/home-layout.css?v=24">
+    <link rel="stylesheet" href="/css/home-layout.css?v=25">
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -179,7 +179,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <button type="button" class="kp-tile c3" onclick="toggleDrawer(false);switchView('sticker')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v10l-6 6H4z"/><path d="M14 20v-6h6"/></svg></i>Sticker</button>
                 <button type="button" class="kp-tile c4" onclick="toggleDrawer(false);switchView('nida')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16h6M14 10h5M14 14h4"/></svg></i>Copy ya NIDA</button>
                 <button type="button" class="kp-tile c1" onclick="toggleDrawer(false);switchView('cardcopy')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg></i>Nakala ya Kadi</button>
-                <button type="button" class="kp-tile c2" onclick="toggleDrawer(false);switchView('wakala')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></i>Bando la Wakala</button>
+                <button type="button" class="kp-tile c2" onclick="toggleDrawer(false);switchView('wakala')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></i>Bango la Wakala</button>
                 <button type="button" class="kp-tile c3" onclick="toggleDrawer(false);switchView('nauli')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/></svg></i>Stika ya Nauli</button>
                 <button type="button" class="kp-tile c4" onclick="toggleDrawer(false);switchView('tozo')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg></i>Bango la Tozo</button>
                 <button type="button" class="kp-tile c1" onclick="toggleDrawer(false);switchView('passport')"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg></i>Passport Size</button>
@@ -223,26 +223,26 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <div id="heroRight" hidden></div>
 
             <div class="oe-svc-grid">
-                <button class="oe-svc blue" type="button" onclick="switchView('tin')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg></span><h3>TIN Certificate</h3><p>Jaza taarifa kisha Generate</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="tin" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-                <button class="oe-svc green" type="button" onclick="switchView('bl')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><h3>Business License</h3><p>Jaza taarifa kisha Generate</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="bl" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-                <button class="oe-svc orange" type="button" onclick="switchView('sticker')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/></svg></span><h3>Sticker</h3><p>Lipa Namba na Uwakala, A4</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="sticker" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc blue" type="button" onclick="switchView('tin')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg></span><h3>TIN Certificate</h3><p>Jaza taarifa kisha Generate</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="tin" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc green" type="button" onclick="switchView('bl')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><h3>Business License</h3><p>Jaza taarifa kisha Generate</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="bl" data-ct="{c}">5 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+                <button class="oe-svc orange" type="button" onclick="switchView('sticker')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/></svg></span><h3>Sticker</h3><p>Lipa Namba na Uwakala, A4</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="sticker" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
                 <button class="oe-svc violet" type="button" onclick="switchView('nida')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14.5 10h4M14.5 13.5h3"/></svg></span><h3>Copy ya NIDA</h3><p>Kitambulisho mbele, nyuma na A4</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="nida" data-ct="{c}">3 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             </div>
             <h2 class="nk-title">Huduma zetu</h2>
             <div class="nk-grid">
-            <button class="nk-t nk-dup" type="button" onclick="switchView('tin')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg></span><h3>TIN Certificate</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="tin" data-ct="{c}">1 Coin</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-            <button class="nk-t nk-dup" type="button" onclick="switchView('bl')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><h3>Business License</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="bl" data-ct="{c}">2 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-            <button class="nk-t nk-dup" type="button" onclick="switchView('sticker')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/></svg></span><h3>Sticker</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="sticker" data-ct="{c}">1 Coin</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t nk-dup" type="button" onclick="switchView('tin')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg></span><h3>TIN Certificate</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="tin" data-ct="{c}">2 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t nk-dup" type="button" onclick="switchView('bl')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><h3>Business License</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="bl" data-ct="{c}">5 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t nk-dup" type="button" onclick="switchView('sticker')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 17v3h-3"/></svg></span><h3>Sticker</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="sticker" data-ct="{c}">2 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t nk-dup" type="button" onclick="switchView('nida')"><span class="kp-i"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14.5 10h4M14.5 13.5h3"/></svg></span><h3>Copy ya NIDA</h3><span class="kp-f"><em class="kp-p"><span class="mcoin"></span><span data-k="nida" data-ct="{c}">3 Coins</span></em><span class="kp-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             </div>
             <h2 class="nk-title">Huduma za Biashara &amp; Studio</h2>
             <div class="nk-grid nk-more">
-            <button class="nk-t" type="button" onclick="switchView('cardcopy')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg></span><h3>Nakala ya Kadi</h3><p>NHIF, Mpiga Kura, Leseni, Gari (A4 safi)</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="cardcopy" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-            <button class="nk-t" type="button" onclick="switchView('wakala')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><h3>Bando la Wakala</h3><p>Bango la kuvutia, Standee &amp; Dirishani + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="wakala" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-            <button class="nk-t" type="button" onclick="switchView('nauli')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/></svg></span><h3>Stika ya Nauli</h3><p>Bodaboda, Bajaji, Taxi, Daladala + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="nauli" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-            <button class="nk-t" type="button" onclick="switchView('tozo')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg></span><h3>Bango la Tozo</h3><p>Jedwali la viwango linaloharirika</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="tozo" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t" type="button" onclick="switchView('cardcopy')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M7 15h4"/></svg></span><h3>Nakala ya Kadi</h3><p>NHIF, Mpiga Kura, Leseni, Gari (A4 safi)</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="cardcopy" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t" type="button" onclick="switchView('wakala')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></span><h3>Bango la Wakala</h3><p>Bango la kuvutia, Standee &amp; Dirishani + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="wakala" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t" type="button" onclick="switchView('nauli')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="16.5" r="3"/><circle cx="17.5" cy="16.5" r="3"/><path d="M6.5 16.5L10 9h5l2.5 7.5M10 9L8 6"/></svg></span><h3>Stika ya Nauli</h3><p>Bodaboda, Bajaji, Taxi, Daladala + QR</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="nauli" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t" type="button" onclick="switchView('tozo')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></svg></span><h3>Bango la Tozo</h3><p>Jedwali la viwango linaloharirika</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="tozo" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t" type="button" onclick="switchView('passport')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/></svg></span><h3>Passport Size</h3><p>Ondoa BG, Suti, Ajira/HESLB/TCU</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="passport" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
-            <button class="nk-t" type="button" onclick="switchView('sigstamp')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg></span><h3>Sahihi &amp; Muhuri</h3><p>Transparent PNG bila background</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="sigstamp" data-ct="{c}">1 Coin</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
+            <button class="nk-t" type="button" onclick="switchView('sigstamp')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg></span><h3>Sahihi &amp; Muhuri</h3><p>Transparent PNG bila background</p><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="sigstamp" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             <button class="nk-t" type="button" onclick="switchView('idcard')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.2"/><path d="M5 16c.8-1.5 1.9-2 3-2s2.2.5 3 2M14 9h5M14 13h4"/></svg></span><div class="kp-card-copy"><span class="kp-card-tag">Muonekano Maalum</span><h3>Kadi ya Kazi / VICOBA</h3><p>Muonekano wa kipekee kwa kila akaunti · CR80 &amp; A4 Duplex PDF</p></div><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="idcard" data-ct="{c}">2 Coins</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             </div>
 
@@ -264,7 +264,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="tin-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="tin" data-ct="TIN Certificate · {c}">TIN Certificate · 1 Coin</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="tin" data-ct="TIN Certificate · {c}">TIN Certificate · 2 Coins</span>
             </div>
 
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>TIN Certificate itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
@@ -293,7 +293,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </tbody>
                 </table>
                 <div class="form-shell-foot">
-                    <button class="btn btn-gen" id="tin_gen_btn" onclick="unlockAndGenerate('tin')">Generate TIN (-1 Coin)</button>
+                    <button class="btn btn-gen" id="tin_gen_btn" onclick="unlockAndGenerate('tin')">Generate TIN (-2 Coins)</button>
                 </div>
             </section>
 
@@ -301,7 +301,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <div class="result-bar">
                     <h2 style="font-size:1rem;font-weight:700;">TIN Certificate</h2>
                     <div class="action-pills">
-                        <button class="btn-sm slate" onclick="editDocument('tin')" data-k="tin" data-ct="Hariri (-{c})">Hariri (-1 Coin)</button>
+                        <button class="btn-sm slate" onclick="editDocument('tin')" data-k="tin" data-ct="Hariri (-{c})">Hariri (-2 Coins)</button>
                         <button class="btn-sm slate" onclick="startFreshDocument('tin')">Hati Mpya</button>
                         <button class="btn-sm teal" onclick="downloadTIN('png')">Download PNG</button>
                         <button class="btn-sm dark" onclick="downloadTIN('pdf')">Download PDF</button>
@@ -317,7 +317,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="bl-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="bl" data-ct="Business License · {c}">Business License · 2 Coins</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="bl" data-ct="Business License · {c}">Business License · 5 Coins</span>
             </div>
 
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Business License itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
@@ -344,7 +344,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </tbody>
                 </table>
                 <div class="form-shell-foot">
-                    <button class="btn btn-gen" id="bl_gen_btn" onclick="unlockAndGenerate('bl')">Generate License (-2 Coins)</button>
+                    <button class="btn btn-gen" id="bl_gen_btn" onclick="unlockAndGenerate('bl')">Generate License (-5 Coins)</button>
                 </div>
             </section>
 
@@ -352,7 +352,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <div class="result-bar">
                     <h2 style="font-size:1rem;font-weight:700;">Business License</h2>
                     <div class="action-pills">
-                        <button class="btn-sm slate" onclick="editDocument('bl')" data-k="bl" data-ct="Hariri (-{c})">Hariri (-2 Coins)</button>
+                        <button class="btn-sm slate" onclick="editDocument('bl')" data-k="bl" data-ct="Hariri (-{c})">Hariri (-5 Coins)</button>
                         <button class="btn-sm slate" onclick="startFreshDocument('bl')">Hati Mpya</button>
                         <button class="btn-sm teal" onclick="downloadBL('png')">Download PNG</button>
                         <button class="btn-sm dark" onclick="downloadBL('pdf')">Download PDF</button>
@@ -421,7 +421,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="sticker-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="stkBack()">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="sticker" data-ct="Sticker · {c}">Sticker · 1 Coin</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="sticker" data-ct="Sticker · {c}">Sticker · 2 Coins</span>
             </div>
 
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Sticker itarudi muda mfupi</h2><p>Tunaiboresha huduma hii ili ikufanyie kazi vizuri zaidi. Tafadhali subiri kidogo.</p><div class="kpm-bar" aria-hidden="true"><i></i></div><small>✅ Coins zako ziko salama · Ukurasa utafunguka wenyewe</small><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
@@ -449,7 +449,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </tbody>
                 </table>
                 <div class="form-shell-foot">
-                    <button class="btn btn-gen" id="stk_gen_btn" onclick="unlockAndGenerate('sticker')" data-k="sticker" data-ct="Generate Sticker (-{c})">Generate Sticker (-1 Coin)</button>
+                    <button class="btn btn-gen" id="stk_gen_btn" onclick="unlockAndGenerate('sticker')" data-k="sticker" data-ct="Generate Sticker (-{c})">Generate Sticker (-2 Coins)</button>
                 </div>
             </section>
 
@@ -457,7 +457,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <div class="result-bar">
                     <h2 style="font-size:1rem;font-weight:700;">Sticker</h2>
                     <div class="action-pills">
-                        <button class="btn-sm slate" onclick="editDocument('sticker')" data-k="sticker" data-ct="Hariri (-{c})">Hariri (-1 Coin)</button>
+                        <button class="btn-sm slate" onclick="editDocument('sticker')" data-k="sticker" data-ct="Hariri (-{c})">Hariri (-2 Coins)</button>
                         <button class="btn-sm slate" onclick="startFreshDocument('sticker')">Sticker Mpya</button>
                         <button class="btn-sm teal" onclick="downloadSticker('png')">Download PNG</button>
                         <button class="btn-sm dark" onclick="downloadSticker('pdf')">Download PDF</button>
@@ -474,7 +474,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="cardcopy-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="cardcopy" data-ct="Nakala ya Kadi · {c}">Nakala ya Kadi · 1 Coin</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="cardcopy" data-ct="Nakala ya Kadi · {c}">Nakala ya Kadi · 2 Coins</span>
             </div>
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Nakala ya Kadi itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <div class="sp-shell">
@@ -577,7 +577,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                     <div class="sp-foot">
                         <p class="sp-locked-note" id="cardcopy_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua HD PNG/PDF.</p>
-                        <button type="button" class="btn btn-gen" id="cardcopy_gen_btn" onclick="spCCUnlock()">Fungua &amp; Pakua Nakala ya Kadi (-1 Coin)</button>
+                        <button type="button" class="btn btn-gen" id="cardcopy_gen_btn" onclick="spCCUnlock()">Fungua &amp; Pakua Nakala ya Kadi (-2 Coins)</button>
                         <div class="sp-actions" id="cardcopy_dl_bar" style="display:none">
                             <button type="button" class="btn-sm teal" onclick="spCCDownload('pdf')">A4 PDF (300 DPI)</button>
                             <button type="button" class="btn-sm dark" onclick="spCCDownload('png')">A4 PNG</button>
@@ -592,16 +592,16 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </div>
         </div>
 
-        <!-- ==================== 2. BANDO LA WAKALA ==================== -->
+        <!-- ==================== 2. BANGO LA WAKALA ==================== -->
         <div id="wakala-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="wakala" data-ct="Bando la Wakala · {c}">Bando la Wakala · 2 Coins</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="wakala" data-ct="Bango la Wakala · {c}">Bango la Wakala · 2 Coins</span>
             </div>
-            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Bando la Wakala litarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
+            <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Bango la Wakala litarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <div class="sp-shell">
                 <div class="sp-card">
-                    <div class="sp-card-head"><div><h2>Bando la Wakala</h2><p>Bango la mitandao yote yenye TIPS QR halisi</p></div><button class="mini-btn" type="button" onclick="spWKReset()">Mpya</button></div>
+                    <div class="sp-card-head"><div><h2>Bango la Wakala</h2><p>Bango la mitandao yote yenye TIPS QR halisi</p></div><button class="mini-btn" type="button" onclick="spWKReset()">Mpya</button></div>
                     <div class="sp-body">
                         <div class="sp-sec-lbl">Mpangilio</div>
                         <div class="sp-seg" id="wk_layouts">
@@ -647,7 +647,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                     <div class="sp-foot">
                         <p class="sp-locked-note" id="wakala_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua 300 DPI Ultra-Sharp.</p>
-                        <button type="button" class="btn btn-gen" id="wakala_gen_btn" onclick="spWKUnlock()">Fungua &amp; Pakua Bando la Wakala (-2 Coins)</button>
+                        <button type="button" class="btn btn-gen" id="wakala_gen_btn" onclick="spWKUnlock()">Fungua &amp; Pakua Bango la Wakala (-2 Coins)</button>
                         <div class="sp-actions" id="wakala_dl_bar" style="display:none">
                             <button type="button" class="btn-sm teal" onclick="spWKDownload('png')">Pakua PNG (300 DPI)</button>
                             <button type="button" class="btn-sm dark" onclick="spWKDownload('pdf')">Pakua A4 PDF</button>
@@ -665,7 +665,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="nauli-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="nauli" data-ct="Stika ya Nauli · {c}">Stika ya Nauli · 1 Coin</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="nauli" data-ct="Stika ya Nauli · {c}">Stika ya Nauli · 2 Coins</span>
             </div>
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Stika ya Nauli itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <div class="sp-shell">
@@ -715,7 +715,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                     <div class="sp-foot">
                         <p class="sp-locked-note" id="nauli_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua HD.</p>
-                        <button type="button" class="btn btn-gen" id="nauli_gen_btn" onclick="spNLUnlock()">Fungua &amp; Pakua Stika ya Nauli (-1 Coin)</button>
+                        <button type="button" class="btn btn-gen" id="nauli_gen_btn" onclick="spNLUnlock()">Fungua &amp; Pakua Stika ya Nauli (-2 Coins)</button>
                         <div class="sp-actions" id="nauli_dl_bar" style="display:none">
                             <button type="button" class="btn-sm teal" onclick="spNLDownload('png')">Pakua PNG</button>
                             <button type="button" class="btn-sm dark" onclick="spNLDownload('pdf')">Pakua A4 PDF</button>
@@ -733,7 +733,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="tozo-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="tozo" data-ct="Bango la Tozo · {c}">Bango la Tozo · 1 Coin</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="tozo" data-ct="Bango la Tozo · {c}">Bango la Tozo · 2 Coins</span>
             </div>
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Bango la Tozo litarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <div class="sp-shell">
@@ -774,7 +774,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                     <div class="sp-foot">
                         <p class="sp-locked-note" id="tozo_lock_note">Hakiki bure. Fungua ili kuondoa watermark na kupakua HD.</p>
-                        <button type="button" class="btn btn-gen" id="tozo_gen_btn" onclick="spTZUnlock()">Fungua &amp; Pakua Bango la Tozo (-1 Coin)</button>
+                        <button type="button" class="btn btn-gen" id="tozo_gen_btn" onclick="spTZUnlock()">Fungua &amp; Pakua Bango la Tozo (-2 Coins)</button>
                         <div class="sp-actions" id="tozo_dl_bar" style="display:none">
                             <button type="button" class="btn-sm teal" onclick="spTZDownload('png')">Pakua PNG</button>
                             <button type="button" class="btn-sm dark" onclick="spTZDownload('pdf')">Pakua A4 PDF</button>
@@ -879,7 +879,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="sigstamp-panel" class="panel">
             <div class="sub-header">
                 <button class="back-btn" onclick="switchView('home')">&larr; Rudi</button>
-                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="sigstamp" data-ct="Sahihi &amp; Muhuri · {c}">Sahihi &amp; Muhuri · 1 Coin</span>
+                <span class="mono" style="font-size:0.78rem;color:#64748b;font-weight:600;" data-k="sigstamp" data-ct="Sahihi &amp; Muhuri · {c}">Sahihi &amp; Muhuri · 2 Coins</span>
             </div>
             <section class="kp-maint-msg" role="status"><div class="kpm-ico" aria-hidden="true"><span>⚙️</span><b>🛠️</b></div><em>MATENGENEZO YANAENDELEA</em><h2>Sahihi &amp; Muhuri itarudi muda mfupi</h2><p>Tunaiboresha huduma hii. Coins zako ziko salama.</p><div class="kpm-bar"><i></i></div><button type="button" onclick="switchView('home')">Tumia huduma nyingine →</button></section>
             <div class="sp-shell">
@@ -910,7 +910,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                     <div class="sp-foot">
                         <p class="sp-locked-note" id="sigstamp_lock_note">Hakiki bure. Fungua ili kupakua Transparent PNG safi.</p>
-                        <button type="button" class="btn btn-gen" id="sigstamp_gen_btn" onclick="spSSUnlock()">Fungua &amp; Pakua Sahihi &amp; Muhuri (-1 Coin)</button>
+                        <button type="button" class="btn btn-gen" id="sigstamp_gen_btn" onclick="spSSUnlock()">Fungua &amp; Pakua Sahihi &amp; Muhuri (-2 Coins)</button>
                         <div class="sp-actions" id="sigstamp_dl_bar" style="display:none">
                             <button type="button" class="btn-sm teal" onclick="spSSDownload('trans')">Transparent PNG</button>
                             <button type="button" class="btn-sm dark" onclick="spSSDownload('white')">White-BG PNG</button>
@@ -1005,7 +1005,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <div class="ow-top">
                 <button class="ow-back" type="button" aria-label="Rudi" onclick="switchView('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
                 <div class="ow-title"><h1>Nunua Coins</h1><p>Chagua kifurushi, lipa kwa simu, anza kutengeneza hati.</p></div>
-                <span class="ow-rate mono" data-costs>TIN 1 · Leseni 2 · NIDA 3</span>
+                <span class="ow-rate mono" data-costs>TIN 2 · Leseni 5 · NIDA 3</span>
             </div>
 
             <div class="ow-hero">
@@ -1061,7 +1061,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                         <div class="ow-guest" id="owGuestHint"><span>Ingia au jisajili kwanza ili ukamilishe malipo.</span><button type="button" onclick="openAuthModal('login')">Ingia</button></div>
                         <div class="pay-summary-rows">
                             <div class="pay-summary-row"><span style="color:#64748b;">Kifurushi</span><strong id="chkPkgTitle">55 Coins</strong></div>
-                            <div class="pay-summary-row"><span style="color:#64748b;">Maelezo</span><span id="chkPkgDetail" class="mono" style="font-size:0.76rem;color:#334155;" data-costs>TIN 1 · Leseni 2 · NIDA 3</span></div>
+                            <div class="pay-summary-row"><span style="color:#64748b;">Maelezo</span><span id="chkPkgDetail" class="mono" style="font-size:0.76rem;color:#334155;" data-costs>TIN 2 · Leseni 5 · NIDA 3</span></div>
                             <div class="pay-summary-row"><strong style="color:#0f172a;">Jumla</strong><strong id="chkPkgTotal" class="mono" style="font-size:1.15rem;color:#0f766e;">TZS 5,000</strong></div>
                         </div>
 
@@ -1133,13 +1133,21 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         
         <div id="profile-panel" class="panel">
             <div class="kp-top"><h2>Akaunti yangu</h2></div>
-            <div id="profileGuest" class="card" style="max-width:420px;margin:20px auto;text-align:center;">
-                <h2 style="font-size:1.1rem;font-weight:700;">Akaunti Yako</h2>
-                <p style="font-size:0.82rem;color:#64748b;margin:6px 0 18px;">Ingia au fungua akaunti ili uendelee.</p>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                    <button class="btn btn-gen" style="min-height:42px;" onclick="openAuthModal('register')">Jisajili</button>
-                    <button class="btn" style="min-height:42px;background:#f1f5f9;color:#0f172a;" onclick="openAuthModal('login')">Ingia</button>
+            <div id="profileGuest">
+                <div class="pg-head">
+                    <span class="pg-av"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                    <h2>Karibu KarataPro</h2>
+                    <p>Ingia au fungua akaunti ili uendelee.</p>
+                    <div class="pg-acts">
+                        <button type="button" class="pg-main" onclick="openAuthModal('register')">Jisajili</button>
+                        <button type="button" onclick="openAuthModal('login')">Ingia</button>
+                    </div>
                 </div>
+                <ul class="pg-list">
+                    <li class="a"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></i><span><b>Hati zako mahali pamoja</b><small>Tazama ulichotengeneza</small></span></li>
+                    <li class="b"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></i><span><b>Historia ya malipo</b><small>Fuatilia manunuzi yako ya coins</small></span></li>
+                    <li class="c"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-12 7l-5 2 2-5a8 8 0 1 1 15-4z"/></svg></i><span><b>Msaada wa moja kwa moja</b><small>Ongea na admin ukiwa na tatizo</small></span></li>
+                </ul>
             </div>
 
             <div id="profileAuthed" style="display:none;">
@@ -1149,7 +1157,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                         <div><h2 id="profName"></h2><p id="profEmail"></p><div class="pf-chips" id="pfChips"></div></div>
                     </div>
                     <div class="pf-wallet">
-                        <div><small>Salio lako</small><b><span class="mcoin"></span><span id="profBalance"></span></b></div>
+                        <div><small>Salio lako<button type="button" class="kh-eye" id="pfEye" aria-label="Ficha salio" aria-pressed="false" onclick="kpToggleBal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="kh-slash" d="M4 4l16 16"/></svg></button></small><b><span class="mcoin"></span><span id="profBalance"></span></b></div>
                         <button type="button" onclick="switchView('wallet')">Ongeza Coin</button>
                     </div>
                 </section>
@@ -1438,9 +1446,9 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
     <script src="/js/chatx.js?v=7"></script>
-    <script src="/js/core.js?v=synth25"></script>
-    <script src="/js/pro-services.js?v=12"></script>
-<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=plus16cc";window.KP_ADMIN_SRC="/js/admin.js?v=poll24x";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
+    <script src="/js/core.js?v=synth27"></script>
+    <script src="/js/pro-services.js?v=14"></script>
+<script>window.KP_FULLCSS_SRC="/css/app.full.css?v=plus16cc";window.KP_ADMIN_SRC="/js/admin.js?v=poll25";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/tail.js?v=pro8"></script>
 <script src="/js/ptr.js?v=plus12"></script>
 
@@ -1463,7 +1471,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
     <script src="/js/download.js?v=blbold1"></script>
 
-    <script src="/js/ui.js?v=plus24"></script>
+    <script src="/js/ui.js?v=plus25"></script>
 <script>
 /* Home itulie (isi-scroll) pale tu kila kitu kinapoonekana juu ya menyu ya chini */
 (function () {
@@ -1770,7 +1778,7 @@ function wmLoading(on, title, sub) {
   if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
-<script src="/js/profile.js?v=2" defer></script>
+<script src="/js/profile.js?v=3" defer></script>
 <script src="/js/drawer.js?v=1" defer></script>
 <script src="/js/offer.js?v=of8x" defer></script>
 <script src="/js/streak.js?v=3" defer></script>
@@ -1811,6 +1819,6 @@ function wmLoading(on, title, sub) {
         </div>
     </div>
 </div>
-<script src="/js/home-guides.js?v=6" defer></script>
+<script src="/js/home-guides.js?v=7" defer></script>
 </body>
 </html>
