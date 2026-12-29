@@ -896,7 +896,21 @@
                     + f('tin', 'TIN Certificate') + f('bl', 'Business License') + f('sticker', 'Sticker') + f('nida', 'Copy ya NIDA')
                     + f('cardcopy', 'Nakala ya Kadi') + f('wakala', 'Bango la Wakala') + f('nauli', 'Stika ya Nauli') + f('tozo', 'Bango la Tozo')
                     + f('passport', 'Passport Size') + f('sigstamp', 'Sahihi & Muhuri') + f('idcard', 'Kadi ya Kazi')
-                    + '</div><button type="button" class="kpc-save" onclick="aCostsSave()">Hifadhi bei za huduma</button></section><h3 class="kpc-title">Vifurushi vya kuuza</h3>');
+                    + '</div><button type="button" class="kpc-save" onclick="aCostsSave()">Hifadhi bei za huduma</button><button type="button" class="a-btn s" style="width:100%;margin-top:8px" onclick="aCostsReset()">Rudisha coins za default</button></section><h3 class="kpc-title">Vifurushi vya kuuza</h3>');
+            });
+        }
+        /* Rudisha coins za default (2; Leseni 5; NIDA 3) na uzime ofa za huduma zinazoshusha bei */
+        async function aCostsReset() {
+            await aRun(async () => {
+                const live = (await adminApi('/offer')).offers.filter(o => o.type === 'service' && o.live);
+                const msg = 'Coins zitakuwa: Leseni 5, NIDA 3, huduma nyingine 2.' + (live.length ? ' Ofa za huduma zitazimwa: ' + live.map(o => o.title).join(', ') + '.' : '');
+                if (!await aConfirm({ title: 'Rudisha coins za default?', msg, ok: 'Rudisha', tone: 'orange', icon: 'wait' })) return;
+                for (const o of live) await adminApi('/offer', 'PATCH', { id: o.id });
+                kpApplyCosts((await adminApi('/costs', 'PUT', {})).costs);
+                loadPackages();
+                document.querySelectorAll('#kpCostBox, .kpc-title').forEach(el => el.remove());
+                aCostsCard();
+                aToast('Coins zimerudi default.');
             });
         }
         function aCostStep(k, d) { const el = $a('kpc_' + k); el.value = Math.min(1000, Math.max(1, (Number(el.value) || 1) + d)); }
