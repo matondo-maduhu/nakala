@@ -35,7 +35,7 @@
         const aIc = (n, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + AI[n] + '</svg>';
         const aLoader = () => '<div class="a-loader"><div class="a-spin"></div></div>';
         const aSkel = n => Array.from({ length: n }, () => '<div class="a-skel"></div>').join('');
-        const AV = ['linear-gradient(135deg,#7c3aed,#db2777)', 'linear-gradient(135deg,#0ea5e9,#6366f1)', 'linear-gradient(135deg,#059669,#84cc16)', 'linear-gradient(135deg,#f59e0b,#ef4444)', 'linear-gradient(135deg,#db2777,#f97316)', 'linear-gradient(135deg,#06b6d4,#2563eb)'];
+        const AV = ['#d9f0e8', '#dcecf8', '#fbe9da', '#fdf0c8', '#e3f1d9', '#e9ebf0'];
         const avBg = s => AV[[...String(s || '?')].reduce((a, c) => a + c.charCodeAt(0), 0) % AV.length];
         const tzs = n => Number(n || 0).toLocaleString('en-US');
         async function adminApi(path, method, body) {
@@ -141,7 +141,7 @@
             const names = { tin: 'TIN', bl: 'Leseni', sticker: 'Sticker', nida: 'NIDA', cardcopy: 'Nakala Kadi', wakala: 'Wakala', nauli: 'Nauli', tozo: 'Tozo', passport: 'Passport', sigstamp: 'Sahihi', idcard: 'ID Kadi' };
             const sv = d.services || {}, total = Object.values(sv).reduce((a, b) => a + b, 0) || 1;
             const kpi = (l, v, c) => '<p class="' + c + '"><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
-            const svCol = { tin: '#2563eb', bl: '#05875f', sticker: '#d9480f', nida: '#8b30e8', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#b45309', tozo: '#334155', passport: '#0369a1', sigstamp: '#3730a3', idcard: '#047857' };
+            const svCol = { tin: '#0369a1', bl: '#047857', sticker: '#d9480f', nida: '#b45309', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#a8572f', tozo: '#334155', passport: '#0b7fc4', sigstamp: '#475569', idcard: '#15803d' };
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
             const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
             window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0;
@@ -151,8 +151,8 @@
                 + '<section class="dh-todo"><h4>Yanahitaji hatua</h4>' + [['Yanayosubiri', d.pending, pay('pending')], ['Yaliyoshindwa', d.failed, pay('failed')], ['Chat mpya', aC.unread, "adminShow('chat')"]].map(x => '<button type="button" class="' + (x[1] ? 'hot' : '') + '" onclick="' + x[2] + '"><b>' + tzs(x[1] || 0) + '</b><small>' + x[0] + '</small></button>').join('') + '</section>'
                 + '<section class="ah-card"><h4>Huduma zetu</h4><div class="ah-grid ah-docs' + (aDocsOpen ? ' open' : '') + '" id="ahDocs">' + aDocTiles() + '</div><button type="button" class="ah-arrow" aria-label="Huduma zaidi" aria-expanded="' + aDocsOpen + '" onclick="aDocsMore(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></section>'
                 + '<section class="ah-card"><h4>Usimamizi</h4><div class="ah-grid">'
-                + nav('doc', 'Hati', tzs(d.documents || 0), "adminShow('docs')", '#7c3aed') + nav('sliders', 'Huduma', 'Washa / zima', "adminShow('services')", '#0b7fc4') + nav('tag', 'Bei', 'Vifurushi', "adminShow('prices')", '#0e8f6e') + nav('gift', 'Offer', 'Punguzo', "adminShow('offer')", '#d9467a')
-                + nav('bell', 'Arifa', 'Tuma arifa', "adminShow('push')", '#d97706') + nav('send', 'Tuma', 'Kwa wengi', "adminShow('send')", '#4635d6') + nav('shield', 'Mipangilio', 'Ya app', "adminShow('dalipay')", '#0d9488') + nav('trash', 'Trash', tzs(d.trash || 0), pay('trash'), '#dc4c3f')
+                + nav('doc', 'Hati', tzs(d.documents || 0), "adminShow('docs')", '#0369a1') + nav('sliders', 'Huduma', 'Washa / zima', "adminShow('services')", '#0b7fc4') + nav('tag', 'Bei', 'Vifurushi', "adminShow('prices')", '#0e8f6e') + nav('gift', 'Offer', 'Punguzo', "adminShow('offer')", '#b45309')
+                + nav('bell', 'Arifa', 'Tuma arifa', "adminShow('push')", '#d97706') + nav('send', 'Tuma', 'Kwa wengi', "adminShow('send')", '#0f766e') + nav('shield', 'Mipangilio', 'Ya app', "adminShow('dalipay')", '#0d9488') + nav('trash', 'Trash', tzs(d.trash || 0), pay('trash'), '#dc4c3f')
                 + '</div></section>'
                 + '<section class="dh-rev" id="aRev"></section>'
                 + '<section class="dh-kpi">' + kpi('Wapya leo', d.newToday, 'k1') + kpi('Wapya siku 7', d.newWeek, 'k2') + kpi('Hati leo', d.docsToday, 'k3') + kpi('Unlimited hai', d.unlimitedActive, 'k4') + '</section>'
@@ -178,7 +178,7 @@
                 const max = avail + (e ? e.amount_tzs : 0), today = aWdDay(Date.now());
                 const when = x => fmtDate(x.at, aWdDay(x.at) === aWdDay(x.created_at));
                 const list = r.items.map(x => '<div class="wd-it' + (e && e.id === x.id ? ' on' : '') + '"><div><b>TZS ' + tzs(x.amount_tzs) + '</b><small>' + esc(when(x)) + (x.fee_tzs ? ' · ada ' + tzs(x.fee_tzs) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</small></div><button type="button" class="wd-ed" onclick="aWdEditOpen(' + Number(x.id) + ')">Hariri</button><button type="button" onclick="aWdDel(' + Number(x.id) + ')">' + aIc('trash', 15) + '</button></div>').join('') || '<p class="dh-none">Hakuna uondoaji uliorekodiwa bado.</p>';
-                aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + aIc('cash', 24) + '</span><div><h3>' + (e ? 'Hariri uondoaji' : 'Toa pesa') + '</h3><p>Salio lililopo: TZS ' + tzs(avail) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+                aOpen('<div class="a-sh-head"><span class="a-ri">' + aIc('cash', 24) + '</span><div><h3>' + (e ? 'Hariri uondoaji' : 'Toa pesa') + '</h3><p>Salio lililopo: TZS ' + tzs(avail) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
                     + '<p style="font-size:.76rem;color:#475569;line-height:1.5;margin-bottom:12px">Ukishatoa pesa, ziandike hapa ili salio lililopo lilingane na ulichobakiza. Kiasi kinachoandikwa ni kile kinachotoka kwenye salio; ada ni taarifa tu.</p>'
                     + '<div class="wd-two"><div class="a-field"><span>Kiasi (TZS)</span><input id="wd_amt" type="number" inputmode="numeric" placeholder="Mfano 50000" value="' + (e ? e.amount_tzs : '') + '"></div>'
                     + '<div class="a-field"><span>Ada (si lazima)</span><input id="wd_fee" type="number" inputmode="numeric" placeholder="0" value="' + (e && e.fee_tzs ? e.fee_tzs : '') + '"></div></div>'
@@ -425,7 +425,7 @@
                 + (d ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + chip('#dcfce7', '#166534', d.completed, 'zimekamilika') + chip('#fee2e2', '#991b1b', d.failed, 'zimeshindwa')
                     + chip('#fef3c7', '#92400e', d.pending, 'bado') + (d.error ? chip('#e5e7eb', '#374151', d.error, 'hazikujibu') : '') + (d.noRef ? chip('#e5e7eb', '#374151', d.noRef, 'hazina ref (angalia Dalipay)') : '') + '</div>' : '');
         }
-        function aReconCard() { return '<div id="axRec" style="margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid rgba(99,102,241,.35);background:rgba(99,102,241,.07)">' + aReconInner() + '</div>'; }
+        function aReconCard() { return '<div id="axRec" style="margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid #a8572f;background:rgba(20,16,58,0.039)">' + aReconInner() + '</div>'; }
         function aReconDraw() { const el = $a('axRec'); if (el) el.innerHTML = aReconInner(); }
         async function aReconcile(force) {
             if (aReconBusy || (!force && Date.now() - aReconAt < 120000)) return;
@@ -532,7 +532,7 @@
         function aDocOpen(i) {
             const g = aDocs[i], u = g.user || {}, t = docT(g.doc_type);
             const dd = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
-            aOpen('<div class="a-sh-head"><span class="a-ri t-' + esc(g.doc_type) + '" style="background:rgba(255,255,255,.2)">' + aIc(t.ic, 24) + '</span><div><h3>' + esc(t.l) + '</h3><p>' + esc(g.doc_label || '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body"><dl class="a-dl">'
+            aOpen('<div class="a-sh-head"><span class="a-ri t-' + esc(g.doc_type) + '">' + aIc(t.ic, 24) + '</span><div><h3>' + esc(t.l) + '</h3><p>' + esc(g.doc_label || '') + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body"><dl class="a-dl">'
                 + dd('Aina ya hati', '<span class="a-tp t-' + esc(g.doc_type) + '">' + esc(t.l) + '</span>') + dd('Maelezo', esc(g.doc_label || '—'))
                 + dd('Aliyetengeneza', esc(u.name || '—') + (u.blocked ? ' <span class="badge fail">Amezuiwa</span>' : '')) + dd('Simu', esc(localPhone(u.phone) || '—')) + dd('Barua pepe', esc(u.email || '—'))
                 + dd('Muda', esc(fmtDate(g.created_at, true)))
@@ -655,7 +655,7 @@
         let aUpAnim = 0;
         function aUpKpi(u, p) {
             const s = p && p.summary;
-            return '<div class="kt"><div class="kt-band"></div><div class="kt-top"><span class="kt-photo">' + auInit(u) + '</span><div><h2>' + esc(u.full_name) + '</h2><b>' + esc(localPhone(u.phone) || u.email || '—') + '</b><small>Alijiunga ' + esc(fmtDate(u.created_at, true)) + '</small>' + (u.isAdmin ? '<small>ADMIN</small>' : '') + '</div>'
+            return '<div class="kt"><div class="kt-top"><span class="kt-photo">' + auInit(u) + '</span><div><h2>' + esc(u.full_name) + '</h2><b>' + esc(localPhone(u.phone) || u.email || '—') + '</b><small>Alijiunga ' + esc(fmtDate(u.created_at, true)) + '</small>' + (u.isAdmin ? '<small>ADMIN</small>' : '') + '</div>'
                 + '<em class="kt-stamp' + (u.is_blocked ? ' bad' : '') + '">' + (u.is_blocked ? 'AMEZUIWA' : 'HAI') + '</em></div>'
                 + '<div class="kt-bal"><p>' + (u.isUnlimited ? '<b>∞</b> Unlimited' : '<b>' + tzs(u.coins) + '</b> Karata') + '</p><span>Amelipa <b>' + (s ? 'TZS ' + tzs(s.spentTzs) : '…') + '</b></span></div></div>';
         }
@@ -855,7 +855,7 @@
         let aLastPw = '';
         function aPwOpen(i) {
             const u = aUsrs[i];
-            aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + aIc('unlock', 24) + '</span><div><h3>Nenosiri Jipya</h3><p>' + esc(u.full_name) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+            aOpen('<div class="a-sh-head"><span class="a-ri">' + aIc('unlock', 24) + '</span><div><h3>Nenosiri Jipya</h3><p>' + esc(u.full_name) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
                 + '<p style="font-size:.78rem;color:#475569;margin-bottom:12px;line-height:1.5">Mteja ataondolewa kwenye vifaa vyote na ataombwa kuweka nenosiri lake mwenyewe akishaingia.</p>'
                 + '<div class="a-field"><span>Nenosiri la muda (acha wazi litengenezwe lenyewe)</span><input id="a_pw" type="text" autocomplete="off" maxlength="64" placeholder="Angalau herufi 8"></div>'
                 + '<div class="a-btns"><button class="a-btn v full" onclick="aPwDo(' + i + ')">' + aIc('ok', 16) + 'Weka Nenosiri</button><button class="a-btn s full" onclick="aUserOpen(' + i + ')">Rudi</button></div></div>');
@@ -869,9 +869,9 @@
         function aPwShow(i, pw) {
             aLastPw = pw;
             const u = aUsrs[i];
-            aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + aIc('ok', 24) + '</span><div><h3>Nenosiri Limewekwa</h3><p>' + esc(u.full_name) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+            aOpen('<div class="a-sh-head"><span class="a-ri">' + aIc('ok', 24) + '</span><div><h3>Nenosiri Limewekwa</h3><p>' + esc(u.full_name) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
                 + '<p style="font-size:.78rem;color:#475569;margin-bottom:10px;line-height:1.5">Mpe mteja nenosiri hili. Halitaonekana tena ukifunga.</p>'
-                + '<div class="mono" style="font-size:1.5rem;font-weight:800;letter-spacing:.06em;text-align:center;padding:16px;border-radius:16px;background:#f5f3ff;color:#4c1d95;margin-bottom:12px;word-break:break-all;user-select:all">' + esc(pw) + '</div>'
+                + '<div class="mono" style="font-size:1.5rem;font-weight:800;letter-spacing:.06em;text-align:center;padding:16px;border-radius:16px;background:#f4f4f6;color:#14103a;margin-bottom:12px;word-break:break-all;user-select:all">' + esc(pw) + '</div>'
                 + '<div class="a-btns"><button class="a-btn v full" onclick="aPwCopy()">Nakili Nenosiri</button><button class="a-btn s full" onclick="aLastPw=\'\';aClose()">Funga</button></div></div>');
         }
         function aPwCopy() {
@@ -948,7 +948,7 @@
         function aPkOpen(i) {
             aEdit = i;
             const p = i < 0 ? { category: 'coins', coins: 10, unlimitedDays: 30, amountTzs: 1000, active: true } : aPk[i], unl = p.category === 'unlimited';
-            aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + (unl ? aIc('inf', 24) : '<span class="mcoin" style="width:30px;height:30px"></span>') + '</span><div><h3>' + (i < 0 ? 'Kifurushi kipya' : 'Hariri kifurushi') + '</h3><p>' + (unl ? 'Unlimited · Siku ' + p.unlimitedDays : tzs(p.coins) + ' Karata') + ' · TZS ' + tzs(p.amountTzs) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+            aOpen('<div class="a-sh-head"><span class="a-ri">' + (unl ? aIc('inf', 24) : '<span class="mcoin" style="width:30px;height:30px"></span>') + '</span><div><h3>' + (i < 0 ? 'Kifurushi kipya' : 'Hariri kifurushi') + '</h3><p>' + (unl ? 'Unlimited · Siku ' + p.unlimitedDays : tzs(p.coins) + ' Karata') + ' · TZS ' + tzs(p.amountTzs) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
                 + '<div class="a-field"><span>Aina</span><select id="pk_c" onchange="aPkType()"><option value="coins"' + (unl ? '' : ' selected') + '>Karata</option><option value="unlimited"' + (unl ? ' selected' : '') + '>Unlimited</option></select></div>'
                 + '<div class="a-field" id="pk_cw"><span>Idadi ya Karata</span><input id="pk_n" type="number" min="1" value="' + (p.coins || 10) + '"></div>'
                 + '<div class="a-field" id="pk_dw"><span>Siku za Unlimited</span><input id="pk_d" type="number" min="1" max="365" value="' + (p.unlimitedDays || 30) + '"></div>'
@@ -1004,7 +1004,7 @@
                     + Object.keys(OF).map(k => '<button type="button" data-t="' + k + '" onclick="aOfferType(\'' + k + '\')"><i>' + OF[k][0] + '</i>' + OF[k][1] + '</button>').join('')
                     + '</div><div id="ofForm"></div></section><nav class="oftabs">'
                     + [['all', 'Zote'], ['on', 'Zinaendelea'], ['wait', 'Zinasubiri'], ['off', 'Zimeisha']].map(x => '<button type="button" data-f="' + x[0] + '" onclick="aOfferFilter(\'' + x[0] + '\')">' + x[1] + '</button>').join('')
-                    + '</nav>' + (cards || '<p style="text-align:center;color:#64748b">Hakuna offer bado.</p>');
+                    + '</nav>' + (cards || '<p style="text-align:center;color:#545a6c">Hakuna offer bado.</p>');
                 aOfferFilter(ofFilter);
                 aOfferType(ofType);
             });
@@ -1065,8 +1065,8 @@
 
         /* ---------- Env: mipangilio yote (Admin kwanza, kisha Vercel) ---------- */
         const EV_META = {
-            pay: ['card', '#7c3aed', '#db2777'], push: ['bell', '#2563eb', '#0e7490'], nida: ['idc', '#d9480f', '#a3114a'],
-            contact: ['phone', '#059669', '#064e45'], security: ['shield', '#4c1493', '#8b30e8'], locked: ['unlock', '#475569', '#0f172a']
+            pay: ['card', '#0f766e', '#0f766e'], push: ['bell', '#0369a1', '#0369a1'], nida: ['idc', '#b45309', '#b45309'],
+            contact: ['phone', '#047857', '#047857'], security: ['shield', '#334155', '#334155'], locked: ['unlock', '#475569', '#475569']
         };
         const EV_SRC = { admin: 'Admin', env: 'Vercel', none: 'Haijawekwa' };
         const EV_GEN = { CRON_SECRET: 'Weka thamani hiyo hiyo kwenye Vercel (CRON_SECRET), ili cron ya kila siku ifanye kazi.', DALIPAY_CALLBACK_SECRET: 'Weka thamani hiyo hiyo kwenye dashboard ya Dalipay.' };
