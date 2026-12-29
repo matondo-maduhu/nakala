@@ -1,4 +1,3 @@
-body.is-admin #home-panel .nk-head,body.is-admin #home-panel .nk-dup{display:none}
 body:not(.is-admin) #home-panel .oe-home>.oe-svc-grid:not(.kp-pro-grid){display:none!important}
 .nk-title{font-size:1.05rem;margin:0 0 12px;color:var(--pm-ink,inherit)}
 .nk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 6px;margin-bottom:18px}
@@ -31,16 +30,11 @@ html body #home-panel .nk-more:not(.open)>:nth-child(n+5){display:none}
 html body #home-panel .nk-more{margin-bottom:0!important}
 .nk-arrow{display:block;margin:2px auto 14px;background:none;border:0;padding:6px 24px;color:var(--pm-ink,inherit);cursor:pointer}
 .nk-arrow[aria-expanded="true"] svg{transform:rotate(180deg)}
-
-body.is-admin #home-panel .nk-arrow{display:none}
-
-
 html body #home-panel .kp-duo{display:flex!important;flex-direction:column;gap:0!important;border:1px solid rgba(127,127,127,.18);border-radius:20px;overflow:hidden}
 html body #home-panel .kp-duo>*{width:100%!important;background:var(--pm-card,#fff)!important;color:var(--pm-ink,#14103a)!important;box-shadow:none!important;border:0!important;border-radius:0!important;justify-content:flex-start!important;padding:10px 14px!important;min-height:56px!important}
 html body #home-panel .kp-duo>*+*{border-top:1px solid rgba(127,127,127,.18)!important}
 html body #home-panel .kp-duo>* *:not(svg):not(img):not(span[class*=ic]){color:inherit!important}
 html body #home-panel .kp-duo>*::after{content:"›";margin-left:auto;font-size:1.4rem;opacity:.45}
-
 html body:has(#home-panel.active){background:#f4f4f8}
 :root[data-theme="dark"] body:has(#home-panel.active){background:#0f0c22}
 html body #home-panel .nk-title{font-size:.95rem!important;margin:0!important;padding:14px 14px 10px;background:var(--pm-card,#fff);border-radius:20px 20px 0 0}
@@ -63,7 +57,6 @@ html body #home-panel .nk-grid .nk-t svg{stroke:var(--c,#4635d6)!important;width
 .nk-more>:nth-child(7){--c:#0e8f6e}
 html body #home-panel .nk-grid .mcoin{display:none!important}
 html body #home-panel .nk-grid .kp-p span,html body #home-panel .nk-grid .oe-foot *{color:#8a879e!important;font-weight:500!important}
-
 html body #home-panel .kp-duo{border:0}
 .nk-guides{margin-bottom:16px}
 .nk-guides h2{font-size:.95rem;margin:0 0 10px;color:var(--pm-ink,inherit)}
@@ -77,7 +70,6 @@ html body #home-panel .kp-duo{border:0}
 .nk-book li{position:relative;counter-increment:nk;padding-left:32px;margin-bottom:10px;min-height:22px}
 .nk-book li::before{content:counter(nk);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:.68rem;font-weight:700}
 .nk-book button{margin:0 14px 14px;border:0;border-radius:999px;background:var(--c);color:#fff;font:600 .78rem inherit;font-family:inherit;padding:9px 18px;cursor:pointer}
-body.is-admin #home-panel .nk-guides{display:none}
 .nk-shot{display:block;width:60%;max-width:220px;margin:4px auto 10px;border:6px solid #1b1147;border-radius:22px}
 .nk-guides h2{font-size:1.35rem;font-weight:800;margin:6px 0 14px}
 .nk-book{border-radius:24px;margin-bottom:14px;box-shadow:0 8px 20px rgba(27,17,71,.08)}
@@ -110,9 +102,6 @@ body.is-admin #home-panel .nk-guides{display:none}
 .nk-book li{padding-left:0;margin-bottom:26px}
 .nk-book li p{margin:0 0 10px;padding-left:44px;min-height:32px;font-weight:600}
 .nk-book li .nk-shot{width:100%;max-width:390px;height:auto;margin:0 auto;border:1px solid rgba(127,127,127,.3);border-radius:18px;box-shadow:0 8px 18px rgba(27,17,71,.14)}
-
-
-/* Miongozo: kadi ndogo mbili kwa mstari; iliyofunguliwa inachukua upana wote */
 #home-panel #nkBooks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
 #home-panel .nk-guides h2{font-size:1.05rem}
 #home-panel .nk-book{margin:0;min-width:0;border-radius:18px}
@@ -122,10 +111,6 @@ body.is-admin #home-panel .nk-guides{display:none}
 #home-panel .nk-book .nk-tx{min-width:0}
 #home-panel .nk-book .nk-tx b{font-size:.84rem;line-height:1.25}
 #home-panel .nk-book .nk-tx small{margin-top:6px;padding:4px 9px;font-size:.66rem}
-
-
-
-
 html body #home-panel .nk-guides h2{font-size:.95rem!important;margin:0 0 10px!important}
 html body #home-panel #nkBooks{gap:10px}
 html body #home-panel .nk-book{background:var(--pm-card,#fff)!important;color:var(--pm-ink,#14103a)!important;border-radius:20px!important;box-shadow:none!important}
@@ -136,15 +121,12 @@ html body #home-panel .nk-book .nk-cover svg{width:23px;height:23px}
 html body #home-panel .nk-book .nk-tx{display:flex;flex-direction:column;align-items:center}
 html body #home-panel .nk-book .nk-tx b{font-size:.78rem!important;font-weight:700}
 html body #home-panel .nk-book .nk-tx small{background:none!important;color:var(--c)!important;padding:0!important;margin-top:4px!important;font-size:.66rem!important}
-
 html body #home-panel .kp-duo{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;border:0!important;border-radius:0!important;overflow:visible!important}
 html body #home-panel .kp-duo>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px 10px!important;border-radius:20px!important;border:0!important;background:var(--pm-card,#fff)!important}
 html body #home-panel .kp-duo>button::after{content:none!important}
 html body #home-panel .kp-duo .kd-ic{width:50px!important;height:50px!important;border-radius:17px!important;display:grid!important;place-items:center;margin:0!important;background:#e8e6fb!important;color:#4635d6!important;box-shadow:none!important}
 html body #home-panel .kp-duo .kd-ic.grp{background:#e0f2ec!important;color:#0f766e!important}
 html body #home-panel .kp-duo .kd-tx{margin:0!important;font-size:.8rem!important;font-weight:700}
-
-/* Menyu ya chini: safi na tulivu */
 html body:not(#_) .bottom-nav.oe-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;max-width:none!important;margin:0!important;transform:none!important;height:calc(68px + env(safe-area-inset-bottom,0px))!important;padding:0 0 env(safe-area-inset-bottom,0px)!important;border:0!important;border-radius:0!important;background:var(--pm-card,#fff)!important;box-shadow:0 -1px 0 rgba(127,127,127,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html body:not(#_) .bottom-nav.oe-nav .bottom-nav-inner{grid-template-columns:repeat(5,minmax(0,1fr));height:68px;max-width:520px;margin:0 auto;padding:6px 4px;gap:0}
 html body:not(#_) .bottom-nav.oe-nav .bnav-btn{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:0 0 3px;border-radius:14px;font-size:11px;color:#7b7f8c!important;background:transparent!important;box-shadow:none!important}
@@ -158,18 +140,16 @@ html body:not(#_) .bottom-nav.oe-nav .bnav-wa>svg{color:#25d366!important}
 html body:not(#_) .bottom-nav.oe-nav .bnav-create{color:#173b45!important}
 html body:not(#_) .bottom-nav.oe-nav .bnav-create .plus{display:grid;place-items:center;border:0!important;border-radius:12px;color:#fff;background:#b5653b!important;box-shadow:none!important}
 html body:not(#_) .bottom-nav.oe-nav .bnav-create .plus svg{width:20px;height:20px}
-
-/* Sehemu ya juu ya Home: salio kubwa katikati (chaguo B) */
-@media (max-width:768px){html body:not(.is-admin):has(#home-panel.active) .topbar{display:none!important}}
-
-
-/* Mgeni: huduma bila bei */
+@media (max-width:768px){
+html body:not(.is-admin):has(#home-panel.active) .topbar{display:none!important}
+}
 html:not([data-auth]) #home-panel .kp-p,html:not([data-auth]) .kw-chips{display:none!important}
-
-@media(max-width:768px){html body:not(.is-admin):has(#home-panel.active) main.container{padding-top:0!important;margin-top:0!important}}
-
-/* Kichwa cha Home: kadi moja inayofanana na za huduma */
-@media (max-width:768px){html body:not(.is-admin) #home-panel .nk-head .nk-in{display:block}}
+@media(max-width:768px){
+html body:not(.is-admin):has(#home-panel.active) main.container{padding-top:0!important;margin-top:0!important}
+}
+@media (max-width:768px){
+html body:not(.is-admin) #home-panel .nk-head .nk-in{display:block}
+}
 html body:not(.is-admin) #home-panel .nk-head{display:block;margin:0 0 12px;padding:calc(22px + env(safe-area-inset-top,0px)) 0 0;color:var(--pm-ink,#14103a)}
 html body:not(.is-admin) #home-panel .nk-head button{font-family:inherit;cursor:pointer;color:inherit}
 html body:not(.is-admin) #home-panel .nk-head .kh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:var(--pm-card,#fff);border-radius:20px 20px 0 0;border-bottom:1px solid rgba(127,127,127,.14)}
@@ -180,18 +160,22 @@ html body:not(.is-admin) #home-panel .nk-head .nk-hi>span:last-child{min-width:0
 html body:not(.is-admin) #home-panel .nk-head .nk-hi small{font-size:.75rem;opacity:.65}
 html body:not(.is-admin) #home-panel .nk-head .nk-hi b{font-size:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body:not(.is-admin) #home-panel .nk-head .nk-in{display:none;border:0;border-radius:999px;padding:10px 20px;background:#4635d6;color:#fff;font-size:.82rem;font-weight:700}
-@media (max-width:768px){html body:not(.is-admin) #home-panel .nk-head .nk-in{display:block}}
+@media (max-width:768px){
+html body:not(.is-admin) #home-panel .nk-head .nk-in{display:block}
+}
 html[data-auth] body #home-panel .nk-head .nk-in{display:none}
 html body:not(.is-admin) #home-panel .nk-head .kh-coin{text-align:center;padding:14px 16px 2px;background:var(--pm-card,#fff)}
 html body:not(.is-admin) #home-panel .nk-head .kh-lbl{display:flex;align-items:center;justify-content:center;gap:2px;font-size:.8rem}
 html body:not(.is-admin) #home-panel .nk-head .kh-eye{border:0;background:none;padding:6px;display:grid}
 html body:not(.is-admin) #home-panel .nk-head .kh-eye svg{width:17px;height:17px}
-html body:not(.is-admin) #home-panel .nk-head .kh-slash{display:none} html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-slash{display:inline}
+html body:not(.is-admin) #home-panel .nk-head .kh-slash{display:none}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-slash{display:inline}
 html body:not(.is-admin) #home-panel .nk-head .kh-amt{display:flex;align-items:center;justify-content:center;gap:10px}
 html body:not(.is-admin) #home-panel .nk-head .kh-amt .mcoin{width:40px;height:40px}
 html body:not(.is-admin) #home-panel .nk-head .kh-amt strong{font-size:2.3rem;line-height:1.1;font-weight:800;letter-spacing:-1px}
 html body:not(.is-admin) #home-panel .nk-head .kh-amt em{font-style:normal;font-size:1rem;font-weight:700;letter-spacing:0;color:#b5653b}
-html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt strong{font-size:0} html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt strong::after{content:"••••";font-size:2.2rem;letter-spacing:3px}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt strong{font-size:0}
+html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt strong::after{content:"••••";font-size:2.2rem;letter-spacing:3px}
 html body:not(.is-admin) #home-panel .nk-head.bal-off .kh-amt em{display:none}
 html body:not(.is-admin) #home-panel .nk-head .kh-acts{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 8px;background:var(--pm-card,#fff);border-radius:0 0 20px 20px}
 html body:not(.is-admin) #home-panel .nk-head .kh-acts button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;font-size:.76rem;font-weight:600}
@@ -199,5 +183,4 @@ html body:not(.is-admin) #home-panel .nk-head .kh-acts i{position:relative;displ
 html body:not(.is-admin) #home-panel .nk-head .kh-acts button:nth-child(2) i{background:#e0f2ec;color:#0f766e}
 html body:not(.is-admin) #home-panel .nk-head .kh-acts button:nth-child(3) i{background:#fbe6ee;color:#d6336c}
 html body:not(.is-admin) #home-panel .nk-head .kh-acts .n-badge{position:absolute;top:-2px;right:-4px}
-/* Mgeni (hajaingia): hakuna salio popote */
 html:not([data-auth]) body #home-panel .nk-head .kh-coin,html:not([data-auth]) body #wallet-panel .ow-hero-mid{display:none!important}

@@ -102,9 +102,6 @@ body .chx-ctx{background:#f0f2f5;border-top:0;padding:8px 10px 2px}
 body .chx-ctx div{background:#fff;border-radius:8px;padding:6px 9px;border-left:4px solid #7c3aed}
 body .chx-ctx-i{display:grid;place-items:center;color:#54656f}
 body .chx-ctx button,body .chx-search button{display:grid;place-items:center;padding:0}
-body .ch-hl a,body .ch-hl .ch-grp{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;cursor:pointer}
-body .ch-hl .ch-grp{background:#1fa855}
-body .ch-hl a:active,body .ch-hl .ch-grp:active{transform:scale(.93)}
 body .ch-join{background:#1fa855;border-radius:99px;min-height:34px;padding:0 13px;box-shadow:none}
 body .ch-hav{border:2px solid rgba(255,255,255,.35)}
 body .ch-join{width:38px;height:38px;min-height:38px;padding:0;justify-content:center;border-radius:50%}
@@ -116,10 +113,9 @@ body .ch-hav{width:40px;height:40px;margin:0 6px 0 0;border:0}
 body .ch-hd{padding-right:2px}
 body .ch-hd b{font-size:.98rem}
 body .ch-hd small{font-size:.7rem;color:#c9d3ff}
-body .ch-hl{gap:0}
-body .ch-hl a,body .ch-hl .ch-grp,body .chx-more,body .ch-join{width:38px;height:38px;min-height:38px;border-radius:50%;background:transparent!important;box-shadow:none;color:#fff}
-body .ch-hl .ch-grp,body .ch-join{color:#4ade80}
-body .ch-hl a:active,body .ch-hl .ch-grp:active,body .chx-more:active,body .ch-join:active{background:rgba(255,255,255,.16)!important}
+body .chx-more,body .ch-join{width:38px;height:38px;min-height:38px;border-radius:50%;background:transparent!important;box-shadow:none;color:#fff}
+body .ch-join{color:#4ade80}
+body .chx-more:active,body .ch-join:active{background:rgba(255,255,255,.16)!important}
 body .ch-body .ch-ck{display:none}
 body .ch-row.sel{background:rgba(31,168,85,.22)}
 body .chx-bar .chx-x{margin-left:2px}
@@ -128,13 +124,12 @@ body .ch-body>*{flex-shrink:0}
 body .ch-head,body .ch-quick,body .ch-prev,body .ch-comp{flex:none}
 body .ch-quick{overscroll-behavior-x:contain}
 @media (max-width:899px){
-body #chat-panel.active .ch-wrap,body.is-admin .ch-wrap.adm{position:fixed;z-index:65;left:0;right:0;top:var(--vvt,0px);bottom:auto;height:100vh;height:var(--vvh,100dvh);min-height:0;max-width:none;margin:0;border-radius:0;border:0;box-shadow:none}
-body #chat-panel.active .ch-head,body.is-admin .ch-wrap.adm .ch-head{padding-top:calc(9px + env(safe-area-inset-top,0px))}
-body:has(#chat-panel.active),body.is-admin:has(.ch-wrap.adm){overflow:hidden}
+body #chat-panel.active .ch-wrap{position:fixed;z-index:65;left:0;right:0;top:var(--vvt,0px);bottom:auto;height:100vh;height:var(--vvh,100dvh);min-height:0;max-width:none;margin:0;border-radius:0;border:0;box-shadow:none}
+body #chat-panel.active .ch-head{padding-top:calc(9px + env(safe-area-inset-top,0px))}
+body:has(#chat-panel.active){overflow:hidden}
 body.kb-open .ch-quick{display:none}
-body.kb-open .ch-comp{padding-bottom:7px}}
-@media (min-width:900px){
-body.is-admin .ch-wrap.adm{height:calc(100vh - 100px);height:calc(100dvh - 100px);min-height:0}}
+body.kb-open .ch-comp{padding-bottom:7px}
+}
 body .ch-body{overflow-x:hidden}
 body .ch-b{font-size:.95rem}
 body .ch-body .ch-row[data-mid]{touch-action:pan-y}

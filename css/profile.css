@@ -1,6 +1,4 @@
 .pf-tabs,.pf-quick{display:none}
-html body.is-admin #pfEye{display:none}
-/* Mgeni */
 #profileGuest{max-width:480px;margin:0 auto}
 .pg-head{text-align:center;padding:26px 0 20px;color:#173b45}
 .pg-av{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 14px;border-radius:50%;background:#173b45;color:#fff}
@@ -14,19 +12,18 @@ html body.is-admin #pfEye{display:none}
 .pg-list li{display:flex;align-items:center;gap:12px;padding:12px 0}
 .pg-list li+li{border-top:1px solid rgba(127,127,127,.18)}
 .pg-list i{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:17px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
-.pg-list .a{--c:#4635d6}.pg-list .b{--c:#0e8f6e}.pg-list .c{--c:#d97706}
+.pg-list .a{--c:#4635d6}
+.pg-list .b{--c:#0e8f6e}
+.pg-list .c{--c:#d97706}
 .pg-list b{display:block;font-size:.84rem;color:#14103a}
 .pg-list small{font-size:.72rem;color:#8a879e}
-
-/* Ukurasa: mandhari na header sawa na Home */
 html body:not(.is-admin):has(#profile-panel.active){background:#f4f4f8}
 @media (max-width:768px){
 html body:not(.is-admin):has(#profile-panel.active) .topbar{display:none!important}
 html body:not(.is-admin):has(#profile-panel.active) main.container{padding-top:0!important;margin-top:0!important}
-html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(14px + env(safe-area-inset-top,0px))}}
+html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+}
 html body:not(.is-admin) #profile-panel#profile-panel .kp-top{display:none}
-
-/* Jina juu kushoto, salio kubwa katikati */
 html body:not(.is-admin) #profile-panel#profile-panel .pf-hero{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;color:#173b45}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-hero::before,html body:not(.is-admin) #profile-panel#profile-panel .pf-hero::after{display:none}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-who{gap:12px}
@@ -49,20 +46,14 @@ html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet b{justify-conte
 html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet .mcoin{width:40px;height:40px}
 html body:not(.is-admin) #profile-panel#profile-panel.bal-off #profBalance{font-size:0}
 html body:not(.is-admin) #profile-panel#profile-panel.bal-off #profBalance::after{content:"••••";font-size:2.4rem;letter-spacing:3px}
-
-/* Vitufe vya duara kama Home */
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 18px}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;border:0;background:none;font:inherit;font-size:.74rem;font-weight:600;color:#173b45;cursor:pointer}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick i{display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(23,59,69,.1)}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:first-child i{background:#173b45;color:#fff}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick svg{width:21px;height:21px}
-
-/* Tabs */
 html body:not(.is-admin) #profile-panel#profile-panel .pf-tabs{display:flex;gap:4px;position:sticky;top:8px;z-index:5;margin:0 0 12px;padding:4px;border-radius:999px;background:#fff}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-tabs button{flex:1;min-height:40px;border:0;border-radius:999px;background:none;font:inherit;font-size:.78rem;font-weight:700;color:#7b7f8c;cursor:pointer}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-tabs [aria-selected=true]{background:#173b45;color:#fff}
-
-/* Kadi nyeupe tambarare */
 html body:not(.is-admin) #profile-panel#profile-panel :is(.pf-done,.pf-info,.pf-list,.pf-split,.table-card,.pf-help,#pushCard,.pf-streak>*){border:0!important;border-radius:20px!important;background:#fff;box-shadow:none!important;color:#14103a}
 html body:not(.is-admin) #profile-panel#profile-panel :is(.pf-done,.pf-info){margin:0 0 12px}
 html body:not(.is-admin) #profile-panel#profile-panel #pushCard{margin:12px 0!important}
@@ -91,20 +82,15 @@ html body:not(.is-admin) #profile-panel#profile-panel .pf-row i{border-radius:17
 html body:not(.is-admin) #profile-panel#profile-panel .pf-row.out i{color:#b5653b;background:#f4efe6}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-row.del i{color:#b91c1c;background:#fdecec}
 html body:not(.is-admin) #profile-panel#profile-panel button:focus-visible{outline:3px solid #b5653b;outline-offset:2px}
-
-/* Kila tab inaonyesha sehemu zake tu */
-html body:not(.is-admin) #profileAuthed[data-pt=home]>:is(.pf-info,#pushCard,.pf-list,.pf-title,.history-grid),
-html body:not(.is-admin) #profileAuthed[data-pt=acct]>:is(.pf-done,#pfStats,.pf-help,.pf-streak,.history-grid,.pf-title.hist),
-html body:not(.is-admin) #profileAuthed[data-pt=hist]>:is(.pf-done,#pfStats,.pf-help,.pf-streak,.pf-info,#pushCard,.pf-list,.pf-title){display:none!important}
+html body:not(.is-admin) #profileAuthed[data-pt=home]>:is(.pf-info,#pushCard,.pf-list,.pf-title,.history-grid),html body:not(.is-admin) #profileAuthed[data-pt=acct]>:is(.pf-done,#pfStats,.pf-help,.pf-streak,.history-grid,.pf-title.hist),html body:not(.is-admin) #profileAuthed[data-pt=hist]>:is(.pf-done,#pfStats,.pf-help,.pf-streak,.pf-info,#pushCard,.pf-list,.pf-title){display:none!important}
 html body:not(.is-admin) #profileAuthed[data-pt=hist]>.history-grid{margin-top:0!important}
-/* Sarafu moja tu kwenye salio */
 html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet b>.mcoin{display:none}
 html body:not(.is-admin) #profile-panel#profile-panel #pushCard .btn-sm{background:#f4efe6;color:#173b45;box-shadow:none;border:0}
 html body:not(.is-admin) #profile-panel#profile-panel #pushCard #pushCardBtn{background:#173b45;color:#fff}
 html body:not(.is-admin) #profile-panel#profile-panel #pushCard .pc-actions>button:first-child{background:#173b45!important;color:#fff!important;box-shadow:none!important}
-
-/* Profile: kadi nyeupe sawa na Home */
-@media (max-width:768px){html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(22px + env(safe-area-inset-top,0px))}}
+@media (max-width:768px){
+html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-hero{display:flow-root;margin:0;padding:16px 16px 0;background:var(--pm-card,#fff);border-radius:20px 20px 0 0;color:var(--pm-ink,#14103a)}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-who h2,html body:not(.is-admin) #profile-panel#profile-panel .pf-who p,html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet small,html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet b,html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button{color:var(--pm-ink,#14103a)}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-av{background:#e8e6fb;color:#4635d6}
@@ -115,7 +101,6 @@ html body:not(.is-admin) #profile-panel#profile-panel .pf-quick i{border-radius:
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:nth-child(2) i{background:#fbe6ee;color:#d6336c}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:nth-child(3) i{background:#e0f2ec;color:#0f766e}
 html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:nth-child(4) i{background:#e8e6fb;color:#4635d6}
-/* Mgeni */
 html body:not(.is-admin) #profile-panel .pg-head{margin:0 0 14px;padding:24px 16px;background:var(--pm-card,#fff);border-radius:20px;color:var(--pm-ink,#14103a)}
 html body:not(.is-admin) #profile-panel .pg-head h2,html body:not(.is-admin) #profile-panel .pg-head p{color:var(--pm-ink,#14103a)}
 html body:not(.is-admin) #profile-panel .pg-av{background:#e8e6fb;color:#4635d6}

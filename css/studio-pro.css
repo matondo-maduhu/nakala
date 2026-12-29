@@ -1,4 +1,4 @@
-@font-face {
+@font-face{
     font-family: 'AlluraSig';
     src: url('/fonts/Allura-Regular.ttf') format('truetype');
     font-weight: 400;
@@ -12,41 +12,23 @@ body:not(.is-admin) #home-panel .oe-svc.slate{ --a: #334155; --b: #0f172a; }
 body:not(.is-admin) #home-panel .oe-svc.sky{ --a: #0284c7; --b: #075985; }
 body:not(.is-admin) #home-panel .oe-svc.indigo{ --a: #4f46e5; --b: #312e81; }
 body:not(.is-admin) #home-panel .oe-svc.emerald{ --a: #059669; --b: #064e3b; }
-.teal .oe-ico, .teal .oe-go, .oe-li.teal .oe-lico{ background: linear-gradient(135deg, #14b8a6, #0f766e); }
-.rose .oe-ico, .rose .oe-go, .oe-li.rose .oe-lico{ background: linear-gradient(135deg, #f43f5e, #be123c); }
-.amber .oe-ico, .amber .oe-go, .oe-li.amber .oe-lico{ background: linear-gradient(135deg, #f59e0b, #b45309); }
-.slate .oe-ico, .slate .oe-go, .oe-li.slate .oe-lico{ background: linear-gradient(135deg, #475569, #0f172a); }
-.sky .oe-ico, .sky .oe-go, .oe-li.sky .oe-lico{ background: linear-gradient(135deg, #0ea5e9, #0369a1); }
-.indigo .oe-ico, .indigo .oe-go, .oe-li.indigo .oe-lico{ background: linear-gradient(135deg, #6366f1, #3730a3); }
-.emerald .oe-ico, .emerald .oe-go, .oe-li.emerald .oe-lico{ background: linear-gradient(135deg, #10b981, #047857); }
-body[data-v=cardcopy] #cardcopy-panel,
-body[data-v=wakala] #wakala-panel,
-body[data-v=nauli] #nauli-panel,
-body[data-v=tozo] #tozo-panel,
-body[data-v=passport] #passport-panel,
-body[data-v=sigstamp] #sigstamp-panel,
-body[data-v=idcard] #idcard-panel{ display: block; }
-body[data-m~=cardcopy] #cardcopy-panel>:not(.sub-header):not(.kp-maint-msg),
-body[data-m~=wakala] #wakala-panel>:not(.sub-header):not(.kp-maint-msg),
-body[data-m~=nauli] #nauli-panel>:not(.sub-header):not(.kp-maint-msg),
-body[data-m~=tozo] #tozo-panel>:not(.sub-header):not(.kp-maint-msg),
-body[data-m~=passport] #passport-panel>:not(.sub-header):not(.kp-maint-msg),
-body[data-m~=sigstamp] #sigstamp-panel>:not(.sub-header):not(.kp-maint-msg),
-body[data-m~=idcard] #idcard-panel>:not(.sub-header):not(.kp-maint-msg){ display: none !important; }
-body[data-m~=cardcopy] #cardcopy-panel>.kp-maint-msg,
-body[data-m~=wakala] #wakala-panel>.kp-maint-msg,
-body[data-m~=nauli] #nauli-panel>.kp-maint-msg,
-body[data-m~=tozo] #tozo-panel>.kp-maint-msg,
-body[data-m~=passport] #passport-panel>.kp-maint-msg,
-body[data-m~=sigstamp] #sigstamp-panel>.kp-maint-msg,
-body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
+.teal .oe-ico,.teal .oe-go,.oe-li.teal .oe-lico{ background: linear-gradient(135deg, #14b8a6, #0f766e); }
+.rose .oe-ico,.rose .oe-go,.oe-li.rose .oe-lico{ background: linear-gradient(135deg, #f43f5e, #be123c); }
+.amber .oe-ico,.amber .oe-go,.oe-li.amber .oe-lico{ background: linear-gradient(135deg, #f59e0b, #b45309); }
+.slate .oe-ico,.slate .oe-go,.oe-li.slate .oe-lico{ background: linear-gradient(135deg, #475569, #0f172a); }
+.sky .oe-ico,.sky .oe-go,.oe-li.sky .oe-lico{ background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+.indigo .oe-ico,.indigo .oe-go,.oe-li.indigo .oe-lico{ background: linear-gradient(135deg, #6366f1, #3730a3); }
+.emerald .oe-ico,.emerald .oe-go,.oe-li.emerald .oe-lico{ background: linear-gradient(135deg, #10b981, #047857); }
+body[data-v=cardcopy] #cardcopy-panel,body[data-v=wakala] #wakala-panel,body[data-v=nauli] #nauli-panel,body[data-v=tozo] #tozo-panel,body[data-v=passport] #passport-panel,body[data-v=sigstamp] #sigstamp-panel,body[data-v=idcard] #idcard-panel{ display: block; }
+body[data-m~=cardcopy] #cardcopy-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=wakala] #wakala-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=nauli] #nauli-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=tozo] #tozo-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=passport] #passport-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=sigstamp] #sigstamp-panel>:not(.sub-header):not(.kp-maint-msg),body[data-m~=idcard] #idcard-panel>:not(.sub-header):not(.kp-maint-msg){ display: none !important; }
+body[data-m~=cardcopy] #cardcopy-panel>.kp-maint-msg,body[data-m~=wakala] #wakala-panel>.kp-maint-msg,body[data-m~=nauli] #nauli-panel>.kp-maint-msg,body[data-m~=tozo] #tozo-panel>.kp-maint-msg,body[data-m~=passport] #passport-panel>.kp-maint-msg,body[data-m~=sigstamp] #sigstamp-panel>.kp-maint-msg,body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 .sp-shell{
     display: grid;
     grid-template-columns: 1fr;
     gap: 16px;
     align-items: start;
 }
-@media (min-width: 960px) {
+@media (min-width: 960px){
 .sp-shell{
         grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
         gap: 20px;
@@ -54,7 +36,8 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 .sp-preview-col{
         position: sticky;
         top: 78px;
-    }}
+    }
+}
 .sp-card{
     background: #fff;
     border: 1px solid #e2e8f0;
@@ -97,20 +80,16 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 }
 .sp-grid2{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sp-grid3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-@media (max-width: 480px) {
-.sp-grid3{ grid-template-columns: repeat(2, 1fr); }}
+@media (max-width: 480px){
+.sp-grid3{ grid-template-columns: repeat(2, 1fr); }
+}
 .sp-field{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .sp-field label{
     font-size: 0.75rem;
     font-weight: 700;
     color: #334155;
 }
-.sp-field input[type="text"],
-.sp-field input[type="number"],
-.sp-field input[type="tel"],
-.sp-field input[type="date"],
-.sp-field select,
-.sp-field textarea{
+.sp-field input[type="text"],.sp-field input[type="number"],.sp-field input[type="tel"],.sp-field input[type="date"],.sp-field select,.sp-field textarea{
     width: 100%;
     min-height: 44px;
     padding: 9px 12px;
@@ -385,17 +364,13 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 .sp-preview-stage.checker canvas{
     background: transparent;
 }
-.kp-protected,
-.preview-box{
+.kp-protected,.preview-box{
     position: relative;
     user-select: none !important;
     -webkit-user-select: none !important;
     -webkit-touch-callout: none !important;
 }
-.kp-protected canvas,
-.kp-protected img,
-.preview-box canvas,
-.preview-box img{
+.kp-protected canvas,.kp-protected img,.preview-box canvas,.preview-box img{
     pointer-events: none !important;
     user-select: none !important;
     -webkit-user-select: none !important;
@@ -486,8 +461,9 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
     gap: 8px;
 }
 .wk-prov.on .wk-prov-fields{ display: grid; }
-@media (max-width: 440px) {
-.wk-prov-fields{ grid-template-columns: 1fr; }}
+@media (max-width: 440px){
+.wk-prov-fields{ grid-template-columns: 1fr; }
+}
 .wk-prov-fields input{
     min-height: 38px;
     padding: 7px 10px;
@@ -613,7 +589,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
     animation: spSpin 0.75s linear infinite;
     flex: none;
 }
-@keyframes spSpin { to { transform: rotate(360deg); } }
+@keyframes spSpin{ to { transform: rotate(360deg); } }
 .sp-ai-status.err{
     background: #fef3c7;
     border-color: #fde68a;
@@ -785,8 +761,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 #payCard .net-chip .net-ico.has-logo.is-full{
     padding: 0 !important;
 }
-.netpick-opt .net-ico.has-logo,
-.netsel-face .net-ico.has-logo{
+.netpick-opt .net-ico.has-logo,.netsel-face .net-ico.has-logo{
     width: 46px !important;
     height: 28px !important;
     border-radius: 8px !important;
@@ -1183,13 +1158,4 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
     color: #fff;
     box-shadow: 0 8px 20px -8px rgba(20, 184, 166, 0.7);
 }
-.kpc.cardcopy{--b:#0f766e}
-.kpc.wakala{--b:#be123c}
-.kpc.nauli{--b:#b45309}
-.kpc.tozo{--b:#334155}
-.kpc.passport{--b:#0369a1}
-.kpc.sigstamp{--b:#3730a3}
-.kpc.idcard{--b:#047857}
-
-/* Kadi ya Kazi: Picha, Nembo, Sahihi mstari mmoja (sawa na vitufe vya "Ondoa") */
 #idcard-panel .sp-grid3{ grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
