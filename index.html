@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="/css/app.css?v=bank13cc">
     <script>try{if(localStorage.getItem('malimi_auth_token')){var __c=JSON.parse(localStorage.getItem('malimi_user_cache')||'null');if(__c&&__c.isAdmin)document.write('<link rel="stylesheet" href="/css/app.full.css?v=plus16cc">')}}catch(e){}</script>
     <link rel="stylesheet" href="/css/notif.css?v=4c">
-    <link rel="stylesheet" href="/css/profile.css?v=4">
+    <link rel="stylesheet" href="/css/profile.css?v=5">
     <link rel="stylesheet" href="/css/sticker.css?v=1c">
     <link rel="stylesheet" href="/css/drawer.css?v=plus24">
     <link rel="stylesheet" href="/css/offer.css?v=1c">
@@ -37,7 +37,7 @@
     <link rel="stylesheet" href="/css/chatx.css?v=9c">
     <link rel="stylesheet" href="/css/welcome.css?v=1c">
     <link rel="stylesheet" href="/css/streak.css?v=3c">
-    <link rel="stylesheet" href="/css/home-layout.css?v=28">
+    <link rel="stylesheet" href="/css/home-layout.css?v=29">
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -205,6 +205,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div id="home-panel" class="panel active">
             <div class="oe-home">
             <div class="nk-head">
+            <div class="kp-brandbar"><img src="/icons/icon-192.png" alt=""><b>Karata<span>Pro</span></b></div>
             <div class="kh-row">
             <button type="button" class="nk-hi" onclick="switchView('profile')" aria-label="Fungua profile yako"><span class="kp-av" id="kpHubAv">K</span><span><small id="kpHubGreet">Habari</small><b id="kpHubName">Karibu KarataPro</b></span></button>
             <button type="button" class="nk-in" onclick="openAuthModal('register')">Ingia</button>
@@ -1132,6 +1133,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
         
         <div id="profile-panel" class="panel">
+            <div class="kp-brandbar"><img src="/icons/icon-192.png" alt=""><b>Karata<span>Pro</span></b></div>
             <div class="kp-top"><h2>Akaunti yangu</h2></div>
             <div id="profileGuest">
                 <div class="pg-head">
@@ -1822,7 +1824,7 @@ function wmLoading(on, title, sub) {
 <script src="/js/home-guides.js?v=7" defer></script>
 <script>/* Rangi ya upau wa simu: inafuata kichwa cha Home */
 (function(){var m=document.querySelector('meta[name="theme-color"]'),h=document.getElementById('home-panel'),p=document.getElementById('profile-panel');if(!m||!h||!p)return;var d=m.content,q=matchMedia('(max-width:768px)');
-function f(){m.content=q.matches&&(h.classList.contains('active')||p.classList.contains('active'))&&!document.body.classList.contains('is-admin')?'#12333c':d}
+function f(){m.content=q.matches&&(h.classList.contains('active')||p.classList.contains('active'))&&!document.body.classList.contains('is-admin')?'#f4f4f8':d}
 var o=new MutationObserver(f);[h,p].forEach(function(e){o.observe(e,{attributes:true,attributeFilter:['class']})});o.observe(document.body,{attributes:true,attributeFilter:['class']});q.addEventListener('change',f);f()})();</script>
 </body>
 </html>
