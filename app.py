@@ -108,12 +108,12 @@ GENERATION_COSTS = {'bl': 5, 'nida': 3}  # nyingine zote ni GENERATION_COIN_COST
 FREE_SIGNUP_COINS = 0  # hakuna coin za bure wakati wa kujisajili
 
 PACKAGES = {
-    'coins_22': {'id': 'coins_22', 'label': '22 Coins', 'amountTzs': 2000, 'coins': 22, 'unlimitedDays': 0, 'category': 'coins'},
-    'coins_55': {'id': 'coins_55', 'label': '55 Coins', 'amountTzs': 5000, 'coins': 55, 'unlimitedDays': 0, 'category': 'coins'},
-    'coins_100': {'id': 'coins_100', 'label': '100 Coins', 'amountTzs': 9000, 'coins': 100, 'unlimitedDays': 0, 'category': 'coins'},
-    'coins_230': {'id': 'coins_230', 'label': '230 Coins', 'amountTzs': 20000, 'coins': 230, 'unlimitedDays': 0, 'category': 'coins'},
-    'coins_600': {'id': 'coins_600', 'label': '600 Coins', 'amountTzs': 50000, 'coins': 600, 'unlimitedDays': 0, 'category': 'coins'},
-    'coins_1200': {'id': 'coins_1200', 'label': '1,200 Coins', 'amountTzs': 100000, 'coins': 1200, 'unlimitedDays': 0, 'category': 'coins'},
+    'coins_22': {'id': 'coins_22', 'label': '22 Karata', 'amountTzs': 2000, 'coins': 22, 'unlimitedDays': 0, 'category': 'coins'},
+    'coins_55': {'id': 'coins_55', 'label': '55 Karata', 'amountTzs': 5000, 'coins': 55, 'unlimitedDays': 0, 'category': 'coins'},
+    'coins_100': {'id': 'coins_100', 'label': '100 Karata', 'amountTzs': 9000, 'coins': 100, 'unlimitedDays': 0, 'category': 'coins'},
+    'coins_230': {'id': 'coins_230', 'label': '230 Karata', 'amountTzs': 20000, 'coins': 230, 'unlimitedDays': 0, 'category': 'coins'},
+    'coins_600': {'id': 'coins_600', 'label': '600 Karata', 'amountTzs': 50000, 'coins': 600, 'unlimitedDays': 0, 'category': 'coins'},
+    'coins_1200': {'id': 'coins_1200', 'label': '1,200 Karata', 'amountTzs': 100000, 'coins': 1200, 'unlimitedDays': 0, 'category': 'coins'},
     'unlimited_30d': {
         'id': 'unlimited_30d',
         'label': 'Unlimited (1 Month / 30 Days)',
@@ -952,7 +952,7 @@ def save_setting(key, value):
 
 
 def base_costs(st):
-    """Bei ya kila huduma (coins): ya admin ikiwepo, la sivyo ya kawaida."""
+    """Bei ya kila huduma (Karata): ya admin ikiwepo, la sivyo ya kawaida."""
     stored = st.get('costs') if isinstance(st.get('costs'), dict) else {}
     return {k: int(stored.get(k) or GENERATION_COSTS.get(k, GENERATION_COIN_COST)) for k in MAINTENANCE_SERVICES}
 
@@ -1109,7 +1109,7 @@ def admin_costs():
         data = get_json_dict()
         costs = {k: int(data.get(k, GENERATION_COSTS.get(k, GENERATION_COIN_COST))) for k in MAINTENANCE_SERVICES}
         if not all(1 <= v <= 1000 for v in costs.values()):
-            return jsonify({'error': 'Coins ziwe 1 hadi 1,000.'}), 400
+            return jsonify({'error': 'Karata ziwe 1 hadi 1,000.'}), 400
         save_setting('costs', costs)
         return jsonify({'ok': True, 'costs': costs})
     except (ValueError, TypeError):
@@ -1247,11 +1247,11 @@ def norm_pkg(p):
     if unl and not 1 <= days <= 365:
         raise ValueError('Siku za Unlimited ziwe 1 hadi 365.')
     if not unl and not 1 <= coins <= 100000:
-        raise ValueError('Coins ziwe 1 hadi 100,000.')
+        raise ValueError('Karata ziwe 1 hadi 100,000.')
     pid = sanitize_identifier(p.get('id')) or f"{'u' if unl else 'c'}_{secrets.token_hex(3)}"
     return {'id': pid, 'category': 'unlimited' if unl else 'coins', 'amountTzs': amount,
             'coins': 0 if unl else coins, 'unlimitedDays': days if unl else 0,
-            'label': f'Unlimited ({days} Days)' if unl else f'{coins:,} Coins', 'active': bool(p.get('active', True))}
+            'label': f'Unlimited ({days} Days)' if unl else f'{coins:,} Karata', 'active': bool(p.get('active', True))}
 
 
 def _q(name):
@@ -1506,7 +1506,7 @@ GEN_TYPES = tuple(MAINTENANCE_SERVICES)
 @require_auth
 @require_admin
 def admin_generations():
-    """Orodha ya hati zilizotengenezwa: aina, nani aliyetengeneza, muda na coin. Hati yenyewe haihifadhiwi wala kuonyeshwa."""
+    """Orodha ya hati zilizotengenezwa: aina, nani aliyetengeneza, muda na Karata. Hati yenyewe haihifadhiwi wala kuonyeshwa."""
     q, tp = _q('q'), request.args.get('type', '')
     params = {'select': '*', 'order': 'created_at.desc', 'limit': '150'}
     if tp in GEN_TYPES:
@@ -1618,7 +1618,7 @@ def _soft_select(table, params):
 @require_auth
 @require_admin
 def admin_user_profile(uid):
-    """Kila kitu kuhusu mtumiaji mmoja: akaunti, miamala, hati, hesabu ya coins, shughuli, vifaa na usalama."""
+    """Kila kitu kuhusu mtumiaji mmoja: akaunti, miamala, hati, hesabu ya Karata, shughuli, vifaa na usalama."""
     try:   # maombi yasiyotegemeana yanaendeshwa kwa pamoja
         rows, pays, gens, claims, subs = _par(
             lambda: sb_select('users', {'select': '*', 'id': f'eq.{uid}', 'limit': '1'}),
@@ -1886,7 +1886,7 @@ def admin_coins(uid):
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
-        return _admin_db_error(e, 'Imeshindwa kubadilisha coins.')
+        return _admin_db_error(e, 'Imeshindwa kubadilisha Karata.')
     if not isinstance(res, dict) or not res.get('ok'):
         return jsonify({'error': (res or {}).get('error', 'Imeshindwa.')}), int((res or {}).get('status_code') or 400)
     return jsonify({'ok': True, 'coins': int(res.get('coins') or 0)})
@@ -1938,24 +1938,24 @@ def build_offer(d):
     if kind in ('discount', 'happy'):
         o['percent'] = num('percent', 1, 90, 'Punguzo %')
     if kind in ('newbie', 'comeback'):
-        o['percent'], o['bonus'] = num('percent', 0, 90, 'Punguzo %'), num('bonus', 0, 10000, 'Coin za bonus')
+        o['percent'], o['bonus'] = num('percent', 0, 90, 'Punguzo %'), num('bonus', 0, 10000, 'Karata za bonus')
         if not o['percent'] and not o['bonus']:
             raise ValueError('Weka punguzo au bonus.')
     if kind == 'bonus':
-        o['bonus'] = num('bonus', 1, 10000, 'Coin za bonus')
+        o['bonus'] = num('bonus', 1, 10000, 'Karata za bonus')
     if kind == 'comeback':
         o['idleDays'] = num('idleDays', 1, 365, 'Siku bila kununua')
     if kind == 'gift':
-        o['coins'], o['perUser'] = num('coins', 1, 1000, 'Coin za zawadi'), 1
+        o['coins'], o['perUser'] = num('coins', 1, 1000, 'Karata za zawadi'), 1
     if kind == 'special':
-        o['coins'], o['days'] = num('coins', 0, 100000, 'Coins'), num('days', 0, 365, 'Siku za Unlimited')
+        o['coins'], o['days'] = num('coins', 0, 100000, 'Karata'), num('days', 0, 365, 'Siku za Unlimited')
         o['amountTzs'] = num('amountTzs', 100, 10000000, 'Bei')
         if bool(o['coins']) == bool(o['days']):
-            raise ValueError('Jaza coins AU siku za Unlimited, si vyote.')
+            raise ValueError('Jaza Karata AU siku za Unlimited, si vyote.')
     if kind == 'service':
         if d.get('docType') not in MAINTENANCE_SERVICES:
             raise ValueError('Chagua huduma.')
-        o['docType'], o['cost'] = d['docType'], num('cost', 1, 1000, 'Coins mpya')
+        o['docType'], o['cost'] = d['docType'], num('cost', 1, 1000, 'Karata mpya')
     if kind == 'happy':
         o['days'] = [int(x) for x in d.get('days') or [] if 0 <= int(x) <= 6]
         o['fromHour'], o['toHour'] = num('fromHour', 0, 23, 'Saa ya kuanza'), num('toHour', 1, 24, 'Saa ya kuisha')
@@ -2431,7 +2431,7 @@ def api_streak_checkin():
 @app.route('/api/streak/repair', methods=['POST'])
 @require_auth
 def api_streak_repair():
-    """Kurudisha streak iliyokatika leo kwa coin chache."""
+    """Kurudisha streak iliyokatika leo kwa Karata chache."""
     if getattr(g, 'is_admin', False):
         return jsonify({'error': 'Haipatikani.'}), 400
     uid = g.user_id
@@ -2444,10 +2444,10 @@ def api_streak_repair():
         if not (st['lost'] >= STREAK_REPAIR_MIN and st['lost_on'] == today and st['count'] == 1 and st['last'] == today):
             return jsonify({'error': 'Huwezi kurudisha streak sasa.'}), 400
         if coins < STREAK_REPAIR_COST:
-            return jsonify({'error': f'Unahitaji coin {STREAK_REPAIR_COST}, una coin {coins}.', 'needCoins': True}), 402
+            return jsonify({'error': f'Unahitaji Karata {STREAK_REPAIR_COST}, una Karata {coins}.', 'needCoins': True}), 402
         bal = _streak_coins(uid, -STREAK_REPAIR_COST, f'Kurudisha streak ya siku {st["lost"]}', f'STRK-FIX-{uid}-{today}')
         if bal is None:
-            return jsonify({'error': 'Imeshindwa kutoa coin. Jaribu tena.'}), 400
+            return jsonify({'error': 'Imeshindwa kutoa Karata. Jaribu tena.'}), 400
         lost = st['lost']
         st['count'] = lost + 1
         st['best'] = max(st['best'], st['count'])
@@ -2470,7 +2470,7 @@ def api_streak_repair():
 # ===== Mafanikio (badge za malipo, hati na maalum) =====
 # tier: bronze | silver | gold | diamond | legend. metric: spent (Tsh), buys (ununuzi), docs (hati), types (huduma tofauti), age (siku)
 ACH_CATALOG = [
-    {'id': 'p_first', 'cat': 'malipo', 'tier': 'bronze', 'glyph': 'coin', 'name': 'Ununuzi wa kwanza', 'desc': 'Nunua coin au kifurushi mara ya kwanza.', 'metric': 'buys', 'target': 1},
+    {'id': 'p_first', 'cat': 'malipo', 'tier': 'bronze', 'glyph': 'coin', 'name': 'Ununuzi wa kwanza', 'desc': 'Nunua Karata au kifurushi mara ya kwanza.', 'metric': 'buys', 'target': 1},
     {'id': 'p_5k', 'cat': 'malipo', 'tier': 'bronze', 'glyph': 'coin', 'name': 'Mnunuzi', 'desc': 'Fikisha jumla ya malipo ya Tsh 5,000.', 'metric': 'spent', 'target': 5000},
     {'id': 'p_20k', 'cat': 'malipo', 'tier': 'silver', 'glyph': 'coin', 'name': 'Mteja thabiti', 'desc': 'Fikisha jumla ya malipo ya Tsh 20,000.', 'metric': 'spent', 'target': 20000},
     {'id': 'p_50k', 'cat': 'malipo', 'tier': 'gold', 'glyph': 'crown', 'name': 'Mteja wa Dhahabu', 'desc': 'Fikisha jumla ya malipo ya Tsh 50,000.', 'metric': 'spent', 'target': 50000},
@@ -3483,7 +3483,7 @@ def _send_to_user(u, body, coins, reason, batch, admin_id):
         name = (str(u.get('full_name') or '').strip().split() or [''])[0][:30] or 'rafiki'
         lines = []
         if coins:
-            lines.append(f'🎁 Umepewa zawadi ya coins {coins}.')
+            lines.append(f'🎁 Umepewa zawadi ya Karata {coins}.')
         if body:
             lines.append(body.replace('{jina}', name))
         sb_insert('support_messages', {'user_id': uid, 'sender': 'admin', 'body': '\n'.join(lines), 'image': None,
@@ -3582,12 +3582,12 @@ def admin_send():
     except (TypeError, ValueError):
         return jsonify({'error': 'Taarifa si sahihi.'}), 400
     if not 0 <= coins <= SEND_GIFT_MAX:
-        return jsonify({'error': f'Coins ziwe 0 hadi {SEND_GIFT_MAX}.'}), 400
+        return jsonify({'error': f'Karata ziwe 0 hadi {SEND_GIFT_MAX}.'}), 400
     body, _img, err = _chat_payload(d.get('body'), None)
     if err:
         return jsonify({'error': err}), 400
     if not body and not coins:
-        return jsonify({'error': 'Andika ujumbe au weka coins.'}), 400
+        return jsonify({'error': 'Andika ujumbe au weka Karata.'}), 400
     if d.get('confirm') is not True:
         return jsonify({'error': 'Thibitisha kwanza.'}), 400
     batch = re.sub(r'[^a-z0-9]', '', str(d.get('batchId') or '').lower())[:24]
@@ -3602,7 +3602,7 @@ def admin_send():
             with ThreadPoolExecutor(max_workers=8) as pool:
                 results = list(pool.map(lambda u: _send_to_user(u, body, coins, reason, batch, admin_id), rows))
         okids = [int(u['id']) for u, r in zip(rows, results) if r == 'ok']
-        title = f'🎁 Umepewa coins {coins}' if coins else '💬 Ujumbe kutoka KarataPro'
+        title = f'🎁 Umepewa Karata {coins}' if coins else '💬 Ujumbe kutoka KarataPro'
         preview = _chat_preview(body.replace('{jina}', 'rafiki'), False) or 'Fungua app uone zawadi yako.'
         for i in range(0, len(okids), 10):
             push_notify_user_ids(okids[i:i + 10], title, preview, '/?view=chat')
@@ -3781,7 +3781,7 @@ def api_register():
             sb_update('users', {'id': f'eq.{int(inst["id"])}'}, upd)
             inst.update(upd)
             resp = jsonify({'token': inst_token, 'user': sanitize_user(inst), 'bonusAwarded': False,
-                            'message': 'Akaunti yako imeboreshwa. Coins na hati zako zote zimebaki.'})
+                            'message': 'Akaunti yako imeboreshwa. Karata na hati zako zote zimebaki.'})
             set_session_cookie(resp, inst_token)
             return resp
 
@@ -3841,7 +3841,7 @@ def api_register():
             'token': session_token,
             'user': sanitize_user(user_row),
             'bonusAwarded': False,
-            'message': 'Karibu! Akaunti yako imeundwa. Nunua coins ili uanze kutengeneza hati.',
+            'message': 'Karibu! Akaunti yako imeundwa. Nunua Karata ili uanze kutengeneza hati.',
         }
     )
     resp.status_code = 201
@@ -4097,7 +4097,7 @@ def api_generate_document():
         if not rows:
             return jsonify({'error': 'Akaunti haipatikani.'}), 404
         return jsonify({'ok': True, 'coinsSpent': 0, 'user': sanitize_user(rows[0]),
-                        'message': 'Admin: huduma hii ni BURE (coin 0 zimekatwa).'})
+                        'message': 'Admin: huduma hii ni BURE (Karata 0 zimekatwa).'})
     if maintenance_state(get_settings(fresh=True))[doc_type]:
         return maintenance_reply(doc_type)
     try:
@@ -4124,13 +4124,13 @@ def api_generate_document():
                 'ok': True,
                 'coinsSpent': spent,
                 'user': sanitize_user(result['user']),
-                'message': 'Unlimited inafanya kazi (coin 0 zimekatwa).' if is_unlimited else f'Coin {spent} zimekatwa kwa mafanikio.',
+                'message': 'Unlimited inafanya kazi (Karata 0 zimekatwa).' if is_unlimited else f'Karata {spent} zimekatwa kwa mafanikio.',
             }
         )
     except RuntimeError as e:
         return service_unavailable(e)
     except Exception:
-        return jsonify({'error': 'Hitilafu imetokea wakati wa kukata coin.'}), 500
+        return jsonify({'error': 'Hitilafu imetokea wakati wa kukata Karata.'}), 500
 
 
 
