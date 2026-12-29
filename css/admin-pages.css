@@ -1,0 +1,24 @@
+/* Kurasa za ndani za admin: mtindo wa Home (admin-home.css). Maudhui hayabadiliki. */
+html,html body.is-admin,html body.is-admin #adminApp{background:#f4f4f8!important}
+html body #adminApp #adminBody>*{max-width:720px;margin-left:auto;margin-right:auto}
+/* vichwa vya giza -> kadi nyeupe */
+html body #adminApp :is(#axPay,#auHero,#acHero,.ev-hero,#kpCostBox){background:#fff!important;color:#14103a!important;border:0!important;border-radius:20px!important;box-shadow:none!important}
+html body #adminApp :is(#axPay,#auHero,#acHero,.ev-hero)::before,html body #adminApp :is(#axPay,#auHero,#acHero,.ev-hero)::after{display:none!important}
+html body #adminApp :is(#axPay,#auHero,#acHero,.ev-hero) *,html body #adminApp #kpCostBox>:is(h3,p){color:#14103a!important;text-shadow:none}
+html body #adminApp :is(#axPay,#auHero,#acHero,.ev-hero) :is(button,.ev-stats span),html body #adminApp :is(#auHero,#acHero) div:has(>b):not(:has(div)),html body #adminApp #kpCostBox .kpc{background:#f4f4f8!important;border:0!important;border-radius:14px!important}
+html body #adminApp .ev-hero circle:first-child{stroke:#ececf4}
+html body #adminApp .ev-hero circle+circle{stroke:#4635d6}
+/* kadi */
+html body #adminApp #adminBody :is(.up-card,.sd-sec,.a-pcard,.ax.pu,.kpsw:not(.off),.as-c){border:0!important;border-radius:20px!important;box-shadow:none!important;background:#fff}
+/* rangi laini za Home, kwa zamu */
+html body #adminApp #adminBody :is(.kpc,.kpsw,.as-c,.a-pcard):nth-of-type(4n+1){--t:#4635d6}
+html body #adminApp #adminBody :is(.kpc,.kpsw,.as-c,.a-pcard):nth-of-type(4n+2){--t:#0e8f6e}
+html body #adminApp #adminBody :is(.kpc,.kpsw,.as-c,.a-pcard):nth-of-type(4n+3){--t:#d9467a}
+html body #adminApp #adminBody :is(.kpc,.kpsw,.as-c,.a-pcard):nth-of-type(4n){--t:#d97706}
+html body #adminApp .kpc button,html body #adminApp .as-c i{background:color-mix(in srgb,var(--t) 13%,#fff)!important;color:var(--t)!important}
+html body #adminApp .kpsw:not(.off) i{background:#0e8f6e}
+/* kilichochaguliwa na vitufe vikuu */
+html body #adminApp :is(.au-tabs button.sel,.sd-ch button.on,.sd-go:not(:disabled),.a-chip.active,.oft.on,.ev-chips button.on,.ofadd,#axPay button.on){background:#4635d6!important;color:#fff!important;border-color:#4635d6!important;box-shadow:none!important}
+html body #adminApp :is(.au-tabs button.sel,#axPay button.on) *{color:#fff!important}
+html body #adminApp .pu-screen{background:#e8e6fb!important}
+html body #adminApp #adminBody .kpsw:not(.off){background:#f4f4f8!important}

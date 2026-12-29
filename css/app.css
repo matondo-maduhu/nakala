@@ -576,9 +576,6 @@ table.entry-table input.pick-input, table.entry-table input.pick-input:focus{ cu
 .a-tabs button{ min-width: 0; padding: 10px 2px; font-size: .68rem; border-color: transparent; background: transparent; }
 .a-tabs button[data-more]{ display: none; }
 .a-tabs button.active{ background: var(--grad); color: #fff; }
-.a-bar{ gap: 8px; }
-.a-bar input{ flex: 1 1 100%; min-height: 42px; }
-.a-bar select, .a-bar button{ flex: 1; min-height: 42px; }
 #adminApp .table-card{ background: transparent; border: none; box-shadow: none; overflow: visible; border-radius: 0; }
 #adminApp .table-wrap{ overflow: visible; max-height: none; }
 #adminApp table.data-table, #adminApp table.data-table tbody, #adminApp table.data-table tr, #adminApp table.data-table td{ display: block; width: 100%; }
@@ -590,11 +587,7 @@ table.entry-table input.pick-input, table.entry-table input.pick-input:focus{ cu
 #adminApp table.data-table td::before{ content: attr(data-l); flex: none; text-align: left; font-size: .64rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; }
 #adminApp table.data-table td[data-l=""]{ justify-content: flex-end; }
 #adminApp table.data-table td[data-l=""]::before, #adminApp table.data-table td.tx-empty::before{ display: none; }
-#adminApp table.data-table td.tx-empty{ justify-content: center; }
-.a-act{ justify-content: flex-end; width: 100%; }
-.a-act button{ min-height: 38px; padding: 8px 14px; font-size: .76rem; }
-.a-form{ max-width: 100%; padding: 14px; }
-.a-form input, .a-form textarea, .a-form select{ min-height: 42px; }}
+#adminApp table.data-table td.tx-empty{ justify-content: center; }}
 .offer-fab{ position: fixed; right: 0; top: 46%; transform: translateY(-50%); will-change: transform; -webkit-backface-visibility: hidden; z-index: 35; display: none; flex-direction: column; align-items: center; gap: 1px; padding: 6px 6px 6px 7px; border: none; border-radius: 14px 0 0 14px; background: linear-gradient(160deg, #7c3aed, #db2777 60%, #f97316); color: #fff; cursor: pointer; box-shadow: 0 8px 18px -8px rgba(124, 58, 237, .85); animation: ofPulse 2s infinite; }
 .offer-fab svg{ width: 16px; height: 16px; }
 .offer-fab b{ font-size: .5rem; letter-spacing: .08em; }
@@ -604,9 +597,6 @@ table.entry-table input.pick-input, table.entry-table input.pick-input:focus{ cu
 @keyframes spin360 { to { transform: rotate(360deg); } }
 #adminApp{ --a-ink: #0f172a; --a-mute: #64748b; max-width: 1100px; }
 @keyframes skel { to { background-position: -200% 0; } }
-.g-blue{ background: linear-gradient(135deg, #2563eb, #06b6d4); }
-.g-amber{ background: linear-gradient(135deg, #f59e0b, #ef4444); }
-.g-slate{ background: linear-gradient(135deg, #334155, #0f172a); }
 @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 #ptr{ position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 120; width: 42px; height: 42px; margin-left: -21px; border-radius: 50%; display: grid; place-items: center; color: #7c3aed; background: #fff; box-shadow: 0 10px 24px -8px rgba(76, 29, 149, .55), 0 0 0 1px rgba(124, 58, 237, .12); opacity: 0; transform: translateY(-60px); pointer-events: none; }
 #ptr.go{ color: #fff; background: linear-gradient(135deg, #7c3aed, #db2777); }
@@ -615,9 +605,6 @@ table.entry-table input.pick-input, table.entry-table input.pick-input:focus{ cu
 html{ overflow-x: hidden; }
 body{ overflow-x: clip; max-width: 100vw; }
 #adminApp{ width: 100%; max-width: min(1100px, 100vw); overflow-x: clip; }
-.g-blue{ background: linear-gradient(135deg, #2563eb, #22d3ee); --sc: rgba(37, 99, 235, .75); }
-.g-amber{ background: linear-gradient(135deg, #f59e0b, #ef4444); --sc: rgba(245, 158, 11, .7); }
-.g-slate{ background: linear-gradient(135deg, #475569, #0f172a); --sc: rgba(15, 23, 42, .7); }
 @keyframes aUp { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 .pwa-bar{ position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto; z-index: 95; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; color: #e2e8f0; background: linear-gradient(135deg, #0b1324, #0f2f3a); border: 1px solid rgba(94, 234, 212, .22); box-shadow: 0 24px 48px -20px rgba(2, 6, 23, .7); animation: pwaIn .35s var(--ease); }
 .pwa-bar img{ width: 44px; height: 44px; border-radius: 12px; flex: none; }
@@ -1193,7 +1180,6 @@ body:not(.is-admin) #notif-panel .nf-all{flex:none;border:0;border-radius:999px;
 .kpc-title{margin:0 4px 10px;font-size:.95rem;color:#0f172a}
 @media (min-width:1100px){
 #adminApp{max-width:min(1400px,100vw)}}
-.of-tag{display:block;white-space:normal;font-size:.62rem}
 .ofm{display:block;width:100%;margin-top:6px;padding:10px 12px;border:0;border-radius:14px;background:#fef3c7;color:#1e1b4b;font:700 .76rem sans-serif;text-align:left}
 .ofn,.ofc{margin-bottom:14px;padding:16px;border-radius:24px;background:#fff;color:#0c1240;box-shadow:0 16px 30px -22px rgba(34,41,120,.7)}
 .oft{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
@@ -1241,12 +1227,8 @@ body:has(#wallet-panel.active) #offerFab{display:none!important}
 .ofbar span{display:block;height:100%;background:var(--k)}
 .ax{margin-bottom:12px;padding:16px;border-radius:22px;background:#fff;color:#0c1240;box-shadow:0 16px 30px -24px rgba(34,41,120,.7)}
 .ax h4{margin:10px 0 8px;font-size:.85rem}
-#axSum{margin:10px 0;font-size:.78rem;font-weight:800}
 .ax-btn{width:100%;min-height:44px;margin:8px 0;border:0;border-radius:14px;background:#eef2ff;color:#3730a3;font:inherit;font-weight:800}
 .dh{display:grid;gap:9px;color:#0c1240}
-.dh-hero{padding:14px 16px;border-radius:24px;color:#fff;background:radial-gradient(200px 140px at 100% 0,rgba(251,191,36,.45),transparent),linear-gradient(135deg,#0c1240,#3730a3 55%,#a21caf);box-shadow:0 20px 30px -20px #312e81}
-.dh-hero small{font-size:.62rem;color:#c7d2fe}
-.dh-hero h2{font-size:1.7rem;font-weight:900;color:#fde68a;line-height:1.2}
 .dh-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
 .dh-3 div{padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.13)}
 .dh-3 small{display:block}
@@ -1292,12 +1274,6 @@ body.adm-svc .topbar{top:44px}
 .dh-kpi .k4{--k:#f59e0b}
 .dh-kpi b{display:block;font-size:1.05rem;font-weight:900;color:#0c1240}
 .dh-kpi small{font-size:.54rem;font-weight:700;color:#64748b}
-.dh-fs{padding:10px 12px;border-radius:18px;background:#fff}
-.dh-fs h4{margin-bottom:8px;font-size:.74rem}
-.dh-fs>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.dh-f{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 2px;border:0;border-radius:14px;background:var(--c);color:#fff;font:inherit;box-shadow:0 10px 16px -12px var(--c)}
-.dh-f b{font-size:.8rem;font-weight:900}
-.dh-f small{font-size:.56rem;font-weight:800;color:#fde68a}
 .dh-sv2{padding:10px 12px;border-radius:18px;background:#fff}
 .dh-sv2 h4{display:flex;justify-content:space-between;margin-bottom:8px;font-size:.74rem}
 .dh-sv2 h4 small{color:#64748b;font-weight:700}
@@ -1422,17 +1398,6 @@ body:not(.is-admin) #profile-panel .pf-info{margin-top:14px;padding:14px 16px;bo
 .dh-t.a{--a:#b45309;--b:#78350f}
 .dh-t.p{--a:#db2777;--b:#831843}
 .dh-t.r{--a:#dc2626;--b:#7f1d1d}
-.dh-sv{padding:10px 12px;border-radius:18px;background:#fff}
-.dh-sv h4{margin-bottom:6px;font-size:.74rem}
-.dh-sv>div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.dh-sv p{--k:#2563eb;margin:0;padding-top:5px;text-align:center;border-top:4px solid var(--k);border-radius:4px}
-.dh-sv p.bl{--k:#05875f}
-.dh-sv p.sticker{--k:#d9480f}
-.dh-sv p.nida{--k:#8b30e8}
-.dh-sv b{display:block;font-size:.95rem;color:var(--k)}
-.dh-sv small{font-size:.56rem;color:#64748b;white-space:nowrap}
-.dh-trash{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 14px;border:0;border-radius:14px;background:#fff;color:#475569;font:inherit;font-size:.78rem;font-weight:800}
-.dh-trash span{flex:1;text-align:left}
 .pu .pu-screen{margin-bottom:12px;padding:22px 12px;border-radius:20px;background:radial-gradient(160px 120px at 80% 0,#a21caf,transparent),linear-gradient(160deg,#0c1240,#312e81)}
 .pu .oftabs button{background:#eef2ff;color:#3730a3}
 .pu .oft{margin-top:0}
@@ -1654,12 +1619,6 @@ body:not(.is-admin) #profile-panel .pf-info{margin-top:14px;padding:14px 16px;bo
 .wd-it button.wd-ed{width:auto;padding:0 11px;background:#ddf4ff;color:#0969da;font:inherit;font-size:.7rem;font-weight:900}
 .wd-it.on{border-color:#0969da;background:#ddf4ff}
 .wd-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.dh-hero{display:flex;flex-direction:column;gap:9px}
-.dh-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.dh-top h2{font-size:2.15rem;letter-spacing:-.02em;margin-top:2px}
-.dh-top small{font-size:.64rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
-.dh-wb{flex:none;display:inline-flex;align-items:center;gap:6px;padding:11px 15px;border:0;border-radius:14px;background:#238636;color:#fff;font:inherit;font-size:.8rem;font-weight:900;box-shadow:0 12px 20px -10px rgba(0,0,0,.5)}
-.dh-wb:active{background:#2ea043;transform:scale(.97)}
 .dh-pg{height:7px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px}
 .dh-pg i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3fb950,#9be9a8)}
 .dh-pl{margin:-3px 0 0;font-size:.62rem;font-weight:700;color:#c7d2fe}
