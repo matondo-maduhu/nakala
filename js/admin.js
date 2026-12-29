@@ -1,6 +1,7 @@
         let adminReady = false, aPk = [], aCur = '', aCache = {}, aPayF = '', aPays = [], aUsrs = [], aT = null, aEdit = -1, aDocF = '', aDocs = [], aDocCounts = null, aTrashN = 0;
         const $a = id => document.getElementById(id);
         const AI = {
+            eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
             users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
             phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
             chat: '<path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l1.9-5.5A8.4 8.4 0 1 1 21 11.5z"/>',
@@ -78,7 +79,7 @@
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
         function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'events', 'ads', 'push', 'send', 'dalipay'].includes(t) ? t : 'stats'); }
-        const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Karata na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
+        const A_PAGES = { stats: ['Home', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Karata na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
         function aPageHead(tab) {
             $a('adminApp').dataset.page = tab;
             const el = $a('aPageHd'), p = A_PAGES[tab]; if (!el) return;
@@ -114,6 +115,25 @@
         }
 
         /* ---------- Muhtasari ---------- */
+        // Mwonekano wa admin Home unafanana na Home ya mtumiaji
+        const A_DOCS = [['tin', 'TIN Certificate'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'Copy ya NIDA'], ['cardcopy', 'Nakala ya Kadi'], ['wakala', 'Bango la Wakala'], ['nauli', 'Stika ya Nauli'], ['tozo', 'Bango la Tozo'], ['passport', 'Passport Size'], ['sigstamp', 'Sahihi & Muhuri'], ['idcard', 'Kadi ya Kazi']];
+        let aDocsOpen = false, aBalOff = false;
+        try { aBalOff = localStorage.getItem('kp_admin_bal_off') === '1'; } catch (e) {}
+        function aDocIco(k) { const s = document.querySelector('#home-panel .nk-grid [onclick="switchView(\'' + k + '\')"] svg'); return s ? s.outerHTML : aIc('doc', 22); }
+        function aDocTiles(close) { return A_DOCS.map(x => '<button type="button" class="ah-t" onclick="' + (close ? 'aClose();' : '') + 'admSvcOpen(\'' + x[0] + '\')"><i>' + aDocIco(x[0]) + '</i><b>' + x[1] + '</b><small>Bure</small></button>').join(''); }
+        function aCreate() { aOpen('<div class="am-wrap ah-create"><h4>Tengeneza hati</h4><div class="ah-grid">' + aDocTiles(true) + '</div></div>'); }
+        function aDocsMore(btn) { aDocsOpen = !aDocsOpen; btn.setAttribute('aria-expanded', aDocsOpen); $a('ahDocs').classList.toggle('open', aDocsOpen); }
+        function aBalToggle(btn) { aBalOff = !aBalOff; try { localStorage.setItem('kp_admin_bal_off', aBalOff ? '1' : '0'); } catch (e) {} btn.setAttribute('aria-pressed', aBalOff); $a('ahHead').classList.toggle('off', aBalOff); }
+        function aHello(wdAv) {
+            const u = currentUser || {}, first = String(u.fullName || '').trim().split(/\s+/)[0] || 'Admin', h = new Date().getHours();
+            const greet = h < 12 ? 'Habari za asubuhi' : h < 16 ? 'Habari za mchana' : h < 19 ? 'Habari za jioni' : 'Habari za usiku';
+            const act = (ic, l, go) => '<button type="button" onclick="' + go + '"><i>' + aIc(ic, 20) + '</i>' + l + '</button>';
+            return '<section class="ah-card ah-head' + (aBalOff ? ' off' : '') + '" id="ahHead">'
+                + '<button type="button" class="ah-hi" onclick="aMe()"><span>' + aMeAv(u) + '</span><span><small>' + greet + '</small><b>Karibu ' + esc(first) + '</b></span></button>'
+                + '<div class="ah-bal"><div>Salio lililopo<button type="button" aria-label="Ficha salio" aria-pressed="' + aBalOff + '" onclick="aBalToggle(this)">' + aIc('eye', 17) + '</button></div>'
+                + '<p><em>TZS</em><strong>' + tzs(wdAv) + '</strong></p></div>'
+                + '<div class="ah-acts">' + act('cash', 'Toa pesa', 'aWdOpen()') + act('card', 'Miamala', "aPayF='';adminShow('pay')") + act('users', 'Watumiaji', "auF='';adminShow('users')") + '</div></section>';
+        }
         function aStatsDraw(d) {
             const pay = f => "aPayF='" + f + "';adminShow('pay')";
             const money = (l, v) => '<div><small>' + l + '</small><b>' + tzs(v || 0) + '</b></div>';
@@ -124,18 +144,21 @@
             const svCol = { tin: '#2563eb', bl: '#05875f', sticker: '#d9480f', nida: '#8b30e8', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#b45309', tozo: '#334155', passport: '#0369a1', sigstamp: '#3730a3', idcard: '#047857' };
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
             const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
-            const free = (k, t, c) => '<button type="button" class="dh-f" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><b>' + t + '</b><small>Bure</small></button>';
-            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0; $a('adminBody').innerHTML = '<div class="dh">' + '<section class="dh-hero dh-slim"><div class="dh-top"><div><small>Salio lililopo</small><h2><span class="dh-cur">TZS</span>' + tzs(wdAv) + '</h2></div><button type="button" class="dh-wb" onclick="aWdOpen()">' + aIc('cash', 17) + 'Toa pesa</button></div>'
-                + '<div class="dh-pg"><i style="width:' + wdPc + '%"></i></div><p class="dh-pl">Imetolewa TZS ' + tzs(d.withdrawn || 0) + ' (' + wdPc + '%) kati ya ' + tzs(d.revenue || 0) + '</p>'
-                + '<div class="dh-3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div></section>'
-                + '<section class="dh-todo"><h4>Yanahitaji hatua</h4>' + [['Yanayosubiri', d.pending, pay('pending')], ['Yaliyoshindwa', d.failed, pay('failed')], ['Chat mpya', aC.unread, "adminShow('chat')"]].map(x => '<button type="button" class="' + (x[1] ? 'hot' : '') + '" onclick="' + x[2] + '"><b>' + tzs(x[1] || 0) + '</b><small>' + x[0] + '</small></button>').join('') + '</section><section class="dh-rev" id="aRev"></section>'
+            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0;
+            const nav = (ic, l, sub, go, c) => '<button type="button" class="ah-t" style="--c:' + c + '" onclick="' + go + '"><i>' + aIc(ic, 22) + '</i><b>' + l + '</b><small>' + sub + '</small></button>';
+            $a('adminBody').innerHTML = '<div class="dh ah">' + aHello(wdAv)
+                + '<section class="ah-card ah-money"><div class="dh-3">' + money('Leo', d.today) + money('Siku 7', d.week) + money('Siku 30', d.month) + '</div><div class="dh-pg"><i style="width:' + wdPc + '%"></i></div><p class="dh-pl">Imetolewa TZS ' + tzs(d.withdrawn || 0) + ' (' + wdPc + '%) kati ya ' + tzs(d.revenue || 0) + '</p></section>'
+                + '<section class="dh-todo"><h4>Yanahitaji hatua</h4>' + [['Yanayosubiri', d.pending, pay('pending')], ['Yaliyoshindwa', d.failed, pay('failed')], ['Chat mpya', aC.unread, "adminShow('chat')"]].map(x => '<button type="button" class="' + (x[1] ? 'hot' : '') + '" onclick="' + x[2] + '"><b>' + tzs(x[1] || 0) + '</b><small>' + x[0] + '</small></button>').join('') + '</section>'
+                + '<section class="ah-card"><h4>Huduma zetu</h4><div class="ah-grid ah-docs' + (aDocsOpen ? ' open' : '') + '" id="ahDocs">' + aDocTiles() + '</div><button type="button" class="ah-arrow" aria-label="Huduma zaidi" aria-expanded="' + aDocsOpen + '" onclick="aDocsMore(this)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></section>'
+                + '<section class="ah-card"><h4>Usimamizi</h4><div class="ah-grid">'
+                + nav('doc', 'Hati', tzs(d.documents || 0), "adminShow('docs')", '#7c3aed') + nav('sliders', 'Huduma', 'Washa / zima', "adminShow('services')", '#0b7fc4') + nav('tag', 'Bei', 'Vifurushi', "adminShow('prices')", '#0e8f6e') + nav('gift', 'Offer', 'Punguzo', "adminShow('offer')", '#d9467a')
+                + nav('bell', 'Arifa', 'Tuma arifa', "adminShow('push')", '#d97706') + nav('send', 'Tuma', 'Kwa wengi', "adminShow('send')", '#4635d6') + nav('shield', 'Mipangilio', 'Ya app', "adminShow('dalipay')", '#0d9488') + nav('trash', 'Trash', tzs(d.trash || 0), pay('trash'), '#dc4c3f')
+                + '</div></section>'
+                + '<section class="dh-rev" id="aRev"></section>'
                 + '<section class="dh-kpi">' + kpi('Wapya leo', d.newToday, 'k1') + kpi('Wapya siku 7', d.newWeek, 'k2') + kpi('Hati leo', d.docsToday, 'k3') + kpi('Unlimited hai', d.unlimitedActive, 'k4') + '</section>'
-                + '<section class="dh-fs"><h4>Tengeneza hati (Bure kwa admin)</h4><div>' + free('tin', 'TIN', '#2563eb') + free('bl', 'Leseni', '#05875f') + free('sticker', 'Sticker', '#d9480f') + free('nida', 'NIDA', '#8b30e8') + free('cardcopy', 'Nakala Kadi', '#0f766e') + free('wakala', 'Wakala', '#be123c') + free('nauli', 'Nauli', '#b45309') + free('tozo', 'Tozo', '#334155') + free('passport', 'Passport', '#0369a1') + free('sigstamp', 'Sahihi', '#3730a3') + free('idcard', 'ID Kadi', '#047857') + '</div></section>'
-                + '<div class="dh-grid">' + tile('b', 'users', 'Watumiaji', d.users, "adminShow('users')") + tile('g', 'ok', 'Yamekamilika', d.completed, pay('completed')) + tile('v', 'doc', 'Hati', d.documents, "adminShow('docs')")
-                + tile('r', 'ban', 'Waliozuiwa', d.blocked, "auF='blocked';adminShow('users')") + '</div>'
+                + '<div class="dh-grid">' + tile('b', 'users', 'Watumiaji', d.users, "adminShow('users')") + tile('g', 'ok', 'Yamekamilika', d.completed, pay('completed')) + tile('r', 'ban', 'Waliozuiwa', d.blocked, "auF='blocked';adminShow('users')") + '</div>'
                 + '<section class="dh-sv2"><h4>Huduma zinazotumika <small>Hati ' + tzs(total === 1 && !Object.values(sv).some(Boolean) ? 0 : total) + '</small></h4>' + svOrder.map(k => { const v = sv[k] || 0, pc = Math.round(v / total * 100); return '<div class="dh-sr"><span>' + names[k] + '</span><i><u style="width:' + Math.max(v ? 4 : 0, pc) + '%;background:' + svCol[k] + '"></u></i><b>' + pc + '% · ' + tzs(v) + '</b></div>'; }).join('') + '</section>'
-                + '<section class="dh-rcs"><div class="dh-rch"><h4>Malipo ya hivi karibuni</h4><button type="button" onclick="aPayF=\'completed\';adminShow(\'pay\')">Yote ›</button></div>' + (rec || '<p class="dh-none">Hakuna malipo bado.</p>') + '</section>'
-                + '<button type="button" class="dh-trash" onclick="' + pay('trash') + '">' + aIc('trash', 16) + '<span>Trash</span><b>' + tzs(d.trash) + '</b>' + aIc('next', 14) + '</button></div>';
+                + '<section class="dh-rcs"><div class="dh-rch"><h4>Malipo ya hivi karibuni</h4><button type="button" onclick="aPayF=\'completed\';adminShow(\'pay\')">Yote ›</button></div>' + (rec || '<p class="dh-none">Hakuna malipo bado.</p>') + '</section></div>';
             aRevDraw();
         }
 
