@@ -1,0 +1,71 @@
+/* Admin Home: mwonekano sawa na Home ya mtumiaji */
+html body #adminApp{background:#f4f4f8}
+
+/* Juu */
+html body #adminApp .a-top{background:#fff!important;border:0!important;border-radius:0 0 22px 22px!important;box-shadow:0 8px 22px -14px rgba(27,17,71,.35)!important;color:#14103a!important;gap:8px}
+html body #adminApp .a-top .a-brand{font-size:1.1rem}
+html body #adminApp .a-top .a-brand strong u{text-decoration:none;color:#4635d6}
+html body #adminApp .a-top .a-brand strong{display:block;line-height:1.15}
+html body #adminApp .a-top .a-ic-btn{background:#fff;color:#14103a;border:1px solid #ececf4;border-radius:14px}
+html body #adminApp .a-top .a-me{background:#e8e6fb;color:#4635d6;font-weight:800}
+
+/* Home: kurudia kichwa cha ukurasa hakuhitajiki */
+html body #adminApp[data-page="stats"] #aPageHd{display:none!important}
+#adminApp .ah{max-width:720px;margin-left:auto;margin-right:auto}
+#adminApp .ah-card{background:#fff;color:#14103a;border-radius:20px;padding:14px;min-width:0}
+#adminApp .ah-card h4{margin:0 0 12px;font-size:.95rem}
+#adminApp .ah button{font-family:inherit;cursor:pointer}
+
+/* Salamu + salio */
+#adminApp .ah-head{padding:16px}
+#adminApp .ah-hi{display:flex;width:100%;align-items:center;gap:12px;border:0;background:none;padding:0 0 14px;border-bottom:1px solid #eee;text-align:left;color:inherit}
+#adminApp .ah-hi>span:first-child{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;overflow:hidden;background:#e8e6fb;color:#4635d6;font-weight:800}
+#adminApp .ah-hi>span:first-child img{width:100%;height:100%;object-fit:cover}
+#adminApp .ah-hi small{display:block;font-size:.75rem;opacity:.65}
+#adminApp .ah-hi b{display:block;font-size:1rem}
+#adminApp .ah-bal{text-align:center;padding-top:14px}
+#adminApp .ah-bal>div{display:flex;justify-content:center;align-items:center;font-size:.8rem}
+#adminApp .ah-bal>div button{border:0;background:none;padding:6px;display:grid;color:inherit}
+#adminApp .ah-bal p{margin:0;display:flex;justify-content:center;align-items:baseline;gap:8px}
+#adminApp .ah-bal em{font-style:normal;font-weight:700;color:#b5653b}
+#adminApp .ah-bal strong{font-size:2.3rem;line-height:1.15;font-weight:800;letter-spacing:-1px}
+#adminApp .ah-head.off strong{font-size:0}
+#adminApp .ah-head.off strong::after{content:"••••";font-size:2.2rem;letter-spacing:3px}
+#adminApp .ah-acts{display:grid;grid-template-columns:repeat(3,1fr);padding-top:14px}
+#adminApp .ah-acts button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:0;font-size:.76rem;font-weight:600;color:inherit}
+#adminApp .ah-acts i{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:#fbecdd;color:#b5653b}
+#adminApp .ah-acts button:nth-child(2) i{background:#e0f2ec;color:#0f766e}
+#adminApp .ah-acts button:nth-child(3) i{background:#fbe6ee;color:#d6336c}
+
+/* Mapato */
+#adminApp .ah-money .dh-3{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#adminApp .ah-money .dh-3>div{background:#f4f4f8;border:0;border-radius:14px;padding:10px;color:#14103a}
+#adminApp .ah-money .dh-3 small{color:#6b6f86}
+#adminApp .ah-money .dh-pg{margin:12px 0 0;height:7px;border-radius:9px;background:#ececf4;overflow:hidden}
+#adminApp .ah-money .dh-pg i{display:block;height:100%;background:#0e8f6e}
+#adminApp .ah-money .dh-pl{margin:8px 0 0;font-size:.72rem;color:#6b6f86}
+
+/* Vigae vya huduma */
+#adminApp .ah-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 2px;align-items:start}
+#adminApp .ah-t{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;border:0;background:none;padding:0;text-align:center;color:#14103a}
+#adminApp .ah-t i{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:color-mix(in srgb,var(--c,#4635d6) 13%,transparent);color:var(--c,#4635d6)}
+#adminApp .ah-t i svg{width:24px;height:24px;stroke:currentColor}
+#adminApp .ah-t b{font-size:.68rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+#adminApp .ah-t small{font-size:.62rem;color:#8a879e}
+#adminApp .ah-docs .ah-t b{min-height:2.5em}
+.ah-grid>:nth-child(4n+1){--c:#4635d6}.ah-grid>:nth-child(4n+2){--c:#0e8f6e}.ah-grid>:nth-child(4n+3){--c:#d9467a}.ah-grid>:nth-child(4n+4){--c:#d97706}
+#adminApp .ah-docs:not(.open)>:nth-child(n+9){display:none}
+#adminApp .ah-arrow{display:block;width:100%;border:0;background:none;padding:6px 0 0;color:#4635d6}
+#adminApp .ah-arrow[aria-expanded="true"] svg{transform:rotate(180deg)}
+#adminApp .ah .dh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Chini */
+#adminApp .a-bot .a-create i{display:grid;place-items:center;width:48px;height:28px;border-radius:14px;background:#b5653b;color:#fff}
+#adminApp .a-bot .a-create i svg{width:22px;height:22px;padding:0;background:none}
+#adminApp .a-bot .a-create{color:#14103a}
+.ah-create .ah-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 2px}
+.ah-create .ah-t{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;font-family:inherit;color:inherit;cursor:pointer}
+.ah-create .ah-t i{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:color-mix(in srgb,var(--c,#4635d6) 13%,transparent);color:var(--c,#4635d6)}
+.ah-create .ah-t i svg{width:24px;height:24px;stroke:currentColor}
+.ah-create .ah-t b{font-size:.68rem;text-align:center}
+.ah-create .ah-t small{font-size:.62rem;opacity:.6}
