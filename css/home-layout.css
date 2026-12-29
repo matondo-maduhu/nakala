@@ -168,12 +168,8 @@ html:not([data-auth]) #home-panel .kp-p,html:not([data-auth]) .kw-chips{display:
 
 @media(max-width:768px){html body:not(.is-admin):has(#home-panel.active) main.container{padding-top:0!important;margin-top:0!important}}
 
-/* Kichwa cha Home: nembo ya app, kisha kadi moja inayofanana na za huduma */
-.kp-brandbar{display:none;align-items:center;gap:11px;margin:0 0 14px;padding:0 2px}
-.kp-brandbar img{width:44px;height:44px;border-radius:14px}
-.kp-brandbar b{font-size:1.3rem;font-weight:800;color:var(--pm-ink,#14103a)}
-.kp-brandbar b span{color:#4635d6}
-@media (max-width:768px){html body:not(.is-admin) .kp-brandbar{display:flex} html body:not(.is-admin) #home-panel .nk-head .nk-in{display:block}}
+/* Kichwa cha Home: kadi moja inayofanana na za huduma */
+@media (max-width:768px){html body:not(.is-admin) #home-panel .nk-head .nk-in{display:block}}
 html body:not(.is-admin) #home-panel .nk-head{display:block;margin:0 0 12px;padding:calc(22px + env(safe-area-inset-top,0px)) 0 0;color:var(--pm-ink,#14103a)}
 html body:not(.is-admin) #home-panel .nk-head button{font-family:inherit;cursor:pointer;color:inherit}
 html body:not(.is-admin) #home-panel .nk-head .kh-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px;background:var(--pm-card,#fff);border-radius:20px 20px 0 0;border-bottom:1px solid rgba(127,127,127,.14)}
