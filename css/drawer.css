@@ -19,7 +19,6 @@
 body .oe-sheet-bg.side{ display:flex; justify-content:flex-start; align-items:flex-start; padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px; background:rgba(15,23,42,.45); backdrop-filter:blur(3px); visibility:hidden; opacity:0; transition:opacity .2s, visibility .2s; }
 body .oe-sheet-bg.side.open{ visibility:visible; opacity:1; }
 body .oe-sheet-bg.side .oe-sheet{ width:min(290px,82vw); max-height:100%; box-sizing:border-box; padding:0 0 10px; border-radius:22px; background:#fff; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; animation:none; transform:translateX(-115%); transition:transform .2s; }
-body .oe-sheet-bg.side.open .oe-sheet{ transform:none; }
 body .oe-sheet-bg.side .oe-grab{ display:none; }
 body .oe-sheet-bg.side .oe-sheet-head{ position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:10px; margin:0; padding:16px 12px; color:#fff; background:linear-gradient(135deg,#0f1747,#2b44d6); }
 body .oe-sheet-bg.side .oe-sheet-head::before{ content:"+"; display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:11px; background:linear-gradient(145deg,#5b7cfa,#2b44d6); font-weight:900; }
@@ -34,13 +33,8 @@ body .oe-sheet-bg.side #oeSheetList .oe-li b{ display:block; }
 body .oe-sheet-bg.side #oeSheetList .oe-li small{ display:block; }
 body .oe-sheet-bg.side #oeSheetList .oe-lico{ flex:none; width:40px; height:40px; border-radius:12px; }
 @media (prefers-reduced-motion:reduce) {
-body .oe-sheet-bg.side, body .oe-sheet-bg.side .oe-sheet{ transition:none; }
-}
+body .oe-sheet-bg.side, body .oe-sheet-bg.side .oe-sheet{ transition:none; }}
 body #kpHub .kp-av{ width:54px; height:54px; font-size:1.4rem; }
-body #kpHub .kp-hn b{ display:block; font-size:1.3rem; line-height:1.2; }
-body #kpHub .kp-when{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-body #kpHub .kp-when small{ font-size:.9rem; }
-body #kpHub .kp-when strong{ font-size:1.15rem; color:#fde047; font-variant-numeric:tabular-nums; }
 body #kpHub .kp-hg{ display:block; height:160px; }
 body #kpHub .kp-slide{ position:relative; display:block; width:100%; height:100%; box-sizing:border-box; overflow:hidden; border:0; border-radius:20px; padding:14px; text-align:left; font:inherit; color:#fff; cursor:pointer; background:linear-gradient(135deg,var(--s),color-mix(in srgb,var(--s) 62%,#0b1035)); }
 body #kpHub .ks-in{ display:flex; flex-direction:column; justify-content:space-between; height:100%; animation:ksIn .45s ease; }
@@ -56,8 +50,7 @@ body #kpHub .ks-bar{ position:absolute; left:0; bottom:0; height:3px; width:100%
 @keyframes ksIn { from { opacity:0; transform:translateX(40px); } to { opacity:1; transform:none; } }
 @keyframes ksBar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 @media (prefers-reduced-motion:reduce) {
-body #kpHub .ks-in, body #kpHub .ks-bar{ animation:none; }
-}
+body #kpHub .ks-in, body #kpHub .ks-bar{ animation:none; }}
 body #kpHub .kp-slide{ touch-action:pan-y; isolation:isolate; border:1px solid rgba(255,255,255,.28); box-shadow:0 18px 28px -16px var(--s), inset 0 1px 0 rgba(255,255,255,.3); background:radial-gradient(130% 120% at 0 0,color-mix(in srgb,var(--s) 72%,#fff),var(--s) 42%,color-mix(in srgb,var(--s) 38%,#050818)); transition:transform .15s; }
 body #kpHub .kp-slide:active{ transform:scale(.98); }
 body #kpHub .ks-orb{ position:absolute; z-index:-1; right:-30px; top:-50px; width:150px; height:150px; border-radius:50%; background:rgba(255,255,255,.16); animation:ksFloat 5s ease-in-out infinite alternate; }
@@ -79,8 +72,7 @@ body #kpHub .ks-dots u.on{ width:16px; background:#fff; }
 @keyframes ksPop { from { transform:scale(.4) rotate(-20deg); } }
 @keyframes ksShine { 60%,100% { left:130%; } }
 @media (prefers-reduced-motion:reduce) {
-body #kpHub .kp-slide *, body #kpHub .kp-slide *::after{ animation:none !important; }
-}
+body #kpHub .kp-slide *, body #kpHub .kp-slide *::after{ animation:none !important; }}
 body #kpHub .ks-art{ position:absolute; z-index:0; right:4px; top:18px; width:38%; height:calc(100% - 34px); filter:drop-shadow(0 12px 10px rgba(0,0,0,.4)); animation:ksArt .7s cubic-bezier(.2,1.25,.4,1) both; pointer-events:none; }
 body #kpHub .ks-in{ position:relative; z-index:1; width:61%; padding-bottom:6px; }
 body #kpHub .ks-top{ padding:0; }

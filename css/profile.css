@@ -23,8 +23,7 @@ html body:not(.is-admin):has(#profile-panel.active){background:#f4f4f8}
 @media (max-width:768px){
 html body:not(.is-admin):has(#profile-panel.active) .topbar{display:none!important}
 html body:not(.is-admin):has(#profile-panel.active) main.container{padding-top:0!important;margin-top:0!important}
-html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(14px + env(safe-area-inset-top,0px))}
-}
+html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(14px + env(safe-area-inset-top,0px))}}
 html body:not(.is-admin) #profile-panel#profile-panel .kp-top{display:none}
 
 /* Jina juu kushoto, salio kubwa katikati */

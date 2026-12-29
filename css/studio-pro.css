@@ -19,21 +19,6 @@ body:not(.is-admin) #home-panel .oe-svc.emerald{ --a: #059669; --b: #064e3b; }
 .sky .oe-ico, .sky .oe-go, .oe-li.sky .oe-lico{ background: linear-gradient(135deg, #0ea5e9, #0369a1); }
 .indigo .oe-ico, .indigo .oe-go, .oe-li.indigo .oe-lico{ background: linear-gradient(135deg, #6366f1, #3730a3); }
 .emerald .oe-ico, .emerald .oe-go, .oe-li.emerald .oe-lico{ background: linear-gradient(135deg, #10b981, #047857); }
-.kp-card-tag{
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    font-size: 0.56rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #1e1b4b;
-    background: linear-gradient(180deg, #fef08a, #fbbf24);
-    padding: 2px 7px;
-    border-radius: 999px;
-    box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.45);
-    pointer-events: none;
-}
 body[data-v=cardcopy] #cardcopy-panel,
 body[data-v=wakala] #wakala-panel,
 body[data-v=nauli] #nauli-panel,
@@ -69,8 +54,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 .sp-preview-col{
         position: sticky;
         top: 78px;
-    }
-}
+    }}
 .sp-card{
     background: #fff;
     border: 1px solid #e2e8f0;
@@ -114,8 +98,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 .sp-grid2{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sp-grid3{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 @media (max-width: 480px) {
-.sp-grid3{ grid-template-columns: repeat(2, 1fr); }
-}
+.sp-grid3{ grid-template-columns: repeat(2, 1fr); }}
 .sp-field{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .sp-field label{
     font-size: 0.75rem;
@@ -504,8 +487,7 @@ body[data-m~=idcard] #idcard-panel>.kp-maint-msg{ display: block; }
 }
 .wk-prov.on .wk-prov-fields{ display: grid; }
 @media (max-width: 440px) {
-.wk-prov-fields{ grid-template-columns: 1fr; }
-}
+.wk-prov-fields{ grid-template-columns: 1fr; }}
 .wk-prov-fields input{
     min-height: 38px;
     padding: 7px 10px;

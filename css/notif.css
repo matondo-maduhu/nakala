@@ -37,8 +37,7 @@
 @keyframes nxShine{to{background-position:-150% 0}}
 @keyframes nxIn{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){
-#notif-panel#notif-panel .nx-item,#notif-panel#notif-panel .nx-skel{animation:none!important}
-}
+#notif-panel#notif-panel .nx-item,#notif-panel#notif-panel .nx-skel{animation:none!important}}
 #notif-panel#notif-panel .nx-bar{display:flex;gap:8px;margin-bottom:10px}
 #notif-panel#notif-panel .nx-bar.end{justify-content:flex-end}
 #notif-panel#notif-panel .nx-bar button,#notif-panel#notif-panel .nx-undo button{min-height:38px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:.76rem;font-weight:800;color:#312e81;background:#e4e8f6;cursor:pointer}

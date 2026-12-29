@@ -69,8 +69,7 @@ body.sk-open{overflow:hidden}
 .sk-pc .sk-b.off i{background:#eceffd}
 .sk-tip{margin:14px 0 0;padding:9px 12px;border-radius:14px;background:#f6f7fc;font-size:.74rem;font-weight:600;color:#64748b;text-align:center}
 @media (prefers-reduced-motion:reduce){
-.sk-bigf,.sk-glow,.sk-d.today i,.sk-conf s{animation:none}
-}
+.sk-bigf,.sk-glow,.sk-d.today i,.sk-conf s{animation:none}}
 .sk-pc .sk-d.done i{background:linear-gradient(135deg,#34d399,#059669)}
 .sk-pc .sk-d.today i{background:linear-gradient(135deg,#ffb300,#ff6d00)}
 .sk-pc .sk-d.fut i{background:transparent}

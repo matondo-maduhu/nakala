@@ -22,5 +22,4 @@
 #offerModal .ox-share{display:block;width:100%;padding:4px 0 18px;border:0;background:none;color:#4338ca;font:inherit;font-size:.8rem;font-weight:800;text-decoration:underline;cursor:pointer}
 @keyframes oxIn{from{opacity:0;transform:translateY(30px) scale(.94)}}
 @media (prefers-reduced-motion:reduce){
-#offerModal .ox{animation:none}
-}
+#offerModal .ox{animation:none}}

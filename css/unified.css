@@ -6,8 +6,7 @@ html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) .panel.active{padding-t
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):has(#chat-panel.active) .topbar{display:none!important}
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #chat-panel.panel.active{padding-top:0!important}
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #home-panel .nk-head{padding-top:0!important}
-html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #home-panel .nk-head .nk-in{display:none!important}
-}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #home-panel .nk-head .nk-in{display:none!important}}
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):has(#wallet-panel.active){background:#f4f4f8!important}
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):has(#wallet-panel.active) .topbar{background:#fff!important;margin-top:0!important;opacity:1!important}
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #wallet-panel .ow-top{display:flex!important;align-items:center;gap:10px;margin:0 0 12px!important}

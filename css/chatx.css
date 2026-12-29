@@ -24,9 +24,7 @@ body .chx-ctx{display:none;align-items:center;gap:10px;padding:8px 12px;backgrou
 body .chx-ctx.on{display:flex}
 body .chx-ctx-i{font-size:1.05rem;flex:none}
 body .chx-ctx div{min-width:0;flex:1;border-left:3px solid #6366f1;padding-left:9px}
-body .chx-ctx[data-k=edit] div{border-left-color:#f59e0b}
 body .chx-ctx b{display:block;font-size:.74rem;color:#4338ca}
-body .chx-ctx[data-k=edit] b{color:#b45309}
 body .chx-ctx small{display:block;font-size:.76rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body .chx-ctx button{flex:none;border:0;background:#f1f5f9;width:30px;height:30px;border-radius:50%;color:#475569;font-weight:900;cursor:pointer}
 body .ch-body .ch-row{position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:background .15s}
@@ -134,11 +132,9 @@ body #chat-panel.active .ch-wrap,body.is-admin .ch-wrap.adm{position:fixed;z-ind
 body #chat-panel.active .ch-head,body.is-admin .ch-wrap.adm .ch-head{padding-top:calc(9px + env(safe-area-inset-top,0px))}
 body:has(#chat-panel.active),body.is-admin:has(.ch-wrap.adm){overflow:hidden}
 body.kb-open .ch-quick{display:none}
-body.kb-open .ch-comp{padding-bottom:7px}
-}
+body.kb-open .ch-comp{padding-bottom:7px}}
 @media (min-width:900px){
-body.is-admin .ch-wrap.adm{height:calc(100vh - 100px);height:calc(100dvh - 100px);min-height:0}
-}
+body.is-admin .ch-wrap.adm{height:calc(100vh - 100px);height:calc(100dvh - 100px);min-height:0}}
 body .ch-body{overflow-x:hidden}
 body .ch-b{font-size:.95rem}
 body .ch-body .ch-row[data-mid]{touch-action:pan-y}

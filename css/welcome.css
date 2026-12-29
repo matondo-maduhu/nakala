@@ -16,7 +16,6 @@
 .kw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .kw-chips span{padding:6px 10px;border-radius:999px;font-size:.72rem;font-weight:700;color:#312e81;background:#eef2ff}
 .kw-chips em{font-style:normal;margin-left:4px;color:#b45309}
-.kw-xm{margin:0 0 14px;padding:10px 12px;border-radius:14px;font-size:.8rem;font-weight:700;line-height:1.4;color:#7f1d1d;background:linear-gradient(105deg,#fee2e2,#dcfce7)}
 .kw-main{display:block;width:100%;min-height:52px;border:0;border-radius:16px;font:inherit;font-size:1rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);box-shadow:0 16px 26px -14px rgba(124,58,237,.9);cursor:pointer}
 .kw-row{display:flex;gap:8px;margin-top:10px}
 .kw-alt{flex:1;min-height:46px;border:0;border-radius:14px;font:inherit;font-size:.84rem;font-weight:800;color:#312e81;background:#eef2ff;cursor:pointer}
@@ -30,8 +29,6 @@
 @keyframes kwFall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (min-width:600px){
 .kw{align-items:center}
-.kw-card{border-radius:30px}
-}
+.kw-card{border-radius:30px}}
 @media (prefers-reduced-motion:reduce){
-.kw-card,.kw-logo,.kw-cf{animation:none!important}
-}
+.kw-card,.kw-logo,.kw-cf{animation:none!important}}
