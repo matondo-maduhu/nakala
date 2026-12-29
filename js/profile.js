@@ -37,7 +37,7 @@
 
     const quick = document.createElement('div');
     quick.className = 'pf-quick';
-    [['Nunua Coins', '<path d="M12 5v14M5 12h14"/>', () => switchView('wallet')],
+    [['Nunua Karata', '<path d="M12 5v14M5 12h14"/>', () => switchView('wallet')],
      ['Msaada', '<path d="M21 12a8 8 0 0 1-12 7l-5 2 2-5a8 8 0 1 1 15-4z"/>', () => switchView('chat')],
      ['Arifa', '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>', () => switchView('notif')],
      ['Hariri', '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', () => openProfileEdit()]

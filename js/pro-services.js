@@ -374,7 +374,7 @@
         if (FREE_PREVIEW()) return 'Bure';
         if (typeof currentUser !== 'undefined' && currentUser && currentUser.isAdmin) return 'Bure';
         if (typeof currentUser !== 'undefined' && currentUser && currentUser.isUnlimited) return 'Unlimited';
-        return (typeof kpMinus === 'function') ? kpMinus(k) : '-2 Coins';
+        return (typeof kpMinus === 'function') ? kpMinus(k) : '-2 Karata';
     }
 
     function syncSvcUI(k) {

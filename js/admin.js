@@ -46,7 +46,7 @@
         function aToast(m, bad) { const t = $a('aToast'); t.textContent = m; t.className = bad ? 'bad' : 'ok'; t.style.display = 'block'; clearTimeout(aToast.t); aToast.t = setTimeout(() => { t.style.display = 'none'; }, 2500); }
         async function aRun(fn) { try { await fn(); } catch (e) { aToast(e.message, 1); } }
         function aMoreMenu() {
-            const meta = { services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za coins na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Mipangilio', 'Mipangilio yote ya app', 160] };
+            const meta = { services: ['Huduma', 'TIN, Leseni, Sticker, NIDA — bure', 300], prices: ['Bei', 'Bei za Karata na packages', 224], offer: ['Offer', 'Punguzo na zawadi', 28], push: ['Arifa', 'Tuma arifa kwa watumiaji', 45], send: ['Tuma', 'Ujumbe na zawadi kwa wengi', 280], dalipay: ['Mipangilio', 'Mipangilio yote ya app', 160] };
             const tiles = [...document.querySelectorAll('.a-tabs button[data-more]')].map(b => {
                 const t = b.dataset.atab, m = meta[t] || [b.textContent.trim(), '', 224];
                 const ic = b.querySelector('svg') ? b.querySelector('svg').outerHTML.replace('width="16" height="16"', 'width="24" height="24"') : '';
@@ -78,7 +78,7 @@
         $a('aCfYes').onclick = () => aCfDone(true);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && $a('aCfBg').classList.contains('open')) { e.stopPropagation(); aCfDone(false); } }, true);
         function adminInit() { if (adminReady) return; adminReady = true; let t = 'stats'; try { t = sessionStorage.getItem('malimi_admin_tab') || 'stats'; } catch (e) {} adminShow(['stats', 'pay', 'users', 'chat', 'services', 'prices', 'offer', 'events', 'ads', 'push', 'send', 'dalipay'].includes(t) ? t : 'stats'); }
-        const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Coins na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
+        const A_PAGES = { stats: ['Muhtasari', 'Hali ya biashara yako'], pay: ['Miamala', 'Malipo yote ya wateja'], users: ['Watumiaji', 'Tafuta na simamia akaunti'], chat: ['Chat', 'Mazungumzo na wateja'], services: ['Huduma', 'Tengeneza hati na washa matengenezo'], prices: ['Bei', 'Karata na vifurushi'], offer: ['Offer', 'Punguzo na zawadi'], push: ['Arifa', 'Tuma arifa za simu'], send: ['Tuma', 'Ujumbe na zawadi kwa wengi'], dalipay: ['Mipangilio', 'Mipangilio ya app'] };
         function aPageHead(tab) {
             $a('adminApp').dataset.page = tab;
             const el = $a('aPageHd'), p = A_PAGES[tab]; if (!el) return;
@@ -90,7 +90,7 @@
         function aUsersCsv() {
             if (!aUsrs || !aUsrs.length) return aToast('Hakuna watumiaji wa kupakua.', 1);
             const q = v => { let t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
-            const rows = [['ID', 'Jina', 'Simu', 'Barua pepe', 'Coins', 'Unlimited', 'Amezuiwa']].concat(aUsrs.map(u => [u.id, u.full_name, localPhone(u.phone), u.email, u.coins, u.isUnlimited ? 'Ndiyo' : 'Hapana', u.is_blocked ? 'Ndiyo' : 'Hapana']));
+            const rows = [['ID', 'Jina', 'Simu', 'Barua pepe', 'Karata', 'Unlimited', 'Amezuiwa']].concat(aUsrs.map(u => [u.id, u.full_name, localPhone(u.phone), u.email, u.coins, u.isUnlimited ? 'Ndiyo' : 'Hapana', u.is_blocked ? 'Ndiyo' : 'Hapana']));
             const l = document.createElement('a');
             l.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
             l.download = 'watumiaji.csv'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 2000);
@@ -193,7 +193,7 @@
         window._admSvc = false;
         function aServices() {
             const it = (k, t, sub, c, ic) => '<button type="button" class="as-c" style="--c:' + c + '" onclick="admSvcOpen(\'' + k + '\')"><i>' + aIc(ic, 22) + '</i><div><b>' + t + '</b><small>' + sub + '</small></div><em>BURE</em></button>';
-            $a('adminBody').innerHTML = '<div class="as"><section class="as-h"><h2>Huduma zote</h2><p>Tengeneza hati yoyote moja kwa moja kutoka hapa. Admin hakatwi coin yoyote.</p></section>'
+            $a('adminBody').innerHTML = '<div class="as"><section class="as-h"><h2>Huduma zote</h2><p>Tengeneza hati yoyote moja kwa moja kutoka hapa. Admin hakatwi Karata yoyote.</p></section>'
                 + it('tin', 'TIN Certificate', 'Cheti cha TIN', '#2563eb', 'doc') + it('bl', 'Business License', 'Leseni ya biashara', '#05875f', 'doc')
                 + it('sticker', 'Sticker', 'Lipa namba / wakala', '#d9480f', 'doc') + it('nida', 'Copy ya NIDA', 'Kitambulisho cha taifa', '#8b30e8', 'doc')
                 + it('cardcopy', 'Nakala ya Kadi', 'NHIF, Mpiga Kura, Leseni', '#0f766e', 'doc') + it('wakala', 'Bango la Wakala', 'Poster, Standee & QR', '#be123c', 'doc')
@@ -356,7 +356,7 @@
                 do { page = (await adminApi(aPayUrl(all.length))).payments; all = all.concat(page); } while (page.length === 100 && all.length < 5000);
                 // thamani zinazoanza na = + - @ zinawekewa ' ili Excel isizitekeleze kama formula
                 const cell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-                const rows = [['Tarehe', 'Reference', 'Jina', 'Simu', 'Kifurushi', 'TZS', 'Coins', 'Hali']].concat(all.map(x => [new Date(x.created_at).toLocaleString('en-GB'), x.reference, x.user.name, x.phone_number, x.package_label, x.amount_tzs, x.coins_awarded, x.status]));
+                const rows = [['Tarehe', 'Reference', 'Jina', 'Simu', 'Kifurushi', 'TZS', 'Karata', 'Hali']].concat(all.map(x => [new Date(x.created_at).toLocaleString('en-GB'), x.reference, x.user.name, x.phone_number, x.package_label, x.amount_tzs, x.coins_awarded, x.status]));
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
                 a.download = 'malipo-karatapro.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -450,7 +450,7 @@
             aOpen('<div class="a-sh-head"><span class="a-ri ' + ic + '">' + aIc(ic, 24) + '</span><div><h3>TZS ' + tzs(p.amount_tzs) + '</h3><p>' + esc(p.package_label) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body"><dl class="a-dl">'
                 + dd('Hali', '<span class="badge ' + st.cls + '">' + st.label + '</span>') + dd('Mteja', esc(u.name || '—')) + dd('Simu ya malipo', esc(localPhone(p.phone_number)))
                 + dd('Reference', '<span class="mono" style="font-size:.7rem">' + esc(p.reference) + '</span>') + (p.provider_ref ? dd('Ref ya mtoa huduma', '<span class="mono" style="font-size:.7rem">' + esc(p.provider_ref) + '</span>') : '')
-                + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Coins', '<span class="mcoin"></span>' + tzs(p.coins_awarded || 0)))
+                + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Karata', '<span class="mcoin"></span>' + tzs(p.coins_awarded || 0)))
                 + dd('Ilianzishwa', esc(fmtDate(p.created_at, true))) + (p.completed_at ? dd('Ilikamilika', esc(fmtDate(p.completed_at, true))) : '')
                 + (p.status !== 'completed' ? dd('Trash', aPayF === 'trash' ? 'Yupo Trash' : esc(aLeft(p))) : '') + '</dl>'
                 + '<div class="a-btns">' + (p.status !== 'completed' ? '<button class="a-btn g" onclick="aSettle(' + i + ')">' + aIc('ok', 16) + 'Thibitisha</button>' : '')
@@ -459,7 +459,7 @@
         }
         async function aSettle(i) {
             const p = aPays[i];
-            if (!await aConfirm({ title: 'Thibitisha malipo?', msg: 'Mteja ataongezewa coin/Unlimited kulingana na kifurushi.\n' + p.reference, ok: 'Thibitisha', tone: 'green', icon: 'ok' })) return;
+            if (!await aConfirm({ title: 'Thibitisha malipo?', msg: 'Mteja ataongezewa Karata/Unlimited kulingana na kifurushi.\n' + p.reference, ok: 'Thibitisha', tone: 'green', icon: 'ok' })) return;
             await aRun(async () => { await adminApi('/payments/' + encodeURIComponent(p.reference) + '/settle', 'POST'); aToast('Malipo yamethibitishwa.'); aClose(); aCache.stats = null; aPayLoad(); });
         }
 
@@ -513,7 +513,7 @@
                 + dd('Aina ya hati', '<span class="a-tp t-' + esc(g.doc_type) + '">' + esc(t.l) + '</span>') + dd('Maelezo', esc(g.doc_label || '—'))
                 + dd('Aliyetengeneza', esc(u.name || '—') + (u.blocked ? ' <span class="badge fail">Amezuiwa</span>' : '')) + dd('Simu', esc(localPhone(u.phone) || '—')) + dd('Barua pepe', esc(u.email || '—'))
                 + dd('Muda', esc(fmtDate(g.created_at, true)))
-                + dd('Coins zilizokatwa', Number(g.coins_spent) ? '<span class="mcoin"></span>' + tzs(g.coins_spent) : '<span class="badge unl">Unlimited (0)</span>')
+                + dd('Karata zilizokatwa', Number(g.coins_spent) ? '<span class="mcoin"></span>' + tzs(g.coins_spent) : '<span class="badge unl">Unlimited (0)</span>')
                 + dd('Namba ya rekodi', '#' + Number(g.id)) + (u.id ? dd('ID ya mtumiaji', '#' + Number(u.id)) : '') + '</dl>'
                 + '<div class="a-btns"><button class="a-btn s full" onclick="aClose()">Funga</button></div></div>');
         }
@@ -598,7 +598,7 @@
             aOpen('<div class="a-sh-head au-sh"><div><h3>Mteja #' + Number(u.id) + '</h3></div><button class="a-sh-x" aria-label="Funga" onclick="aClose()">&times;</button></div>'
                 + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
                 + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
-                + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Coins</a>') + '</div>'
+                + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Karata</a>') + '</div>'
                 + '<div id="upBody"></div><nav class="au-tabs up-tabs" id="upTabs"></nav></div>');
             aUpPaint();
             aUpLoad(i);
@@ -634,14 +634,14 @@
             const s = p && p.summary;
             return '<div class="kt"><div class="kt-band"></div><div class="kt-top"><span class="kt-photo">' + auInit(u) + '</span><div><h2>' + esc(u.full_name) + '</h2><b>' + esc(localPhone(u.phone) || u.email || '—') + '</b><small>Alijiunga ' + esc(fmtDate(u.created_at, true)) + '</small>' + (u.isAdmin ? '<small>ADMIN</small>' : '') + '</div>'
                 + '<em class="kt-stamp' + (u.is_blocked ? ' bad' : '') + '">' + (u.is_blocked ? 'AMEZUIWA' : 'HAI') + '</em></div>'
-                + '<div class="kt-bal"><p>' + (u.isUnlimited ? '<b>∞</b> Unlimited' : '<b>' + tzs(u.coins) + '</b> coins') + '</p><span>Amelipa <b>' + (s ? 'TZS ' + tzs(s.spentTzs) : '…') + '</b></span></div></div>';
+                + '<div class="kt-bal"><p>' + (u.isUnlimited ? '<b>∞</b> Unlimited' : '<b>' + tzs(u.coins) + '</b> Karata') + '</p><span>Amelipa <b>' + (s ? 'TZS ' + tzs(s.spentTzs) : '…') + '</b></span></div></div>';
         }
         function upJourney(u, p) {
             const s = p.summary, step = (done, t, d) => '<li class="' + (done ? 'done' : '') + '"><b>' + t + '</b><small>' + d + '</small></li>';
             return '<section class="up-card kt-way"><h4>Safari yake</h4><ol>'
                 + step(true, 'Amejisajili', esc(upDt(p.user.createdAt)))
                 + step(s.buyCount, s.buyCount ? 'Amenunua mara ' + tzs(s.buyCount) : 'Bado hajanunua', s.buyCount ? 'Mwisho: ' + esc(upDt(s.lastPay)) : 'Hajalipa bado.')
-                + step(s.docs, s.docs ? 'Ametengeneza hati ' + tzs(s.docs) : 'Bado hajatengeneza hati', s.docs ? 'Mwisho: ' + esc(upDt(s.lastDoc)) : (Number(u.coins) > 0 ? 'Ana coins, msaidie aanze.' : 'Msaidie aanze.'))
+                + step(s.docs, s.docs ? 'Ametengeneza hati ' + tzs(s.docs) : 'Bado hajatengeneza hati', s.docs ? 'Mwisho: ' + esc(upDt(s.lastDoc)) : (Number(u.coins) > 0 ? 'Ana Karata, msaidie aanze.' : 'Msaidie aanze.'))
                 + '</ol>' + (u.isAdmin ? '' : '<button type="button" class="kt-go" onclick="aClose();aChatOpen(' + Number(u.id) + ')">Mtumie ujumbe</button>')
                 + '<button type="button" class="kt-more" onclick="aUpGo(\'tl\')">Historia yote</button></section>';
         }
@@ -649,7 +649,7 @@
             const a = [], s = p.summary, c = p.coins, us = p.user, now = Date.now();
             if (us.isBlocked) a.push(['bad', 'Akaunti hii imezuiwa.']);
             if (us.resetLockedUntil > now) a.push(['bad', 'Kuweka upya nenosiri kumefungwa hadi ' + upDt(us.resetLockedUntil) + ' (majaribio ' + us.resetFails + ' yameshindwa).']);
-            if (c.diff !== 0) a.push(['warn', 'Salio halilingani na historia: tofauti ya ' + (c.diff > 0 ? '+' : '') + c.diff + ' coin. Inaweza kutokana na bonasi ya awali au marekebisho ya zamani yasiyorekodiwa.']);
+            if (c.diff !== 0) a.push(['warn', 'Salio halilingani na historia: tofauti ya ' + (c.diff > 0 ? '+' : '') + c.diff + ' Karata. Inaweza kutokana na bonasi ya awali au marekebisho ya zamani yasiyorekodiwa.']);
             if (p.related.length) a.push(['warn', 'Kifaa/kivinjari chake pia kimetumika na akaunti ' + p.related.length + ' nyingine (angalia tab ya Vitendo).']);
             if (s.failed >= 3) a.push(['warn', 'Malipo ' + s.failed + ' yameshindwa — huenda ana tatizo la kulipa.']);
             if (s.pending) a.push(['info', 'Ana malipo ' + s.pending + ' yanayosubiri (tab ya Miamala).']);
@@ -669,7 +669,7 @@
             return (al.length ? '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>' : '')
                 + upJourney(u, p)
                 + '<section class="up-card up-info"><dl class="a-dl">' + upDl('Barua pepe', esc(u.email || '—')) + upDl('Alijiunga', esc(fmtDate(u.created_at, true))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl></section>'
-                + '<details class="up-card"><summary>Hesabu ya coins ' + okLed + '</summary><div class="up-led">'
+                + '<details class="up-card"><summary>Hesabu ya Karata ' + okLed + '</summary><div class="up-led">'
                 + led('Zimeingia', tzs(c.credited), 'pos') + led('Zimetumika', '-' + tzs(c.used), 'neg') + led('Salio halisi', (u.isUnlimited ? '∞ · ' : '') + tzs(c.balance), 'tot')
                 + (c.diff === 0 ? '' : led('Salio linalotarajiwa', tzs(c.expected)))
                 + '</div><details><summary class="up-hint">Zimeingiaje?</summary><div class="up-led">' + led('Zilizonunuliwa', '+' + tzs(c.bought), 'pos') + led('Zawadi', '+' + tzs(c.gifts), 'pos') + led('Admin aliongeza', '+' + tzs(c.adminAdded), 'pos') + led('Admin alipunguza', '-' + tzs(c.adminRemoved), 'neg')
@@ -681,7 +681,7 @@
                 + upDl('Ununuzi wa kwanza', esc(upDt(s.firstPay))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + '</dl>'
                 + (pk.length ? '<h5>Vifurushi anavyonunua zaidi</h5>' + pk.map(x => '<div class="up-pk"><span>' + esc(x.label) + '</span><em>' + tzs(x.count) + '×</em><b>TZS ' + tzs(x.tzs) + '</b></div>').join('') : '') + '</details>'
                 + '<details class="up-card"><summary>Hati alizotengeneza <small>Jumla ' + tzs(s.docs) + ' · bure ' + tzs(s.docsFree) + '</small></summary>'
-                + (types.map(t => { const d = s.byType[t], m = docT(t); return '<div class="up-tr"><span>' + esc(m.l) + '</span><i><u style="width:' + Math.round(d.count / tmax * 100) + '%"></u></i><b>' + tzs(d.count) + '<small> · ' + tzs(d.coins) + ' coin</small></b></div>'; }).join('') || '<p class="up-hint">Hajatengeneza hati yoyote.</p>')
+                + (types.map(t => { const d = s.byType[t], m = docT(t); return '<div class="up-tr"><span>' + esc(m.l) + '</span><i><u style="width:' + Math.round(d.count / tmax * 100) + '%"></u></i><b>' + tzs(d.count) + '<small> · ' + tzs(d.coins) + ' Karata</small></b></div>'; }).join('') || '<p class="up-hint">Hajatengeneza hati yoyote.</p>')
                 + (s.docs ? '<dl class="a-dl" style="margin-top:10px">' + upDl('Hati ya kwanza', esc(upDt(s.firstDoc))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl>' : '') + '</details>'
                 + '<details class="up-card"><summary>Shughuli ya siku 30 <small>Siku alizotumia app: ' + tzs(s.activeDays) + '</small></summary>'
                 + '<h5>Hati kwa siku</h5>' + upBars(s.dailyDocs, 'd', (i, v) => upAgoDays(29 - i) + ': hati ' + v)
@@ -697,7 +697,7 @@
                 + upDl('Login ya mwisho', esc(upDt(us.lastLoginAt))) + upDl('Alionekana mara ya mwisho', esc(upDt(us.lastSeenAt))) + upDl('Idadi ya login', tzs(us.loginCount))
                 + '</dl>' + (us.trackingReady ? '' : '<p class="up-hint">Kumbukumbu ya login na "alionekana mara ya mwisho" haijawashwa. Endesha migration mpya mwishoni mwa <b>supabase_schema.sql</b> kwenye Supabase SQL Editor.</p>') + '</details>'
                 + '<section class="up-card up-note"><h4>Maelezo yako ya faragha <small>Mteja haoni</small></h4>'
-                + '<textarea id="upNote" maxlength="600" placeholder="Mfano: Analipa kupitia M-Pesa tu, amemwahidi kurudishiwa coins..."' + (us.noteReady ? '' : ' disabled') + '>' + esc(us.adminNote) + '</textarea>'
+                + '<textarea id="upNote" maxlength="600" placeholder="Mfano: Analipa kupitia M-Pesa tu, amemwahidi kurudishiwa Karata..."' + (us.noteReady ? '' : ' disabled') + '>' + esc(us.adminNote) + '</textarea>'
                 + (us.noteReady ? '<button type="button" class="a-btn v full" style="margin-top:8px;width:100%" onclick="aUpNoteSave()">' + aIc('save', 16) + 'Hifadhi maelezo</button>' : '<p class="up-hint">Maelezo yanahitaji migration mpya ya <b>supabase_schema.sql</b>.</p>') + '</section>'
                 + '<button type="button" class="ax-btn" onclick="aUpCsv()">' + aIc('dl', 16) + ' Pakua ripoti kamili ya mtumiaji (CSV)</button>'
                 + (p.truncated ? '<p class="up-hint">Historia ni ndefu: inaonyesha miamala na hati 1,000 za hivi karibuni.</p>' : '');
@@ -714,7 +714,7 @@
         const upPayHit = (x, f) => !f || (f === 'wait' ? x.status === 'pending' : f === 'fail' ? x.status === 'failed' : x.kind === f);
         function upPayInfo(x) {
             const unl = x.unlimited_days > 0;
-            const right = x.amount_tzs ? 'TZS ' + tzs(x.amount_tzs) : unl ? '∞ siku ' + x.unlimited_days : upSign(x.coins_awarded) + ' coin';
+            const right = x.amount_tzs ? 'TZS ' + tzs(x.amount_tzs) : unl ? '∞ siku ' + x.unlimited_days : upSign(x.coins_awarded) + ' Karata';
             let c = x.status === 'failed' ? 'fail' : x.status === 'pending' ? 'wait' : x.kind === 'gift' ? 'gift' : x.kind === 'admin' ? 'adm' : 'ok';
             const ic = x.status === 'failed' ? 'fail' : x.status === 'pending' ? 'wait' : x.kind === 'gift' ? 'gift' : x.kind === 'admin' ? 'users' : 'cash';
             return { right, c, ic };
@@ -725,7 +725,7 @@
             return '<div class="up-it" tabindex="0" role="button" onclick="this.classList.toggle(\'open\')" onkeydown="if(event.key===\'Enter\')this.classList.toggle(\'open\')"><div class="up-ih"><span class="up-ic ' + f.c + '">' + aIc(f.ic, 17) + '</span><span class="up-im"><b>' + esc(x.package_label || UP_KIND[x.kind]) + '</b><small>' + esc(fmtDate(x.created_at, true)) + ' · ' + esc(UP_KIND[x.kind]) + (x.offer ? ' · Offer' : '') + '</small></span><span class="up-ir ' + f.c + '">' + esc(f.right) + '<small><span class="badge ' + st.cls + '">' + st.label + '</span></small></span></div>'
                 + '<div class="up-det"><dl class="a-dl">' + upDl('Reference', '<span class="mono" style="font-size:.66rem">' + esc(x.reference) + '</span>')
                 + (x.phone_number ? upDl('Simu ya malipo', esc(localPhone(x.phone_number))) : '') + (x.provider_ref && !adm ? upDl('Ref ya mtoa huduma', '<span class="mono" style="font-size:.66rem">' + esc(x.provider_ref) + '</span>') : '')
-                + upDl('Coins', upSign(x.coins_awarded)) + (x.unlimited_days ? upDl('Unlimited', 'Siku ' + x.unlimited_days) : '') + (x.amount_tzs ? upDl('Kiasi', 'TZS ' + tzs(x.amount_tzs)) : '')
+                + upDl('Karata', upSign(x.coins_awarded)) + (x.unlimited_days ? upDl('Unlimited', 'Siku ' + x.unlimited_days) : '') + (x.amount_tzs ? upDl('Kiasi', 'TZS ' + tzs(x.amount_tzs)) : '')
                 + (adm ? upDl('Aliyefanya', 'Admin #' + adm[1]) : '') + upDl('Ilianzishwa', esc(upDt(x.created_at))) + (x.completed_at ? upDl('Ilikamilika', esc(upDt(x.completed_at))) : '')
                 + (x.trashed ? upDl('Trash', 'Yupo Trash') : '') + '</dl></div></div>';
         }
@@ -743,7 +743,7 @@
         function aUpDocRow(x) {
             const t = docT(x.doc_type);
             return '<div class="up-it" tabindex="0" role="button" onclick="this.classList.toggle(\'open\')" onkeydown="if(event.key===\'Enter\')this.classList.toggle(\'open\')"><div class="up-ih"><span class="up-ic doc t-' + esc(x.doc_type) + '">' + aIc(t.ic, 17) + '</span><span class="up-im"><b>' + esc(x.doc_label || t.l) + '</b><small>' + esc(fmtDate(x.created_at, true)) + ' · ' + esc(t.l) + '</small></span><span class="up-ir">' + (x.coins_spent ? '<span class="up-co"><span class="mcoin"></span>-' + tzs(x.coins_spent) + '</span>' : '<span class="badge unl">Bure</span>') + '</span></div>'
-                + '<div class="up-det"><dl class="a-dl">' + upDl('Aina ya hati', esc(t.l)) + upDl('Maelezo', esc(x.doc_label || '—')) + upDl('Coins zilizokatwa', x.coins_spent ? tzs(x.coins_spent) : 'Hakuna (Unlimited/Admin)') + upDl('Muda', esc(upDt(x.created_at))) + upDl('Namba ya rekodi', '#' + Number(x.id)) + '</dl></div></div>';
+                + '<div class="up-det"><dl class="a-dl">' + upDl('Aina ya hati', esc(t.l)) + upDl('Maelezo', esc(x.doc_label || '—')) + upDl('Karata zilizokatwa', x.coins_spent ? tzs(x.coins_spent) : 'Hakuna (Unlimited/Admin)') + upDl('Muda', esc(upDt(x.created_at))) + upDl('Namba ya rekodi', '#' + Number(x.id)) + '</dl></div></div>';
         }
         function aUpDoc(u, p) {
             const f = aPf.doc, all = p.documents, list = all.filter(x => !f || x.doc_type === f);
@@ -752,8 +752,8 @@
             const used = list.reduce((a, x) => a + x.coins_spent, 0);
             let day = '', html = '';
             list.forEach(x => { const d = upDayLabel(x.created_at); if (d !== day) { day = d; html += '<div class="up-day">' + esc(d) + '</div>'; } html += aUpDocRow(x); });
-            return chips + '<div class="up-sum"><span>Hati <b>' + tzs(list.length) + '</b></span><span>Coins zilizotumika <b>' + tzs(used) + '</b></span></div>' + (html || '<div class="a-empty">Hajatengeneza hati.</div>')
-                + '<p class="up-hint">Hati yenyewe haihifadhiwi kwenye mfumo; hapa unaona rekodi ya aliyotengeneza, lini na coins zilizokatwa.</p>';
+            return chips + '<div class="up-sum"><span>Hati <b>' + tzs(list.length) + '</b></span><span>Karata zilizotumika <b>' + tzs(used) + '</b></span></div>' + (html || '<div class="a-empty">Hajatengeneza hati.</div>')
+                + '<p class="up-hint">Hati yenyewe haihifadhiwi kwenye mfumo; hapa unaona rekodi ya aliyotengeneza, lini na Karata zilizokatwa.</p>';
         }
 
         /* ----- Shughuli (kila kitu kwa mpangilio wa muda) ----- */
@@ -762,9 +762,9 @@
             ev.push({ t: us.createdAt, c: 'acc', ic: 'users', h: 'Alijisajili', s: 'Akaunti ilifunguliwa' });
             p.payments.forEach(x => {
                 const f = upPayInfo(x), st = x.status === 'failed' ? 'Imeshindwa' : x.status === 'pending' ? 'Inasubiri' : x.kind === 'gift' ? 'Zawadi' : x.kind === 'admin' ? 'Marekebisho ya admin' : 'Imekamilika';
-                ev.push({ t: x.created_at, c: f.c, ic: f.ic, h: x.package_label || UP_KIND[x.kind], s: st + ' · ' + f.right + (x.amount_tzs && x.coins_awarded ? ' · +' + tzs(x.coins_awarded) + ' coin' : '') });
+                ev.push({ t: x.created_at, c: f.c, ic: f.ic, h: x.package_label || UP_KIND[x.kind], s: st + ' · ' + f.right + (x.amount_tzs && x.coins_awarded ? ' · +' + tzs(x.coins_awarded) + ' Karata' : '') });
             });
-            p.documents.forEach(x => ev.push({ t: x.created_at, c: 'doc', ic: docT(x.doc_type).ic, h: x.doc_label || docT(x.doc_type).l, s: 'Alitengeneza ' + docT(x.doc_type).l + ' · ' + (x.coins_spent ? 'coin ' + x.coins_spent : 'bure') }));
+            p.documents.forEach(x => ev.push({ t: x.created_at, c: 'doc', ic: docT(x.doc_type).ic, h: x.doc_label || docT(x.doc_type).l, s: 'Alitengeneza ' + docT(x.doc_type).l + ' · ' + (x.coins_spent ? 'Karata ' + x.coins_spent : 'bure') }));
             p.devices.forEach(d => ev.push({ t: d.at, c: 'dev', ic: 'power', h: 'Kifaa kimesajiliwa', s: d.device + (d.shared ? ' · kinashirikiwa na akaunti nyingine' : '') }));
             p.push.forEach(d => ev.push({ t: d.at, c: 'dev', ic: 'bell', h: 'Aliwasha arifa', s: upUa(d.ua) }));
             if (us.lastLoginAt) ev.push({ t: us.lastLoginAt, c: 'acc', ic: 'unlock', h: 'Login ya mwisho', s: 'Jumla ya login ' + tzs(us.loginCount) });
@@ -800,9 +800,9 @@
         /* ----- Vitendo ----- */
         function aUpAct(u, p) {
             const i = aProfI;
-            if (u.isAdmin) return '<div class="a-empty">Hii ni akaunti ya admin — vitendo vya coins, kuzuia na kufuta havipatikani.</div>';
-            return '<div class="a-field"><span>Sababu ya kubadilisha coins</span><input id="a_reason" maxlength="80" placeholder="Mfano: Fidia ya malipo"></div><div class="a-field"><span>Ongeza / punguza coins</span><input id="a_coin" type="number" inputmode="numeric" placeholder="Mfano 10 au -5"></div><div class="a-quick"><button onclick="aQ(10)">+10</button><button onclick="aQ(50)">+50</button><button onclick="aQ(100)">+100</button><button onclick="aQ(-10)">-10</button></div>'
-                + '<div class="a-btns"><button class="a-btn v full" onclick="aCoinSave(' + i + ')">' + aIc('save', 16) + 'Hifadhi Coins</button><button class="a-btn ' + (u.is_blocked ? 'g' : 'o') + '" onclick="aBlock(' + i + ')">' + aIc(u.is_blocked ? 'unlock' : 'ban', 16) + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</button><button class="a-btn r" onclick="aDel(' + i + ')">' + aIc('trash', 16) + 'Futa</button>'
+            if (u.isAdmin) return '<div class="a-empty">Hii ni akaunti ya admin — vitendo vya Karata, kuzuia na kufuta havipatikani.</div>';
+            return '<div class="a-field"><span>Sababu ya kubadilisha Karata</span><input id="a_reason" maxlength="80" placeholder="Mfano: Fidia ya malipo"></div><div class="a-field"><span>Ongeza / punguza Karata</span><input id="a_coin" type="number" inputmode="numeric" placeholder="Mfano 10 au -5"></div><div class="a-quick"><button onclick="aQ(10)">+10</button><button onclick="aQ(50)">+50</button><button onclick="aQ(100)">+100</button><button onclick="aQ(-10)">-10</button></div>'
+                + '<div class="a-btns"><button class="a-btn v full" onclick="aCoinSave(' + i + ')">' + aIc('save', 16) + 'Hifadhi Karata</button><button class="a-btn ' + (u.is_blocked ? 'g' : 'o') + '" onclick="aBlock(' + i + ')">' + aIc(u.is_blocked ? 'unlock' : 'ban', 16) + (u.is_blocked ? 'Mfungulie' : 'Mzuie') + '</button><button class="a-btn r" onclick="aDel(' + i + ')">' + aIc('trash', 16) + 'Futa</button>'
                 + '<button class="a-btn s full" onclick="aPwOpen(' + i + ')">' + aIc('unlock', 16) + 'Weka Nenosiri Jipya</button><button class="a-btn s full" onclick="aUpLogout(' + i + ')">' + aIc('power', 16) + 'Mtoe kwenye vifaa vyote</button></div>';
         }
         async function aUpLogout(i) {
@@ -818,11 +818,11 @@
             const dt = ms => ms ? new Date(ms).toLocaleString('en-GB') : '';
             const us = p.user, s = p.summary, c = p.coins, rows = [
                 ['TAARIFA ZA AKAUNTI'], ['Jina', us.fullName], ['Simu', localPhone(us.phone)], ['Barua pepe', us.email], ['ID', us.id], ['Alijiunga', dt(us.createdAt)],
-                ['Salio (coins)', us.coins], ['Unlimited hadi', dt(us.unlimitedUntil)], ['Amezuiwa', us.isBlocked ? 'Ndiyo' : 'Hapana'], ['Login ya mwisho', dt(us.lastLoginAt)], ['Alionekana mara ya mwisho', dt(us.lastSeenAt)], ['Idadi ya login', us.loginCount], ['Maelezo ya admin', us.adminNote], [],
-                ['MUHTASARI'], ['Amelipa jumla (TZS)', s.spentTzs], ['Idadi ya manunuzi', s.buyCount], ['Hati zote', s.docs], ['Coins zimeingia', c.credited], ['Coins zimetumika', c.used], ['Salio linalotarajiwa', c.expected], ['Tofauti na salio halisi', c.diff], [],
-                ['MIAMALA'], ['Tarehe', 'Reference', 'Aina', 'Kifurushi/Sababu', 'TZS', 'Coins', 'Siku za Unlimited', 'Simu', 'Hali', 'Ref ya mtoa huduma', 'Ilikamilika']
+                ['Salio (Karata)', us.coins], ['Unlimited hadi', dt(us.unlimitedUntil)], ['Amezuiwa', us.isBlocked ? 'Ndiyo' : 'Hapana'], ['Login ya mwisho', dt(us.lastLoginAt)], ['Alionekana mara ya mwisho', dt(us.lastSeenAt)], ['Idadi ya login', us.loginCount], ['Maelezo ya admin', us.adminNote], [],
+                ['MUHTASARI'], ['Amelipa jumla (TZS)', s.spentTzs], ['Idadi ya manunuzi', s.buyCount], ['Hati zote', s.docs], ['Karata zimeingia', c.credited], ['Karata zimetumika', c.used], ['Salio linalotarajiwa', c.expected], ['Tofauti na salio halisi', c.diff], [],
+                ['MIAMALA'], ['Tarehe', 'Reference', 'Aina', 'Kifurushi/Sababu', 'TZS', 'Karata', 'Siku za Unlimited', 'Simu', 'Hali', 'Ref ya mtoa huduma', 'Ilikamilika']
             ].concat(p.payments.map(x => [dt(x.created_at), x.reference, UP_KIND[x.kind], x.package_label, x.amount_tzs, x.coins_awarded, x.unlimited_days, localPhone(x.phone_number), x.status, x.provider_ref, dt(x.completed_at)]),
-                [[], ['HATI'], ['Tarehe', 'Aina', 'Maelezo', 'Coins zilizokatwa', 'Rekodi #']], p.documents.map(x => [dt(x.created_at), docT(x.doc_type).l, x.doc_label, x.coins_spent, x.id]));
+                [[], ['HATI'], ['Tarehe', 'Aina', 'Maelezo', 'Karata zilizokatwa', 'Rekodi #']], p.documents.map(x => [dt(x.created_at), docT(x.doc_type).l, x.doc_label, x.coins_spent, x.id]));
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
             a.download = 'mtumiaji-' + us.id + '-' + (us.fullName.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ripoti') + '.csv';
@@ -881,7 +881,7 @@
             const card = (p, i) => {
                 const off = p.active === false ? '<span class="a-off">IMEZIMWA</span>' : '';
                 if (p.category === 'unlimited') return '<button class="a-pcard unl' + (p.active === false ? ' off' : '') + '" onclick="aPkOpen(' + i + ')">' + off + '<div class="a-pnum">' + aIc('inf', 26) + 'Unlimited</div><small>Siku ' + Number(p.unlimitedDays) + ' · Hati bila kikomo</small><div class="a-pprice mono">TZS ' + tzs(p.amountTzs) + '</div></button>';
-                return '<button class="a-pcard' + (p.active === false ? ' off' : '') + '" onclick="aPkOpen(' + i + ')">' + off + '<div class="a-pnum mono"><span class="mcoin"></span>' + tzs(p.coins) + '</div><small>Coins · ~Hati ' + Math.floor(p.coins / (genCost || 1)) + '</small><div class="a-pprice mono">TZS ' + tzs(p.amountTzs) + '</div></button>';
+                return '<button class="a-pcard' + (p.active === false ? ' off' : '') + '" onclick="aPkOpen(' + i + ')">' + off + '<div class="a-pnum mono"><span class="mcoin"></span>' + tzs(p.coins) + '</div><small>Karata · ~Hati ' + Math.floor(p.coins / (genCost || 1)) + '</small><div class="a-pprice mono">TZS ' + tzs(p.amountTzs) + '</div></button>';
             };
             const coins = aPk.map((p, i) => p.category !== 'unlimited' ? card(p, i) : '').join(''), unl = aPk.map((p, i) => p.category === 'unlimited' ? card(p, i) : '').join('');
             $a('adminBody').innerHTML = '<div class="a-pgrid">' + coins + unl + '<button class="a-pcard add" onclick="aPkOpen(-1)"><span style="display:grid;justify-items:center;gap:6px">' + aIc('plus', 26) + 'Kifurushi kipya</span></button></div><div class="a-savebar"><button class="a-btn s" onclick="aResetPrices()">Rudisha bei za awali</button></div>';
@@ -892,25 +892,25 @@
                 const c = (await adminApi('/costs')).costs;
                 if (aCur !== 'prices' || $a('kpCostBox')) return;
                 const f = (k, l) => '<div class="kpc ' + k + '"><label for="kpc_' + k + '">' + l + '</label><div><button type="button" aria-label="Punguza ' + l + '" onclick="aCostStep(\'' + k + '\',-1)">−</button><input id="kpc_' + k + '" type="number" inputmode="numeric" min="1" max="1000" value="' + Number(c[k]) + '"><button type="button" aria-label="Ongeza ' + l + '" onclick="aCostStep(\'' + k + '\',1)">+</button></div></div>';
-                $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpCostBox"><h3>Coins kwa kila huduma</h3><p>Idadi inayokatwa kwa hati moja</p><div class="kpc-grid">'
+                $a('adminBody').insertAdjacentHTML('afterbegin', '<section id="kpCostBox"><h3>Karata kwa kila huduma</h3><p>Idadi inayokatwa kwa hati moja</p><div class="kpc-grid">'
                     + f('tin', 'TIN Certificate') + f('bl', 'Business License') + f('sticker', 'Sticker') + f('nida', 'Copy ya NIDA')
                     + f('cardcopy', 'Nakala ya Kadi') + f('wakala', 'Bango la Wakala') + f('nauli', 'Stika ya Nauli') + f('tozo', 'Bango la Tozo')
                     + f('passport', 'Passport Size') + f('sigstamp', 'Sahihi & Muhuri') + f('idcard', 'Kadi ya Kazi')
-                    + '</div><button type="button" class="kpc-save" onclick="aCostsSave()">Hifadhi bei za huduma</button><button type="button" class="a-btn s" style="width:100%;margin-top:8px" onclick="aCostsReset()">Rudisha coins za default</button></section><h3 class="kpc-title">Vifurushi vya kuuza</h3>');
+                    + '</div><button type="button" class="kpc-save" onclick="aCostsSave()">Hifadhi bei za huduma</button><button type="button" class="a-btn s" style="width:100%;margin-top:8px" onclick="aCostsReset()">Rudisha Karata za default</button></section><h3 class="kpc-title">Vifurushi vya kuuza</h3>');
             });
         }
         /* Rudisha coins za default (2; Leseni 5; NIDA 3) na uzime ofa za huduma zinazoshusha bei */
         async function aCostsReset() {
             await aRun(async () => {
                 const live = (await adminApi('/offer')).offers.filter(o => o.type === 'service' && o.live);
-                const msg = 'Coins zitakuwa: Leseni 5, NIDA 3, huduma nyingine 2.' + (live.length ? ' Ofa za huduma zitazimwa: ' + live.map(o => o.title).join(', ') + '.' : '');
-                if (!await aConfirm({ title: 'Rudisha coins za default?', msg, ok: 'Rudisha', tone: 'orange', icon: 'wait' })) return;
+                const msg = 'Karata zitakuwa: Leseni 5, NIDA 3, huduma nyingine 2.' + (live.length ? ' Ofa za huduma zitazimwa: ' + live.map(o => o.title).join(', ') + '.' : '');
+                if (!await aConfirm({ title: 'Rudisha Karata za default?', msg, ok: 'Rudisha', tone: 'orange', icon: 'wait' })) return;
                 for (const o of live) await adminApi('/offer', 'PATCH', { id: o.id });
                 kpApplyCosts((await adminApi('/costs', 'PUT', {})).costs);
                 loadPackages();
                 document.querySelectorAll('#kpCostBox, .kpc-title').forEach(el => el.remove());
                 aCostsCard();
-                aToast('Coins zimerudi default.');
+                aToast('Karata zimerudi default.');
             });
         }
         function aCostStep(k, d) { const el = $a('kpc_' + k); el.value = Math.min(1000, Math.max(1, (Number(el.value) || 1) + d)); }
@@ -925,9 +925,9 @@
         function aPkOpen(i) {
             aEdit = i;
             const p = i < 0 ? { category: 'coins', coins: 10, unlimitedDays: 30, amountTzs: 1000, active: true } : aPk[i], unl = p.category === 'unlimited';
-            aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + (unl ? aIc('inf', 24) : '<span class="mcoin" style="width:30px;height:30px"></span>') + '</span><div><h3>' + (i < 0 ? 'Kifurushi kipya' : 'Hariri kifurushi') + '</h3><p>' + (unl ? 'Unlimited · Siku ' + p.unlimitedDays : tzs(p.coins) + ' Coins') + ' · TZS ' + tzs(p.amountTzs) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
-                + '<div class="a-field"><span>Aina</span><select id="pk_c" onchange="aPkType()"><option value="coins"' + (unl ? '' : ' selected') + '>Coins</option><option value="unlimited"' + (unl ? ' selected' : '') + '>Unlimited</option></select></div>'
-                + '<div class="a-field" id="pk_cw"><span>Idadi ya Coins</span><input id="pk_n" type="number" min="1" value="' + (p.coins || 10) + '"></div>'
+            aOpen('<div class="a-sh-head"><span class="a-ri" style="background:rgba(255,255,255,.2)">' + (unl ? aIc('inf', 24) : '<span class="mcoin" style="width:30px;height:30px"></span>') + '</span><div><h3>' + (i < 0 ? 'Kifurushi kipya' : 'Hariri kifurushi') + '</h3><p>' + (unl ? 'Unlimited · Siku ' + p.unlimitedDays : tzs(p.coins) + ' Karata') + ' · TZS ' + tzs(p.amountTzs) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body">'
+                + '<div class="a-field"><span>Aina</span><select id="pk_c" onchange="aPkType()"><option value="coins"' + (unl ? '' : ' selected') + '>Karata</option><option value="unlimited"' + (unl ? ' selected' : '') + '>Unlimited</option></select></div>'
+                + '<div class="a-field" id="pk_cw"><span>Idadi ya Karata</span><input id="pk_n" type="number" min="1" value="' + (p.coins || 10) + '"></div>'
                 + '<div class="a-field" id="pk_dw"><span>Siku za Unlimited</span><input id="pk_d" type="number" min="1" max="365" value="' + (p.unlimitedDays || 30) + '"></div>'
                 + '<div class="a-field"><span>Bei (TZS)</span><input id="pk_p" type="number" min="100" value="' + p.amountTzs + '"></div>'
                 + '<div class="a-field"><span>Hali</span><select id="pk_a"><option value="1"' + (p.active !== false ? ' selected' : '') + '>Inaonekana kwa watumiaji</option><option value="0"' + (p.active === false ? ' selected' : '') + '>Imezimwa</option></select></div>'
@@ -954,11 +954,11 @@
         async function aResetPrices() { if (!await aConfirm({ title: 'Rudisha bei za awali?', msg: 'Bei na vifurushi vya sasa vitabadilishwa na vile vya awali.', ok: 'Rudisha', tone: 'orange', icon: 'wait' })) return; await aRun(async () => { await adminApi('/packages', 'DELETE'); aToast('Zimerudishwa.'); aPrices(); loadPackages(); }); }
 
         /* ---------- Offer ---------- */
-        const OF = { bonus: ['🪙', 'Bonus ya coin', ['bonus', 'packageIds']], special: ['📦', 'Kifurushi maalum', ['coins', 'days', 'amountTzs']],
+        const OF = { bonus: ['🪙', 'Bonus ya Karata', ['bonus', 'packageIds']], special: ['📦', 'Kifurushi maalum', ['coins', 'days', 'amountTzs']],
             discount: ['🏷️', 'Punguzo la bei', ['percent', 'packageIds']], newbie: ['🌱', 'Mteja mpya', ['percent', 'bonus', 'packageIds']],
             happy: ['⏰', 'Happy Hour', ['percent', 'fromHour', 'toHour', 'packageIds']], service: ['📄', 'Punguzo la huduma', ['docType', 'cost']],
             comeback: ['👋', 'Rudi tena', ['idleDays', 'percent', 'bonus', 'packageIds']], gift: ['🎁', 'Zawadi ya bure', ['coins']] };
-        const OFL = { bonus: 'Coin za bonus', packageId: 'Kifurushi', coins: 'Coins', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Coins mpya', idleDays: 'Siku bila kununua' };
+        const OFL = { bonus: 'Karata za bonus', packageId: 'Kifurushi', coins: 'Karata', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Karata mpya', idleDays: 'Siku bila kununua' };
         let ofEdit = null, ofType = 'bonus', ofFilter = 'all', ofData = { offers: [], packages: [] };
         async function aOffer() {
             $a('adminBody').innerHTML = aLoader();
@@ -1321,10 +1321,10 @@
         }
         function aSdGiftUI() {
             const box = $a('sdGift'); if (!box) return;
-            let h = '<button type="button" class="sd-tg' + (aSd.gift ? ' on' : '') + '" aria-pressed="' + aSd.gift + '" onclick="aSdToggleGift()"><i>' + aIc('gift', 16) + '</i><span>Ongeza zawadi ya coins</span><em></em></button>';
+            let h = '<button type="button" class="sd-tg' + (aSd.gift ? ' on' : '') + '" aria-pressed="' + aSd.gift + '" onclick="aSdToggleGift()"><i>' + aIc('gift', 16) + '</i><span>Ongeza zawadi ya Karata</span><em></em></button>';
             if (aSd.gift) {
                 h += '<div class="sd-ch">' + [10, 50, 100, 500, 1000].map(n => '<button type="button" onclick="aSdQuick(' + n + ')">' + n + '</button>').join('') + '</div>'
-                    + '<input id="sdCoins" type="number" inputmode="numeric" min="1" max="100000" placeholder="Coins kwa kila mtu" value="' + esc(aSd.coins) + '" oninput="aSdInp(\'coins\',this)">'
+                    + '<input id="sdCoins" type="number" inputmode="numeric" min="1" max="100000" placeholder="Karata kwa kila mtu" value="' + esc(aSd.coins) + '" oninput="aSdInp(\'coins\',this)">'
                     + '<input id="sdReason" type="text" maxlength="60" placeholder="Sababu (mfano: Krismasi njema)" value="' + esc(aSd.reason) + '" oninput="aSdInp(\'reason\',this)">';
             }
             box.innerHTML = h;
@@ -1336,16 +1336,16 @@
             const box = $a('sdRev'); if (!box || aSd.run) return;
             const coins = aSdCoins(), body = aSd.body.trim(), n = aSd.count;
             let err = '';
-            if (!body && !coins) err = 'Andika ujumbe au weka coins.';
-            else if (aSd.gift && !coins) err = 'Weka coins kati ya 1 na 100000.';
-            else if (aSd.gift && parseInt(aSd.coins, 10) > 100000) err = 'Coins zisizidi 100000 kwa mtu.';
+            if (!body && !coins) err = 'Andika ujumbe au weka Karata.';
+            else if (aSd.gift && !coins) err = 'Weka Karata kati ya 1 na 100000.';
+            else if (aSd.gift && parseInt(aSd.coins, 10) > 100000) err = 'Karata zisizidi 100000 kwa mtu.';
             else if (aSd.who === 'users' && !aSd.picked.length) err = 'Chagua angalau mtu mmoja.';
             else if (n === 0) err = 'Hakuna walengwa kwenye kundi hili.';
             const lines = [];
             const people = n == null ? '…' : (n < 0 ? '?' : n);
             lines.push('<div><small>Walengwa</small><b>' + esc(aSdLabel()) + ' · ' + people + '</b></div>');
             if (coins) lines.push('<div><small>Zawadi</small><b>🎁 ' + coins + ' kila mmoja' + (n > 0 ? ' · jumla ' + (coins * n).toLocaleString('en-US') : '') + '</b></div>');
-            const text = ((coins ? '🎁 Umepewa zawadi ya coins ' + coins + '.\n' : '') + body.replace(/\{jina\}/g, 'Juma')).trim();
+            const text = ((coins ? '🎁 Umepewa zawadi ya Karata ' + coins + '.\n' : '') + body.replace(/\{jina\}/g, 'Juma')).trim();
             box.innerHTML = '<div class="sd-sum">' + lines.join('') + '</div>'
                 + (text ? '<small class="ev-hint">Hivi ndivyo mpokeaji atakavyoona kwenye chat yake:</small><div class="sd-bub">' + esc(text) + '</div>' : '')
                 + (err ? '<p class="ev-er">' + esc(err) + '</p>' : '')
@@ -1354,7 +1354,7 @@
         async function aSdStart() {
             const coins = aSdCoins(), n = aSd.count;
             if (!n || n < 1) return;
-            const what = (coins ? 'coins ' + coins + ' kwa kila mmoja (jumla ' + (coins * n).toLocaleString('en-US') + ')' : 'ujumbe') + (coins && aSd.body.trim() ? ' na ujumbe' : '');
+            const what = (coins ? 'Karata ' + coins + ' kwa kila mmoja (jumla ' + (coins * n).toLocaleString('en-US') + ')' : 'ujumbe') + (coins && aSd.body.trim() ? ' na ujumbe' : '');
             if (!await aConfirm({ title: 'Tuma kwa watu ' + n + '?', msg: 'Watapokea ' + what + '. Hii haiwezi kutenguliwa kwa kubonyeza kitufe kimoja.', ok: 'Tuma sasa', tone: coins ? 'orange' : 'green', icon: 'send' })) return;
             const b = new Uint8Array(10); crypto.getRandomValues(b);
             aSd.run = { state: 'run', batch: Array.from(b, x => ('0' + x.toString(16)).slice(-2)).join(''), after: 0, total: n, done: 0, sent: 0, dup: 0, failed: 0, err: '', aud: aSdAud(), body: aSd.body.trim(), coins, reason: aSd.reason.trim(), label: aSdLabel() };
@@ -1399,7 +1399,7 @@
             } catch (e) { const box = $a('sdHist'); if (box) box.innerHTML = '<p class="ev-er">' + esc(e.message) + '</p>'; }
         }
         function aSdShell() {
-            $a('adminBody').innerHTML = '<div class="sd"><section class="ev-hero"><i class="sd-hi-ic">' + aIc('send', 26) + '</i><div><h3>Tuma kwa wengi</h3><p>Ujumbe unaingia kwenye chat ya kila mpokeaji, na anapata notification. Zawadi ya coins inaongezwa papo hapo.</p></div></section>'
+            $a('adminBody').innerHTML = '<div class="sd"><section class="ev-hero"><i class="sd-hi-ic">' + aIc('send', 26) + '</i><div><h3>Tuma kwa wengi</h3><p>Ujumbe unaingia kwenye chat ya kila mpokeaji, na anapata notification. Zawadi ya Karata inaongezwa papo hapo.</p></div></section>'
                 + '<section class="sd-c"><h4>1. Nani apokee?</h4><div id="sdWho"></div><div id="sdUsers" style="display:none;gap:10px;grid-template-columns:minmax(0,1fr)"><input id="sdQ" type="search" autocomplete="off" placeholder="Tafuta jina, namba au barua pepe (acha tupu kuona wote)…" oninput="aSdSearch(this.value)"><div class="sd-res" id="sdRes"></div><div id="sdPicks"></div></div></section>'
                 + '<section class="sd-c"><h4>2. Utume nini?</h4><textarea id="sdBody" maxlength="2000" placeholder="Andika ujumbe hapa…" oninput="aSdInp(\'body\',this)"></textarea><div id="sdGift" style="display:grid;gap:8px;grid-template-columns:minmax(0,1fr)"></div></section>'
                 + '<section class="sd-c"><h4>3. Hakiki na tuma</h4><div id="sdRev" style="display:grid;gap:10px;grid-template-columns:minmax(0,1fr)"></div></section>'
@@ -1415,7 +1415,7 @@
 
         /* ---------- Arifa (Push) ---------- */
         let aPushBusy = false;
-        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=chat', '💬 Chat na sisi'], ['/?view=wallet', 'Nunua Coins (offer)'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License']];
+        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=chat', '💬 Chat na sisi'], ['/?view=wallet', 'Nunua Karata (offer)'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License']];
         async function aPushBroadcast(body, test, onProgress) {
             const segment = ($a('axSeg') || {}).value || '';
             let r = await adminApi('/push/send', 'POST', Object.assign({ test: !!test, segment }, body));
@@ -1453,7 +1453,7 @@
         }
         let puHist = [];
         const PU_SEG = [['', '👥', 'Wote'], ['never', '🌱', 'Hawajawahi kununua'], ['inactive', '😴', 'Kimya siku 30'], ['buyers', '💎', 'Wateja']];
-        const PU_TPL = [['🎁 Offer', 'Offer mpya imefika! 🎁', 'Nunua coins sasa upate faida zaidi. Offer ina muda maalum.', '/?view=wallet'],
+        const PU_TPL = [['🎁 Offer', 'Offer mpya imefika! 🎁', 'Nunua Karata sasa upate faida zaidi. Offer ina muda maalum.', '/?view=wallet'],
             ['👋 Rudi tena', 'Tumekukumbuka 👋', 'Karibu tena KarataPro. Huduma zako ziko tayari.', '/'],
             ['🆕 Huduma', 'Kuna jambo jipya KarataPro 🆕', 'Fungua app uone maboresho mapya.', '/']];
         function aPushSet(t, b, u) { $a('pu_t').value = t; $a('pu_b').value = b; $a('pu_u').value = u || '/'; aPushPrev(); }
@@ -1553,7 +1553,7 @@
             (aC.av || (aC.av = {}))[aC.uid] = u.avatar || '';
             $a('acAv').innerHTML = u.avatar ? '<img src="' + u.avatar + '" alt="">' : esc(String(u.name || '?').trim().charAt(0).toUpperCase());
             $a('acName').textContent = u.name || 'Mteja';
-            $a('acSub').textContent = [localPhone(u.phone), u.isUnlimited ? '∞ Unlimited' : u.coins + ' coins', u.blocked ? 'Amezuiwa' : ''].filter(Boolean).join(' · ');
+            $a('acSub').textContent = [localPhone(u.phone), u.isUnlimited ? '∞ Unlimited' : u.coins + ' Karata', u.blocked ? 'Amezuiwa' : ''].filter(Boolean).join(' · ');
             const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa({ phone: u.phone });
             const _i = p => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
             $a('acLinks').innerHTML = '<button type="button" class="ch-grp" onclick="aChatGroup()" aria-label="Weka link ya group la WhatsApp" title="Weka link ya group">' + _i('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>') + '</button>'

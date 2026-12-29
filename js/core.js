@@ -14,11 +14,11 @@
         let genCost = 2;
         var kpCostsDefault = { tin: 2, bl: 5, sticker: 2, nida: 3, cardcopy: 2, wakala: 2, nauli: 2, tozo: 2, passport: 2, sigstamp: 2, idcard: 2 };
         var kpCosts = Object.assign({}, kpCostsDefault);
-        function kpCoins(k) { const n = kpCosts[k] != null ? kpCosts[k] : (kpCostsDefault[k] != null ? kpCostsDefault[k] : 2); return n + (n === 1 ? ' Coin' : ' Coins'); }
-        function kpMinus(k) { return '-' + kpCoins(k); }
+        function kpCoins(k) { const n = kpCosts[k] != null ? kpCosts[k] : (kpCostsDefault[k] != null ? kpCostsDefault[k] : 2); return 'Karata ' + n; }
+        function kpMinus(k) { return kpCoins(k); }
         function kpGuest() { return !document.documentElement.hasAttribute('data-auth'); }
         /* Mgeni haoneshwi bei: anaona huduma tu */
-        function kpPaint() { const g = kpGuest(); document.querySelectorAll('[data-ct]').forEach(el => { const t = el.dataset.ct; el.textContent = g ? t.replace(' · {c}', '').replace(' (-{c})', '').replace('{c}', '') : t.replace('{c}', kpCoins(el.dataset.k)); }); }
+        function kpPaint() { const g = kpGuest(); document.querySelectorAll('[data-ct]').forEach(el => { const t = el.dataset.ct; el.textContent = g ? t.replace(' · {c}', '').replace(' ({c})', '').replace('{c}', '') : t.replace('{c}', kpCoins(el.dataset.k)); }); }
         function kpGenLbl(name, k) { if (kpGuest()) return 'Generate ' + name; return 'Generate ' + name + ' (' + (currentUser && currentUser.isAdmin ? 'Bure' : currentUser && currentUser.isUnlimited ? 'Unlimited' : kpMinus(k)) + ')'; }
         function kpSummary() { return 'TIN ' + kpCosts.tin + ' · Leseni ' + kpCosts.bl + ' · Sticker ' + kpCosts.sticker + ' · NIDA ' + kpCosts.nida; }
         function kpApplyCosts(c) {
@@ -379,7 +379,7 @@
                 document.getElementById(docType + 'FormSection').style.display = 'block';
                 window.scrollTo(0, 0);
             }
-            showNotice('Ukibadilisha taarifa na kubonyeza Generate, coin itakatwa tena.', 'info');
+            showNotice('Ukibadilisha taarifa na kubonyeza Generate, Karata itakatwa tena.', 'info');
         }
 
         function startFreshDocument(docType) {
@@ -588,7 +588,7 @@
                 if (currentUser.verified) document.getElementById('profName').insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>');
                 { const _av = document.getElementById('profAvatar'); _av.textContent = ''; if (currentUser.avatar) { const _im = document.createElement('img'); _im.src = currentUser.avatar; _im.alt = ''; _av.appendChild(_im); } else _av.textContent = String(currentUser.fullName || '?').trim().charAt(0).toUpperCase(); }
                 { const _c = document.getElementById('pfChips'); if (_c) { _c.textContent = ''; const _a = (t, c) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; _c.appendChild(e); };
-                    if (currentUser.isAdmin) _a('★ Admin', 'gold'); else if (currentUser.isUnlimited) _a('∞ Unlimited', 'gold'); else _a(String(currentUser.coins) + ' coins');
+                    if (currentUser.isAdmin) _a('★ Admin', 'gold'); else if (currentUser.isUnlimited) _a('∞ Unlimited', 'gold'); else _a(String(currentUser.coins) + ' Karata');
                     if (currentUser.createdAt) _a('Tangu ' + fmtDate(currentUser.createdAt)); } }
                 profileExtrasDraw();
                 if (typeof aMePaint === 'function') aMePaint();
@@ -884,7 +884,7 @@
                 const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Imeshindwa kufuta chat.');
             }
         }) : null;
-        const CH_QUICK = ['Nimelipa lakini coins hazijaingia', 'Siwezi kuingia kwenye akaunti', 'Nina swali kuhusu huduma', 'Hati yangu ina tatizo'];
+        const CH_QUICK = ['Nimelipa lakini Karata hazijaingia', 'Siwezi kuingia kwenye akaunti', 'Nina swali kuhusu huduma', 'Hati yangu ina tatizo'];
         function chatOpen() {
             if (!currentUser) { setTimeout(() => { switchView('home'); openAuthModal('login'); }, 0); return; }
             if (currentUser.isAdmin && !window._admSvc) { /* admin anatumia tab ya Chat kwenye Admin Panel */ }
@@ -1024,7 +1024,7 @@
             const bar = (k, l, col) => '<div class="pf-bar2"><span>' + l + '</span><i><u style="width:' + Math.round((by[k] || 0) / tot * 100) + '%;background:' + col + '"></u></i><b>' + (by[k] || 0) + '</b></div>';
             st.innerHTML = '<div class="pf-st-g">' + tile('a', 'Hati zote', pfStats ? chNum(s.docs) : '…', s.lastDocAt ? 'Ya mwisho: ' + chAgo(s.lastDocAt) : '')
                 + tile('b', 'Ulizotumia', pfStats ? 'TZS ' + chNum(s.spent) : '…', pfStats ? 'Manunuzi ' + chNum(s.purchases) : '')
-                + tile('c', u.isUnlimited ? 'Unlimited' : 'Salio', u.isAdmin ? 'Bure' : u.isUnlimited ? 'Siku ' + days : chNum(u.coins) + ' coins', u.isUnlimited ? 'Zimebaki' : '')
+                + tile('c', u.isUnlimited ? 'Unlimited' : 'Salio', u.isAdmin ? 'Bure' : u.isUnlimited ? 'Siku ' + days : chNum(u.coins) + ' Karata', u.isUnlimited ? 'Zimebaki' : '')
                 + tile('d', 'Mwanachama', u.createdAt ? fmtDate(u.createdAt) : '—', u.createdAt ? chAgo(u.createdAt) : '') + '</div>'
                 + (pfStats && s.docs ? '<div class="pf-split"><h4>Hati ulizotengeneza</h4>' + bar('tin', 'TIN', '#2563eb') + bar('bl', 'Leseni', '#7c3aed') + bar('sticker', 'Sticker', '#ea580c') + bar('nida', 'NIDA', '#059669') + bar('cardcopy', 'Nakala Kadi', '#0f766e') + bar('wakala', 'Wakala', '#be123c') + bar('nauli', 'Nauli', '#b45309') + bar('tozo', 'Tozo', '#334155') + bar('passport', 'Passport', '#0369a1') + bar('sigstamp', 'Sahihi', '#3730a3') + bar('idcard', 'ID Kadi', '#047857') + '</div>' : '');
         }
@@ -1214,7 +1214,7 @@
                 const spent = Number(g.coins_spent || 0);
                 const tr = mk('tr', 'tx-row ' + type);
                 const tdType = mk('td'); tdType.appendChild(badge(type, DOC_TYPES[type]));
-                const tdCost = mk('td', 'text-right'); tdCost.appendChild(spent > 0 ? badge('coins', '-' + spent + ' Coins') : badge('unl', 'Unlimited'));
+                const tdCost = mk('td', 'text-right'); tdCost.appendChild(spent > 0 ? badge('coins', '-' + spent + ' Karata') : badge('unl', 'Unlimited'));
                 tr.append(firstCell(type, type, String(g.doc_label || DOC_TYPES[type]), fmtDate(g.created_at, true)), tdType, tdCost, goCell());
                 bindRow(tr, () => openTxModal('doc', g));
                 tb.appendChild(tr);
@@ -1247,7 +1247,7 @@
                 addDetail(dl, 'Namba ya muamala', refWrap);
                 addDetail(dl, 'Kifurushi', String(it.package_label || '—'));
                 const days = Number(it.unlimited_days || 0), coins = Number(it.coins_awarded || 0);
-                addDetail(dl, 'Utapata', days > 0 ? 'Unlimited · Siku ' + days : coins + ' Coins (~Hati ' + Math.floor(coins / genCost) + ')');
+                addDetail(dl, 'Utapata', days > 0 ? 'Unlimited · Siku ' + days : coins + ' Karata (~Hati ' + Math.floor(coins / genCost) + ')');
                 addDetail(dl, 'Kiasi', fmtTzs(it.amount_tzs));
                 addDetail(dl, 'Namba ya simu', localPhone(it.phone_number));
                 addDetail(dl, 'Hali', badge(st.cls, st.label));
@@ -1256,7 +1256,7 @@
                 const notes = {
                     ok: 'Malipo yamethibitishwa na salio lako lilisasishwa.',
                     wait: 'Ombi la malipo limetumwa kwenye simu yako. Weka PIN ili kukamilisha.',
-                    fail: 'Malipo haya hayakukamilika na coin hazikuongezwa. Kama pesa ilikatwa, wasiliana nasi ukitutumia namba ya muamala hapo juu.'
+                    fail: 'Malipo haya hayakukamilika na Karata hazikuongezwa. Kama pesa ilikatwa, wasiliana nasi ukitutumia namba ya muamala hapo juu.'
                 };
                 if (notes[st.cls]) { note.className = 'tx-note ' + st.cls; note.textContent = notes[st.cls]; }
                 if (st.cls === 'wait') {
@@ -1274,10 +1274,10 @@
                 const type = DOC_TYPES[it.doc_type] ? it.doc_type : 'tin';
                 const spent = Number(it.coins_spent || 0);
                 document.getElementById('txModalTitle').textContent = 'Maelezo ya Hati';
-                hero.append(heroIco(type, type), mk('div', 'tx-hero-amt', DOC_TYPES[type]), spent > 0 ? badge('coins', '-' + spent + ' Coins') : badge('unl', 'Unlimited'));
+                hero.append(heroIco(type, type), mk('div', 'tx-hero-amt', DOC_TYPES[type]), spent > 0 ? badge('coins', '-' + spent + ' Karata') : badge('unl', 'Unlimited'));
                 addDetail(dl, 'Aina ya hati', badge(type, DOC_TYPES[type]));
                 addDetail(dl, 'Jina / Maelezo', String(it.doc_label || '—'));
-                addDetail(dl, 'Gharama', spent > 0 ? spent + ' Coins' : 'Coin 0 (Unlimited)');
+                addDetail(dl, 'Gharama', spent > 0 ? spent + ' Karata' : 'Karata 0 (Unlimited)');
                 addDetail(dl, 'Tarehe', fmtDate(it.created_at, true));
                 if (it.id != null) addDetail(dl, 'Namba ya hati', '#' + it.id);
             }
@@ -1516,7 +1516,7 @@
                 lbl.style.fontSize = '0.76rem';
                 lbl.style.fontWeight = '600';
                 lbl.style.color = '#475569';
-                lbl.textContent = 'Coins';
+                lbl.textContent = 'Karata';
                 numWrap.append(num, lbl);
 
                 const chk = document.createElement('span');
@@ -1538,7 +1538,7 @@
                 const perDoc = docs ? Math.round(Number(p.amountTzs || 0) / docs) : 0;
                 const perEl = document.createElement('div');
                 perEl.className = 'coin-card-per';
-                perEl.textContent = `TZS ${perDoc.toLocaleString()}/coin`;
+                perEl.textContent = `TZS ${perDoc.toLocaleString()}/Karata`;
                 foot.append(perEl);
                 btn.append(top, foot);
                 if (p.offerId) {
@@ -1718,7 +1718,7 @@
             const hint = document.getElementById('dalipayHint');
             if (hint && reason === 'timeout' && !box) {
                 hint.style.display = 'block'; hint.style.color = '#b45309';
-                hint.textContent = 'Hatujapokea uthibitisho bado. Kama umeshalipa, coins zitaingia zenyewe. Kama hukupata push, unaweza kujaribu tena.';
+                hint.textContent = 'Hatujapokea uthibitisho bado. Kama umeshalipa, Karata zitaingia zenyewe. Kama hukupata push, unaweza kujaribu tena.';
             }
         }
         function payResult(box, reason) {
@@ -2600,7 +2600,7 @@
                         (offerData.list || []).forEach(o => {
                             const el = document.createElement(o.type === 'gift' ? 'button' : 'div');
                             el.className = 'ofm';
-                            el.textContent = o.type === 'gift' ? '🎁 Chukua coin ' + o.coins + ' bure · ' + o.title : '✨ ' + o.title + (o.description ? ' — ' + o.description : '');
+                            el.textContent = o.type === 'gift' ? '🎁 Chukua Karata ' + o.coins + ' bure · ' + o.title : '✨ ' + o.title + (o.description ? ' — ' + o.description : '');
                             if (o.type === 'gift') el.onclick = () => kpClaim(o.id, el);
                             tg.appendChild(el);
                         });
@@ -2615,7 +2615,7 @@
             btn.disabled = true;
             const res = await fetch('/api/offers/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
             const d = await res.json().catch(() => ({}));
-            btn.textContent = res.ok ? 'Umepata coin ' + d.coins + ' 🎉' : (d.error || 'Imeshindikana');
+            btn.textContent = res.ok ? 'Umepata Karata ' + d.coins + ' 🎉' : (d.error || 'Imeshindikana');
             if (res.ok) setTimeout(() => location.reload(), 1500);
         }
 

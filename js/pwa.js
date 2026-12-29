@@ -312,7 +312,7 @@
         function category(m) {
             const u = String(m.url || ''), t = (m.title + ' ' + m.body).toLowerCase();
             if (/offer|punguzo|zawadi|bonus|bure/.test(t)) return 'offer';
-            if (/view=wallet/.test(u) || /malipo|lipa|salio|coin|wallet|pesa/.test(t)) return 'pay';
+            if (/view=wallet/.test(u) || /malipo|lipa|salio|coin|karata|wallet|pesa/.test(t)) return 'pay';
             if (/view=(tin|bl|sticker|nida)/.test(u) || /\b(tin|leseni|license|sticker|nida)\b/.test(t)) return 'doc';
             return 'info';
         }

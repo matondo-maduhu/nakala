@@ -14,12 +14,12 @@
     const num = n => Number(n || 0).toLocaleString('en-US');
 
     function info(o) {
-        const buy = (tag, value, cta) => ({ tag, value, cta: cta || 'Nunua coins', go: () => wallet(o) });
-        if (o.type === 'gift') return { tag: 'Zawadi', value: 'Coin ' + num(o.coins) + ' bure', cta: 'Chukua sasa' };
-        if (o.type === 'service') return { tag: 'Bei ya huduma', value: (DOCS[o.docType] || 'Huduma') + ' kwa coin ' + num(o.cost), cta: 'Fungua ' + (DOCS[o.docType] || 'huduma'), go: () => switchView(o.docType) };
-        if (o.type === 'special') return buy('Kifurushi maalum', (o.coins ? 'Coin ' + num(o.coins) : 'Unlimited siku ' + o.days) + ' kwa TZS ' + num(o.amountTzs), 'Chukua kifurushi');
-        if (o.type === 'bonus') return buy('Bonus', '+' + num(o.bonus) + ' coin za bure');
-        const value = [o.percent ? 'Punguzo ' + o.percent + '%' : '', o.bonus ? '+' + num(o.bonus) + ' coin' : ''].filter(Boolean).join(' na ');
+        const buy = (tag, value, cta) => ({ tag, value, cta: cta || 'Nunua Karata', go: () => wallet(o) });
+        if (o.type === 'gift') return { tag: 'Zawadi', value: 'Karata ' + num(o.coins) + ' bure', cta: 'Chukua sasa' };
+        if (o.type === 'service') return { tag: 'Bei ya huduma', value: (DOCS[o.docType] || 'Huduma') + ' kwa Karata ' + num(o.cost), cta: 'Fungua ' + (DOCS[o.docType] || 'huduma'), go: () => switchView(o.docType) };
+        if (o.type === 'special') return buy('Kifurushi maalum', (o.coins ? 'Karata ' + num(o.coins) : 'Unlimited siku ' + o.days) + ' kwa TZS ' + num(o.amountTzs), 'Chukua kifurushi');
+        if (o.type === 'bonus') return buy('Bonus', '+' + num(o.bonus) + ' Karata za bure');
+        const value = [o.percent ? 'Punguzo ' + o.percent + '%' : '', o.bonus ? '+' + num(o.bonus) + ' Karata' : ''].filter(Boolean).join(' na ');
         return buy({ newbie: 'Kwa wapya', comeback: 'Karibu tena', happy: 'Saa za offer', discount: 'Punguzo' }[o.type] || 'Offer', value || o.title);
     }
     function wallet(o) {

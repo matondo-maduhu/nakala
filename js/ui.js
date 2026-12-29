@@ -14,7 +14,7 @@
             { k: 'passport', t: 'Passport Size', s: 'Ondoa BG, Suti, Ajira/HESLB/TCU + A4', c: 'sky', i: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-2.5 3-3.5 5-3.5s4 1 5 3.5"/>' },
             { k: 'sigstamp', t: 'Sahihi & Muhuri', s: 'Transparent PNG bila background', c: 'indigo', i: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>' },
             { k: 'idcard', t: 'Kadi ya Kazi / VICOBA', s: 'CR80 Mbele & Nyuma + A4 8-up Duplex', c: 'emerald', i: '<rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.2"/><path d="M5 16c.8-1.5 1.9-2 3-2s2.2.5 3 2M14 9h5M14 13h4"/>' },
-            { k: 'wallet', t: 'Buy Coins', s: 'Vifurushi na Unlimited', c: 'blue', i: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>' },
+            { k: 'wallet', t: 'Nunua Karata', s: 'Vifurushi na Unlimited', c: 'blue', i: '<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1"/>' },
             { k: 'notif', t: 'Arifa', s: 'Offer na taarifa mpya', c: 'green', i: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>' },
             { k: 'profile', t: 'Profile', s: 'Akaunti na historia yako', c: 'orange', i: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>' }
         ];
@@ -112,7 +112,7 @@
             /* Mgeni haoneshwi salio popote: CSS inategemea data-auth */
             document.documentElement.toggleAttribute('data-auth', !!u);
             if (typeof kpPaint === 'function') kpPaint();
-            const bal = K('nkBal'); if (bal) { const word = u && (u.isAdmin ? 'Bure' : u.isUnlimited ? 'Unlimited' : ''); bal.textContent = word || String(u ? u.coins : 0) + ' '; if (!word) { const em = document.createElement('em'); em.textContent = 'Coins'; bal.appendChild(em); } }
+            const bal = K('nkBal'); if (bal) { const word = u && (u.isAdmin ? 'Bure' : u.isUnlimited ? 'Unlimited' : ''); bal.textContent = word || String(u ? u.coins : 0) + ' '; if (!word) { const em = document.createElement('em'); em.textContent = 'Karata'; bal.appendChild(em); } }
             const gin = document.querySelector('.nk-in'); if (gin) gin.style.display = u ? 'none' : '';
             const gh = K('owGuestHint'); if (gh) gh.style.display = u ? 'none' : 'flex';
         };

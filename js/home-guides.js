@@ -2,20 +2,20 @@
 (function () {
     var box = document.getElementById('nkBooks');
     if (!box) return;
-    var P = 'Angalia kila kitu kwenye mwonekano, kisha bonyeza "Fungua & Pakua". Coin zinakatwa hapo; kama huna za kutosha, soma kitabu cha Kulipia.';
+    var P = 'Angalia kila kitu kwenye mwonekano, kisha bonyeza "Fungua & Pakua". Karata zinakatwa hapo; kama huna za kutosha, soma kitabu cha Kulipia.';
     var B = [
-    ['pay', 'Kulipia: kununua coin', '#4635d6', [
+    ['pay', 'Kulipia: kununua Karata', '#4635d6', [
         'Ingia kwenye akaunti yako, au jisajili kama huna.',
-        'Bonyeza "Buy Coin" kwenye menyu ya chini.',
-        'Chagua kifurushi cha Coins au cha Unlimited.',
+        'Bonyeza "Karata" kwenye menyu ya chini.',
+        'Chagua kifurushi cha Karata au cha Unlimited.',
         'Andika namba ya simu itakayolipa na uchague mtandao: M-Pesa, Mixx, Airtel, Halo au Azam.',
         'Bonyeza "Lipa Sasa". Ujumbe utakuja kwenye simu hiyo; weka PIN yako mara moja.',
         'Baki kwenye ukurasa mpaka salio lisasishwe. Ukishaweka PIN usilipe tena; tumia kitufe cha kuhakiki.']],
     ['sticker', 'Sticker', '#d9467a', [
         'Chagua aina: Lipa Namba, Uwakala au Lipa Benki, kisha mtandao.',
         'Jaza namba, jina, na mji au wilaya (mji si lazima).',
-        'Hakiki namba na jina, kisha bonyeza "Generate Sticker". Coin inakatwa hapa.',
-        'Pakua kama PNG au PDF. Kumbuka "Hariri" nayo inakata coin.']],
+        'Hakiki namba na jina, kisha bonyeza "Generate Sticker". Karata inakatwa hapa.',
+        'Pakua kama PNG au PDF. Kumbuka "Hariri" nayo inakata Karata.']],
     ['cardcopy', 'Nakala ya Kadi', '#0b7fc4', [
         'Chagua aina ya kadi: Mpiga Kura, NHIF, Leseni, Gari, Kliniki au Nyingine.',
         'Pakia picha ya MBELE na ya NYUMA. Piga kwenye mwanga mzuri.',
@@ -83,7 +83,7 @@
         });
         d.name = 'nk-book'; // kitabu kimoja tu hufunguka kwa wakati
         d.appendChild(ol);
-        var go = el('button', '', b[0] === 'pay' ? 'Nunua Coins' : 'Anza sasa');
+        var go = el('button', '', b[0] === 'pay' ? 'Nunua Karata' : 'Anza sasa');
         go.type = 'button';
         go.onclick = function () { switchView(b[0] === 'pay' ? 'wallet' : b[0]); };
         d.appendChild(go);

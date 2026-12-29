@@ -18,16 +18,16 @@
         if (kind === 'guard') {
             sheet.setAttribute('aria-label', 'Linda akaunti yako');
             box.append(el('h3', '', 'Linda akaunti yako kwanza'),
-                el('p', '', 'Akaunti hii haina simu wala nenosiri lako mwenyewe. Ukipoteza simu au ukisafisha data, pesa na coins zako zitapotea na hatutaweza kuzirejesha.'),
-                el('p', '', 'Inachukua sekunde 20. Coins na hati zako zote zinabaki.'),
+                el('p', '', 'Akaunti hii haina simu wala nenosiri lako mwenyewe. Ukipoteza simu au ukisafisha data, pesa na Karata zako zitapotea na hatutaweza kuzirejesha.'),
+                el('p', '', 'Inachukua sekunde 20. Karata na hati zako zote zinabaki.'),
                 btn('kpi-main', 'Linda akaunti sasa', () => { close(); kpUpgradeOpen(); }),
                 btn('kpi-alt', 'Si sasa', close));
         } else {
             sheet.setAttribute('aria-label', 'Jaribu bila kujisajili');
             const list = el('ul', 'kpi-list');
             list.append(row(true, 'Unaanza ndani ya sekunde 5, bila kujaza chochote.'),
-                row(true, 'Ukitaka, unaboresha baadaye na coins zako zinabaki.'),
-                row(false, 'Akaunti inakaa kwenye simu hii tu. Ukipoteza simu au ukisafisha data, unapoteza akaunti na coins.'),
+                row(true, 'Ukitaka, unaboresha baadaye na Karata zako zinabaki.'),
+                row(false, 'Akaunti inakaa kwenye simu hii tu. Ukipoteza simu au ukisafisha data, unapoteza akaunti na Karata.'),
                 row(false, 'Hatuna simu wala barua pepe yako, kwa hiyo nenosiri likipotea hatuwezi kukusaidia.'));
             box.append(el('h3', '', 'Jaribu bila kujisajili'), el('p', '', 'Njia ya haraka, lakini ina mipaka. Soma kabla ya kuendelea:'), list,
                 btn('kpi-main', 'Fungua akaunti ya kawaida (inapendekezwa)', () => { close(); goRegister(); }),

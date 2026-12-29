@@ -40,7 +40,7 @@
     function shareI() { return ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', 16); }
     function rewardText(r) {
         var p = []; r = r || {};
-        if (r.freeze) p.push('Ngao ' + r.freeze); if (r.coins) p.push('coin ' + r.coins);
+        if (r.freeze) p.push('Ngao ' + r.freeze); if (r.coins) p.push('Karata ' + r.coins);
         return p.join(' + ');
     }
 
@@ -188,11 +188,11 @@
         var h = '';
         if (d.frozen) h += '<div class="sk-note ice">' + shield(20) + '<span><b>Ngao ' + d.frozen + ' imetumika.</b> Streak yako ililindwa ulipokosa siku.</span></div>';
         if (d.reward && (d.reward.coins || d.reward.freeze)) {
-            h += '<div class="sk-rw">' + (d.reward.coins ? '<span class="sk-chip coin"><i>$</i>+' + d.reward.coins + ' coin</span>' : '') + (d.reward.freeze ? '<span class="sk-chip ice">' + shield(14) + '+' + d.reward.freeze + ' Ngao</span>' : '') + '</div>';
+            h += '<div class="sk-rw">' + (d.reward.coins ? '<span class="sk-chip coin"><i>K</i>+' + d.reward.coins + ' Karata</span>' : '') + (d.reward.freeze ? '<span class="sk-chip ice">' + shield(14) + '+' + d.reward.freeze + ' Ngao</span>' : '') + '</div>';
         }
         if (d.repair && !d.repaired) {
-            h += '<div class="sk-rep"><b>Rudisha streak ya siku ' + d.repair.lost + '</b><p>Lipa coin ' + d.repair.cost + ' uendelee ulipoishia, kabla siku haijaisha.</p>'
-                + '<button type="button" class="sk-rb" id="skRb">Rudisha streak (coin ' + d.repair.cost + ')</button><small id="skRm"></small></div>';
+            h += '<div class="sk-rep"><b>Rudisha streak ya siku ' + d.repair.lost + '</b><p>Lipa Karata ' + d.repair.cost + ' uendelee ulipoishia, kabla siku haijaisha.</p>'
+                + '<button type="button" class="sk-rb" id="skRb">Rudisha streak (Karata ' + d.repair.cost + ')</button><small id="skRm"></small></div>';
         }
         return h;
     }
@@ -218,7 +218,7 @@
                 S = j; if (typeof j.coins === 'number') setCoins(j.coins);
                 renderCard(); closePop(true); setTimeout(function () { showPop(S); }, 320);
             } else {
-                b.disabled = false; b.textContent = 'Rudisha streak (coin ' + (S && S.repair ? S.repair.cost : '') + ')';
+                b.disabled = false; b.textContent = 'Rudisha streak (Karata ' + (S && S.repair ? S.repair.cost : '') + ')';
                 if (m) m.textContent = (j && j.error) || 'Imeshindwa. Jaribu tena.';
             }
         }).catch(function () { b.disabled = false; b.textContent = 'Jaribu tena'; if (m) m.textContent = 'Hakuna mtandao.'; });
@@ -286,7 +286,7 @@
                 + week(d, true) + nextBar(d)
                 + '<div class="sk-st"><div class="ice">' + shield(18) + '<b>' + d.freezes + '/' + d.maxFreezes + '</b><small>Ngao</small></div><div class="gold">' + trophy() + '<b>' + d.best + '</b><small>Rekodi</small></div><div class="vio">' + ico('<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>', 18) + '<b>' + earnedAll + '/' + items.length + '</b><small>Badge</small></div></div>'
                 + '<p class="sk-fz">' + shield(14) + (d.freezes ? 'Ngao inakulinda ukikosa siku moja.' : 'Huna ngao. Pata moja kwa kufikisha siku 3.') + '</p>'
-                + (d.repair ? '<div class="sk-rep"><b>Streak ya siku ' + d.repair.lost + ' ilikatika leo</b><p>Irudishe kwa coin ' + d.repair.cost + ' kabla siku haijaisha.</p><button type="button" class="sk-rb" onclick="kpSk.repairCard(this)">Rudisha streak (coin ' + d.repair.cost + ')</button><small></small></div>' : '');
+                + (d.repair ? '<div class="sk-rep"><b>Streak ya siku ' + d.repair.lost + ' ilikatika leo</b><p>Irudishe kwa Karata ' + d.repair.cost + ' kabla siku haijaisha.</p><button type="button" class="sk-rb" onclick="kpSk.repairCard(this)">Rudisha streak (Karata ' + d.repair.cost + ')</button><small></small></div>' : '');
         }
         h += '<div class="sk-sec"><h3>Mafanikio</h3><span>' + earnedAll + '/' + items.length + '</span></div>';
         if (hasA) {
@@ -312,7 +312,7 @@
             var m = btn.parentNode.querySelector('small'); btn.disabled = true; btn.textContent = 'Inarudisha...';
             api('/api/streak/repair', 'POST').then(function (j) {
                 if (j && j.enabled) { S = j; if (typeof j.coins === 'number') setCoins(j.coins); renderCard(); showPop(S); }
-                else { btn.disabled = false; btn.textContent = 'Rudisha streak (coin ' + (S && S.repair ? S.repair.cost : '') + ')'; if (m) m.textContent = (j && j.error) || 'Imeshindwa.'; }
+                else { btn.disabled = false; btn.textContent = 'Rudisha streak (Karata ' + (S && S.repair ? S.repair.cost : '') + ')'; if (m) m.textContent = (j && j.error) || 'Imeshindwa.'; }
             }).catch(function () { btn.disabled = false; btn.textContent = 'Jaribu tena'; });
         }
     };
