@@ -104,22 +104,23 @@ html body:not(.is-admin) #profile-panel#profile-panel #pushCard .btn-sm{backgrou
 html body:not(.is-admin) #profile-panel#profile-panel #pushCard #pushCardBtn{background:#173b45;color:#fff}
 html body:not(.is-admin) #profile-panel#profile-panel #pushCard .pc-actions>button:first-child{background:#173b45!important;color:#fff!important;box-shadow:none!important}
 
-/* Profile: kichwa chenye rangi sawa na Home, kinaungana na upau wa simu */
-@media (max-width:768px){
-html body:not(.is-admin) #profile-panel#profile-panel{padding-top:0}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-hero{display:flow-root;margin:0 calc(50% - 50vw);padding:calc(30px + env(safe-area-inset-top,0px)) 18px 0;background:linear-gradient(180deg,#12333c 0,#12333c 44px,#1a4751 100%);color:#fff}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-quick{margin:0 calc(50% - 50vw) 18px;padding:0 18px 22px;background:linear-gradient(180deg,#1a4751,#1f5a66);border-radius:0 0 34px 34px;box-shadow:0 18px 30px -20px rgba(18,51,60,.75)}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-who h2,html body:not(.is-admin) #profile-panel#profile-panel .pf-who p,html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet small,html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet b,html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button{color:#fff}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-av{background:#2b6673;box-shadow:0 0 0 2px #12333c}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-cam{border-color:#12333c}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-chips span{background:rgba(255,255,255,.14);color:#fff}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-chips span.gold{background:#f4efe6;color:#8f4a25}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-quick i{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:none}
-html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:first-child i{background:#fff;color:#12333c}
+/* Profile: kadi nyeupe sawa na Home */
+@media (max-width:768px){html body:not(.is-admin) #profile-panel#profile-panel{padding-top:calc(22px + env(safe-area-inset-top,0px))}}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-hero{display:flow-root;margin:0;padding:16px 16px 0;background:var(--pm-card,#fff);border-radius:20px 20px 0 0;color:var(--pm-ink,#14103a)}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-who h2,html body:not(.is-admin) #profile-panel#profile-panel .pf-who p,html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet small,html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet b,html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button{color:var(--pm-ink,#14103a)}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-av{background:#e8e6fb;color:#4635d6}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(127,127,127,.14)}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet b{font-size:2.3rem}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-quick{margin:0 0 14px;padding:14px 8px;background:var(--pm-card,#fff);border-radius:0 0 20px 20px}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-quick i{border-radius:17px;background:#fbecdd;color:#b5653b;box-shadow:none}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:nth-child(2) i{background:#fbe6ee;color:#d6336c}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:nth-child(3) i{background:#e0f2ec;color:#0f766e}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:nth-child(4) i{background:#e8e6fb;color:#4635d6}
 /* Mgeni */
-html body:not(.is-admin) #profile-panel .pg-head{margin:0 calc(50% - 50vw) 16px;padding:calc(36px + env(safe-area-inset-top,0px)) 18px 24px;background:linear-gradient(180deg,#12333c 0,#12333c 44px,#1f5a66 100%);color:#fff;border-radius:0 0 34px 34px}
-html body:not(.is-admin) #profile-panel .pg-head p{color:rgba(255,255,255,.8)}
-html body:not(.is-admin) #profile-panel .pg-av{background:rgba(255,255,255,.16)}
-html body:not(.is-admin) #profile-panel .pg-acts .pg-main{background:#fff;color:#12333c}
-html body:not(.is-admin) #profile-panel .pg-acts button:not(.pg-main){background:rgba(255,255,255,.14);color:#fff}
-}
+html body:not(.is-admin) #profile-panel .pg-head{margin:0 0 14px;padding:24px 16px;background:var(--pm-card,#fff);border-radius:20px;color:var(--pm-ink,#14103a)}
+html body:not(.is-admin) #profile-panel .pg-head h2,html body:not(.is-admin) #profile-panel .pg-head p{color:var(--pm-ink,#14103a)}
+html body:not(.is-admin) #profile-panel .pg-av{background:#e8e6fb;color:#4635d6}
+html body:not(.is-admin) #profile-panel .pg-acts .pg-main{background:#4635d6;color:#fff}
+html body:not(.is-admin) #profile-panel .pg-acts button:not(.pg-main){background:#e8e6fb;color:#4635d6}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-quick button:first-child i{background:#fbecdd;color:#b5653b}
+html body:not(.is-admin) #profile-panel#profile-panel .pf-wallet{border-radius:0}
