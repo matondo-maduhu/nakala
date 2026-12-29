@@ -111,6 +111,7 @@
         window.oeHomeSync = function (u) {
             /* Mgeni haoneshwi salio popote: CSS inategemea data-auth */
             document.documentElement.toggleAttribute('data-auth', !!u);
+            if (typeof kpPaint === 'function') kpPaint();
             const bal = K('nkBal'); if (bal) { const word = u && (u.isAdmin ? 'Bure' : u.isUnlimited ? 'Unlimited' : ''); bal.textContent = word || String(u ? u.coins : 0) + ' '; if (!word) { const em = document.createElement('em'); em.textContent = 'Coins'; bal.appendChild(em); } }
             const gin = document.querySelector('.nk-in'); if (gin) gin.style.display = u ? 'none' : '';
             const gh = K('owGuestHint'); if (gh) gh.style.display = u ? 'none' : 'flex';

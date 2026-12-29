@@ -384,7 +384,7 @@
         const unlocked = FREE_PREVIEW() || !!PAID[k];
         if (genBtn) {
             genBtn.style.display = unlocked ? 'none' : '';
-            genBtn.textContent = 'Fungua & Pakua ' + SVC_NAMES[k] + ' (' + costText(k) + ')';
+            genBtn.textContent = 'Fungua & Pakua ' + SVC_NAMES[k] + (typeof kpGuest === 'function' && kpGuest() ? '' : ' (' + costText(k) + ')');
         }
         if (dlBar) dlBar.style.display = unlocked ? 'flex' : 'none';
         if (lockNote) lockNote.style.display = unlocked ? 'none' : 'block';

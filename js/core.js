@@ -16,14 +16,17 @@
         var kpCosts = Object.assign({}, kpCostsDefault);
         function kpCoins(k) { const n = kpCosts[k] != null ? kpCosts[k] : (kpCostsDefault[k] != null ? kpCostsDefault[k] : 2); return n + (n === 1 ? ' Coin' : ' Coins'); }
         function kpMinus(k) { return '-' + kpCoins(k); }
-        function kpGenLbl(name, k) { return 'Generate ' + name + ' (' + (currentUser && currentUser.isAdmin ? 'Bure' : currentUser && currentUser.isUnlimited ? 'Unlimited' : kpMinus(k)) + ')'; }
+        function kpGuest() { return !document.documentElement.hasAttribute('data-auth'); }
+        /* Mgeni haoneshwi bei: anaona huduma tu */
+        function kpPaint() { const g = kpGuest(); document.querySelectorAll('[data-ct]').forEach(el => { const t = el.dataset.ct; el.textContent = g ? t.replace(' · {c}', '').replace(' (-{c})', '').replace('{c}', '') : t.replace('{c}', kpCoins(el.dataset.k)); }); }
+        function kpGenLbl(name, k) { if (kpGuest()) return 'Generate ' + name; return 'Generate ' + name + ' (' + (currentUser && currentUser.isAdmin ? 'Bure' : currentUser && currentUser.isUnlimited ? 'Unlimited' : kpMinus(k)) + ')'; }
         function kpSummary() { return 'TIN ' + kpCosts.tin + ' · Leseni ' + kpCosts.bl + ' · Sticker ' + kpCosts.sticker + ' · NIDA ' + kpCosts.nida; }
         function kpApplyCosts(c) {
             if (!c) return;
             const changed = JSON.stringify(Object.assign({}, kpCostsDefault, c)) !== JSON.stringify(kpCosts);
             kpCosts = Object.assign({}, kpCostsDefault, c);
             genCost = Math.min(...Object.values(c));
-            document.querySelectorAll('[data-ct]').forEach(el => { el.textContent = el.dataset.ct.replace('{c}', kpCoins(el.dataset.k)); });
+            kpPaint();
             document.querySelectorAll('[data-costs]').forEach(el => { el.textContent = kpSummary(); });
             if (changed) updateUserUI();
         }
@@ -147,7 +150,7 @@
 
         function switchView(view) {
             if (view === 'wallet' || view === 'profile') setTimeout(() => kpReconcile(), 300);
-            if (view === 'notif' && !currentUser) { view = 'home'; setTimeout(() => openAuthModal('login'), 0); }
+            if ((view === 'notif' || view === 'wallet') && kpGuest()) { view = 'home'; setTimeout(() => openAuthModal('login'), 0); }
             ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'].forEach(v => {
                 const el = document.getElementById(v + '-panel');
                 if (el) el.classList.toggle('active', v === view);
@@ -620,10 +623,10 @@
 
                 profileGuest.style.display = 'block';
                 profileAuthed.style.display = 'none';
-                document.getElementById('tin_gen_btn').textContent = 'Generate TIN (' + kpMinus('tin') + ')';
-                document.getElementById('bl_gen_btn').textContent = 'Generate License (' + kpMinus('bl') + ')';
+                document.getElementById('tin_gen_btn').textContent = kpGenLbl('TIN', 'tin');
+                document.getElementById('bl_gen_btn').textContent = kpGenLbl('License', 'bl');
                 const nidaBtn2 = document.getElementById('nida_gen_btn');
-                if (nidaBtn2) nidaBtn2.textContent = 'Generate NIDA (' + kpMinus('nida') + ')';
+                if (nidaBtn2) nidaBtn2.textContent = kpGenLbl('NIDA', 'nida');
             }
             { /* Arifa zinahitaji login: kengele na tab ya Notifications zinaonekana kwa aliyelogin tu */
                 const on = !!currentUser, nbtn = document.getElementById('notifBell'), nav = document.querySelector('.bnav-btn[data-view="notif"]');
