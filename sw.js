@@ -1,5 +1,5 @@
 /* KarataPro — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
-const VERSION = 'v61-karatapro-juu';
+const VERSION = 'v62-karatapro-juu';
 const CACHE = 'karatapro-shell-' + VERSION;
 const SHELL = [
   '/offline.html',
