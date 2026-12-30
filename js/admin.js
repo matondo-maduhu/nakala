@@ -288,18 +288,19 @@
             const sel = aRevSel >= 0 && aRevSel < n ? aRevSel : n - 1;
             const dayOf = i => new Date((d.today_day - (n - 1 - i)) * 86400000);
             const lbl = i => { const x = dayOf(i); return x.getUTCDate() + ' ' + A_MON[x.getUTCMonth()]; };
-            const W = 320, H = 156, L = 34, R = 6, T = 10, B = 20, pw = W - L - R, ph = H - T - B;
-            const top = aRevNice(Math.max(...cur)), slot = pw / n, bw = Math.min(22, slot * 0.62);
+            box.style.display = '';
+            const W = Math.max(260, box.clientWidth - 30), H = 180, L = 34, R = 6, T = 10, B = 22, pw = W - L - R, ph = H - T - B;
+            const top = aRevNice(Math.max(...cur)), slot = pw / n, bw = Math.max(4, Math.min(12, slot * 0.45));
             const y = v => T + ph - (v / top) * ph;
             const avg = tot / n;
             let g = '';
             [0, 0.5, 1].forEach(f => { const yy = y(top * f); g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" class="g' + (f === 0 ? ' base' : '') + '"/><text x="' + (L - 5) + '" y="' + (yy + 3) + '" text-anchor="end" class="ax">' + aRevShort(top * f) + '</text>'; });
-            const step = n <= 7 ? 1 : n <= 14 ? 2 : 5;
+            const step = Math.max(1, Math.ceil(n / Math.floor(pw / 48)));
             cur.forEach((v, i) => {
                 const cx = L + slot * i + slot / 2, x0 = cx - bw / 2, h = v > 0 ? Math.max(3, (v / top) * ph) : 0, yy = T + ph - h, r = Math.min(4, bw / 2, h);
                 if (h) g += '<path class="bar' + (i === sel ? ' on' : '') + '" d="M' + x0 + ' ' + (T + ph) + 'V' + (yy + r) + 'Q' + x0 + ' ' + yy + ' ' + (x0 + r) + ' ' + yy + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ' ' + yy + ' ' + (x0 + bw) + ' ' + (yy + r) + 'V' + (T + ph) + 'Z"/>';
                 else g += '<rect class="zero' + (i === sel ? ' on' : '') + '" x="' + x0 + '" y="' + (T + ph - 2) + '" width="' + bw + '" height="2" rx="1"/>';
-                if ((n - 1 - i) % step === 0) g += '<text x="' + (i === n - 1 ? W - R : cx) + '" y="' + (H - 5) + '" text-anchor="' + (i === n - 1 ? 'end' : 'middle') + '" class="ax' + (i === sel ? ' on' : '') + '">' + lbl(i) + '</text>';
+                if ((n - 1 - i) % step === 0 && (i === n - 1 || (n - 1 - i) * slot >= 56)) g += '<text x="' + (i === n - 1 ? W - R : cx) + '" y="' + (H - 5) + '" text-anchor="' + (i === n - 1 ? 'end' : 'middle') + '" class="ax' + (i === sel ? ' on' : '') + '">' + lbl(i) + '</text>';
                 g += '<rect x="' + (cx - slot / 2) + '" y="' + T + '" width="' + slot + '" height="' + (ph + B) + '" fill="transparent" onclick="aRevPick(' + i + ')" onmouseenter="aRevPick(' + i + ')" style="cursor:pointer"/>';
             });
             if (avg > 0) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(avg) + '" y2="' + y(avg) + '" class="avg"/>';
@@ -309,11 +310,14 @@
             const sd = dayOf(sel);
             box.style.display = '';
             box.innerHTML = '<div class="dh-rh"><div><small>Mapato · siku ' + n + '</small><h3>TZS ' + tzs(tot) + '</h3>' + chip + (ptot > 0 || pct !== null ? '<em>dhidi ya siku ' + n + ' zilizotangulia (TZS ' + tzs(ptot) + ')</em>' : '') + '</div>'
-                + '<div class="dh-seg" role="tablist">' + [7, 14, 30].map(k => '<button type="button" class="' + (k === n ? 'on' : '') + '" onclick="aRevRange(' + k + ')">' + k + '</button>').join('') + '</div></div>'
-                + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapato ya siku ' + n + '" onmouseleave="aRevSel=-1;aRevDraw()">' + g + '</svg>'
+                + '<div class="dh-seg" role="tablist">' + [7, 14, 21, 30].map(k => '<button type="button" class="' + (k === n ? 'on' : '') + '" onclick="aRevRange(' + k + ')">' + k + '</button>').join('') + '</div></div>'
+                + '<svg viewBox="0 0 ' + W + ' ' + H + '" style="height:' + H + 'px" role="img" aria-label="Mapato ya siku ' + n + '" onmouseleave="aRevSel=-1;aRevDraw()">' + g + '</svg>'
                 + '<div class="dh-tip"><b>' + A_DAYS[sd.getUTCDay()] + ', ' + lbl(sel) + '</b><span>TZS ' + tzs(cur[sel]) + '</span></div>'
                 + '<div class="dh-rs"><p><small><i class="dh-dash"></i>Wastani kwa siku</small><b>TZS ' + tzs(Math.round(avg)) + '</b></p><p><small>Siku bora</small><b>' + (tot > 0 ? lbl(best) + ' · ' + tzs(cur[best]) : '—') + '</b></p></div>';
         }
+        // skrini ikigeuzwa au dirisha likibadilishwa ukubwa, chora grafu upya
+        let aRevT, aRevW = window.innerWidth;
+        window.addEventListener('resize', () => { if (window.innerWidth === aRevW) return; aRevW = window.innerWidth; clearTimeout(aRevT); aRevT = setTimeout(() => { if (aCur === 'stats') aRevDraw(); }, 150); });
         async function aStats() {
             if (aCache.stats) aStatsDraw(aCache.stats); else $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
