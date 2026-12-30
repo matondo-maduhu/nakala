@@ -183,8 +183,29 @@ html:has(body.is-admin),body.is-admin{overflow-y:auto!important;overscroll-behav
 .oft button.sel{border-color:#a8572f;background:#f4f4f6}
 .oft i,.ofc i{font-style:normal;font-size:1.3rem}
 #ofForm label{display:block;margin-bottom:10px;font-size:.74rem;font-weight:800}
+#ofForm .ofd label{margin:0}
+#ofForm label.ofp{display:flex;margin:4px 0}
 #ofForm input:not([type=checkbox]),#ofForm select{display:block;width:100%;min-height:46px;margin-top:5px;padding:0 12px;border:2px solid #e7e8ee;border-radius:14px;font:inherit;background:#fff;color:#0c1240}
-.ofd{display:flex;flex-wrap:wrap;gap:8px}
+.ofd{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;border:0}
+.ofd legend{margin-bottom:6px;font-size:.72rem;font-weight:800;color:#334155}
+.ofd label{position:relative;cursor:pointer}
+.ofd input{position:absolute;opacity:0}
+.ofd span{display:block;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:999px;background:#fff;font-size:.74rem;font-weight:800;color:#14103a}
+.ofd input:checked+span{border-color:#a8572f;background:#a8572f;color:#fff}
+.ofd input:focus-visible+span{outline:2px solid #14103a;outline-offset:2px}
+.step{display:flex;align-items:center;gap:8px;margin:18px 0 10px;font-size:.92rem;font-weight:900;color:#14103a}
+.step:first-child{margin-top:0}
+.step i{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:#a8572f;color:#fff;font-size:.74rem;font-style:normal}
+.of-help,.pg-help{margin:0 0 10px;font-size:.76rem;line-height:1.55;color:#545a6c}
+.of-help{padding:10px 12px;border-radius:12px;background:#fdf1ea;color:#5b3320}
+.pg-help{padding:0 4px}
+.of-more{margin:0 0 6px;border:1px solid #e5e7eb;border-radius:12px;padding:0 12px}
+.of-more summary{padding:12px 0;font-size:.8rem;font-weight:800;cursor:pointer}
+.ofp{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:.8rem;font-weight:700}
+#ofForm .ofp input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:#a8572f}
+.ofc .of-what{margin:10px 0 0;font-size:.84rem;font-weight:800;color:#8f4724}
+.pu .oft small{display:block;margin-top:2px;font-size:.64rem;font-weight:700;color:#545a6c}
+.sd-need{margin:0;padding:10px 12px;border-radius:12px;background:#fdf1ea;color:#5b3320;font-size:.78rem;font-weight:800}
 .ofc header{display:flex;align-items:center;gap:10px}
 .ofc header>div{flex:1;min-width:0}
 .ofc small{display:block;font-size:.66rem;color:#545a6c}
@@ -796,7 +817,7 @@ body.adm-svc .topbar{top:44px}
 .sd-bub{max-width:90%;padding:10px 13px;border-radius:16px 16px 16px 4px;background:#f4f4f6;color:#1e1b4b;font-size:.84rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .sd-go,.sd-sec{min-height:50px;border-radius:16px;font-size:.88rem;font-weight:900;display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
 .sd-go{border:0;color:#fff;background:#a8572f}
-.sd-go:disabled{opacity:.45;cursor:not-allowed}
+.sd-go:disabled{background:#e5e7eb;color:#545a6c;cursor:wait}
 .sd-sec{border:1.5px solid #e2e8f0;background:#fff;color:#334155}
 .sd-pb{height:10px;border-radius:99px;background:#e2e8f0;overflow:hidden}
 .sd-pb i{display:block;height:100%;border-radius:99px;background:#a8572f;transition:width .3s}
@@ -996,7 +1017,7 @@ body.is-admin #adminApp{padding-bottom:calc(88px + env(safe-area-inset-bottom,0p
 #adminApp .of-pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;padding:0;border:0;min-width:0}
 #adminApp .of-pk legend{grid-column:1/-1;margin-bottom:6px;font-weight:800;font-size:.8rem}
 #adminApp .of-pk label{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 10px;border:1px solid #e5e7eb;border-radius:12px;font-size:.8rem;font-weight:700}
-#adminApp .of-pk label:has(:checked){border-color:#be185d;background:#f4f4f6}
+#adminApp .of-pk label:has(:checked){border-color:#a8572f;background:#f4f4f6}
 #adminApp .of-pk small{display:block;font-weight:500;color:#6b7280}
 #adminApp .of-dur{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 #adminApp .of-dur button{flex:1;min-height:40px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;font:inherit;font-weight:700}
