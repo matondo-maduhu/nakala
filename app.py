@@ -3503,7 +3503,7 @@ def _send_next_chunk(mode, segment, ids, after, limit, me):
             return out, cursor, True
 
 
-def _send_to_user(u, body, coins, reason, batch, admin_id):
+def _send_to_user(u, body, coins, reason, batch, admin_id, made):
     """'ok' | 'dup' (zawadi ya batch hii ilishatolewa) | 'fail'. Inakimbia kwenye thread: isitumie `g`."""
     uid = int(u['id'])
     try:
@@ -3518,8 +3518,10 @@ def _send_to_user(u, body, coins, reason, batch, admin_id):
             lines.append(f'🎁 Umepewa zawadi ya Karata {coins}.')
         if body:
             lines.append(body.replace('{jina}', name))
-        sb_insert('support_messages', {'user_id': uid, 'sender': 'admin', 'body': '\n'.join(lines), 'image': None,
-                                       'has_image': False, 'read': False, 'created_at': now_ms()})
+        row = sb_insert('support_messages', {'user_id': uid, 'sender': 'admin', 'body': '\n'.join(lines), 'image': None,
+                                             'has_image': False, 'read': False, 'created_at': now_ms()})
+        if isinstance(row, dict) and row.get('id'):
+            made.append(int(row['id']))
         return 'ok'
     except requests.HTTPError as e:
         code = getattr(getattr(e, 'response', None), 'status_code', None)
@@ -3555,6 +3557,76 @@ def _send_history_apply(batch, create, stat, done):
         save_setting(SEND_HISTORY_KEY, items[:40])
     except Exception as e:
         print(f'[Send history] {e}', flush=True)
+
+
+def _send_ids_key(batch):
+    return f'send_msgs_{batch}'
+
+
+def _send_ids_read(batch):
+    rows = sb_select('app_settings', {'select': 'value', 'key': f'eq.{_send_ids_key(batch)}', 'limit': '1'})
+    v = rows[0].get('value') if rows else []
+    return v if isinstance(v, list) else []
+
+
+def _send_ids_add(batch, ids):
+    """Kumbuka ujumbe uliotumwa ili admin aweze kuufuta kwa wapokeaji baadaye. Best effort."""
+    if not ids:
+        return
+    try:
+        save_setting(_send_ids_key(batch), _send_ids_read(batch) + ids)
+    except Exception as e:
+        print(f'[Send ids] {e}', flush=True)
+
+
+@app.route('/api/admin/send/history/<batch>', methods=['DELETE'])
+@require_auth
+@require_admin
+def admin_send_history_delete(batch):
+    """batch='all' inafuta historia yote. ?recall=1 inafuta pia ujumbe kwenye chat za wapokeaji. Karata hazirudishwi."""
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    recall = request.args.get('recall') == '1'
+    try:
+        items = _send_history_read()
+        gone = [x for x in items if batch == 'all' or x.get('id') == batch]
+        if not gone:
+            return jsonify({'error': 'Haipo tena.'}), 404
+        recalled = 0
+        for x in gone:
+            bid = str(x.get('id'))
+            if recall:
+                ids, ts = [int(i) for i in _send_ids_read(bid)], now_ms()
+                for i in range(0, len(ids), 100):
+                    sb_update('support_messages', {'sender': 'eq.admin', 'id': 'in.(' + ','.join(map(str, ids[i:i + 100])) + ')'},
+                              {'body': '', 'image': None, 'has_image': False, 'deleted_at': ts, 'updated_at': ts})
+                recalled += len(ids)
+            sb_delete('app_settings', {'key': f'eq.{_send_ids_key(bid)}'})
+        save_setting(SEND_HISTORY_KEY, [x for x in items if x not in gone])
+        return jsonify({'ok': True, 'recalled': recalled})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kufuta.')
+
+
+@app.route('/api/admin/push/history/<mid>', methods=['DELETE'])
+@require_auth
+@require_admin
+def admin_push_history_delete(mid):
+    """Inafuta arifa (au zote) kwenye historia na kwenye Notifications za watumiaji."""
+    if not verify_same_origin():
+        return jsonify({'error': 'Invalid request origin.'}), 403
+    if mid != 'all' and not mid.isdigit():
+        return jsonify({'error': 'Taarifa si sahihi.'}), 400
+    try:
+        sb_delete('push_messages', {'id': 'gt.0' if mid == 'all' else f'eq.{int(mid)}'})
+        _NOTIF_CACHE['at'] = 0
+        return jsonify({'ok': True})
+    except RuntimeError as e:
+        return service_unavailable(e)
+    except requests.HTTPError as e:
+        return _admin_db_error(e, 'Imeshindwa kufuta.')
 
 
 @app.route('/api/admin/send/count', methods=['POST'])
@@ -3629,10 +3701,11 @@ def admin_send():
     try:
         admin_id = g.user_id
         rows, nxt, done = _send_next_chunk(mode, segment, ids, after, SEND_CHUNK, admin_id)
-        results = []
+        results, made = [], []
         if rows:
             with ThreadPoolExecutor(max_workers=8) as pool:
-                results = list(pool.map(lambda u: _send_to_user(u, body, coins, reason, batch, admin_id), rows))
+                results = list(pool.map(lambda u: _send_to_user(u, body, coins, reason, batch, admin_id, made), rows))
+        _send_ids_add(batch, made)
         okids = [int(u['id']) for u, r in zip(rows, results) if r == 'ok']
         title = f'🎁 Umepewa Karata {coins}' if coins else '💬 Ujumbe kutoka KarataPro'
         preview = _chat_preview(body.replace('{jina}', 'rafiki'), False) or 'Fungua app uone zawadi yako.'
