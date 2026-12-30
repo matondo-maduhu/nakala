@@ -1213,3 +1213,11 @@ body.is-admin .ch-wrap.adm .ch-bubble b{color:#0b5d55}
 .a-ri.t-bl{background:#047857}
 .ad-row.t-bl::before{background:#047857}
 .a-sh-head .a-ri[class*=" t-"]{color:#fff}
+
+/* Mpangilio tu (rangi hazijabadilishwa) */
+#adminApp #kpMaintBox>div{grid-template-columns:minmax(0,1fr);gap:6px}
+#adminApp #kpMaintBox .kpsw{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:8px 14px}
+#adminApp #kpMaintBox .kpsw>span{display:flex;align-items:center;gap:10px}
+@media (min-width:1000px){#adminApp .a-top .a-brand{visibility:hidden}}
+#adminApp .a-btn.kp-main,#kpTabs .a-btn.kp-main{background:#a8572f!important;color:#fff!important}
+#adminApp #kpMaintBox .kpsw{flex-direction:row!important}
