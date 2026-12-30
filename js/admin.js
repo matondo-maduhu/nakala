@@ -138,7 +138,7 @@
                 + '<div class="ah-bal"><div>Salio lililopo<button type="button" aria-label="Ficha salio" aria-pressed="' + aBalOff + '" onclick="aBalToggle(this)">' + aIc('eye', 17) + '</button></div>'
                 + '<p><em>TZS</em><strong>' + tzs(wdAv) + '</strong></p></div>'
                 + '<div class="dh-3" style="margin:12px 0">' + mini('Leo', m.today) + mini('Siku 7', m.week) + mini('Siku 30', m.month) + '</div>'
-                + '<button type="button" class="a-btn kp-main" style="width:100%" onclick="aWdOpen()">Toa pesa</button></section>';
+                + '<div class="kx-two"><button type="button" class="a-btn kp-main" onclick="aWdOpen()">Toa pesa</button><button type="button" class="a-btn s" onclick="aCreate()">Tengeneza hati</button></div></section>';
         }
         function aStatsDraw(d) {
             const pay = f => "aPayF='" + f + "';adminShow('pay')";
@@ -590,7 +590,6 @@
         /* Karatasi moja yenye tabs: Muhtasari · Miamala · Hati · Shughuli · Usalama · Vitendo.
            Data yote inatoka kwenye /api/admin/users/<id>/profile (ombi moja). */
         let aProf = null, aProfI = -1, aProfTab = 'sum', aPf = { pay: '', doc: '' }, aTlN = 60, aProfBusy = 0;
-        const UP_TABS = [['sum', 'Safari', 'chart'], ['pay', 'Miamala', 'card'], ['doc', 'Hati', 'doc'], ['act', 'Vitendo', 'sliders']];
         const UP_KIND = { buy: 'Ununuzi', gift: 'Zawadi', admin: 'Marekebisho ya admin', other: 'Mengineyo' };
         const UP_DAY = 86400000;
         const upSign = n => (n > 0 ? '+' : '') + tzs(n);
@@ -622,13 +621,8 @@
             if (fresh || !same) { aProfTab = 'sum'; aPf = { pay: '', doc: '' }; aTlN = 60; }
             if (!same) aProf = null;
             aProfI = i;
-            const stt = u.is_blocked ? '<span class="au-pill bl">Amezuiwa</span>' : '<span class="au-pill ok">Akaunti hai</span>';
-            const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u);
             aOpen('<div class="a-sh-head au-sh"><div><h3>Mteja #' + Number(u.id) + '</h3></div><button class="a-sh-x" aria-label="Funga" onclick="aClose()">&times;</button></div>'
-                + '<div class="a-sh-body up"><div class="up-hero" id="upKpi"></div>'
-                + '<div class="up-dock">' + (tel ? '<a class="c1" href="tel:' + esc(tel) + '"><i>' + aIc('phone', 22) + '</i>Piga</a>' : '') + (wa ? '<a class="c2" target="_blank" rel="noopener" href="https://wa.me/' + wa + '"><i>' + aIc('chat', 22) + '</i>WhatsApp</a>' : '')
-                + (u.isAdmin ? '' : '<a class="c6" onclick="aClose();aChatOpen(' + Number(u.id) + ')"><i>' + aIc('chat', 22) + '</i>Chat</a><a class="c3" onclick="aUpGo(\'act\')"><i>' + aIc('coin', 22) + '</i>Karata</a>') + '</div>'
-                + '<nav class="au-tabs up-tabs" id="upTabs"></nav><div id="upBody"></div></div>');
+                + '<div class="a-sh-body up kx"><div id="upBody"></div></div>');
             aUpPaint();
             aUpLoad(i);
         }
@@ -646,42 +640,83 @@
         }
         function aUpGo(t) {
             aProfTab = t; aUpPaint();
-            const s = $a('aSheet'), b = $a('upBody');
-            if (s && b && s.scrollTop > b.offsetTop - 70) s.scrollTop = Math.max(0, b.offsetTop - 70);
+            const s = $a('aSheet'); if (s) s.scrollTop = 0;
         }
+        const UP_VIEW = { pay: 'Pesa zake', doc: 'Hati zake', tl: 'Matukio yote', info: 'Taarifa zaidi', act: 'Simamia akaunti' };
         function aUpPaint() {
             if (!$a('upBody')) return;
             const u = aUsrs[aProfI], p = aProf; if (!u) return;
-            const cnt = { pay: p ? p.payments.length : null, doc: p ? p.documents.length : null };
-            $a('upKpi').innerHTML = aUpKpi(u, p);
-            $a('upTabs').innerHTML = UP_TABS.map(t => '<button type="button" class="' + (aProfTab === t[0] ? 'sel' : '') + '" onclick="aUpGo(\'' + t[0] + '\')">' + aIc(t[2], 15) + t[1] + (cnt[t[0]] != null ? '<em>' + tzs(cnt[t[0]]) + '</em>' : '') + '</button>').join('');
-            const draw = { sum: aUpSum, pay: aUpPay, doc: aUpDoc, tl: aUpTl, act: (u, p) => '<section class="up-card">' + aUpAct(u, p) + '</section>' + (p ? aUpSec(u, p) : '') }[aProfTab];
-            $a('upBody').innerHTML = (!p && aProfTab !== 'act') ? aSkel(5) : draw(u, p);
+            if (aProfTab === 'sum') { $a('upBody').innerHTML = aUpHome(u, p); return; }
+            const draw = { pay: aUpPay, doc: aUpDoc, tl: aUpTl, info: aUpSum, act: (u, p) => '<section class="up-card">' + aUpAct(u, p) + '</section>' + (p ? aUpSec(u, p) : '') }[aProfTab];
+            $a('upBody').innerHTML = '<button type="button" class="kx-back" onclick="aUpGo(\'sum\')">‹ ' + esc(u.full_name) + '</button><h3 class="kx-title">' + UP_VIEW[aProfTab] + '</h3>'
+                + (!p && aProfTab !== 'act' ? aSkel(5) : draw(u, p));
+        }
+        // Ujumbe ulioandaliwa: unawekwa kwenye kisanduku cha chat, admin anaamua kama atatuma.
+        let aUpDraft = '';
+        function aUpMsg(uid) {
+            const text = aUpDraft; aClose(); aChatOpen(uid);
+            let n = 0; const t = setInterval(() => {
+                const el = $a('acIn');
+                if (el && aC.uid === uid) { clearInterval(t); if (!el.value) { el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+                else if (++n > 40 || aC.uid !== uid) clearInterval(t);
+            }, 150);
+        }
+        // Jambo moja la kufanya sasa kwa mteja huyu.
+        function aUpNext(u, p) {
+            if (u.isAdmin) return null;
+            const s = p.summary, days = s.lastActivity ? Math.floor((Date.now() - s.lastActivity) / UP_DAY) : 0;
+            const hi = 'Habari ' + String(u.full_name || '').trim().split(' ')[0] + ', ';
+            if (u.is_blocked) return { t: 'Akaunti imezuiwa', d: 'Hawezi kutumia app mpaka umfungulie.', btn: 'Mfungulie', call: 'aBlock(' + aProfI + ')' };
+            if (s.pending) return { t: 'Malipo yanasubiri', d: 'Ana malipo ' + s.pending + ' ambayo hayajakamilika.', btn: 'Angalia malipo', call: "aUpGo('pay')" };
+            if (!s.buyCount && !s.docs) return { t: 'Bado hajaanza', d: 'Amejisajili lakini hajatengeneza hati. Msalimie na umsaidie.', msg: hi + 'karibu KarataPro! Unahitaji msaada kutengeneza hati yako ya kwanza?' };
+            if (!s.buyCount) return { t: 'Anatumia, hajanunua', d: 'Ametengeneza hati lakini hajawahi kulipa.', msg: hi + 'tunaona umeanza kutumia KarataPro. Ukihitaji Karata zaidi au msaada, tuandikie.' };
+            if (!u.isUnlimited && Number(u.coins) < 2) return { t: 'Karata zimeisha', d: 'Mkumbushe aongeze Karata.', msg: hi + 'Karata zako zimekaribia kuisha. Ukiongeza utaendelea kutengeneza hati.' };
+            if (days > 14) return { t: 'Amepotea siku ' + days, d: 'Mkumbushe arudi.', msg: hi + 'tumekukumbuka KarataPro. Kuna tunachoweza kukusaidia?' };
+            return { t: 'Yuko vizuri', d: 'Hakuna cha haraka kwa mteja huyu.' };
+        }
+        // Server inaandika last_seen kila baada ya dakika 5, kwa hiyo "online" ni ya ndani ya dakika 6.
+        function aUpSeen(p) {
+            if (!p) return '';
+            const us = p.user;
+            if (!us.trackingReady) return '<div class="kx-seen">Online/login haijawashwa (endesha migration ya supabase_schema.sql)</div>';
+            const on = us.lastSeenAt && (p.generatedAt || Date.now()) - us.lastSeenAt < 6 * 60000;
+            return '<div class="kx-seen' + (on ? ' on' : '') + '"><b>' + (on ? 'Yupo online' : us.lastSeenAt ? 'Alionekana ' + esc(aAgo(us.lastSeenAt)) : 'Bado hajaonekana') + '</b>'
+                + '<span>' + (us.lastLoginAt ? 'Aliingia mwisho: ' + esc(upDt(us.lastLoginAt)) : 'Hakuna rekodi ya kuingia') + '</span></div>';
+        }
+        function aUpHome(u, p) {
+            const s = p && p.summary, id = Number(u.id), tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u), nx = p && aUpNext(u, p);
+            aUpDraft = (nx && nx.msg) || '';
+            const num = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
+            const act = (ic, l, attr) => '<a ' + attr + '><i>' + aIc(ic, 20) + '</i>' + l + '</a>';
+            const step = (done, l) => '<li class="' + (done ? 'on' : '') + '"><i>' + (done ? '✓' : '') + '</i>' + l + '</li>';
+            const row = (v, ic, l, d) => '<button type="button" onclick="aUpGo(\'' + v + '\')"><i>' + aIc(ic, 19) + '</i><span><b>' + l + '</b><small>' + d + '</small></span><em>›</em></button>';
+            let h = '<header class="kx-who"><span>' + auInit(u) + '</span><h2>' + esc(u.full_name) + '</h2><p>' + esc(localPhone(u.phone) || u.email || '—') + '</p><small class="' + (u.is_blocked ? 'bad' : '') + '">' + (u.is_blocked ? 'Amezuiwa' : 'Akaunti hai') + ' · tangu ' + esc(fmtDate(u.created_at)) + '</small>' + aUpSeen(p) + '</header>'
+                + '<nav class="kx-acts">' + (tel ? act('phone', 'Piga', 'href="tel:' + esc(tel) + '"') : '')
+                + (wa ? act('chat', 'WhatsApp', 'target="_blank" rel="noopener" href="https://wa.me/' + wa + (aUpDraft ? '?text=' + encodeURIComponent(aUpDraft) : '') + '"') : '')
+                + (u.isAdmin ? '' : act('send', 'Chat', 'onclick="aUpMsg(' + id + ')"') + act('coin', 'Karata', 'onclick="aUpGo(\'act\')"')) + '</nav>';
+            if (!p) return h + aSkel(4);
+            if (nx) h += '<section class="kx-next"><small>Cha kufanya sasa</small><h3>' + esc(nx.t) + '</h3><p>' + esc(nx.d) + '</p>'
+                + (nx.msg ? '<blockquote>' + esc(nx.msg) + '</blockquote><button type="button" onclick="aUpMsg(' + id + ')">Andika ujumbe huu</button>' : '')
+                + (nx.call ? '<button type="button" onclick="' + nx.call + '">' + nx.btn + '</button>' : '') + '</section>';
+            const al = upAlerts(p).filter(x => x[0] !== 'info' && !(u.is_blocked && x[1] === 'Akaunti hii imezuiwa.'));
+            if (al.length) h += '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>';
+            return h + '<section class="kx-nums">' + num(u.isUnlimited ? '∞' : tzs(u.coins), 'Karata') + num(tzs(s.spentTzs), 'TZS amelipa') + num(tzs(s.docs), 'Hati') + '</section>'
+                + '<ol class="kx-steps">' + step(true, 'Amejisajili') + step(s.docs, 'Ametengeneza') + step(s.buyCount, 'Amenunua') + '</ol>'
+                + '<nav class="kx-list">' + row('pay', 'card', 'Pesa zake', s.buyCount ? 'Amenunua mara ' + tzs(s.buyCount) + ' · mwisho ' + esc(upDt(s.lastPay)) : 'Hajalipa bado')
+                + row('doc', 'doc', 'Hati zake', s.docs ? 'Hati ' + tzs(s.docs) + ' · mwisho ' + esc(upDt(s.lastDoc)) : 'Hakuna hati bado')
+                + row('tl', 'chart', 'Matukio yote', 'Kila alichofanya, kwa tarehe')
+                + row('info', 'idc', 'Taarifa zaidi', 'Maelezo yako, hesabu ya Karata, ripoti')
+                + row('act', 'sliders', 'Simamia akaunti', 'Karata, nenosiri, kuzuia, kufuta') + '</nav>';
         }
         let aUpAnim = 0;
-        function aUpKpi(u, p) {
-            const s = p && p.summary;
-            return '<div class="kt"><div class="kt-top"><span class="kt-photo">' + auInit(u) + '</span><div><h2>' + esc(u.full_name) + '</h2><b>' + esc(localPhone(u.phone) || u.email || '—') + '</b><small>Alijiunga ' + esc(fmtDate(u.created_at, true)) + '</small>' + (u.isAdmin ? '<small>ADMIN</small>' : '') + '</div>'
-                + '<em class="kt-stamp' + (u.is_blocked ? ' bad' : '') + '">' + (u.is_blocked ? 'AMEZUIWA' : 'HAI') + '</em></div>'
-                + '<div class="kt-bal"><p>' + (u.isUnlimited ? '<b>∞</b> Unlimited' : '<b>' + tzs(u.coins) + '</b> Karata') + '</p><span>Amelipa <b>' + (s ? 'TZS ' + tzs(s.spentTzs) : '…') + '</b></span></div></div>';
-        }
-        function upJourney(u, p) {
-            const s = p.summary, step = (done, t, d) => '<li class="' + (done ? 'done' : '') + '"><b>' + t + '</b><small>' + d + '</small></li>';
-            return '<section class="up-card kt-way"><h4>Safari yake</h4><ol>'
-                + step(true, 'Amejisajili', esc(upDt(p.user.createdAt)))
-                + step(s.buyCount, s.buyCount ? 'Amenunua mara ' + tzs(s.buyCount) : 'Bado hajanunua', s.buyCount ? 'Mwisho: ' + esc(upDt(s.lastPay)) : 'Hajalipa bado.')
-                + step(s.docs, s.docs ? 'Ametengeneza hati ' + tzs(s.docs) : 'Bado hajatengeneza hati', s.docs ? 'Mwisho: ' + esc(upDt(s.lastDoc)) : (Number(u.coins) > 0 ? 'Ana Karata, msaidie aanze.' : 'Msaidie aanze.'))
-                + '</ol>' + (u.isAdmin ? '' : '<button type="button" class="kt-go" onclick="aClose();aChatOpen(' + Number(u.id) + ')">Mtumie ujumbe</button>')
-                + '<button type="button" class="kt-more" onclick="aUpGo(\'tl\')">Historia yote</button></section>';
-        }
         function upAlerts(p) {
             const a = [], s = p.summary, c = p.coins, us = p.user, now = Date.now();
             if (us.isBlocked) a.push(['bad', 'Akaunti hii imezuiwa.']);
             if (us.resetLockedUntil > now) a.push(['bad', 'Kuweka upya nenosiri kumefungwa hadi ' + upDt(us.resetLockedUntil) + ' (majaribio ' + us.resetFails + ' yameshindwa).']);
             if (c.diff !== 0) a.push(['warn', 'Salio halilingani na historia: tofauti ya ' + (c.diff > 0 ? '+' : '') + c.diff + ' Karata. Inaweza kutokana na bonasi ya awali au marekebisho ya zamani yasiyorekodiwa.']);
-            if (p.related.length) a.push(['warn', 'Kifaa/kivinjari chake pia kimetumika na akaunti ' + p.related.length + ' nyingine (angalia tab ya Vitendo).']);
+            if (p.related.length) a.push(['warn', 'Kifaa/kivinjari chake pia kimetumika na akaunti ' + p.related.length + ' nyingine (angalia Simamia akaunti).']);
             if (s.failed >= 3) a.push(['warn', 'Malipo ' + s.failed + ' yameshindwa — huenda ana tatizo la kulipa.']);
-            if (s.pending) a.push(['info', 'Ana malipo ' + s.pending + ' yanayosubiri (tab ya Miamala).']);
+            if (s.pending) a.push(['info', 'Ana malipo ' + s.pending + ' yanayosubiri (angalia Pesa zake).']);
             if (us.mustChangePassword) a.push(['info', 'Bado hajabadilisha nenosiri la muda alilopewa na admin.']);
             if (!s.buyCount && !s.docs) a.push(['info', 'Hajawahi kununua wala kutengeneza hati.']);
             else if (!s.buyCount) a.push(['info', 'Hajawahi kununua kwa pesa.']);
@@ -689,15 +724,13 @@
             return a;
         }
         function aUpSum(u, p) {
-            const s = p.summary, c = p.coins, us = p.user, al = upAlerts(p);
+            const s = p.summary, c = p.coins, us = p.user;
             const led = (l, v, cls) => '<div class="' + (cls || '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
             const okLed = c.diff === 0 ? '<span class="au-pill ok">Linalingana</span>' : '<span class="au-pill bl">Tofauti ' + (c.diff > 0 ? '+' : '') + c.diff + '</span>';
             const types = Object.keys(s.byType).sort((a, b) => s.byType[b].count - s.byType[a].count), tmax = Math.max(1, ...types.map(t => s.byType[t].count));
             const pk = s.topPackages;
             const peak = s.hours.indexOf(Math.max(...s.hours)), h2 = n => String(n % 24).padStart(2, '0') + ':00';
-            return (al.length ? '<section class="up-al">' + al.map(x => '<p class="' + x[0] + '">' + esc(x[1]) + '</p>').join('') + '</section>' : '')
-                + upJourney(u, p)
-                + '<section class="up-card up-info"><dl class="a-dl">' + upDl('Barua pepe', esc(u.email || '—')) + upDl('Alijiunga', esc(fmtDate(u.created_at, true))) + upDl('Ununuzi wa mwisho', esc(upDt(s.lastPay))) + upDl('Hati ya mwisho', esc(upDt(s.lastDoc))) + '</dl></section>'
+            return ''
                 + '<section class="up-card up-note"><h4>Maelezo yako ya faragha <small>Mteja haoni</small></h4>'
                 + '<textarea id="upNote" maxlength="600" placeholder="Mfano: Analipa kupitia M-Pesa tu, amemwahidi kurudishiwa Karata..."' + (us.noteReady ? '' : ' disabled') + '>' + esc(us.adminNote) + '</textarea>'
                 + (us.noteReady ? '<button type="button" class="a-btn v full" style="margin-top:8px;width:100%" onclick="aUpNoteSave()">' + aIc('save', 16) + 'Hifadhi maelezo</button>' : '<p class="up-hint">Maelezo yanahitaji migration mpya ya <b>supabase_schema.sql</b>.</p>') + '</section>'
