@@ -1277,3 +1277,5 @@ body.is-admin .ch-wrap.adm .ch-bubble b{color:#0b5d55}
 #aSheet .kx-seen b::before{content:"";width:8px;height:8px;border-radius:50%;background:#9aa0b0}
 #aSheet .kx-seen.on b{color:#166534;background:#dcfce7;border-color:#dcfce7}
 #aSheet .kx-seen.on b::before{background:#16a34a}
+/* PC/tablet: grafu ya mapato isivimbe */
+@media (min-width:700px){#adminApp .dh-rev svg{display:block;width:100%;height:220px}}
