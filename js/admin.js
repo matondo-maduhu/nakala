@@ -356,10 +356,8 @@
             aPayLoad();
         }
         function aPayStat() {
-            const el = $a('axSt'), d = aCache.stats; if (!el) return;
-            const bl = $a('axBal'); if (bl && d) bl.innerHTML = '<div class="bv"><small>Salio lililopo</small><b>TZS ' + tzs(Math.max(0, (d.revenue || 0) - (d.withdrawn || 0))) + '</b></div><div><small>Zilizotolewa</small><b>TZS ' + tzs(d.withdrawn || 0) + '</b></div>';
-            const t = (c, l, v) => '<p class="' + c + '"><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
-            el.innerHTML = d ? t('g', 'Zimekamilika', d.completed) + t('w', 'Zinasubiri', d.pending) + t('f', 'Zimeshindwa', d.failed) : '';
+            const d = aCache.stats; if (!d) return;
+            document.querySelectorAll('#mxSt [data-n]').forEach(el => { el.textContent = tzs(d[el.dataset.n] || 0); });
         }
         function aMore(show, fn) {
             const old = $a('axMore'); if (old) old.remove();
@@ -399,21 +397,39 @@
         }
         /* ---------- Miamala ---------- */
         function aPay() {
-            const st = aCache.stats || {}, cnt = { completed: st.completed, pending: st.pending, failed: st.failed };
-            const chips = [['', 'Zote'], ['pending', 'Zinasubiri'], ['completed', 'Zimekamilika'], ['failed', 'Zimeshindwa']].map(x => '<button class="a-chip' + (aPayF === x[0] ? ' active' : '') + '" onclick="aPayF=\'' + x[0] + '\';aPay()">' + x[1] + (cnt[x[0]] != null ? '<em>' + tzs(cnt[x[0]]) + '</em>' : '') + '</button>').join('')
-                + '<button id="aTrashChip" class="a-chip trash' + (aPayF === 'trash' ? ' active' : '') + '" onclick="aPayF=\'trash\';aPay()">' + aIc('trash', 12) + ' Trash' + (aTrashN ? ' (' + aTrashN + ')' : '') + '</button>';
-            const bar = aPayF === 'trash' ? '<div class="a-trashbar" id="aTrashBar"><span>Yanasubiri na yaliyoshindwa huhamia hapa baada ya saa 3. Yaliyoshindwa unaweza kuyafuta wakati wowote; yanayosubiri yanafutika baada ya siku 7 (mteja anaweza kuwa amelipa na malipo yakachelewa).</span></div>' : '';
+            const st = aCache.stats || {};
+            const tile = (f, k, l, c) => '<button type="button" class="' + c + (aPayF === f ? ' on' : '') + '" onclick="aPayF=\'' + f + '\';aPay()"><b' + (k ? ' data-n="' + k + '"' : '') + '>' + (k ? (st[k] != null ? tzs(st[k]) : '…') : '∑') + '</b><small>' + l + '</small></button>';
             const q = axQ || (axFrom || axTo ? '' : 'all');
-            const qb = [['all', 'Zote'], ['today', 'Leo'], ['yest', 'Jana'], ['w7', 'Siku 7'], ['d30', 'Siku 30']].map(x => '<button type="button" data-k="' + x[0] + '" class="' + (q === x[0] ? 'on' : '') + '" onclick="aPayRange(\'' + x[0] + '\')">' + x[1] + '</button>').join('')
-                + '<button type="button" onclick="this.closest(\'#axPay\').classList.toggle(\'dates\')">Chagua tarehe</button>';
-            $a('adminBody').innerHTML = '<section class="ap-hero' + (q ? '' : ' dates') + '" id="axPay"><div class="ap-h1"><div><small>Mauzo ya kipindi</small><h2 id="axTot">TZS …</h2><span id="axCnt">Miamala …</span></div><button type="button" class="ap-csv" onclick="aPayCsv()" aria-label="Pakua Excel (CSV)">' + aIc('save', 16) + '<span>CSV</span></button></div>'
-                + '<div class="ap-q" id="axQ">' + qb + '</div>'
-                + '<div class="ap-d"><label>Kuanzia<input id="axF" type="date" value="' + axFrom + '" onchange="aPayCustom(\'f\',this.value)"></label><label>Hadi<input id="axT" type="date" value="' + axTo + '" onchange="aPayCustom(\'t\',this.value)"></label></div></section><div class="ax-stick">'
-                + '<div class="a-search au-search">' + aIc('search', 18) + '<input id="aq" placeholder="Tafuta reference au namba ya simu..." oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></div><div class="a-chips ap-chips">' + chips + '</div></div>' + bar + aReconCard() + '<div id="aList" class="a-list">' + aSkel(5) + '</div>';
+            const qb = [['today', 'Leo'], ['yest', 'Jana'], ['w7', 'Siku 7'], ['d30', 'Siku 30'], ['all', 'Zote']].map(x => '<button type="button" data-k="' + x[0] + '" class="' + (q === x[0] ? 'on' : '') + '" onclick="aPayRange(\'' + x[0] + '\')">' + x[1] + '</button>').join('');
+            const trash = aPayF === 'trash';
+            const bar = trash ? '<div class="a-trashbar" id="aTrashBar"><span>Yanasubiri na yaliyoshindwa huhamia hapa baada ya saa 3. Yaliyoshindwa unaweza kuyafuta wakati wowote; yanayosubiri yanafutika baada ya siku 7 (mteja anaweza kuwa amelipa na malipo yakachelewa).</span></div>' : '';
+            const early = st.pending > 0 || aPayF === 'pending';
+            $a('adminBody').innerHTML = '<div class="mx">'
+                + '<section class="mx-sum' + (q ? '' : ' dates') + '" id="axPay"><div class="mx-q" id="axQ">' + qb + '</div>'
+                + '<div class="mx-tot"><div><h2 id="axTot">TZS …</h2><span id="axCnt">Miamala …</span></div>'
+                + '<nav><button type="button" onclick="this.closest(\'#axPay\').classList.toggle(\'dates\')">' + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>' + '<small>Tarehe</small></button><button type="button" onclick="aPayCsv()">' + aIc('dl', 18) + '<small>Excel</small></button></nav></div>'
+                + '<div class="mx-d"><label>Kuanzia<input id="axF" type="date" value="' + axFrom + '" onchange="aPayCustom(\'f\',this.value)"></label><label>Hadi<input id="axT" type="date" value="' + axTo + '" onchange="aPayCustom(\'t\',this.value)"></label></div></section>'
+                + '<nav class="mx-st" id="mxSt">' + tile('', '', 'Zote', 'all') + tile('completed', 'completed', 'Zimekamilika', 'ok') + tile('pending', 'pending', 'Zinasubiri', 'wt') + tile('failed', 'failed', 'Zimeshindwa', 'fl') + '</nav>'
+                + '<div class="mx-find"><label>' + aIc('search', 18) + '<input id="aq" placeholder="Namba ya simu au reference" oninput="clearTimeout(aT);aT=setTimeout(aPayLoad,300)"></label>'
+                + '<button type="button" id="aTrashChip" class="' + (trash ? 'on' : '') + '" aria-label="Trash" onclick="aPayF=aPayF===\'trash\'?\'\':\'trash\';aPay()">' + aIc('trash', 18) + (aTrashN ? '<em>' + aTrashN + '</em>' : '') + '</button></div>'
+                + bar + (early ? aReconCard() : '') + '<div id="aList" class="a-list">' + aSkel(5) + '</div>' + (early ? '' : aReconCard()) + '</div>';
             aPayStat();
             if (!aCache.stats) adminApi('/stats').then(d => { aCache.stats = d; aPayStat(); }).catch(() => {});
             aPayLoad();
             aReconcile(false);
+        }
+        // Kutoka kwenye muamala hadi ukurasa wa mteja wake
+        async function aPayClient(i) {
+            const p = aPays[i], id = Number(p.user_id), phone = localPhone((p.user && p.user.phone) || p.phone_number);
+            aClose(); auF = ''; adminShow('users');
+            const box = $a('auq'); if (box) box.value = phone;
+            await aUsersLoad();
+            const n = aUsrs.findIndex(u => Number(u.id) === id);
+            if (n >= 0) aUserOpen(n, true); else aToast('Mteja hakupatikana.', 1);
+        }
+        function aPayCopy(ref) {
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ref).then(() => aToast('Imenakiliwa.'), () => aToast('Imeshindwa kunakili.', 1));
+            else aToast('Nakili mwenyewe kwenye skrini.', 1);
         }
         let aReconLast = null, aReconAt = 0, aReconBusy = false;
         function aReconInner() {
@@ -456,13 +472,14 @@
                 d.rows += aPayRow(p, i); if (p.status === 'completed') d.sum += Number(p.amount_tzs) || 0;
             });
             const partial = aPays.length % 100 === 0, typed = $a('aq') && $a('aq').value;
-            return days.map((d, n) => '<h4 class="ap-day"><span>' + esc(d.k) + '</span>' + (d.sum && !typed && !(partial && n === days.length - 1) ? '<b>TZS ' + tzs(d.sum) + '</b>' : '') + '</h4>' + d.rows).join('');
+            return days.map((d, n) => '<section class="mx-day"><h4 class="ap-day"><span>' + esc(d.k) + '</span>' + (d.sum && !typed && !(partial && n === days.length - 1) ? '<b>TZS ' + tzs(d.sum) + '</b>' : '') + '</h4>' + d.rows + '</section>').join('');
         }
         function aPayRow(p, i) {
             const st = PAY_STATUS[p.status] || { label: p.status, cls: 'neutral' }, u = p.user || {};
-            const ic = p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fail' : 'wait';
             const k = aPayF === 'trash' ? 'tr' : p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fl' : 'wt';
-            return '<button class="a-row ap-row ' + k + '" onclick="aPayOpen(' + i + ')"><span class="a-ri ' + ic + '">' + aIc(ic, 20) + '</span><span class="a-mid"><div class="a-t">' + esc(u.name || localPhone(p.phone_number)) + '</div><div class="a-s">' + esc(p.package_label) + ' · ' + esc(new Date(aPayWhen(p)).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) + '</div></span><span class="a-end"><span class="ap-amt' + (p.status === 'completed' ? ' ok' : '') + '">' + (p.status === 'completed' ? '+' : '') + tzs(p.amount_tzs) + '</span><span class="badge ' + st.cls + '">' + st.label + '</span></span></button>';
+            const name = u.name || localPhone(p.phone_number);
+            const time = new Date(aPayWhen(p)).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+            return '<button type="button" class="mx-row ' + k + '" onclick="aPayOpen(' + i + ')"><i>' + esc(String(name || '?').trim().charAt(0).toUpperCase()) + '</i><span><b>' + esc(name) + '</b><small>' + esc(time) + ' · ' + esc(p.package_label) + '</small></span><span class="mx-end"><b>' + tzs(p.amount_tzs) + '</b><small>' + esc(st.label) + '</small></span></button>';
         }
         async function aPayLoad() {
             await aRun(async () => {
@@ -471,24 +488,28 @@
                 const d = await adminApi(aPayUrl(0));
                 if (!$a('aList') || aCur !== 'pay') return;
                 aPays = d.payments; aTrashN = d.trashCount || 0;
-                const tc = $a('aTrashChip'); if (tc) tc.innerHTML = aIc('trash', 12) + ' Trash' + (aTrashN ? ' (' + aTrashN + ')' : '');
+                const tc = $a('aTrashChip'); if (tc) tc.innerHTML = aIc('trash', 18) + (aTrashN ? '<em>' + aTrashN + '</em>' : '');
                 $a('aList').innerHTML = aPayList() || '<div class="a-empty">' + (aPayF === 'trash' ? 'Trash ni tupu.' : 'Hakuna miamala.') + '</div>';
                 aTrashBarDraw(); aPaySum(d); aMore(d.payments.length === 100, aPayMore);
             });
         }
         function aPayOpen(i) {
             const p = aPays[i], u = p.user || {}, st = PAY_STATUS[p.status] || { label: p.status, cls: 'neutral' };
-            const ic = p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fail' : 'wait';
+            const k = p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fl' : 'wt';
             const dd = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
-            aOpen('<div class="a-sh-head"><span class="a-ri ' + ic + '">' + aIc(ic, 24) + '</span><div><h3>TZS ' + tzs(p.amount_tzs) + '</h3><p>' + esc(p.package_label) + '</p></div><button class="a-sh-x" onclick="aClose()">&times;</button></div><div class="a-sh-body"><dl class="a-dl">'
-                + dd('Hali', '<span class="badge ' + st.cls + '">' + st.label + '</span>') + dd('Mteja', esc(u.name || '—')) + dd('Simu ya malipo', esc(localPhone(p.phone_number)))
-                + dd('Reference', '<span class="mono" style="font-size:.7rem">' + esc(p.reference) + '</span>') + (p.provider_ref ? dd('Ref ya mtoa huduma', '<span class="mono" style="font-size:.7rem">' + esc(p.provider_ref) + '</span>') : '')
-                + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Karata', '<span class="mcoin"></span>' + tzs(p.coins_awarded || 0)))
+            const tel = String(p.phone_number || '').replace(/\D/g, ''), intl = tel.charAt(0) === '0' ? '255' + tel.slice(1) : tel;
+            const act = (ic, l, attr) => '<a ' + attr + '><i>' + aIc(ic, 20) + '</i>' + l + '</a>';
+            aOpen('<div class="a-sh-head"><div><h3>Muamala</h3></div><button class="a-sh-x" aria-label="Funga" onclick="aClose()">&times;</button></div><div class="a-sh-body mx-sheet">'
+                + '<header class="' + k + '"><h2>TZS ' + tzs(p.amount_tzs) + '</h2><em>' + esc(st.label) + '</em><p>' + esc(u.name || '—') + ' · ' + esc(p.package_label) + '</p></header>'
+                + '<nav>' + (tel ? act('phone', 'Piga', 'href="tel:+' + intl + '"') + act('chat', 'WhatsApp', 'target="_blank" rel="noopener" href="https://wa.me/' + intl + '"') : '')
+                + (p.user_id && !u.deleted ? act('idc', 'Mteja', 'onclick="aPayClient(' + i + ')"') : '') + act('doc', 'Nakili ref', 'onclick="aPayCopy(aPays[' + i + '].reference)"') + '</nav>'
+                + (p.status !== 'completed' ? '<button type="button" class="mx-go" onclick="aSettle(' + i + ')">Thibitisha malipo haya</button>' : '')
+                + '<dl class="a-dl">' + dd('Simu ya malipo', esc(localPhone(p.phone_number)))
+                + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Karata', tzs(p.coins_awarded || 0)))
                 + dd('Ilianzishwa', esc(fmtDate(p.created_at, true))) + (p.completed_at ? dd('Ilikamilika', esc(fmtDate(p.completed_at, true))) : '')
+                + dd('Reference', '<span class="mono" style="font-size:.7rem">' + esc(p.reference) + '</span>') + (p.provider_ref ? dd('Ref ya mtoa huduma', '<span class="mono" style="font-size:.7rem">' + esc(p.provider_ref) + '</span>') : '')
                 + (p.status !== 'completed' ? dd('Trash', aPayF === 'trash' ? 'Yupo Trash' : esc(aLeft(p))) : '') + '</dl>'
-                + '<div class="a-btns">' + (p.status !== 'completed' ? '<button class="a-btn g" onclick="aSettle(' + i + ')">' + aIc('ok', 16) + 'Thibitisha</button>' : '')
-                + (aPayF === 'trash' ? '<button class="a-btn r" onclick="aTrashDel(' + i + ')">' + aIc('trash', 16) + 'Futa kabisa</button>' : '')
-                + '<button class="a-btn s full" onclick="aClose()">Funga</button></div></div>');
+                + (aPayF === 'trash' ? '<div class="a-btns"><button class="a-btn r full" onclick="aTrashDel(' + i + ')">' + aIc('trash', 16) + 'Futa kabisa</button></div>' : '') + '</div>');
         }
         async function aSettle(i) {
             const p = aPays[i];
