@@ -1969,7 +1969,7 @@ def build_offer(d):
 @require_admin
 def admin_offer():
     try:
-        st = get_settings()
+        st = get_settings(fresh=True)   # admin: soma upya ili offer isipotee kwa kumbukumbu ya zamani
         items = offers_list(st)
         if request.method == 'GET':
             rows = offer_rows()
@@ -2568,13 +2568,14 @@ def api_streak_top():
         return jsonify({'ok': False, 'top': []})
 
 
-_NOTIF_CACHE = {'at': 0, 'rows': []}
+_NOTIF_CACHE = {'at': 0, 'rows': [], 'seg': {}}
+PUSH_SEG_KEY = 'push_segments'   # {id ya ujumbe: kundi}; ujumbe usio humu ni wa watu wote
 _NOTIF_USER_TS = {}
 
 
 @app.route('/api/notifications', methods=['GET'])
 def api_notifications():
-    """In-app notification inbox: the latest broadcasts sent by admin (same list for everyone)."""
+    """In-app notification inbox: broadcasts za admin. Ujumbe wa kundi unaonekana kwa kundi hilo tu."""
     if rate_limited(f'notif_list:{client_ip()}', 120, 60):
         return too_many_requests()
     uid = optional_user_id()
@@ -2589,17 +2590,26 @@ def api_notifications():
             if len(_NOTIF_USER_TS) > 5000:
                 _NOTIF_USER_TS.clear()
             _NOTIF_USER_TS[uid] = since
-        # Orodha ya arifa ni ile ile kwa kila mtu: inasomwa mara moja kila sekunde 45, kisha kuchujwa kwenye server.
+        # Orodha inasomwa mara moja kila sekunde 45, kisha kuchujwa kwa kila mtumiaji kwenye server.
         if now_ms() - _NOTIF_CACHE['at'] > 45000:
             _NOTIF_CACHE['rows'] = sb_select('push_messages', {'select': 'id,title,body,url,created_at', 'order': 'id.desc', 'limit': '30'})
+            _NOTIF_CACHE['seg'] = _push_segments()
             _NOTIF_CACHE['at'] = now_ms()
-        rows = [r for r in _NOTIF_CACHE['rows'] if not since or int(r.get('created_at') or 0) >= since]
+        segs = _NOTIF_CACHE.get('seg') or {}
+        rows = [r for r in _NOTIF_CACHE['rows'] if (not since or int(r.get('created_at') or 0) >= since)
+                and (not segs.get(str(r.get('id'))) or segment_filter(segs[str(r.get('id'))])(uid))]
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
         print(f'[Notifications] {e}', flush=True)
         return jsonify({'items': []})
     return jsonify({'items': rows})
+
+
+def _push_segments():
+    rows = sb_select('app_settings', {'select': 'value', 'key': f'eq.{PUSH_SEG_KEY}', 'limit': '1'})
+    v = rows[0].get('value') if rows else {}
+    return v if isinstance(v, dict) else {}
 
 
 def _push_one(sub: dict, payload: str, priv: str, subject: str) -> str:
@@ -2624,9 +2634,18 @@ def admin_push_stats():
     try:
         history = sb_select('push_messages', {'select': 'id,title,body,url,total,sent,failed,created_at',
                                               'order': 'id.desc', 'limit': '10'})
+        segs = _push_segments()
+        for h in history:
+            h['segment'] = segs.get(str(h.get('id')), '')
+        devices = sb_select_all('push_subscriptions', {'select': 'user_id'})
+        audience = {'': len(devices)}
+        for seg in ('never', 'inactive', 'buyers'):
+            keep = segment_filter(seg)
+            audience[seg] = sum(1 for x in devices if keep(x.get('user_id')))
         return jsonify({
+            'audience': audience,
             'configured': push_ready(), 'libInstalled': webpush is not None,
-            'subscribers': sb_count('push_subscriptions', {}),
+            'subscribers': len(devices),
             'mine': sb_count('push_subscriptions', {'user_id': f'eq.{g.user_id}'}),
             'history': history,
         })
@@ -2677,8 +2696,10 @@ def admin_push_send():
         msg_id = int(d['messageId']) if d.get('messageId') else None
     except (TypeError, ValueError):
         return jsonify({'error': 'Taarifa si sahihi.'}), 400
+    segment = d.get('segment') if d.get('segment') in ('never', 'inactive', 'buyers') else ''
     try:
         if msg_id:
+            segment = _push_segments().get(str(msg_id), '')   # kuendelea: kundi lile lile lililohifadhiwa
             rows = sb_select('push_messages', {'select': '*', 'id': f'eq.{msg_id}', 'limit': '1'})
             if not rows:
                 return jsonify({'error': 'Ujumbe haupatikani.'}), 404
@@ -2691,18 +2712,29 @@ def admin_push_send():
                 return jsonify({'error': 'Jaza kichwa na ujumbe.'}), 400
             msg = {'id': 0, 'title': title, 'body': body, 'url': url, 'sent': 0, 'failed': 0, 'total': 0}
             if not test:
-                keep = segment_filter(d.get('segment'))
+                keep = segment_filter(segment)
                 msg['total'] = (sum(keep(x['user_id']) for x in sb_select_all('push_subscriptions', {'select': 'user_id'}))
-                                if d.get('segment') else sb_count('push_subscriptions', {}))
+                                if segment else sb_count('push_subscriptions', {}))
+                if segment and not msg['total']:
+                    return jsonify({'error': 'Hakuna simu yenye arifa katika kundi hili.'}), 400
                 created = sb_insert('push_messages', {'title': title, 'body': body, 'url': url, 'total': msg['total'],
                                                       'sent': 0, 'failed': 0, 'created_at': now_ms()})
                 msg['id'] = int(created['id'])
+                if segment:
+                    try:
+                        segs = _push_segments()
+                        segs[str(msg['id'])] = segment
+                        save_setting(PUSH_SEG_KEY, {k: segs[k] for k in sorted(segs, key=int)[-100:]})
+                    except Exception:
+                        sb_delete('push_messages', {'id': f"eq.{msg['id']}"})   # bila kundi ingeonekana kwa wote
+                        raise
+                _NOTIF_CACHE['at'] = 0
 
         q = {'select': 'id,user_id,endpoint,p256dh,auth', 'id': f'gt.{after}', 'order': 'id.asc', 'limit': str(PUSH_CHUNK)}
         if test:
             q['user_id'] = f'eq.{g.user_id}'
         page = sb_select('push_subscriptions', q)
-        keep = segment_filter(None if test else d.get('segment'))
+        keep = segment_filter(None if test else segment)
         subs = [x for x in page if keep(x.get('user_id'))]
         payload = json.dumps({'title': msg['title'], 'body': msg['body'], 'url': msg['url'],
                               'tag': f"msg-{msg['id']}" if msg['id'] else 'malimi-test'}, ensure_ascii=False)
