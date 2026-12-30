@@ -10,7 +10,8 @@
     modal.appendChild(sheet);
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const button = (cls, text, run) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', () => run(b)); return b; };
-    const DOCS = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA' };
+    const DOCS = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA', cardcopy: 'Nakala ya Kadi', wakala: 'Bango la Wakala',
+        nauli: 'Stika ya Nauli', tozo: 'Bango la Tozo', passport: 'Passport Size', sigstamp: 'Sahihi & Muhuri', idcard: 'Kadi ya Kazi' };
     const num = n => Number(n || 0).toLocaleString('en-US');
 
     function info(o) {
@@ -101,4 +102,58 @@
         try { localStorage.setItem('kp_offer_seen', key); } catch (e) {}
         openOfferModal();
     }, 2500);
+})();
+
+/* Kitufe cha OFFER: mtumiaji anakiburuta popote kwenye screen; mahali panakumbukwa kwenye simu yake. */
+(function () {
+    const fab = document.getElementById('offerFab');
+    if (!fab || !window.PointerEvent) return;
+    const KEY = 'kp_offer_pos', TOP = 8, BOTTOM = 84;   // BOTTOM: nafasi ya menyu ya chini
+    const clamp = v => Math.max(0, Math.min(1, v));
+    function place(p) {
+        fab.style.setProperty('--fx', p.x);
+        fab.style.setProperty('--fy', p.y);
+        fab.classList.add('moved');
+        fab.classList.toggle('at-left', p.x < .03);
+        fab.classList.toggle('at-right', p.x > .97);
+    }
+    try {
+        const p = JSON.parse(localStorage.getItem(KEY));
+        if (p && isFinite(p.x) && isFinite(p.y)) place({ x: clamp(p.x), y: clamp(p.y) });
+    } catch (e) {}
+    let drag = null, skipClick = false;
+    fab.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        const r = fab.getBoundingClientRect();
+        skipClick = false;
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: fab.offsetWidth, h: fab.offsetHeight, moved: false, pos: null };
+        try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    fab.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;   // mguso mdogo bado ni kubonyeza
+        drag.moved = true;
+        fab.classList.add('dragging');
+        const W = document.documentElement.clientWidth, H = window.innerHeight;
+        drag.pos = { x: clamp((e.clientX - drag.dx) / (W - drag.w)), y: clamp((e.clientY - drag.dy - TOP) / (H - TOP - BOTTOM - drag.h)) };
+        place(drag.pos);
+    });
+    function end(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (drag.moved) {
+            skipClick = true;
+            try { localStorage.setItem(KEY, JSON.stringify(drag.pos)); } catch (err) {}
+        }
+        fab.classList.remove('dragging');
+        drag = null;
+    }
+    fab.addEventListener('pointerup', end);
+    fab.addEventListener('pointercancel', end);
+    fab.addEventListener('click', e => {
+        if (!skipClick) return;
+        skipClick = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();   // kuburuta kusifungue dirisha la offer
+    }, true);
+    fab.title = 'Bonyeza kuona offer, buruta kukisogeza';
 })();

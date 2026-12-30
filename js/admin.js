@@ -982,7 +982,22 @@
             happy: ['⏰', 'Happy Hour', ['percent', 'fromHour', 'toHour', 'packageIds']], service: ['📄', 'Punguzo la huduma', ['docType', 'cost']],
             comeback: ['👋', 'Rudi tena', ['idleDays', 'percent', 'bonus', 'packageIds']], gift: ['🎁', 'Zawadi ya bure', ['coins']] };
         const OFL = { bonus: 'Karata za bonus', packageId: 'Kifurushi', coins: 'Karata', days: 'Siku za Unlimited', amountTzs: 'Bei (TZS)', percent: 'Punguzo %', fromHour: 'Kuanzia saa (0–23)', toHour: 'Hadi saa (1–24)', docType: 'Huduma', cost: 'Karata mpya', idleDays: 'Siku bila kununua' };
-        let ofEdit = null, ofType = 'bonus', ofFilter = 'all', ofData = { offers: [], packages: [] };
+        const OFH = { bonus: 'Mteja akinunua kifurushi anapata Karata za ziada bure.', special: 'Kifurushi kipya cha muda: unapanga Karata (au siku za Unlimited) na bei yake.',
+            discount: 'Bei ya vifurushi inapungua kwa asilimia uliyoweka.', newbie: 'Kwa ambao hawajawahi kununua: punguzo, bonus au vyote viwili.',
+            happy: 'Punguzo linalowaka kwa siku na saa ulizochagua tu.', service: 'Huduma moja inagharimu Karata chache kwa muda huu.',
+            comeback: 'Kwa walionunua zamani ila wamekaa kimya siku ulizotaja.', gift: 'Mtumiaji anabonyeza kitufe cha Offer na kuchukua Karata bure mara moja.' };
+        const OF_SVC = [['tin', 'TIN Certificate'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'Copy ya NIDA'], ['cardcopy', 'Nakala ya Kadi'], ['wakala', 'Bango la Wakala'], ['nauli', 'Stika ya Nauli'], ['tozo', 'Bango la Tozo'], ['passport', 'Passport Size'], ['sigstamp', 'Sahihi & Muhuri'], ['idcard', 'Kadi ya Kazi']];
+        const OF_DAYS = ['Jumatatu', 'Jumanne', 'Jumatano', 'Alhamisi', 'Ijumaa', 'Jumamosi', 'Jumapili'];
+        function aOfferWhat(o) {
+            const n = v => tzs(Number(v) || 0), deal = [o.percent ? 'Punguzo ' + o.percent + '%' : '', o.bonus ? '+' + n(o.bonus) + ' Karata' : ''].filter(Boolean).join(' na ');
+            if (o.type === 'gift') return 'Karata ' + n(o.coins) + ' bure';
+            if (o.type === 'special') return (o.coins ? 'Karata ' + n(o.coins) : 'Unlimited siku ' + (o.days || 0)) + ' kwa TZS ' + n(o.amountTzs);
+            if (o.type === 'service') return ((OF_SVC.find(x => x[0] === o.docType) || [0, 'Huduma'])[1]) + ' kwa Karata ' + n(o.cost);
+            if (o.type === 'happy') return deal + ' · saa ' + o.fromHour + ':00–' + o.toHour + ':00 · ' + (o.days || []).map(i => OF_DAYS[i]).join(', ');
+            if (o.type === 'comeback') return deal + ' · baada ya siku ' + (o.idleDays || 0) + ' bila kununua';
+            return deal;
+        }
+        let ofEdit = null, ofType = 'bonus', ofFilter = 'all', ofBusy = false, ofData = { offers: [], packages: [] };
         async function aOffer() {
             $a('adminBody').innerHTML = aLoader();
             await aRun(async () => {
@@ -990,17 +1005,18 @@
                 if (aCur !== 'offer') return;
                 const now = ofData.serverNow;
                 const cards = ofData.offers.map(o => {
-                    const s = !o.active ? ['Imesimamishwa', 'off'] : o.endsAt <= now ? ['Imeisha', 'off'] : o.startsAt > now ? ['Imepangwa', 'wait'] : o.live ? ['Inaendelea', 'on'] : ['Inasubiri saa', 'wait'];
+                    const s = !o.active ? ['Imesimamishwa', 'off'] : o.endsAt <= now ? ['Imeisha', 'off'] : o.startsAt > now ? ['Imepangwa', 'wait'] : o.maxBuyers && o.buyers >= o.maxBuyers ? ['Imejaa', 'off'] : o.live ? ['Inaendelea', 'on'] : ['Inasubiri saa', 'wait'];
                     const b = (a, l) => '<button type="button" onclick="aOfferAct(\'' + esc(o.id) + '\',\'' + a + '\')">' + l + '</button>';
                     const left = Math.max(0, Math.min(100, (o.endsAt - now) / Math.max(1, o.endsAt - o.startsAt) * 100));
                     return '<article class="ofc ' + o.type + '" data-s="' + s[1] + '"><header><i>' + OF[o.type][0] + '</i><div><b>' + esc(o.title) + '</b><small>' + OF[o.type][1] + ' · hadi ' + esc(fmtDate(o.endsAt, true)) + '</small></div><em class="' + s[1] + '">' + s[0] + '</em></header>'
+                        + '<p class="of-what">' + esc(aOfferWhat(o)) + '</p>'
                         + '<p>Wanunuzi <b>' + o.buyers + '</b> · Mapato <b>TZS ' + tzs(o.revenue) + '</b>' + (o.maxBuyers ? ' · Kikomo ' + o.buyers + '/' + o.maxBuyers : '') + (o.userId ? ' · Mtumiaji #' + Number(o.userId) + ' tu' : '') + '</p><div class="ofbar"><span style="width:' + left + '%"></span></div><footer>' + b('toggle', o.active ? 'Simamisha' : 'Washa') + b('extend', '+ Siku 1') + b('edit', 'Hariri') + b('copy', 'Rudia') + b('delete', 'Futa') + '</footer></article>';
                 }).join('');
                 const all = ofData.offers, sum = k => all.reduce((n, o) => n + o[k], 0);
                 const stat = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
-                $a('adminBody').innerHTML = '<section class="ofh">' + stat(all.filter(o => o.live).length, 'Zinaendelea') + stat(sum('buyers'), 'Wanunuzi') + stat(tzs(sum('revenue')), 'Mapato TZS') + '</section>'
+                $a('adminBody').innerHTML = '<p class="pg-help">Mtumiaji anaiona offer kwenye kitufe cha <b>OFFER</b> (anaweza kukisogeza popote kwenye screen) na dirisha linalojitokeza mara moja kwa siku.</p><section class="ofh">' + stat(all.filter(o => o.live).length, 'Zinaendelea') + stat(sum('buyers'), 'Wanunuzi') + stat(tzs(sum('revenue')), 'Mapato TZS') + '</section>'
                     + '<button type="button" class="kpc-save ofadd" onclick="$a(\'ofNew\').hidden = !$a(\'ofNew\').hidden">＋ Unda offer mpya</button>'
-                    + '<section class="ofn" id="ofNew" hidden><h3>Chagua aina ya offer</h3><div class="oft">'
+                    + '<section class="ofn" id="ofNew" hidden><h4 class="step"><i>1</i>Chagua aina ya offer</h4><div class="oft">'
                     + Object.keys(OF).map(k => '<button type="button" data-t="' + k + '" onclick="aOfferType(\'' + k + '\')"><i>' + OF[k][0] + '</i>' + OF[k][1] + '</button>').join('')
                     + '</div><div id="ofForm"></div></section><nav class="oftabs">'
                     + [['all', 'Zote'], ['on', 'Zinaendelea'], ['wait', 'Zinasubiri'], ['off', 'Zimeisha']].map(x => '<button type="button" data-f="' + x[0] + '" onclick="aOfferFilter(\'' + x[0] + '\')">' + x[1] + '</button>').join('')
@@ -1021,18 +1037,25 @@
             const inp = (id, type, v) => '<input id="of_' + id + '" type="' + type + '" value="' + esc(v == null ? '' : v) + '">';
             const sel = (id, opts) => '<select id="of_' + id + '">' + opts.map(x => '<option value="' + esc(x[0]) + '"' + (old[id] === x[0] ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
             const local = ms => new Date(ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            const step = (n, l) => '<h4 class="step"><i>' + n + '</i>' + l + '</h4>';
             const picked = old.packageIds && old.packageIds.length ? old.packageIds : (old.packageId ? [old.packageId] : []);
             const pkgs = () => '<fieldset class="of-pk"><legend>Vifurushi vyenye offer (usipochagua = vyote)</legend>' + ofData.packages.map(p => '<label><input type="checkbox" value="' + esc(p.id) + '"' + (picked.includes(p.id) ? ' checked' : '') + '><span>' + esc(p.label) + '<small>TZS ' + tzs(p.amountTzs) + '</small></span></label>').join('') + '</fieldset>';
-            const field = k => k === 'packageIds' ? pkgs() : wrap(OFL[k], k === 'docType' ? sel(k, [['tin', 'TIN'], ['bl', 'Business License'], ['sticker', 'Sticker'], ['nida', 'NIDA'], ['cardcopy', 'Nakala ya Kadi'], ['wakala', 'Bango la Wakala'], ['nauli', 'Stika ya Nauli'], ['tozo', 'Bango la Tozo'], ['passport', 'Passport Size'], ['sigstamp', 'Sahihi & Muhuri'], ['idcard', 'Kadi ya Kazi']]) : inp(k, 'number', old[k]));
-            $a('ofForm').innerHTML = wrap('Kichwa', inp('title', 'text', old.title)) + wrap('Maelezo', inp('description', 'text', old.description))
+            const field = k => k === 'packageIds' ? pkgs() : wrap(OFL[k], k === 'docType' ? sel(k, OF_SVC) : inp(k, 'number', old[k]));
+            const limits = t === 'service' ? '' : (t === 'gift' ? '' : wrap('Mara ngapi kwa mtu (0 = bila kikomo)', inp('perUser', 'number', old.perUser || 0)))
+                + wrap('Wanunuzi wa kwanza (0 = wote)', inp('maxBuyers', 'number', old.maxBuyers || 0))
+                + wrap('Kwa mtu mmoja tu: ID yake (wazi = wote)', inp('userId', 'number', old.userId || ''));
+            $a('ofForm').innerHTML = '<p class="of-help">' + OF[t][0] + ' ' + OFH[t] + '</p>'
+                + step(2, 'Andika offer yako')
+                + wrap('Kichwa (watumiaji wanakiona)', inp('title', 'text', old.title)) + wrap('Maelezo mafupi (si lazima)', inp('description', 'text', old.description))
                 + OF[t][2].map(field).join('')
-                + (t === 'happy' ? '<div class="ofd">' + ['J3', 'J4', 'J5', 'Alh', 'Ijm', 'J1', 'J2'].map((d, i) => '<label><input type="checkbox" value="' + i + '"' + ((old.days || []).includes(i) ? ' checked' : '') + '>' + d + '</label>').join('') + '</div>' : '')
+                + (t === 'special' ? '<p class="of-help">Jaza Karata AU siku za Unlimited, kimoja tu.</p>' : '')
+                + (t === 'happy' ? '<fieldset class="ofd"><legend>Siku za wiki</legend>' + OF_DAYS.map((d, i) => '<label><input type="checkbox" value="' + i + '"' + ((old.days || []).includes(i) ? ' checked' : '') + '><span>' + d + '</span></label>').join('') + '</fieldset>' : '')
+                + step(3, 'Muda wa offer')
                 + wrap('Inaanza', inp('startsAt', 'datetime-local', local(editing ? old.startsAt || Date.now() : Date.now()))) + wrap('Inaisha', inp('endsAt', 'datetime-local', local(editing ? old.endsAt : Date.now() + 86400000)))
                 + '<div class="of-dur">' + [[6, 'Saa 6'], [24, 'Siku 1'], [72, 'Siku 3'], [168, 'Wiki 1']].map(x => '<button type="button" onclick="aOfferDur(' + x[0] + ')">' + x[1] + '</button>').join('') + '</div><p id="ofPrev" class="of-prev"></p>'
-                + (t === 'gift' || t === 'service' ? '' : wrap('Mara ngapi kwa mtu (0 = bila kikomo)', inp('perUser', 'number', old.perUser || 0)))
-                + (t === 'service' ? '' : wrap('Wanunuzi wa kwanza (0 = wote)', inp('maxBuyers', 'number', old.maxBuyers || 0)))
-                + (t === 'service' ? '' : wrap('Kwa mtu mmoja tu: ID yake (wazi = wote)', inp('userId', 'number', old.userId || '')))
-                + '<label class="ofp"><input id="of_push" type="checkbox"> Watumie watumiaji wote arifa</label><button type="button" class="kpc-save" onclick="aOfferSave()">' + (editing ? 'Hifadhi mabadiliko' : 'Chapisha offer') + '</button>';
+                + (limits ? '<details class="of-more"' + (old.perUser || old.maxBuyers || old.userId ? ' open' : '') + '><summary>Mipaka (si lazima)</summary>' + limits + '</details>' : '')
+                + step(4, 'Chapisha')
+                + '<label class="ofp"><input id="of_push" type="checkbox"><span>Watumie watumiaji wote arifa kuhusu offer hii</span></label><button type="button" class="kpc-save" id="ofSave" onclick="aOfferSave()">' + (editing ? 'Hifadhi mabadiliko' : 'Chapisha offer') + '</button>';
             $a('ofForm').oninput = aOfferPrev; aOfferPrev();
         }
         function aOfferDur(h) { const s = new Date($a('of_startsAt').value || Date.now()).getTime() + h * 3600000; $a('of_endsAt').value = new Date(s - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
@@ -1042,6 +1065,10 @@
             el.innerHTML = !pc ? '' : '<b>Bei mpya:</b><br>' + ofData.packages.filter(p => !ids.length || ids.includes(p.id)).map(p => esc(p.label) + ': <s>' + tzs(p.amountTzs) + '</s> → <b>TZS ' + tzs(Math.max(100, Math.round(p.amountTzs * (100 - pc) / 100))) + '</b>').join('<br>');
         }
         async function aOfferSave() {
+            if (ofBusy) return;   // kubonyeza mara mbili kusiunde offer mbili
+            ofBusy = true;
+            const btn = $a('ofSave');
+            if (btn) btn.disabled = true;
             await aRun(async () => {
                 const body = { type: ofType };
                 $a('ofForm').querySelectorAll('[id^="of_"]').forEach(el => { body[el.id.slice(3)] = el.value; });
@@ -1053,8 +1080,15 @@
                 await adminApi('/offer', 'POST', body);
                 ofEdit = null;
                 aToast('Offer imechapishwa.'); aOffer(); loadPackages();
-                if (push) await aPushBroadcast({ title: body.title.slice(0, 60), body: (body.description || 'Offer mpya ipo KarataPro.').slice(0, 180), url: '/?view=wallet' }, false);
+                if (!push) return;
+                const url = ofType === 'service' ? '/?view=' + body.docType : ofType === 'gift' ? '/' : '/?view=wallet';
+                try {
+                    const r = await aPushBroadcast({ title: body.title.slice(0, 60), body: (body.description || 'Offer mpya ipo KarataPro.').slice(0, 180), url }, false);
+                    aToast('Offer imechapishwa na arifa imetumwa kwa ' + r.sent + '.');
+                } catch (e) { aToast('Offer imechapishwa, ila arifa haikutumwa: ' + e.message + (aPushPending ? ' Fungua Arifa ubonyeze Endelea.' : ''), 1); }
             });
+            ofBusy = false;
+            if (btn && btn.isConnected) btn.disabled = false;
         }
         async function aOfferAct(id, action) {
             if (action === 'edit') { const o = ofData.offers.find(x => x.id === id); $a('ofNew').hidden = false; aOfferType(o.type, o, true); $a('ofForm').scrollIntoView({ behavior: 'smooth' }); return; }
@@ -1355,38 +1389,58 @@
         function aSdToggleGift() { aSd.gift = !aSd.gift; aSdGiftUI(); aSdRev(); }
         function aSdQuick(n) { aSd.coins = String(n); const i = $a('sdCoins'); if (i) i.value = n; aSdRev(); }
         function aSdInp(k, el) { aSd[k] = el.value; aSdRev(); }
+        function aSdProblem() {
+            const coins = aSdCoins(), body = aSd.body.trim();
+            if (aSd.who === 'users' && !aSd.picked.length) return ['Chagua angalau mtu mmoja.', 'sdQ'];
+            if (aSd.gift && !coins) return ['Weka Karata kati ya 1 na 100000.', 'sdCoins'];
+            if (aSd.gift && parseInt(aSd.coins, 10) > 100000) return ['Karata zisizidi 100000 kwa mtu.', 'sdCoins'];
+            if (!body && !coins) return ['Andika ujumbe au weka Karata.', 'sdBody'];
+            if (aSd.count === 0) return ['Hakuna walengwa kwenye kundi hili.', 'sdWho'];
+            return null;
+        }
+        // Kitufe cha Tuma kinabonyezeka wakati wote: kikikosa kitu kinasema na kukupeleka hapo.
+        function aSdPress() {
+            if (aSd.count === -1) { aSdRecount(); return; }
+            const p = aSdProblem();
+            if (!p) { aSdStart(); return; }
+            aToast(p[0], 1);
+            const el = $a(p[1]);
+            if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus({ preventScroll: true }); }
+        }
         function aSdRev() {
-            const box = $a('sdRev'); if (!box || aSd.run) return;
+            const box = $a('sdRev'); if (!box) return;
+            box.closest('section').style.display = aSd.run ? 'none' : '';
+            if (aSd.run) { box.innerHTML = ''; return; }   // wakati wa kutuma kusiwe na kitufe cha pili cha Tuma
             const coins = aSdCoins(), body = aSd.body.trim(), n = aSd.count;
-            let err = '';
-            if (!body && !coins) err = 'Andika ujumbe au weka Karata.';
-            else if (aSd.gift && !coins) err = 'Weka Karata kati ya 1 na 100000.';
-            else if (aSd.gift && parseInt(aSd.coins, 10) > 100000) err = 'Karata zisizidi 100000 kwa mtu.';
-            else if (aSd.who === 'users' && !aSd.picked.length) err = 'Chagua angalau mtu mmoja.';
-            else if (n === 0) err = 'Hakuna walengwa kwenye kundi hili.';
-            const lines = [];
+            const p = aSdProblem(), lines = [];
             const people = n == null ? '…' : (n < 0 ? '?' : n);
             lines.push('<div><small>Walengwa</small><b>' + esc(aSdLabel()) + ' · ' + people + '</b></div>');
             if (coins) lines.push('<div><small>Zawadi</small><b>🎁 ' + coins + ' kila mmoja' + (n > 0 ? ' · jumla ' + (coins * n).toLocaleString('en-US') : '') + '</b></div>');
             const text = ((coins ? '🎁 Umepewa zawadi ya Karata ' + coins + '.\n' : '') + body.replace(/\{jina\}/g, 'Juma')).trim();
+            const label = n == null ? 'Inahesabu walengwa…' : n < 0 ? 'Jaribu kuhesabu tena' : p ? 'Tuma sasa' : 'Tuma kwa watu ' + n.toLocaleString('en-US');
             box.innerHTML = '<div class="sd-sum">' + lines.join('') + '</div>'
                 + (text ? '<small class="ev-hint">Hivi ndivyo mpokeaji atakavyoona kwenye chat yake:</small><div class="sd-bub">' + esc(text) + '</div>' : '')
-                + (err ? '<p class="ev-er">' + esc(err) + '</p>' : '')
-                + '<button type="button" class="sd-go" ' + (err || n == null || n < 0 ? 'disabled' : '') + ' onclick="aSdStart()">' + aIc('send', 17) + 'Tuma sasa</button>';
+                + (n < 0 ? '<p class="ev-er">Imeshindwa kuhesabu walengwa. Angalia mtandao.</p>' : p ? '<p class="sd-need">👉 ' + esc(p[0]) + '</p>' : '')
+                + '<button type="button" class="sd-go" ' + (n == null ? 'disabled' : '') + ' onclick="aSdPress()">' + aIc('send', 17) + label + '</button>';
         }
+        let aSdAsking = false;
         async function aSdStart() {
             const coins = aSdCoins(), n = aSd.count;
-            if (!n || n < 1) return;
+            if (!n || n < 1 || aSd.run || aSdAsking) return;
+            aSdAsking = true;
             const what = (coins ? 'Karata ' + coins + ' kwa kila mmoja (jumla ' + (coins * n).toLocaleString('en-US') + ')' : 'ujumbe') + (coins && aSd.body.trim() ? ' na ujumbe' : '');
-            if (!await aConfirm({ title: 'Tuma kwa watu ' + n + '?', msg: 'Watapokea ' + what + '. Hii haiwezi kutenguliwa kwa kubonyeza kitufe kimoja.', ok: 'Tuma sasa', tone: coins ? 'orange' : 'green', icon: 'send' })) return;
+            if (!await aConfirm({ title: 'Tuma kwa watu ' + n + '?', msg: 'Watapokea ' + what + '. Hii haiwezi kutenguliwa kwa kubonyeza kitufe kimoja.', ok: 'Tuma sasa', tone: coins ? 'orange' : 'green', icon: 'send' }).finally(() => { aSdAsking = false; })) return;
             const b = new Uint8Array(10); crypto.getRandomValues(b);
             aSd.run = { state: 'run', batch: Array.from(b, x => ('0' + x.toString(16)).slice(-2)).join(''), after: 0, total: n, done: 0, sent: 0, dup: 0, failed: 0, err: '', aud: aSdAud(), body: aSd.body.trim(), coins, reason: aSd.reason.trim(), label: aSdLabel() };
-            aSdRunUI(); aSdLoop();
+            aSdRev(); aSdRunUI(); aSdLoop();
+            const run = $a('sdRun'); if (run) run.scrollIntoView({ block: 'center', behavior: 'smooth' });
         }
         async function aSdLoop() {
             const s = aSd && aSd.run;
             if (!s) return;
             s.state = 'run'; s.err = ''; aSdRunUI();
+            if (s.busy) return;   // Simamisha kisha Endelea haraka: mzunguko uliopo unaendelea, usianze wa pili
+            s.busy = true;
             while (s.state === 'run') {
                 let j;
                 try {
@@ -1396,6 +1450,7 @@
                 if (j.done) { s.state = 'done'; break; }
                 s.after = j.nextAfterId; aSdRunUI();
             }
+            s.busy = false;
             aSdRunUI(); if (aSdOn() || $a('sdHist')) aSdHist();
         }
         function aSdRunUI() {
@@ -1408,7 +1463,7 @@
                 + '<div class="sd-st"><span>✓ Wamepokea <b>' + s.sent + '</b></span>' + (s.dup ? '<span>↺ Walishapata <b>' + s.dup + '</b></span>' : '') + (s.failed ? '<span class="bad">✕ Wameshindwa <b>' + s.failed + '</b></span>' : '') + '<span>' + s.done + '/' + s.total + '</span></div>'
                 + (s.err ? '<p class="ev-er">' + esc(s.err) + '</p>' : '')
                 + (s.state === 'run' ? '<button type="button" class="sd-sec" onclick="aSdStop()">Simamisha</button>' : '')
-                + ((s.state === 'stop' || s.state === 'err') ? '<button type="button" class="sd-go" onclick="aSdLoop()">Endelea kutuma</button>' : '')
+                + ((s.state === 'stop' || s.state === 'err') ? '<button type="button" class="sd-go" onclick="aSdLoop()">Endelea kutuma</button><button type="button" class="sd-sec" onclick="aSdReset()">Achana na utumaji huu</button>' : '')
                 + (s.state === 'done' ? '<button type="button" class="sd-sec" onclick="aSdReset()">Tuma nyingine</button>' : '');
         }
         function aSdStop() { if (aSd.run && aSd.run.state === 'run') { aSd.run.state = 'stop'; aSdRunUI(); } }
@@ -1437,16 +1492,36 @@
         }
 
         /* ---------- Arifa (Push) ---------- */
-        let aPushBusy = false;
-        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=chat', '💬 Chat na sisi'], ['/?view=wallet', 'Nunua Karata (offer)'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License']];
-        async function aPushBroadcast(body, test, onProgress) {
-            const segment = ($a('axSeg') || {}).value || '';
-            let r = await adminApi('/push/send', 'POST', Object.assign({ test: !!test, segment }, body));
+        let aPushBusy = false, aPushPending = null;   // aPushPending: utumaji uliokatika katikati
+        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=wallet', 'Nunua Karata (offer)'], ['/?view=chat', 'Chat na sisi'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'],
+            ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA'], ['/?view=cardcopy', 'Nakala ya Kadi'], ['/?view=wakala', 'Bango la Wakala'], ['/?view=nauli', 'Stika ya Nauli'],
+            ['/?view=tozo', 'Bango la Tozo'], ['/?view=passport', 'Passport Size'], ['/?view=sigstamp', 'Sahihi & Muhuri'], ['/?view=idcard', 'Kadi ya Kazi']];
+        async function aPushLoop(r, onProgress) {
             while (r.nextAfterId) {
                 if (onProgress) onProgress(r.sent + '/' + r.total);
-                r = await adminApi('/push/send', 'POST', { test: false, segment, messageId: r.messageId, afterId: r.nextAfterId });
+                const next = { test: false, messageId: r.messageId, afterId: r.nextAfterId };
+                aPushPending = Object.assign({ done: r.sent + r.failed, total: r.total }, next);
+                r = await adminApi('/push/send', 'POST', next);
             }
+            if (!r.test) aPushPending = null;
             return r;
+        }
+        async function aPushBroadcast(body, test, onProgress) {
+            const segment = aCur === 'push' && $a('axSeg') ? $a('axSeg').value : '';
+            return aPushLoop(await adminApi('/push/send', 'POST', Object.assign({ test: !!test, segment }, body)), onProgress);
+        }
+        async function aPushResume() {
+            if (aPushBusy || !aPushPending) return;
+            aPushBusy = true;
+            const btn = $a('pu_resume');
+            btn.disabled = true;
+            try {
+                const p = aPushPending;
+                const r = await aPushLoop(await adminApi('/push/send', 'POST', { test: false, messageId: p.messageId, afterId: p.afterId }), n => { btn.textContent = 'Inatuma... ' + n; });
+                aToast('Imekamilika: imetumwa kwa ' + r.sent + '.');
+                if (aCur === 'push') aPush();
+            } catch (e) { aToast(e.message, 1); if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Endelea kutuma'; } }
+            finally { aPushBusy = false; }
         }
         async function aPush() {
             $a('adminBody').innerHTML = aLoader();
@@ -1455,26 +1530,31 @@
                 if (aCur !== 'push') return;
                 const warn = d.configured ? '' : '<div class="a-push-warn">' + (d.libInstalled ? 'Arifa hazijawashwa.' : 'Maktaba ya pywebpush haijasakinishwa. Hakikisha requirements.txt ina pywebpush kisha ufanye deploy upya.') + '</div>';
                 puHist = d.history || [];
+                puCount = d.audience || { '': d.subscribers };
                 const sent = puHist.reduce((n, x) => n + x.sent, 0), total = puHist.reduce((n, x) => n + x.total, 0);
                 const stat = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
+                const step = (n, l) => '<h4 class="step"><i>' + n + '</i>' + l + '</h4>';
                 const hist = puHist.map((x, i) => {
                     const rate = x.total ? Math.round(x.sent / x.total * 100) : 0;
-                    return '<article class="ax"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p><div class="ofbar"><span style="width:' + rate + '%;background:#16a34a"></span></div><small>' + esc(fmtDate(x.created_at, true)) + ' · Imefika ' + tzs(x.sent) + '/' + tzs(x.total) + ' (' + rate + '%)</small><button type="button" class="ax-btn" onclick="aPushReuse(' + i + ')">↻ Tumia tena</button></article>';
+                    const who = (PU_SEG.find(s => s[0] === (x.segment || '')) || PU_SEG[0])[2];
+                    return '<article class="ax"><b>' + esc(x.title) + '</b><p>' + esc(x.body) + '</p><div class="ofbar"><span style="width:' + rate + '%;background:#16a34a"></span></div><small>' + esc(fmtDate(x.created_at, true)) + ' · ' + who + ' · Imefika ' + tzs(x.sent) + '/' + tzs(x.total) + ' (' + rate + '%)</small><button type="button" class="ax-btn" onclick="aPushReuse(' + i + ')">↻ Tumia tena</button></article>';
                 }).join('');
-                $a('adminBody').innerHTML = warn
-                    + '<section class="ofh">' + stat(tzs(d.subscribers), 'Wanaopokea') + stat(tzs(d.mine), 'Simu zangu') + stat(total ? Math.round(sent / total * 100) + '%' : '—', 'Zinazofika') + '</section>'
-                    + '<section class="ax pu"><div class="pu-screen"><div class="a-np"><img src="/icons/icon-192.png" alt=""><div><small>KarataPro · sasa hivi</small><b id="pu_pt">Kichwa cha ujumbe</b><p id="pu_pb">Ujumbe wako utaonekana hapa.</p></div></div></div>'
-                    + '<h4>Ujumbe wa haraka</h4><div class="oftabs">' + PU_TPL.map((t, i) => '<button type="button" onclick="aPushFill(' + i + ')">' + t[0] + '</button>').join('') + '</div>'
-                    + '<h4>Tuma kwa</h4><input type="hidden" id="axSeg" value=""><div class="oft">' + PU_SEG.map(x => '<button type="button" data-seg="' + x[0] + '" class="' + (x[0] ? '' : 'sel') + '" onclick="aPushSeg(\'' + x[0] + '\')"><i>' + x[1] + '</i>' + x[2] + '</button>').join('') + '</div>'
+                const pend = aPushPending ? '<div class="a-push-warn">Utumaji wa mwisho ulikatika (' + aPushPending.done + '/' + aPushPending.total + ').<button type="button" class="kpc-save" id="pu_resume" onclick="aPushResume()">Endelea kutuma</button></div>' : '';
+                $a('adminBody').innerHTML = warn + pend
+                    + '<p class="pg-help">Arifa inafika kwenye simu za waliowasha arifa, na inaonekana kwenye sehemu ya <b>Notifications</b> ya kundi ulilochagua. Haigharimu chochote.</p>'
+                    + '<section class="ofh">' + stat(tzs(d.subscribers), 'Simu zinazopokea') + stat(tzs(d.mine), 'Simu zangu') + stat(total ? Math.round(sent / total * 100) + '%' : '—', 'Zinazofika') + '</section>'
+                    + '<section class="ax pu">' + step(1, 'Nani apokee?') + '<input type="hidden" id="axSeg" value=""><div class="oft">' + PU_SEG.map(x => '<button type="button" data-seg="' + x[0] + '" class="' + (x[0] ? '' : 'sel') + '" onclick="aPushSeg(\'' + x[0] + '\')"><i>' + x[1] + '</i><span>' + x[2] + (puCount[x[0]] == null ? '' : '<small>simu ' + tzs(puCount[x[0]]) + '</small>') + '</span></button>').join('') + '</div>'
+                    + step(2, 'Andika ujumbe') + '<p class="of-help">Gusa mfano kuujaza haraka:</p><div class="oftabs">' + PU_TPL.map((t, i) => '<button type="button" onclick="aPushFill(' + i + ')">' + t[0] + '</button>').join('') + '</div>'
                     + '<div class="a-field"><span>Kichwa</span><input id="pu_t" maxlength="60" placeholder="Mfano: Offer ya Sikukuu!" oninput="aPushPrev()"></div>'
-                    + '<div class="a-field"><span>Ujumbe<small id="pu_cnt">0/180</small></span><textarea id="pu_b" rows="3" maxlength="180" placeholder="Andika taarifa unayotaka watumiaji wapate..." oninput="aPushPrev()"></textarea></div>'
+                    + '<div class="a-field"><span>Ujumbe <small id="pu_cnt">0/180</small></span><textarea id="pu_b" rows="3" maxlength="180" placeholder="Andika taarifa unayotaka watumiaji wapate..." oninput="aPushPrev()"></textarea></div>'
                     + '<div class="a-field"><span>Mtu akibonyeza, afunguliwe</span><select id="pu_u">' + PUSH_LINKS.map(l => '<option value="' + l[0] + '">' + l[1] + '</option>').join('') + '</select></div>'
+                    + step(3, 'Hakiki na tuma') + '<div class="pu-screen"><div class="a-np"><img src="/icons/icon-192.png" alt=""><div><small>KarataPro · sasa hivi</small><b id="pu_pt">Kichwa cha ujumbe</b><p id="pu_pb">Ujumbe wako utaonekana hapa.</p></div></div></div>'
                     + '<button type="button" class="kpc-save" id="pu_all" onclick="aPushGo(false)">🚀 Tuma sasa</button><button type="button" class="ax-btn" id="pu_test" onclick="aPushGo(true)">Jaribu kwangu kwanza</button>'
                     + (d.mine ? '' : '<button type="button" class="ax-btn" onclick="aPushHere()">Washa arifa kwenye simu hii (kujaribu)</button>')
                     + '</section>' + (hist ? '<h3 class="kpc-title">Zilizotumwa karibuni</h3>' + hist : '');
             });
         }
-        let puHist = [];
+        let puHist = [], puCount = {};
         const PU_SEG = [['', '👥', 'Wote'], ['never', '🌱', 'Hawajawahi kununua'], ['inactive', '😴', 'Kimya siku 30'], ['buyers', '💎', 'Wateja']];
         const PU_TPL = [['🎁 Offer', 'Offer mpya imefika! 🎁', 'Nunua Karata sasa upate faida zaidi. Offer ina muda maalum.', '/?view=wallet'],
             ['👋 Rudi tena', 'Tumekukumbuka 👋', 'Karibu tena KarataPro. Huduma zako ziko tayari.', '/'],
@@ -1495,16 +1575,16 @@
         async function aPushGo(test) {
             if (aPushBusy) return;
             const body = { title: $a('pu_t').value.trim(), body: $a('pu_b').value.trim(), url: $a('pu_u').value };
-            if (!body.title || !body.body) { aToast('Jaza kichwa na ujumbe.', 1); return; }
-            if (!test && !await aConfirm({ title: 'Tuma arifa?', msg: 'Walengwa: ' + PU_SEG.find(x => x[0] === $a('axSeg').value)[2] + '. Ujumbe huu utatumwa kwa wenye arifa katika kundi hilo, na pia utaonekana kwenye sehemu ya Arifa ndani ya app.\n\n' + body.title + '\n' + body.body, ok: 'Tuma', tone: 'purple', icon: 'send' })) return;
+            if (!body.title || !body.body) { aToast(body.title ? 'Andika ujumbe kwanza.' : 'Andika kichwa kwanza.', 1); $a(body.title ? 'pu_b' : 'pu_t').focus(); return; }
             aPushBusy = true;
-            const btn = $a(test ? 'pu_test' : 'pu_all'), old = btn.innerHTML;
-            btn.disabled = true;
+            const seg = $a('axSeg').value, btn = $a(test ? 'pu_test' : 'pu_all'), old = btn.innerHTML;
             try {
+                if (!test && !await aConfirm({ title: 'Tuma arifa?', msg: 'Walengwa: ' + PU_SEG.find(x => x[0] === seg)[2] + (puCount[seg] == null ? '' : ' (simu ' + puCount[seg] + ')') + '.\n\n' + body.title + '\n' + body.body, ok: 'Tuma', tone: 'orange', icon: 'send' })) return;
+                btn.disabled = true; btn.textContent = 'Inatuma...';
                 const r = await aPushBroadcast(body, test, n => { btn.textContent = 'Inatuma... ' + n; });
                 if (test) aToast(r.sent ? 'Imetumwa kwenye simu yako.' : 'Haikufika. Washa arifa kwenye simu hii kwanza.', !r.sent);
                 else { aToast('Imetumwa kwa ' + r.sent + (r.failed ? ' (zimeshindwa ' + r.failed + ')' : '') + '.'); if (aCur === 'push') aPush(); }
-            } catch (e) { aToast(e.message, 1); }
+            } catch (e) { aToast(e.message, 1); if (aPushPending && aCur === 'push') aPush(); }
             finally { aPushBusy = false; if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
         }
 

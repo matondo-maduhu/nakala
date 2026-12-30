@@ -2613,7 +2613,9 @@
         async function kpClaim(id, btn) {
             if (!currentUser) { closeOfferModal(); switchView('profile'); return; }
             btn.disabled = true;
-            const res = await fetch('/api/offers/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+            let res;
+            try { res = await fetch('/api/offers/claim', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ id }) }); }
+            catch (e) { btn.disabled = false; btn.textContent = 'Mtandao umekatika. Jaribu tena'; return; }
             const d = await res.json().catch(() => ({}));
             btn.textContent = res.ok ? 'Umepata Karata ' + d.coins + ' 🎉' : (d.error || 'Imeshindikana');
             if (res.ok) setTimeout(() => location.reload(), 1500);
