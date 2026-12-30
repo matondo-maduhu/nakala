@@ -1221,3 +1221,14 @@ body.is-admin .ch-wrap.adm .ch-bubble b{color:#0b5d55}
 @media (min-width:1000px){#adminApp .a-top .a-brand{visibility:hidden}}
 #adminApp .a-btn.kp-main,#kpTabs .a-btn.kp-main{background:#a8572f!important;color:#fff!important}
 #adminApp #kpMaintBox .kpsw{flex-direction:row!important}
+/* Miamala: mpangilio tu */
+#adminApp .ap-day{display:flex;justify-content:space-between;gap:10px;margin:10px 4px 0;font-size:.74rem;color:#545a6c}
+#adminApp .ap-day b{color:#14103a;font-variant-numeric:tabular-nums}
+#adminApp[data-page="pay"] .ap-hero{gap:8px;padding:14px}
+/* Bei na ukurasa wa mtumiaji: mpangilio tu */
+#adminApp .kp-h{margin:14px 4px 8px;font-size:.85rem}
+#adminApp #kpCostBox{margin-top:14px}
+#adminApp #kpCostBox .kpc-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+#adminApp #kpCostBox .kpc{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+#adminApp #kpCostBox .kpc>label{margin:0}
+#adminApp #kpCostBox .kpc>div{flex:0 0 150px}
