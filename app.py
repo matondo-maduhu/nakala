@@ -1408,6 +1408,8 @@ def admin_stats():
         ids = sorted({int(x['user_id']) for x in recent if x.get('user_id')})
         users = {int(u['id']): u for u in sb_select('users', {'select': 'id,full_name,phone', 'id': f'in.({",".join(map(str, ids))})'})} if ids else {}
         for x in recent:   # muundo ule ule wa ukurasa wa Miamala
+            # majina ya zamani pia yanabaki, ili admin.js ya zamani (iliyo kwenye simu) isionyeshe +0
+            x.update(label=x.get('package_label') or '', amount=x.get('amount_tzs') or 0, at=x.get('completed_at') or x.get('created_at'))
             u = users.get(int(x['user_id'])) if x.get('user_id') else None
             x['user'] = ({'name': u.get('full_name', ''), 'phone': u.get('phone') or ''} if u
                          else {'name': (x.get('user_name') or 'Mtumiaji') + ' (amefutwa)', 'phone': '', 'deleted': True})
