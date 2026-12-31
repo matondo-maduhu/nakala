@@ -129,8 +129,8 @@
         function aCreate() { aOpen('<div class="am-wrap ah-create"><h4>Tengeneza hati</h4><div class="ah-grid">' + aDocTiles(true) + '</div></div>'); }
         function aDocsMore(btn) { aDocsOpen = !aDocsOpen; btn.setAttribute('aria-expanded', aDocsOpen); $a('ahDocs').classList.toggle('open', aDocsOpen); }
         function aBalToggle(btn) { aBalOff = !aBalOff; try { localStorage.setItem('kp_admin_bal_off', aBalOff ? '1' : '0'); } catch (e) {} btn.setAttribute('aria-pressed', aBalOff); $a('ahHead').classList.toggle('off', aBalOff); }
-        // Salio lililopo pekee ndilo linakatwa 3.8% (ili lilingane na Dalipay), kisha pesa zilizotolewa.
-        function aAvail(d) { const v = Number(d.revenue) || 0; return Math.max(0, v - Math.floor((v * 38 + 500) / 1000) - (Number(d.withdrawn) || 0)); }
+        // Salio lililopo: malipo kutoa pesa zilizotolewa, kutoa makato ya 3.8% ya pesa mpya zinazoingia (d.cut kutoka server).
+        function aAvail(d) { return Math.max(0, (Number(d.revenue) || 0) - (Number(d.withdrawn) || 0) - (Number(d.cut) || 0)); }
         function aHello(wdAv) {
             const u = currentUser || {}, first = String(u.fullName || '').trim().split(/\s+/)[0] || 'Admin', h = new Date().getHours();
             const greet = h < 12 ? 'Habari za asubuhi' : h < 16 ? 'Habari za mchana' : h < 19 ? 'Habari za jioni' : 'Habari za usiku';
