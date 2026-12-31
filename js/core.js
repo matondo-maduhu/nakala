@@ -1197,7 +1197,8 @@
             list.forEach(p => {
                 const st = PAY_STATUS[p.status] || { label: String(p.status || '—'), cls: 'neutral' };
                 const tr = mk('tr', 'tx-row ' + st.cls);
-                const amt = mk('td', 'text-right mono tx-amt', Number(p.amount_tzs || 0).toLocaleString('en-US'));
+                const coins = Number(p.coins_awarded || 0);
+                const amt = mk('td', 'text-right mono tx-amt', Number(p.amount_tzs) ? Number(p.amount_tzs).toLocaleString('en-US') : (coins > 0 ? '+' : '') + coins.toLocaleString('en-US') + ' Karata');
                 const tdSt = mk('td'); tdSt.appendChild(badge(st.cls, st.label));
                 tr.append(firstCell(st.cls, st.cls === 'neutral' ? 'wait' : st.cls, String(p.package_label || 'Malipo'), fmtDate(p.created_at, true)), amt, tdSt, goCell());
                 bindRow(tr, () => openTxModal('pay', p));
@@ -1235,7 +1236,7 @@
             if (kind === 'pay') {
                 const st = PAY_STATUS[it.status] || { label: String(it.status || '—'), cls: 'neutral' };
                 document.getElementById('txModalTitle').textContent = 'Maelezo ya Muamala';
-                hero.append(heroIco(st.cls, st.cls === 'neutral' ? 'wait' : st.cls), mk('div', 'tx-hero-amt mono', fmtTzs(it.amount_tzs)), badge(st.cls, st.label));
+                hero.append(heroIco(st.cls, st.cls === 'neutral' ? 'wait' : st.cls), mk('div', 'tx-hero-amt mono', Number(it.amount_tzs) ? fmtTzs(it.amount_tzs) : (Number(it.coins_awarded) > 0 ? '+' : '') + Number(it.coins_awarded || 0) + ' Karata'), badge(st.cls, st.label));
                 const ref = mk('span', 'mono', String(it.reference || '—'));
                 const cp = mk('button', 'mini-btn', 'Nakili'); cp.type = 'button';
                 cp.onclick = () => {
@@ -1248,7 +1249,7 @@
                 addDetail(dl, 'Kifurushi', String(it.package_label || '—'));
                 const days = Number(it.unlimited_days || 0), coins = Number(it.coins_awarded || 0);
                 addDetail(dl, 'Utapata', days > 0 ? 'Unlimited · Siku ' + days : coins + ' Karata (~Hati ' + Math.floor(coins / genCost) + ')');
-                addDetail(dl, 'Kiasi', fmtTzs(it.amount_tzs));
+                if (Number(it.amount_tzs)) addDetail(dl, 'Kiasi', fmtTzs(it.amount_tzs));
                 addDetail(dl, 'Namba ya simu', localPhone(it.phone_number));
                 addDetail(dl, 'Hali', badge(st.cls, st.label));
                 addDetail(dl, 'Ulianza', fmtDate(it.created_at, true));
