@@ -1403,11 +1403,16 @@ def admin_stats():
                                      'completed', 'pending', 'failed', 'trash', 'documents', 'docsToday')}
     # Malipo ya karibuni: yenye pesa tu (marekebisho ya Karata na zawadi hazina pesa).
     try:
-        paid = sb_select('payments', {'select': 'package_label,amount_tzs,completed_at,created_at', 'status': 'eq.completed',
+        recent = sb_select('payments', {'select': '*', 'status': 'eq.completed',
                                       'amount_tzs': 'gt.0', 'order': 'completed_at.desc.nullslast,created_at.desc', 'limit': '5'})
-        recent = [{'label': r.get('package_label') or '', 'amount': r['amount_tzs'], 'at': r.get('completed_at') or r.get('created_at')} for r in paid]
+        ids = sorted({int(x['user_id']) for x in recent if x.get('user_id')})
+        users = {int(u['id']): u for u in sb_select('users', {'select': 'id,full_name,phone', 'id': f'in.({",".join(map(str, ids))})'})} if ids else {}
+        for x in recent:   # muundo ule ule wa ukurasa wa Miamala
+            u = users.get(int(x['user_id'])) if x.get('user_id') else None
+            x['user'] = ({'name': u.get('full_name', ''), 'phone': u.get('phone') or ''} if u
+                         else {'name': (x.get('user_name') or 'Mtumiaji') + ' (amefutwa)', 'phone': '', 'deleted': True})
     except (RuntimeError, requests.HTTPError):
-        recent = [r for r in (d.get('recent') or []) if int(r.get('amount') or 0) > 0]
+        recent = []
     out['cut'] = (int((fresh or {}).get('total') or 0) * 38 + 500) // 1000
     out.update({'recent': recent, 'services': d.get('services') or {},
                 'today': daily[0], 'week': sum(daily[:7]), 'month': sum(daily[:30]),
