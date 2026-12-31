@@ -1341,3 +1341,5 @@ body.is-admin .ch-wrap.adm .ch-bubble b{color:#0b5d55}
 #adminApp .mx-adj small{font-size:.66rem;color:#545a6c;white-space:nowrap}
 #adminApp .mx-adj.on{border-color:#a8572f;color:#a8572f}
 #adminApp #axPay[hidden]{display:none}
+#adminApp .dh-recent{padding:0;max-width:none;margin:0}
+#adminApp .dh-recent .dh-rch{padding:4px 6px 0}
