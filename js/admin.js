@@ -129,8 +129,8 @@
         function aCreate() { aOpen('<div class="am-wrap ah-create"><h4>Tengeneza hati</h4><div class="ah-grid">' + aDocTiles(true) + '</div></div>'); }
         function aDocsMore(btn) { aDocsOpen = !aDocsOpen; btn.setAttribute('aria-expanded', aDocsOpen); $a('ahDocs').classList.toggle('open', aDocsOpen); }
         function aBalToggle(btn) { aBalOff = !aBalOff; try { localStorage.setItem('kp_admin_bal_off', aBalOff ? '1' : '0'); } catch (e) {} btn.setAttribute('aria-pressed', aBalOff); $a('ahHead').classList.toggle('off', aBalOff); }
-        // Pesa inayoingia kwenye salio baada ya makato ya 3.8%
-        function aNet(v) { v = Number(v) || 0; return v - Math.floor((v * 38 + 500) / 1000); }
+        // Salio lililopo pekee ndilo linakatwa 3.8% (ili lilingane na Dalipay), kisha pesa zilizotolewa.
+        function aAvail(d) { const v = Number(d.revenue) || 0; return Math.max(0, v - Math.floor((v * 38 + 500) / 1000) - (Number(d.withdrawn) || 0)); }
         function aHello(wdAv) {
             const u = currentUser || {}, first = String(u.fullName || '').trim().split(/\s+/)[0] || 'Admin', h = new Date().getHours();
             const greet = h < 12 ? 'Habari za asubuhi' : h < 16 ? 'Habari za mchana' : h < 19 ? 'Habari za jioni' : 'Habari za usiku';
@@ -151,8 +151,8 @@
             const kpi = (l, v, c) => '<p class="' + c + '"><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
             const svCol = { tin: '#0369a1', bl: '#047857', sticker: '#d9480f', nida: '#b45309', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#a8572f', tozo: '#334155', passport: '#0b7fc4', sigstamp: '#475569', idcard: '#15803d' };
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
-            const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(aNet(r.amount)) + '</em></div>').join('');
-            window._wd = d; const wdAv = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0)), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0;
+            const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
+            window._wd = d; const wdAv = aAvail(d), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0;
             const nav = (ic, l, sub, go, c) => '<button type="button" class="ah-t" style="--c:' + c + '" onclick="' + go + '"><i>' + aIc(ic, 22) + '</i><b>' + l + '</b><small>' + sub + '</small></button>';
             $a('adminBody').innerHTML = '<div class="dh ah">' + aHello(wdAv)
                 + '<section class="dh-todo"><h4>Yanahitaji hatua</h4>' + [['Yanayosubiri', d.pending, pay('pending')], ['Yaliyoshindwa', d.failed, pay('failed')], ['Chat mpya', aC.unread, "adminShow('chat')"]].map(x => '<button type="button" class="' + (x[1] ? 'hot' : '') + '" onclick="' + x[2] + '"><b>' + tzs(x[1] || 0) + '</b><small>' + x[0] + '</small></button>').join('') + '</section>'
@@ -169,7 +169,7 @@
         function aWdEditOpen(id) { aWdEdit = id; return aWdShow(); }
         async function aWdShow() {
             await aRun(async () => {
-                const d = window._wd || {}, avail = Math.max(0, (d.revenue || 0) - (d.withdrawn || 0));
+                const d = window._wd || {}, avail = aAvail(d);
                 const r = await adminApi('/withdrawals');
                 window._wdItems = r.items;
                 const e = aWdEdit ? r.items.find(x => x.id === aWdEdit) : null;
@@ -194,7 +194,7 @@
             if (amt <= 0) { aToast('Weka kiasi sahihi.', 1); return; }
             if (fee < 0 || fee > amt) { aToast('Ada haiwezi kuzidi kiasi.', 1); return; }
             const wd = window._wd || {}, old = aWdEdit ? (window._wdItems || []).find(x => x.id === aWdEdit) : null;
-            const max = Math.max(0, (wd.revenue || 0) - (wd.withdrawn || 0)) + (old ? old.amount_tzs : 0);
+            const max = aAvail(wd) + (old ? old.amount_tzs : 0);
             if (amt > max && !(old && amt <= old.amount_tzs)) { aToast('Kiasi kinazidi salio lililopo (TZS ' + tzs(max) + ').', 1); return; }
             const e = aWdEdit ? (window._wdItems || []).find(x => x.id === aWdEdit) : null;
             let at = null;   // null = sasa hivi
@@ -382,7 +382,7 @@
                 do { page = (await adminApi(aPayUrl(all.length))).payments; all = all.concat(page); } while (page.length === 100 && all.length < 5000);
                 // thamani zinazoanza na = + - @ zinawekewa ' ili Excel isizitekeleze kama formula
                 const cell = v => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s) && typeof v !== 'number') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-                const rows = [['Tarehe', 'Namba ya muamala', 'Jina', 'Simu', 'Kifurushi', 'Alicholipa', 'Kilichoingia', 'Karata', 'Hali']].concat(all.map(x => [new Date(x.created_at).toLocaleString('en-GB'), x.reference, x.user.name, x.phone_number, x.package_label, x.amount_tzs, x.status === 'completed' ? aNet(x.amount_tzs) : 0, x.coins_awarded, x.status]));
+                const rows = [['Tarehe', 'Namba ya muamala', 'Jina', 'Simu', 'Kifurushi',  'TZS', 'Karata', 'Hali']].concat(all.map(x => [new Date(x.created_at).toLocaleString('en-GB'), x.reference, x.user.name, x.phone_number, x.package_label, x.amount_tzs, x.coins_awarded, x.status]));
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
                 a.download = 'malipo-karatapro.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -479,7 +479,7 @@
                 d.rows += aPayRow(p, i); if (p.status === 'completed') d.sum += Number(p.amount_tzs) || 0;
             });
             const partial = aPays.length % 100 === 0, typed = $a('aq') && $a('aq').value;
-            return days.map((d, n) => '<section class="mx-day"><h4 class="ap-day"><span>' + esc(d.k) + '</span>' + (d.sum && !typed && !(partial && n === days.length - 1) ? '<b>TZS ' + tzs(aNet(d.sum)) + '</b>' : '') + '</h4>' + d.rows + '</section>').join('');
+            return days.map((d, n) => '<section class="mx-day"><h4 class="ap-day"><span>' + esc(d.k) + '</span>' + (d.sum && !typed && !(partial && n === days.length - 1) ? '<b>TZS ' + tzs(d.sum) + '</b>' : '') + '</h4>' + d.rows + '</section>').join('');
         }
         // Marekebisho ya admin / zawadi: hakuna pesa, onyesha Karata zilizobadilika
         function aNoCash(p) { return !Number(p.amount_tzs); }
@@ -493,7 +493,7 @@
             const k = aPayF === 'trash' ? 'tr' : p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fl' : 'wt';
             const name = u.name || localPhone(p.phone_number);
             const time = new Date(aPayWhen(p)).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-            return '<button type="button" class="mx-row ' + k + '" onclick="aPayOpen(' + i + ')"><i>' + esc(String(name || '?').trim().charAt(0).toUpperCase()) + '</i><span><b>' + esc(name) + '</b><small>' + esc(time) + ' · ' + esc(p.package_label) + '</small></span><span class="mx-end"><b>' + (aNoCash(p) ? aPayGave(p) : tzs(p.status === 'completed' ? aNet(p.amount_tzs) : p.amount_tzs)) + '</b><small>' + (aNoCash(p) ? 'Bila pesa' : esc(st.label)) + '</small></span></button>';
+            return '<button type="button" class="mx-row ' + k + '" onclick="aPayOpen(' + i + ')"><i>' + esc(String(name || '?').trim().charAt(0).toUpperCase()) + '</i><span><b>' + esc(name) + '</b><small>' + esc(time) + ' · ' + esc(p.package_label) + '</small></span><span class="mx-end"><b>' + (aNoCash(p) ? aPayGave(p) : tzs(p.amount_tzs)) + '</b><small>' + (aNoCash(p) ? 'Bila pesa' : esc(st.label)) + '</small></span></button>';
         }
         async function aPayLoad() {
             await aRun(async () => {
@@ -518,8 +518,7 @@
                 + '<nav>' + (tel ? act('phone', 'Piga', 'href="tel:+' + intl + '"') + act('chat', 'WhatsApp', 'target="_blank" rel="noopener" href="https://wa.me/' + intl + '"') : '')
                 + (p.user_id && !u.deleted ? act('idc', 'Mteja', 'onclick="aPayClient(' + i + ')"') : '') + act('doc', 'Nakili namba', 'onclick="aPayCopy(aPays[' + i + '].reference)"') + '</nav>'
                 + (p.status !== 'completed' ? '<button type="button" class="mx-go" onclick="aSettle(' + i + ')">Thibitisha malipo haya</button>' : '')
-                + '<dl class="a-dl">' + (p.status === 'completed' && !aNoCash(p) ? dd('Makato', 'TZS ' + tzs(p.amount_tzs - aNet(p.amount_tzs))) + dd('Kilichoingia kwenye salio', 'TZS ' + tzs(aNet(p.amount_tzs))) : '')
-                + (aNoCash(p) ? '' : dd('Simu ya malipo', esc(localPhone(p.phone_number))))
+                + '<dl class="a-dl">' + (aNoCash(p) ? '' : dd('Simu ya malipo', esc(localPhone(p.phone_number))))
                 + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Karata', tzs(p.coins_awarded || 0)))
                 + dd('Ilianzishwa', esc(fmtDate(p.created_at, true))) + (p.completed_at ? dd('Ilikamilika', esc(fmtDate(p.completed_at, true))) : '')
                 + dd('Namba ya muamala', '<span class="mono" style="font-size:.7rem">' + esc(p.reference) + '</span>') + (p.provider_ref ? dd('Namba ya Dalipay', '<span class="mono" style="font-size:.7rem">' + esc(p.provider_ref) + '</span>') : '')
