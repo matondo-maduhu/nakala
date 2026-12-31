@@ -1379,12 +1379,6 @@ def admin_withdrawal_item(wid):
     return jsonify({'ok': True})
 
 
-# Makato ya Dalipay kwenye kila pesa inayoingia: 3.8% (38 kwa kila 1,000).
-def _net_tzs(v):
-    v = int(v or 0)
-    return v - (v * 38 + 500) // 1000
-
-
 @app.route('/api/admin/stats', methods=['GET'])
 @require_auth
 @require_admin
@@ -1409,10 +1403,8 @@ def admin_stats():
     except (RuntimeError, requests.HTTPError):
         recent = [r for r in (d.get('recent') or []) if int(r.get('amount') or 0) > 0]
     out.update({'recent': recent, 'services': d.get('services') or {},
-                'revenue': _net_tzs(out.get('revenue')),
-                'today': _net_tzs(daily[0]), 'week': _net_tzs(sum(daily[:7])), 'month': _net_tzs(sum(daily[:30])),
-                'daily': [_net_tzs(x) for x in daily[:14][::-1]], 'series': [_net_tzs(x) for x in daily[::-1]],
-                'today_day': int((now + 3 * 3600000) // DAY_MS)})
+                'today': daily[0], 'week': sum(daily[:7]), 'month': sum(daily[:30]),
+                'daily': daily[:14][::-1], 'series': daily[::-1], 'today_day': int((now + 3 * 3600000) // DAY_MS)})
     return jsonify(out)
 
 
@@ -1478,7 +1470,7 @@ def admin_payments():
             x['user'] = {'name': u.get('full_name', ''), 'email': u.get('email') or '', 'phone': u.get('phone') or ''}
         else:   # mtumiaji amefutwa: rekodi ya pesa inabaki
             x['user'] = {'name': (x.get('user_name') or 'Mtumiaji') + ' (amefutwa)', 'email': '', 'phone': '', 'deleted': True}
-    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': _net_tzs((sales or {}).get('total')),
+    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': int((sales or {}).get('total') or 0),
                     'periodCount': int((sales or {}).get('count') or 0)})
 
 
