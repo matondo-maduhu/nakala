@@ -1336,3 +1336,8 @@ body.is-admin .ch-wrap.adm .ch-bubble b{color:#0b5d55}
 #aSheet .mx-sheet .mx-go{width:100%;min-height:48px;margin-bottom:12px;border:0;border-radius:14px;background:#a8572f;color:#fff;font:inherit;font-weight:800}
 #adminApp .mx-tot h2{white-space:nowrap;font-size:clamp(1.35rem,7vw,1.7rem)}
 #adminApp .mx-find label input{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+
+#adminApp .mx-adj{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 14px;border:1px solid #e7e8ee;border-radius:14px;background:#fff;font:inherit;font-size:.76rem;font-weight:800;color:#14103a;text-align:left;cursor:pointer}
+#adminApp .mx-adj small{font-size:.66rem;color:#545a6c;white-space:nowrap}
+#adminApp .mx-adj.on{border-color:#a8572f;color:#a8572f}
+#adminApp #axPay[hidden]{display:none}
