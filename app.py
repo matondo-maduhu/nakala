@@ -1379,6 +1379,12 @@ def admin_withdrawal_item(wid):
     return jsonify({'ok': True})
 
 
+# Makato ya Dalipay kwenye kila pesa inayoingia: 3.8% (38 kwa kila 1,000).
+def _net_tzs(v):
+    v = int(v or 0)
+    return v - (v * 38 + 500) // 1000
+
+
 @app.route('/api/admin/stats', methods=['GET'])
 @require_auth
 @require_admin
@@ -1395,9 +1401,18 @@ def admin_stats():
     daily = daily[:60]
     out = {k: d.get(k, 0) for k in ('users', 'blocked', 'newToday', 'newWeek', 'unlimitedActive', 'revenue', 'withdrawn', 'fees',
                                      'completed', 'pending', 'failed', 'trash', 'documents', 'docsToday')}
-    out.update({'recent': d.get('recent') or [], 'services': d.get('services') or {},
-                'today': daily[0], 'week': sum(daily[:7]), 'month': sum(daily[:30]),
-                'daily': daily[:14][::-1], 'series': daily[::-1], 'today_day': int((now + 3 * 3600000) // DAY_MS)})
+    # Malipo ya karibuni: yenye pesa tu (marekebisho ya Karata na zawadi hazina pesa).
+    try:
+        paid = sb_select('payments', {'select': 'package_label,amount_tzs,completed_at,created_at', 'status': 'eq.completed',
+                                      'amount_tzs': 'gt.0', 'order': 'completed_at.desc.nullslast,created_at.desc', 'limit': '5'})
+        recent = [{'label': r.get('package_label') or '', 'amount': r['amount_tzs'], 'at': r.get('completed_at') or r.get('created_at')} for r in paid]
+    except (RuntimeError, requests.HTTPError):
+        recent = [r for r in (d.get('recent') or []) if int(r.get('amount') or 0) > 0]
+    out.update({'recent': recent, 'services': d.get('services') or {},
+                'revenue': _net_tzs(out.get('revenue')),
+                'today': _net_tzs(daily[0]), 'week': _net_tzs(sum(daily[:7])), 'month': _net_tzs(sum(daily[:30])),
+                'daily': [_net_tzs(x) for x in daily[:14][::-1]], 'series': [_net_tzs(x) for x in daily[::-1]],
+                'today_day': int((now + 3 * 3600000) // DAY_MS)})
     return jsonify(out)
 
 
@@ -1413,6 +1428,10 @@ def admin_payments():
     if trash:
         params['status'] = 'in.(pending,failed)'
         params['created_at'] = f'lt.{cut}'
+    elif st == 'adj':   # marekebisho ya Karata na zawadi: hakuna pesa
+        params['status'] = 'eq.completed'
+        params['amount_tzs'] = 'eq.0'
+        params['order'] = 'completed_at.desc.nullslast,created_at.desc'
     elif st == 'completed':
         params['status'] = 'eq.completed'
         params['order'] = 'completed_at.desc.nullslast,created_at.desc'
@@ -1421,6 +1440,8 @@ def admin_payments():
         params['created_at'] = f'gte.{cut}'
     else:
         parts.append(f'or(status.eq.completed,created_at.gte.{cut})')
+    if not trash and st != 'adj':
+        params['amount_tzs'] = 'gt.0'
     if q:
         conds = [f'reference.ilike.*{q}*', f'provider_ref.ilike.*{q}*', f'phone_number.ilike.*{q}*']
         if q.startswith('0') and q[1:].isdigit():
@@ -1457,7 +1478,7 @@ def admin_payments():
             x['user'] = {'name': u.get('full_name', ''), 'email': u.get('email') or '', 'phone': u.get('phone') or ''}
         else:   # mtumiaji amefutwa: rekodi ya pesa inabaki
             x['user'] = {'name': (x.get('user_name') or 'Mtumiaji') + ' (amefutwa)', 'email': '', 'phone': '', 'deleted': True}
-    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': int((sales or {}).get('total') or 0),
+    return jsonify({'payments': rows, 'trashCount': tcount, 'periodTotal': _net_tzs((sales or {}).get('total')),
                     'periodCount': int((sales or {}).get('count') or 0)})
 
 
@@ -3767,18 +3788,40 @@ def api_delete_account():
     return resp
 
 
-def _page_cached(resp):
-    # HTML ya app haibadiliki kwa kila mtumiaji: CDN ya Vercel iihifadhi dakika 10 (na ioneshe ya zamani wakati inasasisha).
-    # Hii inazuia kila ziara kupita kwenye function ya Python (ndiyo inayojaza "Fast Origin Transfer").
-    resp.headers['Cache-Control'] = 'public, max-age=0, must-revalidate, s-maxage=600, stale-while-revalidate=86400'
-    return resp
+_PAGE_MEM = {}
+
+
+def _html_page(rel):
+    # Ukurasa wa HTML. Mambo mawili yanazuia toleo la zamani kurudi baada ya deploy:
+    # 1) ETag inatokana na yaliyomo ndani ya faili. (ETag ya send_from_directory inatumia tarehe na ukubwa tu;
+    #    tarehe za faili kwenye Vercel hazibadiliki, hivyo faili mbili zenye ukubwa sawa zinaonekana ni moja.)
+    # 2) ?v= ya kila /js na /css inatokana na yaliyomo kwenye faili lenyewe: huhitaji tena kubadilisha namba kwa mkono.
+    page = _PAGE_MEM.get(rel)
+    if page is None or app.debug:
+        with open(os.path.join(app.root_path, rel), 'rb') as f:
+            raw = f.read()
+
+        def versioned(m):
+            try:
+                with open(os.path.join(app.root_path, m.group(1).decode().lstrip('/')), 'rb') as asset:
+                    return m.group(1) + b'?v=' + hashlib.md5(asset.read()).hexdigest()[:10].encode()
+            except OSError:
+                return m.group(0)
+
+        body = re.sub(rb'(/(?:js|css)/[A-Za-z0-9._-]+\.(?:js|css))\?v=[A-Za-z0-9._-]+', versioned, raw)
+        page = _PAGE_MEM[rel] = (body, hashlib.md5(body).hexdigest())
+    resp = Response(page[0], mimetype='text/html')
+    resp.set_etag(page[1])
+    # CDN ya Vercel inahifadhi dakika 1 tu, na haitoi nakala ya zamani (hakuna stale-while-revalidate).
+    resp.headers['Cache-Control'] = 'public, max-age=0, must-revalidate, s-maxage=60'
+    return resp.make_conditional(request)
 
 
 @app.route('/delete-account')
 @app.route('/futa-akaunti')
 def delete_account_page():
     # Public URL for Google Play "Data safety -> account deletion" (same app, opens the deletion form).
-    return _page_cached(send_from_directory('.', 'index.html'))
+    return _html_page('index.html')
 
 
 @app.route('/sw.js')
@@ -3800,7 +3843,7 @@ def web_manifest():
 
 @app.route('/')
 def index():
-    return _page_cached(send_from_directory('.', 'index.html'))
+    return _html_page('index.html')
 
 
 @app.route('/api/packages', methods=['GET'])
@@ -4686,7 +4729,7 @@ mimetypes.add_type('application/octet-stream', '.onnx')
 @app.route('/nida')
 @app.route('/nida/')
 def nida_app():
-    return _page_cached(send_from_directory('nida', 'index.html'))
+    return _html_page('nida/index.html')
 
 BLOCKED_STATIC_NAMES = {
     'app.py', 'server.js', 'vercel.json', 'package.json', 'package-lock.json',
