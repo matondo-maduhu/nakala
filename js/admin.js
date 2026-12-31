@@ -151,13 +151,13 @@
             const kpi = (l, v, c) => '<p class="' + c + '"><b>' + tzs(v || 0) + '</b><small>' + l + '</small></p>';
             const svCol = { tin: '#0369a1', bl: '#047857', sticker: '#d9480f', nida: '#b45309', cardcopy: '#0f766e', wakala: '#be123c', nauli: '#a8572f', tozo: '#334155', passport: '#0b7fc4', sigstamp: '#475569', idcard: '#15803d' };
             const svOrder = Object.keys(names).sort((x, y) => (sv[y] || 0) - (sv[x] || 0));
-            const rec = (d.recent || []).map(r => '<div class="dh-rc"><span class="dh-rci">' + aIc('ok', 15) + '</span><div><b>' + esc(r.label || 'Malipo') + '</b><small>' + esc(fmtDate(r.at, true)) + '</small></div><em>+' + tzs(r.amount) + '</em></div>').join('');
+            aPayF = ''; aPays = d.recent || []; const rec = aPayList(true);   // muonekano ule ule wa Miamala
             window._wd = d; const wdAv = aAvail(d), wdPc = d.revenue > 0 ? Math.min(100, Math.round((d.withdrawn || 0) / d.revenue * 100)) : 0;
             const nav = (ic, l, sub, go, c) => '<button type="button" class="ah-t" style="--c:' + c + '" onclick="' + go + '"><i>' + aIc(ic, 22) + '</i><b>' + l + '</b><small>' + sub + '</small></button>';
             $a('adminBody').innerHTML = '<div class="dh ah">' + aHello(wdAv)
                 + '<section class="dh-todo"><h4>Yanahitaji hatua</h4>' + [['Yanayosubiri', d.pending, pay('pending')], ['Yaliyoshindwa', d.failed, pay('failed')], ['Chat mpya', aC.unread, "adminShow('chat')"]].map(x => '<button type="button" class="' + (x[1] ? 'hot' : '') + '" onclick="' + x[2] + '"><b>' + tzs(x[1] || 0) + '</b><small>' + x[0] + '</small></button>').join('') + '</section>'
                 + '<section class="dh-rev" id="aRev"></section>'
-                + '<section class="dh-rcs"><div class="dh-rch"><h4>Malipo ya hivi karibuni</h4><button type="button" onclick="aPayF=\'completed\';adminShow(\'pay\')">Yote ›</button></div>' + (rec || '<p class="dh-none">Hakuna malipo bado.</p>') + '</section></div>';
+                + '<section class="mx dh-recent"><div class="dh-rch"><h4>Malipo ya hivi karibuni</h4><button type="button" onclick="aPayF=\'completed\';adminShow(\'pay\')">Yote ›</button></div>' + (rec || '<p class="dh-none">Hakuna malipo bado.</p>') + '</section></div>';
             aRevDraw();
         }
 
@@ -471,7 +471,7 @@
         }
         function aPayWhen(p) { return Number(aPayF === 'completed' && p.completed_at ? p.completed_at : p.created_at); }
         // Malipo yamepangwa kwa siku; jumla ya siku inaonyeshwa tu pale siku yote imepakiwa (bila utafutaji).
-        function aPayList() {
+        function aPayList(noSum) {
             const days = [];
             aPays.forEach((p, i) => {
                 const k = upDayLabel(aPayWhen(p)), last = days[days.length - 1];
@@ -479,7 +479,7 @@
                 d.rows += aPayRow(p, i); if (p.status === 'completed') d.sum += Number(p.amount_tzs) || 0;
             });
             const partial = aPays.length % 100 === 0, typed = $a('aq') && $a('aq').value;
-            return days.map((d, n) => '<section class="mx-day"><h4 class="ap-day"><span>' + esc(d.k) + '</span>' + (d.sum && !typed && !(partial && n === days.length - 1) ? '<b>TZS ' + tzs(d.sum) + '</b>' : '') + '</h4>' + d.rows + '</section>').join('');
+            return days.map((d, n) => '<section class="mx-day"><h4 class="ap-day"><span>' + esc(d.k) + '</span>' + (!noSum && d.sum && !typed && !(partial && n === days.length - 1) ? '<b>TZS ' + tzs(d.sum) + '</b>' : '') + '</h4>' + d.rows + '</section>').join('');
         }
         // Marekebisho ya admin / zawadi: hakuna pesa, onyesha Karata zilizobadilika
         function aNoCash(p) { return !Number(p.amount_tzs); }
