@@ -1379,6 +1379,11 @@ def admin_withdrawal_item(wid):
     return jsonify({'ok': True})
 
 
+# Makato ya Dalipay (3.8%) kwenye Salio: yanahesabiwa kwa pesa zinazoingia kuanzia 31 Des 2026 saa 4:30 asubuhi (EAT).
+# Salio la kabla ya hapo linabaki kama lilivyokuwa.
+FEE_FROM_MS = 1798702200000
+
+
 @app.route('/api/admin/stats', methods=['GET'])
 @require_auth
 @require_admin
@@ -1387,6 +1392,7 @@ def admin_stats():
     now = now_ms()
     try:
         d = sb_rpc('admin_dashboard_stats', {'p_now_ms': now, 'p_trash_ms': TRASH_AFTER_MS})
+        fresh = sb_rpc('admin_period_sales', {'p_from': FEE_FROM_MS, 'p_to': None})
     except RuntimeError as e:
         return service_unavailable(e)
     except requests.HTTPError as e:
@@ -1402,6 +1408,7 @@ def admin_stats():
         recent = [{'label': r.get('package_label') or '', 'amount': r['amount_tzs'], 'at': r.get('completed_at') or r.get('created_at')} for r in paid]
     except (RuntimeError, requests.HTTPError):
         recent = [r for r in (d.get('recent') or []) if int(r.get('amount') or 0) > 0]
+    out['cut'] = (int((fresh or {}).get('total') or 0) * 38 + 500) // 1000
     out.update({'recent': recent, 'services': d.get('services') or {},
                 'today': daily[0], 'week': sum(daily[:7]), 'month': sum(daily[:30]),
                 'daily': daily[:14][::-1], 'series': daily[::-1], 'today_day': int((now + 3 * 3600000) // DAY_MS)})
