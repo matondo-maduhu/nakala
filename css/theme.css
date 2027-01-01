@@ -94,3 +94,16 @@ html body #wallet-panel #unlimCardsGrid .up-card.active::after{animation:upShine
 @keyframes upSpin{to{transform:rotate(1turn)}}
 @keyframes upFloat{50%{transform:translateY(-6px)}}
 @keyframes upShine{0%,45%{background-position:150% 0}100%{background-position:-50% 0}}
+
+/* Unlimited: ukubwa mdogo, 3 kwa mstari */
+html body #wallet-panel #unlimCardsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+html body #wallet-panel #unlimCardsGrid .up-card,html body #wallet-panel #unlimCardsGrid .up-card:last-of-type:nth-of-type(odd){display:flex;flex-direction:column;grid-column:auto;gap:5px;padding:12px 5px 8px;border-radius:18px}
+html body #wallet-panel #unlimCardsGrid .up-art{max-width:72px}
+html body #wallet-panel #unlimCardsGrid .up-days{font-size:1.1rem}
+html body #wallet-panel #unlimCardsGrid .up-unl{font-size:.68rem}
+html body #wallet-panel #unlimCardsGrid .up-price{padding-top:5px;gap:4px}
+html body #wallet-panel #unlimCardsGrid .up-per,html body #wallet-panel #unlimCardsGrid .up-old{font-size:.6rem;white-space:nowrap}
+html body #wallet-panel #unlimCardsGrid .up-amt{font-size:.74rem;padding:5px 1px}
+html body #wallet-panel #unlimCardsGrid .up-tag{top:-10px;left:50%;transform:translateX(-50%);max-width:100%;padding:3px 8px;font-size:.6rem}
+html body #wallet-panel #unlimCardsGrid .up-dot{top:6px;right:6px;width:15px;height:15px;border-width:2px;z-index:1}
+html body #wallet-panel #unlimCardsGrid .active .up-dot{border-width:4px}
