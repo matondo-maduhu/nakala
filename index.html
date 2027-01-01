@@ -25,7 +25,7 @@
     <link id="gfonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
-    <link rel="stylesheet" href="/css/app.css?v=u18">
+    <link rel="stylesheet" href="/css/app.css?v=u19">
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -180,7 +180,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <button type="button" class="kp-row" id="drawerInstallBtn" onclick="toggleDrawer(false);appGet()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span id="drawerInstallLbl">Weka App (PWA)</span></button>
             <button type="button" class="kp-row" id="drawerPushBtn" onclick="toggleDrawer(false);pushToggle()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></i><span id="drawerPushLbl">Washa Arifa</span></button>
             <button type="button" class="kp-row kp-adm" onclick="toggleDrawer(false);openContactModal()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Chat na Admin</button>
-            <button type="button" class="kp-row" onclick="toggleDrawer(false);kpJukwaa()"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></i>Chat ya Jukwaa</button>
+            <button type="button" class="kp-row" onclick="toggleDrawer(false);kpJukwaa()"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-4 3zM18 9h1a2 2 0 0 1 2 2v10l-4-3h-6a2 2 0 0 1-2-2"/></svg></i>Chat ya Jukwaa</button>
             <button type="button" class="kp-row" id="drawerFoot" style="display:none" onclick="toggleDrawer(false);logoutUser()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg></i>Toka</button>
         </aside>
     </div>
@@ -244,8 +244,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
             <div class="kp-duo">
                 <button type="button" class="kh-dl" id="pwaHomeCard" onclick="khDownloadApp()"><span class="kd-ic"><img src="/icons/icon-192.png" alt="" width="38" height="38" decoding="async"></span><span class="kd-tx">Pakua App</span></button>
-                <button type="button" class="pm-help kp-adm" onclick="openContactModal()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="kd-tx">Chat na Admin</span></button>
-                <button type="button" class="pm-help" style="grid-column:1/-1" onclick="kpJukwaa()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="kd-tx">Chat ya Jukwaa</span></button>
+                <button type="button" class="pm-help" onclick="kpJukwaa()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-4 3zM18 9h1a2 2 0 0 1 2 2v10l-4-3h-6a2 2 0 0 1-2-2"/></svg></span><span class="kd-tx">Chat ya Jukwaa</span></button>
             </div>
                     </div>
         </div>
@@ -1766,7 +1765,7 @@ function wmLoading(on, title, sub) {
   if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
-<script src="/js/features.js?v=u19r2stb" defer></script>
+<script src="/js/features.js?v=u20" defer></script>
 <!-- Nakala ya Kadi 4-Corner Perspective Cropper Modal -->
 <div class="cc-modal" id="cc_crop_modal" role="dialog" aria-modal="true" aria-labelledby="cc_crop_title">
     <div class="cc-modal-card">
