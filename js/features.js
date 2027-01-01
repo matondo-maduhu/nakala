@@ -394,6 +394,7 @@
             + '<linearGradient id="' + a + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset=".5" stop-color="' + t[1] + '"/><stop offset="1" stop-color="' + t[2] + '"/></linearGradient>'
             + '<clipPath id="' + a + 'c">' + sh(it.cat) + '</clipPath></defs>';
         if (on) {
+            for (var z = 7; z > 0; z--) h += '<g transform="translate(0 ' + z + ')">' + sh(it.cat, 'fill="' + t[2] + '"') + '</g>';
             h += sh(it.cat, 'fill="url(#' + a + 'g)" stroke="' + t[2] + '" stroke-width="1.5"')
                 + '<g transform="translate(50 50) scale(.76) translate(-50 -50)">' + sh(it.cat, 'fill="rgba(0,0,0,.16)" stroke="rgba(255,255,255,.6)" stroke-width="1.6"') + '</g>'
                 + '<g clip-path="url(#' + a + 'c)"><g transform="rotate(22 50 50)"><rect x="-40" y="-10" width="14" height="120" fill="#fff" opacity=".5"><animate attributeName="x" values="-40;130" dur="3.8s" begin="-' + (Math.random() * 3).toFixed(1) + 's" repeatCount="indefinite"/></rect></g></g>';
@@ -402,7 +403,10 @@
                 + (pct > 0 ? '<circle cx="50" cy="50" r="47" fill="none" stroke="' + t[1] + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (pct * 2.953).toFixed(1) + ' 400" transform="rotate(-90 50 50)"/>' : '')
                 + '<g transform="translate(50 50) scale(.8) translate(-50 -50)">' + sh(it.cat, 'fill="#eef0f8" stroke="#d5dae8" stroke-width="1.5"') + '</g>';
         }
+        if (on) h += '<ellipse cx="38" cy="27" rx="26" ry="13" fill="#fff" opacity=".38" transform="rotate(-28 38 27)" clip-path="url(#' + a + 'c)"/>';
         var ink = on ? '#fff' : '#a3acc4';
+        if (on && it.cat === 'streak') h += '<text x="50" y="60" text-anchor="middle" font-size="30" font-weight="900" fill="' + t[2] + '" font-family="inherit">' + it.target + '</text>';
+        else if (on) h += '<g transform="translate(30 33) scale(1.67)" fill="none" stroke="' + t[2] + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[it.glyph] || GLYPH.star) + '</g>';
         h += it.cat === 'streak'
             ? '<text x="50" y="57" text-anchor="middle" font-size="30" font-weight="900" fill="' + ink + '" font-family="inherit">' + it.target + '</text><text x="50" y="71" text-anchor="middle" font-size="9" font-weight="800" letter-spacing="1.5" fill="' + ink + '" font-family="inherit">SIKU</text>'
             : '<g transform="translate(30 30) scale(1.67)" fill="none" stroke="' + ink + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[it.glyph] || GLYPH.star) + '</g>';
@@ -1125,7 +1129,7 @@
         const w = el('div', 'jkw' + (mine ? ' me' : '') + (first ? ' first' : ''));
         if (!mine) { const av = el('i', 'av', first ? m.name.charAt(0).toUpperCase() : ''); if (first) av.style.background = hue(m); w.append(av); }
         const c = el('div', 'jkm' + (m.is_admin ? ' adm' : '') + (m.hidden ? ' hid' : ''));
-        if (first && (!mine || m.is_admin)) { const n = el('strong', '', m.name + ''); if (m.is_admin) n.insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>'); n.style.color = hue(m); c.append(n); }
+        if (first && (!mine || m.is_admin)) { const n = el('strong', '', m.name + ''); if (m.is_admin) n.insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#0a5c99" transform="translate(0 1.5)" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="#63c3ff" transform="translate(12 11.4) scale(.8) translate(-12 -12)" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>'); n.style.color = hue(m); c.append(n); }
         const tier = data.badges && data.badges[m.user_id]; if (tier && first && !mine) c.querySelector('strong').append(window.kpBadge(tier, 18));
         if (m.reply_to) { const q = el('small'); q.append(el('b', '', m.reply_name), el('br'), m.reply_text); q.onclick = () => jump(m.reply_to); c.append(q); }
         c.append(body(m), el('time', '', (m.pinned ? 'Imebandikwa · ' : '') + (m.edited ? 'imehaririwa · ' : '') + time(m)));
@@ -1205,8 +1209,8 @@
         const wings = t > 1 ? '<g fill="' + c[0] + '"><path d="' + wing + '"/><path d="' + wing + '" transform="scale(-1 1)"/></g>' : '';
         const crown = t > 2 ? '<path d="M-28-40L-32-68-14-54 0-76 14-54 32-68 28-40Z" fill="' + c[1] + '"/>' : '';
         const gem = t === 4 ? '<path d="M-22-10L-11-24H11L22-10 0 22Z" fill="#a5f3fc"/><path d="M-22-10H22L0 22Z" fill="#22d3ee"/>' : '<path d="M0-22L6-7 22-6 10 5 14 21 0 12-14 21-10 5-22-6-6-7Z" fill="#fff8ec"/>';
-        const s = document.createElement('span'); s.className = 'kpb'; s.title = NAMES[t];
-        s.innerHTML = '<svg viewBox="-80 -80 160 132" width="' + size + '" height="' + size + '" role="img" aria-label="' + NAMES[t] + '">' + wings + crown + '<path d="' + sh + '" fill="' + c[0] + '"/><path d="' + sh + '" fill="' + c[1] + '" transform="scale(.84)"/>' + gem + '<path class="sp" d="M52-56Q53-48 62-47 54-46 53-38 52-46 44-47 52-48 52-56Z" fill="' + c[1] + '"/></svg>';
+        const s = document.createElement('span'); s.className = size >= 48 ? 'kpb big' : 'kpb'; s.title = NAMES[t];
+        s.innerHTML = '<svg viewBox="-80 -80 160 132" width="' + size + '" height="' + size + '" role="img" aria-label="' + NAMES[t] + '" style="overflow:visible">' + [10, 8, 6, 4, 2].map(z => '<g transform="translate(0 ' + z + ')" style="filter:brightness(.55)">' + wings + crown + '<path d="' + sh + '" fill="' + c[0] + '"/></g>').join('') + wings + crown + '<path d="' + sh + '" fill="' + c[0] + '"/><path d="' + sh + '" fill="' + c[1] + '" transform="scale(.84)"/>' + gem + '<path d="M-26-24Q-10-38 6-38L-26 2Z" fill="#fff" opacity=".35"/><path class="sp" d="M52-56Q53-48 62-47 54-46 53-38 52-46 44-47 52-48 52-56Z" fill="' + c[1] + '"/></svg>';
         return s;
     };
     const tok = () => localStorage.getItem('malimi_auth_token');
