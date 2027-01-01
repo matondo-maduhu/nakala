@@ -43,6 +43,8 @@ class AppRequest(Request):
     def max_content_length(self):
         if self.path.startswith(('/api/support/', '/api/admin/support/')):
             return 1536 * 1024          # chat: ujumbe + picha iliyobanwa
+        if self.path == '/api/community':
+            return 1536 * 1024          # Jukwaa: picha ya admin (imebanwa na browser)
         if self.path.startswith('/api/auth/avatar'):
             return 320 * 1024           # picha ya profile (imebanwa kuwa ndogo)
         return app.config.get('MAX_CONTENT_LENGTH')
@@ -4700,6 +4702,31 @@ _LINK_RE = re.compile(r'(?i)(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com
 _PHONE_RE = re.compile(r'\+?\d(?:[\s.\-()]*\d){8,}')
 
 
+# Picha za admin kwenye Jukwaa: alama [[picha:id]] mwishoni mwa ujumbe, picha yenyewe kwenye app_settings (hakuna jedwali jipya)
+_CM_PIC_RE = re.compile(r'\s*\[\[picha:([0-9a-f]{16})\]\]')
+
+
+def _cm_plain(body):
+    return _CM_PIC_RE.sub('', body or '').strip()
+
+
+@app.route('/api/community/image/<pid>', methods=['GET'])
+@require_auth
+def community_image(pid):
+    if not re.fullmatch(r'[0-9a-f]{16}', pid):
+        abort(404)
+    try:
+        rows = sb_select('app_settings', {'select': 'value', 'key': f'eq.cmimg_{pid}', 'limit': '1'})
+    except (RuntimeError, requests.RequestException):
+        abort(404)
+    parsed = parse_image_dataurl((rows[0].get('value') or {}).get('data'), CHAT_IMG_MAX_CHARS) if rows else None
+    if not parsed:
+        abort(404)
+    resp = Response(parsed[1], mimetype=parsed[0])
+    resp.headers['Cache-Control'] = 'private, max-age=86400'
+    return resp
+
+
 def _cm_cfg():
     rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.community', 'limit': '1'})
     return dict((rows[0].get('value') or {}) if rows else {})
@@ -4767,8 +4794,14 @@ def community():
             return jsonify({'messages': rows, 'pinned': pinned, 'open': _cm_open(), 'admin': g.is_admin, 'me': uid, 'notify': _cm_user(uid)['notify'],
                             'slow': _cm_cfg().get('slow', 0), 'faq': _cm_cfg().get('faq', []), **_cm_reactions(rows, uid), 'badges': _ref_badges(sorted({m['user_id'] for m in rows}))})
         d = get_json_dict()
-        text = clean_text(d.get('body'), 500)
-        if not text:
+        text = _cm_plain(clean_text(d.get('body'), 500))
+        image = d.get('image')
+        if image:
+            if not g.is_admin:
+                return jsonify({'error': 'Ni admin tu anaweza kutuma picha.'}), 403
+            if not parse_image_dataurl(image, CHAT_IMG_MAX_CHARS):
+                return jsonify({'error': 'Picha si sahihi au ni kubwa mno.'}), 400
+        if not text and not image:
             return jsonify({'error': 'Andika ujumbe kwanza.'}), 400
         user = sb_select('users', {'select': 'full_name,created_at', 'id': f'eq.{uid}', 'limit': '1'})[0]
         if not g.is_admin:
@@ -4794,12 +4827,16 @@ def community():
             found = sb_select('community_messages', {'select': '*', 'id': f"eq.{d['replyTo']}", 'limit': '1'})
             if found:
                 target = found[0]
-                msg.update(reply_to=target['id'], reply_name=target['name'], reply_text=target['body'][:80])
+                msg.update(reply_to=target['id'], reply_name=target['name'], reply_text=_cm_plain(target['body'])[:80] or 'Picha')
+        if image:
+            pid = secrets.token_hex(8)
+            sb_upsert('app_settings', {'key': f'cmimg_{pid}', 'value': {'data': image}, 'updated_at': now_ms()}, 'key')
+            msg['body'] = f'{text} [[picha:{pid}]]'.strip()
         sb_insert('community_messages', msg)
         if target and target['user_id'] != uid and _cm_user(target['user_id'])['notify']:
             push_notify_user_ids([target['user_id']], f'{name} amekujibu', text[:110], '/?jukwaa=1')
         if g.is_admin and d.get('announce'):
-            _cm_push_all(text)
+            _cm_push_all(text or 'Picha mpya')
         return jsonify({'ok': True})
     except (RuntimeError, requests.RequestException) as e:
         return service_unavailable(e)
@@ -4840,7 +4877,7 @@ def community_action():
                 sb_update('community_messages', where, {'hidden': True})
             if count in (1, 3):
                 admins = [u['id'] for u in sb_select('users', {'select': 'id,email', 'email': f"in.({','.join(admin_emails())})"})] if admin_emails() else []
-                push_notify_user_ids(admins, 'Ujumbe umeripotiwa', m['body'][:110], '/?jukwaa=1')
+                push_notify_user_ids(admins, 'Ujumbe umeripotiwa', _cm_plain(m['body'])[:110], '/?jukwaa=1')
             return jsonify({'ok': True})
         mine = m['user_id'] == uid
         if act == 'react':
@@ -4857,22 +4894,28 @@ def community_action():
             if not src:
                 return jsonify({'error': 'Chagua jibu (reply) la swali kwanza.'}), 400
             faq = [f for f in _cm_cfg().get('faq', []) if f.get('id') != m['id']]
-            _cm_save(faq=(faq + [{'id': m['id'], 'q': src[0]['body'], 'a': m['body']}])[-30:])
+            _cm_save(faq=(faq + [{'id': m['id'], 'q': _cm_plain(src[0]['body']), 'a': _cm_plain(m['body'])}])[-30:])
             return jsonify({'ok': True})
         if act == 'edit':
-            text = clean_text(d.get('body'), 500)
-            if not mine or not text:
+            text = _cm_plain(clean_text(d.get('body'), 500))
+            pic = _CM_PIC_RE.search(m['body']) if m['is_admin'] else None
+            if not mine or not (text or pic):
                 return jsonify({'error': 'Unaweza kuhariri ujumbe wako tu.'}), 403
             if not g.is_admin:
                 if not _cm_open() or _cm_user(uid)['blocked']:
                     return jsonify({'error': 'Huwezi kuhariri kwa sasa.'}), 403
                 text = _PHONE_RE.sub('[namba imeondolewa]', _LINK_RE.sub('[link imeondolewa]', text))
+            if pic:
+                text = f'{text} {pic.group(0).strip()}'.strip()
             sb_update('community_messages', where, {'body': text, 'edited': True})
             sb_update('community_messages', {'reply_to': f"eq.{m['id']}"}, {'reply_text': text[:80]})
             return jsonify({'ok': True})
         if act == 'delete' and (mine or g.is_admin):
             sb_update('community_messages', {'reply_to': f"eq.{m['id']}"}, {'reply_text': 'Ujumbe umefutwa'})
             sb_delete('community_messages', where)
+            pic = _CM_PIC_RE.search(m['body']) if m['is_admin'] else None
+            if pic:
+                sb_delete('app_settings', {'key': f'eq.cmimg_{pic.group(1)}'})
             return jsonify({'ok': True})
         if not g.is_admin:
             return jsonify({'error': 'Huna ruhusa.'}), 403
