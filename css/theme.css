@@ -154,3 +154,16 @@ html[data-theme="dark"] body:not(.is-admin) .panel .kp-pin{background:#0f0c22}
 @keyframes kpmIn{from{transform:scale(.4);opacity:0}}
 @keyframes kpmFall{to{transform:translateY(110vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.kpm *,.kpm-wait i{animation:none!important}.kpm-rays{display:none!important}}
+
+/* Karatasi moja: upau wa juu unaungana na sehemu iliyotulia, bila pengo juu wala pembeni */
+@media (max-width:768px) and (min-height:620px){
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):has(:is(#home-panel,#wallet-panel,#profile-panel).active) .topbar{box-shadow:none!important;border:0!important;border-radius:0!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) :is(#home-panel,#wallet-panel,#profile-panel).panel.active{padding-top:var(--kpTop,calc(70px + env(safe-area-inset-top,0px)))!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) :is(#home-panel .nk-head,#wallet-panel .kp-pin,#profile-panel .kp-pin){margin:0 calc(50% - 50vw)!important;padding:0 calc(50vw - 50%) 10px!important;background:var(--kpBg,#fff)!important;border-radius:0 0 26px 26px!important;box-shadow:0 12px 20px -14px rgba(20,16,58,.35)!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) :is(#wallet-panel,#profile-panel) .kp-pin{top:var(--kpTop,calc(70px + env(safe-area-inset-top,0px)))!important;margin-bottom:12px!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #home-panel .nk-head{padding-bottom:22px!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) :is(#home-panel .nk-head,#wallet-panel .kp-pin,#profile-panel .kp-pin)>*{box-shadow:none!important;margin-top:0!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #profile-panel .kp-pin>.pf-tabs{background:#f1f1f6;margin-bottom:0!important}
+html[data-theme="dark"] body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #profile-panel .kp-pin>.pf-tabs{background:#0f0c22}
+html body:not(.is-admin) #home-panel .oe-home{height:calc(100vh - 152px);height:calc(100dvh - 68px - var(--kpTop,70px) - env(safe-area-inset-bottom,0px))}
+}

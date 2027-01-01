@@ -1605,3 +1605,20 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
     document.addEventListener('visibilitychange', check);
     check();
 })();
+
+;
+/* Upau wa juu + sehemu iliyotulia = karatasi moja: pima urefu na rangi halisi ya upau */
+(function () {
+    const bar = document.querySelector('.topbar');
+    if (!bar) return;
+    const fit = () => {
+        const cs = getComputedStyle(bar), s = document.documentElement.style;
+        if (cs.display === 'none') { s.removeProperty('--kpTop'); s.removeProperty('--kpBg'); return; }
+        s.setProperty('--kpTop', bar.offsetHeight + 'px');
+        s.setProperty('--kpBg', cs.backgroundColor);
+    };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(bar);
+    new MutationObserver(() => requestAnimationFrame(fit)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.addEventListener('resize', fit);
+    fit();
+})();
