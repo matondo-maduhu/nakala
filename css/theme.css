@@ -38,3 +38,59 @@ body #jk .jkm>div:not(.rc){display:inline;}
 body #jk .jkm>time{float:right;margin:6px 0 -2px 10px;line-height:1;}
 body #jk .jkm>small{margin:2px 0 5px;padding:4px 8px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px;}
 body #jk .jkm>.rc{clear:both;padding-top:5px;margin-top:0;}
+/* Vitufe vya Rudi na Pakia upya: PC tu */
+#adminApp .a-ic-btn.a-pc{display:none !important;}
+@media (min-width:769px){#adminApp .a-ic-btn.a-pc{display:inline-grid !important;place-items:center;font-size:1.2rem;font-weight:800;}}
+
+/* Unlimited: kadi za rangi */
+html body #wallet-panel #unlimCardsGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:8px}
+html body #wallet-panel #unlimCardsGrid .up-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:22px 10px 12px;font:inherit;color:#fff;cursor:pointer;border:3px solid transparent;border-radius:22px;box-shadow:0 14px 24px -16px rgba(30,20,90,.8)}
+html body #wallet-panel #unlimCardsGrid .c-best{background:linear-gradient(165deg,#9333ea,#581c87)}
+html body #wallet-panel #unlimCardsGrid .c-mid{background:linear-gradient(165deg,#2563eb,#1e2f97)}
+html body #wallet-panel #unlimCardsGrid .c-short{background:linear-gradient(165deg,#047857,#064e3b)}
+html body #wallet-panel #unlimCardsGrid .up-card.active{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.35),0 18px 28px -16px rgba(30,20,90,.9)}
+html body #wallet-panel #unlimCardsGrid .up-card:focus-visible{outline:3px solid #14123a;outline-offset:3px}
+html body #wallet-panel #unlimCardsGrid .up-card span{color:#fff}
+html body #wallet-panel #unlimCardsGrid .up-tag{position:absolute;top:-12px;left:18px;padding:4px 14px;border-radius:99px;background:#16a34a;font-size:.72rem;font-weight:800}
+html body #wallet-panel #unlimCardsGrid .up-dot{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #cbd5e1}
+html body #wallet-panel #unlimCardsGrid .active .up-dot{background:#4635d6;border:5px solid #fff}
+html body #wallet-panel #unlimCardsGrid .up-art{width:100%;max-width:120px}
+html body #wallet-panel #unlimCardsGrid .up-name,html body #wallet-panel #unlimCardsGrid .up-price{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
+html body #wallet-panel #unlimCardsGrid .up-days{font-size:1.6rem;font-weight:800;line-height:1}
+html body #wallet-panel #unlimCardsGrid .up-unl{font-size:.85rem;font-weight:800}
+html body #wallet-panel #unlimCardsGrid .up-price{border-top:2px dashed rgba(255,255,255,.3);padding-top:8px;gap:7px}
+html body #wallet-panel #unlimCardsGrid .up-per,html body #wallet-panel #unlimCardsGrid .up-old{font-size:.74rem}
+html body #wallet-panel #unlimCardsGrid .up-old{text-decoration:line-through}
+html body #wallet-panel #unlimCardsGrid .up-amt{width:100%;padding:8px 2px;border-radius:99px;background:rgba(255,255,255,.18);font-weight:800;font-size:1rem;white-space:nowrap}
+html body #wallet-panel #unlimCardsGrid .up-card:last-of-type:nth-of-type(odd){grid-column:1/-1}
+html body #wallet-panel #unlimCardsGrid .up-info{order:1;grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px;border-radius:16px;background:#fff;color:#14123a;font-size:.8rem;font-weight:600;text-align:center}
+html body #wallet-panel #unlimCardsGrid .up-save{color:#047857;font-weight:800}
+html body #wallet-panel #unlimCardsGrid .c-rose{background:linear-gradient(165deg,#be185d,#831843)}
+html body #wallet-panel #unlimCardsGrid .c-teal{background:linear-gradient(165deg,#0f766e,#134e4a)}
+html body #wallet-panel #unlimCardsGrid .up-tag{max-width:calc(100% - 44px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html body #wallet-panel #unlimCardsGrid .up-card:last-of-type:nth-of-type(odd){display:grid;grid-template-columns:1fr 1fr;align-items:center}
+html body #wallet-panel #unlimCardsGrid .up-card:last-of-type:nth-of-type(odd) .up-art{grid-column:1;grid-row:1}
+html body #wallet-panel #unlimCardsGrid .up-card:last-of-type:nth-of-type(odd) .up-name{grid-column:2;grid-row:1}
+html body #wallet-panel #unlimCardsGrid .up-card:last-of-type:nth-of-type(odd) .up-price{grid-column:1/-1}
+
+/* Unlimited: kadi za alama */
+html body #wallet-panel #unlimCardsGrid{row-gap:16px}
+html body #wallet-panel #unlimCardsGrid .up-card.t1{--g:#f59e6b;background:radial-gradient(circle at 50% 24%,#f59e6b66,transparent 52%),linear-gradient(170deg,#3a1a0c,#0b0820)}
+html body #wallet-panel #unlimCardsGrid .up-card.t2{--g:#b8c8ee;background:radial-gradient(circle at 50% 24%,#b8c8ee66,transparent 52%),linear-gradient(170deg,#17213f,#0b0820)}
+html body #wallet-panel #unlimCardsGrid .up-card.t3{--g:#ffc83d;background:radial-gradient(circle at 50% 24%,#ffc83d66,transparent 52%),linear-gradient(170deg,#3b2300,#0b0820)}
+html body #wallet-panel #unlimCardsGrid .up-card.t4{--g:#38bdf8;background:radial-gradient(circle at 50% 24%,#38bdf866,transparent 52%),linear-gradient(170deg,#06204a,#0b0820)}
+html body #wallet-panel #unlimCardsGrid .up-card.t5{--g:#ff5a36;background:radial-gradient(circle at 50% 24%,#ff5a3666,transparent 52%),linear-gradient(170deg,#3d0610,#0b0820)}
+html body #wallet-panel #unlimCardsGrid .up-card{isolation:isolate;border:2px solid var(--g);box-shadow:0 16px 28px -18px var(--g)}
+html body #wallet-panel #unlimCardsGrid .up-card.active{border:3px solid #fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.35),0 0 32px -4px var(--g)}
+html body #wallet-panel #unlimCardsGrid .up-art{position:relative;display:grid;place-items:center;width:100%;max-width:132px;aspect-ratio:1;justify-self:center}
+html body #wallet-panel #unlimCardsGrid .up-art::before{content:'';position:absolute;inset:-6%;z-index:-1;border-radius:50%;background:repeating-conic-gradient(var(--g) 0 7deg,transparent 7deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%);opacity:.55}
+html body #wallet-panel #unlimCardsGrid .up-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55))}
+html body #wallet-panel #unlimCardsGrid .up-card::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.22) 50%,transparent 58%) 150% 0/250% 100% no-repeat}
+@media (prefers-reduced-motion:no-preference){
+html body #wallet-panel #unlimCardsGrid .active .up-art::before{animation:upSpin 14s linear infinite}
+html body #wallet-panel #unlimCardsGrid .active .up-art img{animation:upFloat 2.8s ease-in-out infinite}
+html body #wallet-panel #unlimCardsGrid .up-card.active::after{animation:upShine 3.2s ease-in-out infinite}
+}
+@keyframes upSpin{to{transform:rotate(1turn)}}
+@keyframes upFloat{50%{transform:translateY(-6px)}}
+@keyframes upShine{0%,45%{background-position:150% 0}100%{background-position:-50% 0}}

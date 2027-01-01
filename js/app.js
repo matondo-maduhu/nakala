@@ -1796,6 +1796,11 @@
 
         function setWalletFilter(tab) {
             walletFilter = tab;
+            const cur = packagesList.find(x => x.id === selectedPkgId);
+            if (tab !== 'all' && cur && (cur.category === 'unlimited') !== (tab === 'unlimited')) {
+                const opts = packagesList.filter(x => (x.category === 'unlimited') === (tab === 'unlimited'));
+                if (opts.length) selectPackage(opts.reduce((m, x) => (x.amountTzs > m.amountTzs ? x : m)).id);
+            }
             document.querySelectorAll('[data-wtab]').forEach(el => {
                 el.classList.toggle('active', el.getAttribute('data-wtab') === tab);
             });
@@ -1870,40 +1875,46 @@
                 coinGrid.appendChild(btn);
             });
 
-            packagesList.filter(p => p.category === 'unlimited').forEach(p => {
+            const upList = packagesList.filter(p => p.category === 'unlimited' && p.unlimitedDays > 0).sort((a, b) => b.unlimitedDays - a.unlimitedDays);
+            const upPer = p => Number(p.amountTzs || 0) / p.unlimitedDays;
+            
+            const upBase = Math.max(0, ...upList.map(upPer));
+            const upBest = upList.length > 1 ? upList.reduce((m, p) => (upPer(p) < upPer(m) ? p : m)) : null;
+            const upTzs = n => 'TZS ' + Math.round(n).toLocaleString('en-US');
+            const upEl = (cls, text) => { const e = document.createElement('span'); e.className = cls; if (text) e.textContent = text; return e; };
+
+            let upColor = 0;
+            upList.forEach(p => {
                 const sel = selectedPkgId === p.id;
-                const uBtn = document.createElement('button');
-                uBtn.type = 'button';
-                uBtn.className = 'unlim-card' + (sel ? ' active' : '');
-                uBtn.onclick = () => selectPackage(p.id); uBtn.dataset.pkg = p.id; if (p.offerId) uBtn.classList.add('has-offer');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'up-card ' + (upBest === p ? 'c-best' : ['c-mid', 'c-short', 'c-rose', 'c-teal'][upColor++ % 4]) + (sel ? ' active' : '');
+                btn.setAttribute('aria-pressed', String(sel));
+                btn.onclick = () => selectPackage(p.id); btn.dataset.pkg = p.id;
 
-                const left = document.createElement('div');
-                const uTitle = document.createElement('div');
-                uTitle.style.fontWeight = '700';
-                uTitle.style.fontSize = '0.92rem';
-                uTitle.textContent = `Unlimited · Siku ${p.unlimitedDays}`;
-                const uSub = document.createElement('div');
-                uSub.className = 'unlim-sub';
-                uSub.textContent = p.unlimitedDays === 30 ? 'Mwezi 1 · Hati bila kikomo' : `Siku ${p.unlimitedDays} · Hati bila kikomo`;
-                left.append(uTitle, uSub);
+                const art = upEl('up-art'); const d = p.unlimitedDays, tier = d <= 3 ? 1 : d <= 14 ? 2 : d < 30 ? 3 : d <= 45 ? 4 : 5;
+                const img = document.createElement('img'); img.src = `/assets/badges/${tier}-streak.webp`; img.alt = ''; art.append(img);
+                btn.classList.add('t' + tier);
+                const name = upEl('up-name');
+                name.append(upEl('up-days', `Siku ${p.unlimitedDays}`), upEl('up-unl', 'Unlimited'));
+                if (upBest === p || p.offerId) btn.append(upEl('up-tag', p.offerId ? (p.offerTitle || 'Ofa') : 'Bei Nafuu'));
+                const price = upEl('up-price');
+                if (p.originalAmountTzs > p.amountTzs) price.append(upEl('up-old', upTzs(p.originalAmountTzs)));
+                price.append(upEl('up-per', `${upTzs(upPer(p))} kwa siku`), upEl('up-amt', upTzs(p.amountTzs)));
+                btn.append(upEl('up-dot'), art, name, price);
+                unlimGrid.appendChild(btn);
 
-                const right = document.createElement('div');
-                right.style.textAlign = 'right';
-                const uPrice = document.createElement('div');
-                uPrice.className = 'unlim-price mono';
-                uPrice.textContent = `TZS ${Number(p.amountTzs || 0).toLocaleString()}`;
-                const uSel = document.createElement('div');
-                uSel.style.fontSize = '0.72rem';
-                uSel.style.fontWeight = '600';
-                uSel.style.color = sel ? '#fcd34d' : '#64748b';
-                uSel.textContent = sel ? 'Umechagua' : 'Chagua';
-                right.append(uPrice, uSel);
-
-                const uIco = document.createElement('span');
-                uIco.className = 'unlim-ico';
-                uIco.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.2 8.2a4 4 0 1 0 0 7.6c2.4-1.5 3.6-5.2 5.4-3.8M5.8 15.8a4 4 0 1 1 0-7.6c3.2 2 5 7.6 12.4 7.6"/></svg>';
-                uBtn.append(uIco, left, right);
-                unlimGrid.appendChild(uBtn);
+                if (sel) {
+                    const now = Date.now();
+                    const until = Number(typeof currentUser !== 'undefined' && currentUser && currentUser.unlimitedUntil) || 0;
+                    const end = new Date(Math.max(now, until) + p.unlimitedDays * 864e5);
+                    const months = ['Januari','Februari','Machi','Aprili','Mei','Juni','Julai','Agosti','Septemba','Oktoba','Novemba','Desemba'];
+                    const info = upEl('up-info');
+                    info.append(upEl('', `${until > now ? 'Itaongezwa hadi' : 'Ukilipa leo, inaisha'} ${end.getDate()} ${months[end.getMonth()]} ${end.getFullYear()}`));
+                    const save = Math.round((upBase * p.unlimitedDays - Number(p.amountTzs || 0)) / 100) * 100;
+                    if (save >= 500) info.append(upEl('up-save', `Unaokoa ${upTzs(save)}`));
+                    unlimGrid.appendChild(info);
+                }
             });
         }
 
