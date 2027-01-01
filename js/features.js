@@ -49,6 +49,13 @@
         quick.appendChild(b);
     });
     hero.after(quick);
+    const invite = document.createElement('button');
+    invite.type = 'button'; invite.id = 'pfInvite';
+    invite.innerHTML = '<img src="/assets/badges/1-mwaliko.webp?v=1" width="48" height="48" alt=""><span>Alika rafiki, pata Karata</span><b aria-hidden="true">›</b>';
+    invite.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:10px 16px;border:0;border-radius:20px;background:#4f2bd6;color:#fff;font:inherit;font-weight:800;text-align:left;cursor:pointer';
+    invite.querySelector('span').style.flex = '1';
+    invite.addEventListener('click', () => window.kpRefOpen());
+    quick.after(invite);
 
     const done = document.getElementById('pfDone'), avw = hero.querySelector('.pf-avw');
     const ring = () => {
@@ -1407,7 +1414,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         fetchData().then(d => { if (JSON.stringify(d) !== JSON.stringify(old) && box.classList.contains('open') && !box.contains(document.activeElement && document.activeElement.closest('input'))) draw(d); }).catch(() => {});
     };
     window.kpRefOpen = open;
-    const row = () => { const b = btn('', open, 'kp-row'); b.innerHTML = '<i style="display:flex;align-items:center;justify-content:center;background:#4f2bd6;color:#fff;font-style:normal;font-size:20px">🎁</i><span>Alika rafiki, pata Karata</span>'; return b; };
+    const row = () => { const b = btn('', open, 'kp-row'); b.innerHTML = '<i style="display:flex;align-items:center;justify-content:center"><img src="/assets/badges/1-mwaliko.webp?v=1" width="32" height="32" alt=""></i><span>Alika rafiki, pata Karata</span>'; return b; };
     const d = document.getElementById('drawerPushBtn'); if (d) d.before(row());
     const ref = new URLSearchParams(location.search).get('ref');
     if (ref) localStorage.setItem('kp_ref', ref);
