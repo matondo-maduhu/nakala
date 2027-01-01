@@ -39,6 +39,7 @@
                 if (u.origin !== location.origin) return;
                 const v = u.searchParams.get('view');
                 if (VIEWS.includes(v) && typeof switchView === 'function') { switchView(v); window.scrollTo(0, 0); }
+                if (u.searchParams.has('jukwaa') && window.kpJukwaa) window.kpJukwaa();
             } catch (e) {}
         }
         (function () {
@@ -254,7 +255,7 @@
         }
         function paintBadge() {
             const s = seenId(), n = inbox.filter(m => m.id > s).length, txt = n > 9 ? '9+' : String(n);
-            ['notifBadge', 'drawerNotifBadge', 'bnavNotifBadge'].forEach(id => { const el = $(id); if (el) { el.textContent = txt; el.style.display = n ? '' : 'none'; } });
+            ['drawerNotifBadge', 'bnavNotifBadge'].forEach(id => { const el = $(id); if (el) { el.textContent = txt; el.style.display = n ? '' : 'none'; } });
             try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}
         }
         const READ_KEY = 'malimi_notif_read';
@@ -435,7 +436,7 @@
             const r = e.target.closest && e.target.closest('#nxRefresh'); if (!r) return;
             r.classList.add('spin'); failed = false; loadInbox().finally(() => setTimeout(() => r.classList.remove('spin'), 500));
         });
-        setInterval(() => { if (!document.hidden) loadInbox(); }, 600000);
+        setInterval(() => { if (!document.hidden) loadInbox(); }, 120000);
 
         window.onUserUiUpdated = function () { sync(); refresh(); scheduleBar(); };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); sync(); if (Date.now() - (loadInbox.at || 0) > 120000) { loadInbox.at = Date.now(); loadInbox(); } } });

@@ -54,7 +54,7 @@
             out.value = dt.toISOString().slice(0, 10);
         }
 
-        try { const v = sessionStorage.getItem(VIEW_KEY); if (v && currentUser && ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'].includes(v)) switchView(v); } catch (e) {}
+        try { const v = sessionStorage.getItem(VIEW_KEY); if (v && ['home', 'tin', 'bl', 'sticker', 'nida', 'cardcopy', 'wakala', 'nauli', 'tozo', 'passport', 'sigstamp', 'idcard', 'wallet', 'profile', 'notif', 'chat'].includes(v)) switchView(v); } catch (e) {}
         loadPackages().catch(() => {});
         updateUserUI();
         refreshProfile();
@@ -104,7 +104,7 @@
         el.classList.toggle('go', d >= TRIG);
     }
     document.addEventListener('touchstart', function (e) {
-        if (busy || e.touches.length !== 1 || !top() || blocked(e.target) || (e.target.closest && e.target.closest('.ch-wrap, #adminApp .a-tabs, .oe-sheet-bg, #offerFab'))) { on = false; return; }
+        if (busy || e.touches.length !== 1 || !top() || blocked(e.target) || (e.target.closest && e.target.closest('.ch-wrap, #jk, .kb-read, #adminApp .a-tabs, .oe-sheet-bg, #offerFab'))) { on = false; return; }
         y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = true; el.classList.remove('snap');
     }, { passive: true });
     document.addEventListener('touchmove', function (e) {

@@ -917,6 +917,7 @@
 
     function close() {
         reader.classList.remove('open');
+        sessionStorage.removeItem('kp_guide');
         document.body.style.overflow = '';
     }
     reader.querySelector('.kb-x').onclick = close;
@@ -933,6 +934,7 @@
 
     function open(b) {
         current = b.k;
+        sessionStorage.setItem('kp_guide', b.k);
         reader.style.setProperty('--c', b.c);
         reader.setAttribute('aria-label', b.t);
         reader.querySelector('.kb-top b').textContent = b.t;
@@ -1006,6 +1008,8 @@
         d.appendChild(s);
         box.appendChild(d);
     });
+    var last = B.filter(function (b) { return b.k === sessionStorage.getItem('kp_guide'); })[0];
+    if (last) open(last);
 })();
 
 ;
@@ -1263,6 +1267,7 @@
     }
     function view(on) {
         box.classList.toggle('on', on); sheet.classList.remove('on'); clearInterval(timer);
+        if (on) sessionStorage.setItem('kp_jk_on', '1'); else sessionStorage.removeItem('kp_jk_on');
         emo.classList.remove('on');
         if (on) { last = ''; take = 60; newFrom = readTo = Number(localStorage.getItem('kp_jk_seen')) || 0; load().then(() => { if (data) { last = ''; draw(); } const n = list.querySelector('.new'); if (n) n.scrollIntoView({ block: 'start' }); else list.scrollTop = list.scrollHeight; }); timer = setInterval(() => { if (!document.hidden) load(); }, 7000); }
     }
@@ -1287,7 +1292,10 @@
         topB.style.display = tok() ? '' : 'none';
         fab.style.display = tok() && document.body.classList.contains('is-admin') ? 'block' : 'none';
     }, 700);
-    if (/[?&]jukwaa=1/.test(location.search) && tok()) show(true);
+    // Fungua tena baada ya reload, au ukitoka kwenye arifa (?jukwaa=1)
+    const link = /[?&]jukwaa=1/.test(location.search);
+    if (link) history.replaceState(history.state, '', location.pathname);
+    if ((link || sessionStorage.getItem('kp_jk_on')) && tok()) show(true);
 })();
 
 ;

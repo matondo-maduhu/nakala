@@ -967,9 +967,8 @@
                 const nidaBtn2 = document.getElementById('nida_gen_btn');
                 if (nidaBtn2) nidaBtn2.textContent = kpGenLbl('NIDA', 'nida');
             }
-            { /* Arifa zinahitaji login: kengele na tab ya Notifications zinaonekana kwa aliyelogin tu */
-                const on = !!currentUser, nbtn = document.getElementById('notifBell'), nav = document.querySelector('.bnav-btn[data-view="notif"]');
-                if (nbtn) nbtn.style.display = on ? '' : 'none';
+            { /* Arifa zinahitaji login: tab ya Notifications inaonekana kwa aliyelogin tu */
+                const on = !!currentUser, nav = document.querySelector('.bnav-btn[data-view="notif"]');
                 if (nav) nav.style.display = on ? '' : 'none';
                 const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona Chat na Admin mahali pa Notifications */
                 if (!on && document.getElementById('notif-panel').classList.contains('active')) switchView('home');
@@ -2635,6 +2634,20 @@
             );
         }
 
+        /* Reload isimrudishe mtu mwanzo wa Sticker: hatua na alichoandika vinahifadhiwa */
+        window.addEventListener('pagehide', () => {
+            try { sessionStorage.setItem('kp_stk', JSON.stringify({ kind: stk.kind, net: stk.net, step: stk.step, num: stkEl('stk_num').value, name: stkEl('stk_name').value, city: stkEl('stk_city').value })); } catch (e) {}
+        });
+        function stkRestore() {
+            let s = null;
+            try { s = JSON.parse(sessionStorage.getItem('kp_stk') || 'null'); } catch (e) {}
+            if (!s || !STK_AVAIL[s.kind]) return;
+            stkPickKind(s.kind);
+            if (s.step === 'net' || !STK_AVAIL[s.kind].includes(s.net)) return;
+            stkPickNet(s.net);
+            stkEl('stk_num').value = s.num; stkEl('stk_name').value = s.name; stkEl('stk_city').value = s.city;
+        }
+
         function stkPickKind(kind) {
             stk.kind = kind; stk.net = null;
             stkEl('stkNetTitle').textContent = 'Chagua Mtandao wa ' + STK_KINDS[kind];
@@ -2881,6 +2894,7 @@
             });
         }
         stkInit();
+        stkRestore();
         stkLoadFonts();
 
         function fmtCountdown(ms) {

@@ -1,5 +1,5 @@
 /* KarataPro — Service Worker: PWA (offline shell) + Web Push (inafanya kazi hata app ikiwa imefungwa) */
-const VERSION = 'v92-jukwaa';
+const VERSION = 'v93-jukwaa';
 const CACHE = 'karatapro-shell-' + VERSION;
 const SHELL = [
   '/offline.html',
@@ -103,7 +103,11 @@ self.addEventListener('push', (event) => {
     actions: [{ action: 'open', title: 'Fungua' }],
   };
   if (d.image) options.image = d.image;
-  event.waitUntil(self.registration.showNotification(title, options));
+  // Kurasa zilizo wazi zinaambiwa zisasishe namba ya arifa mara moja
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(title, options),
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((wins) => wins.forEach((w) => w.postMessage({ type: 'push-received' }))),
+  ]));
 });
 
 self.addEventListener('notificationclick', (event) => {

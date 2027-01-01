@@ -25,7 +25,7 @@
     <link id="gfonts" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Open+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
     <script>window.kpFontsReady=new Promise(function(r){var l=document.getElementById("gfonts");l.addEventListener("load",r);l.addEventListener("error",r);if(l.sheet)r();setTimeout(r,4000)});</script>
-    <link rel="stylesheet" href="/css/app.css?v=u19">
+    <link rel="stylesheet" href="/css/app.css?v=u20">
 <style id="kpBootCss">
 #kpBoot{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 420px at 88% -90px,rgba(124,58,237,.14),transparent 60%),#eef3f8;transition:opacity .22s ease}
 #kpBoot.out{opacity:0;pointer-events:none}
@@ -113,9 +113,9 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         var __t = localStorage.getItem('malimi_auth_token');
         var __usr = __t ? JSON.parse(localStorage.getItem('malimi_user_cache') || 'null') : null;
         if (__t) document.documentElement.setAttribute('data-auth', '1');
+        var __v = sessionStorage.getItem('malimi_last_view');
+        if (__v && ['tin','bl','sticker','nida','cardcopy','wakala','nauli','tozo','passport','sigstamp','idcard','wallet','profile','notif','chat'].indexOf(__v) > -1) document.body.setAttribute('data-v', __v);
         if (__usr) {
-            var __v = sessionStorage.getItem('malimi_last_view');
-            if (__v && ['tin','bl','sticker','nida','cardcopy','wakala','nauli','tozo','passport','sigstamp','idcard','wallet','profile','notif','chat'].indexOf(__v) > -1) document.body.setAttribute('data-v', __v);
             if (!__usr.isAdmin) {
                 var __m = JSON.parse(localStorage.getItem('kp_maint') || 'null');
                 if (__m) { var __l = ['tin','bl','sticker','nida','cardcopy','wakala','nauli','tozo','passport','sigstamp','idcard'].filter(function (k) { return __m[k]; }); if (__l.length) document.body.setAttribute('data-m', __l.join(' ')); }
@@ -146,7 +146,6 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </nav>
             <div style="display:flex;align-items:center;gap:8px;">
                 <button id="chatTopBtn" class="icon-btn bell-btn" type="button" aria-label="Ongea nasi (Chat)" style="display:none" onclick="switchView('chat')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-12 7l-5 2 2-5a8 8 0 1 1 15-4z"/></svg><span id="chatTopBadge" class="n-badge" style="display:none">0</span></button>
-                <button id="notifBell" class="icon-btn bell-btn" type="button" aria-label="Arifa" onclick="switchView('notif')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="notifBadge" class="n-badge" style="display:none">0</span></button>
                 <button id="walletChip" class="coin-chip mono" style="display:none;" onclick="switchView('wallet')">0 Karata</button>
                 <button id="authActionBtn" class="btn-primary-sm" onclick="openAuthModal('register')">Ingia / Jisajili</button>
             </div>
@@ -1436,11 +1435,11 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-<script src="/js/app.js?v=u13r1s"></script>
+<script src="/js/app.js?v=u14"></script>
 <script>window.KP_ADMIN_SRC="/js/admin.js?v=admin11";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
-<script src="/js/extras.js?v=u4"></script>
+<script src="/js/extras.js?v=u5"></script>
 
-    <script src="/js/pwa.js?v=poll22s"></script>
+    <script src="/js/pwa.js?v=u23"></script>
     <div id="dlBackdrop" class="dl-bg">
         <div class="dl-box">
             <div id="dlTitle" class="dl-title">Inaandaa faili...</div>
@@ -1765,7 +1764,7 @@ function wmLoading(on, title, sub) {
   if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
-<script src="/js/features.js?v=u22" defer></script>
+<script src="/js/features.js?v=u23" defer></script>
 <!-- Nakala ya Kadi 4-Corner Perspective Cropper Modal -->
 <div class="cc-modal" id="cc_crop_modal" role="dialog" aria-modal="true" aria-labelledby="cc_crop_title">
     <div class="cc-modal-card">

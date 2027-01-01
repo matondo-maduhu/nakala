@@ -4762,15 +4762,20 @@ def _cm_user(uid):
 
 
 def _cm_push_all(body):
+    """Tangazo: linaingia kwenye Arifa (kila mtu anaona) na kutumwa kama push kwa waliowasha arifa."""
     try:
+        msg = sb_insert('push_messages', {'title': 'Tangazo la KarataPro', 'body': body[:PUSH_BODY_MAX], 'url': '/?jukwaa=1',
+                                          'total': 0, 'sent': 0, 'failed': 0, 'created_at': now_ms()})
+        _NOTIF_CACHE['at'] = 0
         if not push_ready():
             return
         _pub, priv, subject = vapid_config()
         off = {r['user_id'] for r in sb_select_all('community_users', {'select': 'user_id', 'notify': 'eq.false', 'order': 'user_id.asc'})}
         subs = [s for s in sb_select('push_subscriptions', {'select': 'endpoint,p256dh,auth,user_id', 'order': 'updated_at.desc', 'limit': '200'}) if s.get('user_id') not in off]
-        payload = json.dumps({'title': 'Tangazo la KarataPro', 'body': body[:110], 'url': '/?jukwaa=1', 'tag': 'kp-jukwaa'}, ensure_ascii=False)
+        payload = json.dumps({'title': msg['title'], 'body': body[:110], 'url': msg['url'], 'tag': 'kp-jukwaa'}, ensure_ascii=False)
         with ThreadPoolExecutor(max_workers=16) as pool:
-            list(pool.map(lambda s: _push_one(s, payload, priv, subject), subs))
+            results = list(pool.map(lambda s: _push_one(s, payload, priv, subject), subs))
+        sb_update('push_messages', {'id': f"eq.{msg['id']}"}, {'total': len(subs), 'sent': results.count('ok'), 'failed': len(results) - results.count('ok')})
     except Exception as e:
         print(f'[Jukwaa Push] {e}', flush=True)
 
