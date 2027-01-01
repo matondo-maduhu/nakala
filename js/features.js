@@ -304,7 +304,7 @@
         b: ['#0066ff', '#18b4ff', '#b8f0ff', '#00d0ff', '#f2fdff'],
         v: ['#6d28d9', '#c026d3', '#ffd0ff', '#f472b6', '#fff0fb']
     };
-    var S = null, A = null, ACT = 'streak', busy = false, doneFor = null, gid = 0, calOpen = false, lastAch = 0, Q = [], qrun = false, io = null;
+    var S = null, A = null, ACT = 'streak', M = null, busy = false, doneFor = null, gid = 0, calOpen = false, lastAch = 0, Q = [], qrun = false, io = null;
 
     function me() { try { return (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null; } catch (e) { return null; } }
     function authed() { var u = me(); return !!(u && u.id && !u.isAdmin && typeof authToken !== 'undefined' && authToken); }
@@ -370,7 +370,7 @@
     /* ---------- Badge za kisasa (SVG: ngazi, umbo, ring ya maendeleo, kung'aa) ---------- */
     var TIERC = { bronze: ['#ffd9b0', '#cd7f32', '#7a3f12'], silver: ['#ffffff', '#cbd5e1', '#64748b'], gold: ['#fff3a8', '#f5b301', '#b45309'], diamond: ['#e0f7ff', '#38bdf8', '#6d28d9'], legend: ['#ffe3ff', '#d946ef', '#4c1d95'] };
     var TNAME = { bronze: 'Shaba', silver: 'Fedha', gold: 'Dhahabu', diamond: 'Almasi', legend: 'Hadithi' };
-    var CATS = [['streak', 'Streak'], ['malipo', 'Malipo'], ['hati', 'Hati'], ['maalum', 'Maalum']];
+    var CATS = [['streak', 'Streak'], ['malipo', 'Malipo'], ['hati', 'Hati'], ['maalum', 'Maalum'], ['mwaliko', 'Mwaliko']];
     var GLYPH = {
         flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 .5 2 1.5 2.5 2 2.5-1-3 0-5 1-7.5z"/>',
         coin: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M14.6 9.6c-.6-1.1-4.2-1.2-4.2.8 0 2.4 4.6 1.2 4.6 3.7 0 2-3.9 1.9-4.6.6"/>',
@@ -389,29 +389,9 @@
     function sh(cat, at) { return '<' + (SH[cat] || SH.malipo) + ' ' + (at || '') + '/>'; }
     function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
     function badgeSvg(it, size) {
-        var t = TIERC[it.tier] || TIERC.bronze, a = 'skb' + (++gid), on = !!it.earned, pct = Math.max(0, Math.min(100, it.pct || 0));
-        var h = '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true"><defs>'
-            + '<linearGradient id="' + a + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset=".5" stop-color="' + t[1] + '"/><stop offset="1" stop-color="' + t[2] + '"/></linearGradient>'
-            + '<clipPath id="' + a + 'c">' + sh(it.cat) + '</clipPath></defs>';
-        if (on) {
-            for (var z = 7; z > 0; z--) h += '<g transform="translate(0 ' + z + ')">' + sh(it.cat, 'fill="' + t[2] + '"') + '</g>';
-            h += sh(it.cat, 'fill="url(#' + a + 'g)" stroke="' + t[2] + '" stroke-width="1.5"')
-                + '<g transform="translate(50 50) scale(.76) translate(-50 -50)">' + sh(it.cat, 'fill="rgba(0,0,0,.16)" stroke="rgba(255,255,255,.6)" stroke-width="1.6"') + '</g>'
-                + '<g clip-path="url(#' + a + 'c)"><g transform="rotate(22 50 50)"><rect x="-40" y="-10" width="14" height="120" fill="#fff" opacity=".5"><animate attributeName="x" values="-40;130" dur="3.8s" begin="-' + (Math.random() * 3).toFixed(1) + 's" repeatCount="indefinite"/></rect></g></g>';
-        } else {
-            h += '<circle cx="50" cy="50" r="47" fill="none" stroke="#e2e6f3" stroke-width="4"/>'
-                + (pct > 0 ? '<circle cx="50" cy="50" r="47" fill="none" stroke="' + t[1] + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (pct * 2.953).toFixed(1) + ' 400" transform="rotate(-90 50 50)"/>' : '')
-                + '<g transform="translate(50 50) scale(.8) translate(-50 -50)">' + sh(it.cat, 'fill="#eef0f8" stroke="#d5dae8" stroke-width="1.5"') + '</g>';
-        }
-        if (on) h += '<ellipse cx="38" cy="27" rx="26" ry="13" fill="#fff" opacity=".38" transform="rotate(-28 38 27)" clip-path="url(#' + a + 'c)"/>';
-        var ink = on ? '#fff' : '#a3acc4';
-        if (on && it.cat === 'streak') h += '<text x="50" y="60" text-anchor="middle" font-size="30" font-weight="900" fill="' + t[2] + '" font-family="inherit">' + it.target + '</text>';
-        else if (on) h += '<g transform="translate(30 33) scale(1.67)" fill="none" stroke="' + t[2] + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[it.glyph] || GLYPH.star) + '</g>';
-        h += it.cat === 'streak'
-            ? '<text x="50" y="57" text-anchor="middle" font-size="30" font-weight="900" fill="' + ink + '" font-family="inherit">' + it.target + '</text><text x="50" y="71" text-anchor="middle" font-size="9" font-weight="800" letter-spacing="1.5" fill="' + ink + '" font-family="inherit">SIKU</text>'
-            : '<g transform="translate(30 30) scale(1.67)" fill="none" stroke="' + ink + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[it.glyph] || GLYPH.star) + '</g>';
-        if (!on) h += '<g transform="translate(74 74)"><circle r="13" fill="#64748b" stroke="#fff" stroke-width="2"/><rect x="-5" y="-1" width="10" height="8" rx="1.6" fill="#fff"/><path d="M-3.2-1v-2.4a3.2 3.2 0 0 1 6.4 0V-1" stroke="#fff" stroke-width="1.8" fill="none"/></g>';
-        return '<div class="sk-bd ' + (on ? 'on' : 'off') + '" style="--c:' + t[1] + ';width:' + size + 'px;height:' + size + 'px">' + h + '</svg></div>';
+        var lv = { bronze: 1, silver: 2, gold: 3, diamond: 4, legend: 5 }[it.tier] || 1, t = TIERC[it.tier] || TIERC.bronze, on = !!it.earned;
+        var st = it.cat === 'streak' && [3, 7, 14, 30, 60, 100].indexOf(it.target) > -1;
+        return '<div class="sk-bd kp3 ' + (st ? 'st ' : '') + (on ? 'on' : 'off') + '" style="--d:' + (gid++ % 6) * .09 + 's;--c:' + t[1] + ';width:' + size + 'px;height:' + size + 'px"><img src="' + (st ? '/assets/badges/s' + it.target + '.webp?v=1' : window.kpBadgeSrc(lv, it.cat)) + '" width="' + size + '" height="' + size + '" alt="">' + (on ? '' : '<i>🔒</i>') + '</div>';
     }
     function tierOf(days) { return days >= 100 ? 'legend' : (days >= 30 ? 'diamond' : (days >= 14 ? 'gold' : (days >= 7 ? 'silver' : 'bronze'))); }
     function allItems() {
@@ -421,18 +401,22 @@
                 value: Math.min(S.count, b.days), earned: b.earned, pct: b.earned ? 100 : Math.min(100, Math.round(S.count * 100 / b.days)), reward: b.reward });
         });
         if (A && A.enabled) A.items.forEach(function (x) { out.push(x); });
+        if (M) [['Shaba', 5, 'bronze'], ['Fedha', 10, 'silver'], ['Dhahabu', 25, 'gold'], ['Almasi', 50, 'diamond']].forEach(function (x, i) {
+            var n = Math.min(M.paid, x[1]);
+            out.push({ id: 'm' + x[1], cat: 'mwaliko', level: i + 1, tier: x[2], name: x[0], desc: 'Alika marafiki ' + x[1] + ' wanunue Karata.', metric: 'invites', target: x[1], value: n, earned: M.paid >= x[1], pct: Math.round(n * 100 / x[1]), reward: null });
+        });
         return out;
     }
     function progText(it) {
-        var u = { spent: '', buys: ' ununuzi', docs: ' hati', types: ' huduma', age: ' siku', streak: ' siku' }[it.metric] || '';
+        var u = { spent: '', buys: ' ununuzi', docs: ' hati', types: ' huduma', age: ' siku', streak: ' siku', invites: ' marafiki' }[it.metric] || '';
         return it.metric === 'spent' ? 'Tsh ' + fmtN(it.value) + ' / ' + fmtN(it.target) : it.value + ' / ' + it.target + u;
     }
     function leftText(it) {
         var n = it.target - it.value;
-        return it.metric === 'spent' ? 'Tsh ' + fmtN(n) : n + ({ buys: ' ununuzi', docs: ' hati', types: ' huduma', age: ' siku', streak: ' siku' }[it.metric] || '');
+        return it.metric === 'spent' ? 'Tsh ' + fmtN(n) : n + ({ buys: ' ununuzi', docs: ' hati', types: ' huduma', age: ' siku', streak: ' siku', invites: ' marafiki' }[it.metric] || '');
     }
     function achCell(it) {
-        return '<button type="button" class="sk-ac ' + (it.earned ? 'on' : 'off') + '" onclick="kpSk.detail(\'' + it.id + '\')">' + badgeSvg(it, 76) + '<b>' + esc(it.name) + '</b>'
+        return '<button type="button" class="sk-ac ' + (it.earned ? 'on' : 'off') + '" onclick="kpSk.detail(\'' + it.id + '\')">' + badgeSvg(it, 96) + '<b>' + esc(it.name) + '</b>'
             + (it.earned ? '<em class="tn ' + it.tier + '">' + TNAME[it.tier] + '</em>' : '<em class="pg">' + progText(it) + '</em>') + '</button>';
     }
     function headline(d) {
@@ -496,7 +480,7 @@
         return h;
     }
     function showPop(d) {
-        var nb = d.newBadge ? '<div class="sk-nb">' + medal({ days: d.newBadge.days, name: d.newBadge.name, earned: true, reward: null }, true) + '</div>' : '';
+        var nb = d.newBadge ? '<div class="sk-nb">' + badgeSvg({ cat: 'streak', target: d.newBadge.days, tier: tierOf(d.newBadge.days), earned: true }, 170) + '<b>' + esc(d.newBadge.name) + '</b>' + '</div>' : '';
         var o = open('<div class="sk-fl">' + flame('sk-bigf', d.count) + '<div class="sk-glow"></div></div>'
             + '<div class="sk-num"><b id="skN">' + Math.max(0, d.count - 1) + '</b><span>siku mfululizo</span></div>'
             + '<h2>' + headline(d) + '</h2><p class="sk-sub">' + subline(d) + '</p>' + nb + notes(d) + week(d, false) + nextBar(d)
@@ -576,7 +560,7 @@
     function renderCard() {
         var el = $('pfStreak'); if (!el) return;
         var hasS = !!(S && S.enabled), hasA = !!(A && A.enabled);
-        if (!hasS && !hasA) { el.hidden = true; el.innerHTML = ''; return; }
+        if (!hasS && !hasA && !M) { el.hidden = true; el.innerHTML = ''; return; }
         el.hidden = false;
         var items = allItems(), earnedAll = items.filter(function (x) { return x.earned; }).length, h = '<div class="sk-pc">';
         if (hasS) {
@@ -587,6 +571,7 @@
                 + '<p class="sk-fz">' + shield(14) + (d.freezes ? 'Ngao inakulinda ukikosa siku moja.' : 'Huna ngao. Pata moja kwa kufikisha siku 3.') + '</p>'
                 + (d.repair ? '<div class="sk-rep"><b>Streak ya siku ' + d.repair.lost + ' ilikatika leo</b><p>Irudishe kwa Karata ' + d.repair.cost + ' kabla siku haijaisha.</p><button type="button" class="sk-rb" onclick="kpSk.repairCard(this)">Rudisha streak (Karata ' + d.repair.cost + ')</button><small></small></div>' : '');
         }
+        h += '<button type="button" class="sk-go" style="width:100%;margin:12px 0 4px" onclick="kpRefOpen()">Alika rafiki, pata Karata</button>';
         h += '<div class="sk-sec"><h3>Mafanikio</h3><span>' + earnedAll + '/' + items.length + '</span></div>';
         if (hasA) {
             var m = A.metrics;
@@ -606,7 +591,7 @@
     window.kpSk = {
         cal: function () { calOpen = !calOpen; renderCard(); },
         tab: function (c) { ACT = c; renderCard(); },
-        detail: detail, share: share, top: top,
+        detail: function (id) { if (/^s\d/.test(id)) setTimeout(function () { detail(id); }, 650); else detail(id); }, share: share, top: top,
         repairCard: function (btn) {
             var m = btn.parentNode.querySelector('small'); btn.disabled = true; btn.textContent = 'Inarudisha...';
             api('/api/streak/repair', 'POST').then(function (j) {
@@ -632,6 +617,7 @@
                 }
             }
             fetchAch();
+            fetchRef();
         }).catch(function () { busy = false; doneFor = null; });
     }
     function fetchAch() {
@@ -640,6 +626,12 @@
             if (!j || !j.enabled) return;
             A = j; renderCard();
             if (j.new && j.new.length) enqueue(function () { showAchPop(j.new); }, 900);
+        }).catch(function () {});
+    }
+    function fetchRef() {
+        api('/api/referral').then(function (j) {
+            if (!j || typeof j.paid !== 'number') return;
+            M = j; renderCard();
         }).catch(function () {});
     }
     function watch() {
@@ -652,7 +644,7 @@
         io.observe(el);
     }
     function tick() {
-        if (!authed()) { if (doneFor !== null) { doneFor = null; S = null; A = null; renderCard(); } return; }
+        if (!authed()) { if (doneFor !== null) { doneFor = null; S = null; A = null; M = null; renderCard(); } return; }
         if (busy) return;
         if (doneFor !== me().id) run();
     }
@@ -1201,22 +1193,18 @@
 
 ;
 /* Alika rafiki na badge */
+window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '-' + cat + '.webp?v=1'; };
 (function () {
     const NAMES = ['', 'Shaba', 'Fedha', 'Dhahabu', 'Almasi'], NEED = [0, 5, 10, 25, 50];
     window.kpBadge = function (t, size) {
-        const c = [0, ['#8a4b20', '#d98a4e'], ['#65718a', '#cfd8e8'], ['#b45309', '#fcd34d'], ['#4c1d95', '#8b5cf6']][t];
-        const wing = 'M-30-14Q-62-34-78-30Q-68-22-72-14Q-62-14-62-2Q-52-4-50 10Q-40 4-30 14Z', sh = 'M0-46L38-28 32 20 0 48-32 20-38-28Z';
-        const wings = t > 1 ? '<g fill="' + c[0] + '"><path d="' + wing + '"/><path d="' + wing + '" transform="scale(-1 1)"/></g>' : '';
-        const crown = t > 2 ? '<path d="M-28-40L-32-68-14-54 0-76 14-54 32-68 28-40Z" fill="' + c[1] + '"/>' : '';
-        const gem = t === 4 ? '<path d="M-22-10L-11-24H11L22-10 0 22Z" fill="#a5f3fc"/><path d="M-22-10H22L0 22Z" fill="#22d3ee"/>' : '<path d="M0-22L6-7 22-6 10 5 14 21 0 12-14 21-10 5-22-6-6-7Z" fill="#fff8ec"/>';
-        const s = document.createElement('span'); s.className = size >= 48 ? 'kpb big' : 'kpb'; s.title = NAMES[t];
-        s.innerHTML = '<svg viewBox="-80 -80 160 132" width="' + size + '" height="' + size + '" role="img" aria-label="' + NAMES[t] + '" style="overflow:visible">' + [10, 8, 6, 4, 2].map(z => '<g transform="translate(0 ' + z + ')" style="filter:brightness(.55)">' + wings + crown + '<path d="' + sh + '" fill="' + c[0] + '"/></g>').join('') + wings + crown + '<path d="' + sh + '" fill="' + c[0] + '"/><path d="' + sh + '" fill="' + c[1] + '" transform="scale(.84)"/>' + gem + '<path d="M-26-24Q-10-38 6-38L-26 2Z" fill="#fff" opacity=".35"/><path class="sp" d="M52-56Q53-48 62-47 54-46 53-38 52-46 44-47 52-48 52-56Z" fill="' + c[1] + '"/></svg>';
-        return s;
+        const s = document.createElement('span'); s.className = 'kpb'; s.title = NAMES[t];
+        const m = document.createElement('img'); m.src = window.kpBadgeSrc(t, 'mwaliko'); m.width = m.height = Math.round(size * 1.25); m.alt = NAMES[t];
+        s.append(m); return s;
     };
     const tok = () => localStorage.getItem('malimi_auth_token');
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f4f8;color:#14123a;overflow:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 14px 30px}#ref.on{display:block}#ref section{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}#ref button{border:0;border-radius:14px;padding:12px 16px;margin:4px;background:#4f2bd6;color:#fff;font:700 14px inherit}#ref .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}#ref .off{filter:grayscale(1);opacity:.45}#ref p{margin:6px 0;font-size:14px;overflow-wrap:anywhere}'));
+    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f4f8;color:#14123a;overflow:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 14px 30px}#ref.on{display:block}#ref section{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}#ref button{border:0;border-radius:14px;padding:12px 16px;margin:4px;background:#4f2bd6;color:#fff;font:700 14px inherit}#ref .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}#ref .off{filter:grayscale(1);opacity:.5}.kpb img{display:block}.sk-bd.kp3 img{display:block;filter:drop-shadow(0 6px 6px rgba(10,8,40,.45)) drop-shadow(0 0 8px var(--c))}.sk-bd.kp3.off img{filter:grayscale(1) brightness(.8) drop-shadow(0 4px 3px rgba(10,8,40,.3));opacity:.6}.sk-bd.kp3>i{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:16px}#ref p{margin:6px 0;font-size:14px;overflow-wrap:anywhere}'));
     const box = el('div'); box.id = 'ref'; document.body.append(box);
     async function api(body) {
         const r = await fetch('/api/referral', { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: Object.assign({ Authorization: 'Bearer ' + tok() }, body ? { 'Content-Type': 'application/json' } : {}), body: body && JSON.stringify(body) });
@@ -1232,7 +1220,7 @@
             const msg = 'Jiunge na KarataPro kupitia link yangu: ' + link;
             const next = NEED[d.tier + 1];
             const tiers = el('div', 'tiers');
-            [1, 2, 3, 4].forEach(t => { const x = el('div', d.paid >= NEED[t] ? '' : 'off'); x.append(window.kpBadge(t, 64), el('p', '', NAMES[t] + ' · ' + NEED[t])); tiers.append(x); });
+            [1, 2, 3, 4].forEach(t => { const x = el('div', d.paid >= NEED[t] ? '' : 'off'); x.append(window.kpBadge(t, 56), el('p', '', NAMES[t] + ' · ' + NEED[t])); tiers.append(x); });
             const wa = btn('Shiriki WhatsApp', () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'));
             const copy = btn('Nakili link', () => { navigator.clipboard.writeText(link); copy.textContent = 'Imenakiliwa'; });
             box.replaceChildren(back,
@@ -1245,7 +1233,8 @@
         } catch (e) { box.replaceChildren(back, card(el('p', '', e.message))); }
     }
     const open = () => { if (window.toggleDrawer) window.toggleDrawer(false); box.classList.add('on'); box.replaceChildren(el('p', '', 'Inapakia…')); draw(); };
-    const row = () => { const b = btn('Alika rafiki, pata Karata', open, 'kp-row'); return b; };
+    window.kpRefOpen = open;
+    const row = () => { const b = btn('', open, 'kp-row'); b.innerHTML = '<i style="display:flex;align-items:center;justify-content:center;background:#4f2bd6;color:#fff;font-style:normal;font-size:20px">🎁</i><span>Alika rafiki, pata Karata</span>'; return b; };
     const d = document.getElementById('drawerPushBtn'); if (d) d.before(row());
     const help = document.querySelector('.pf-help'); if (help) help.before(row());
     const ref = new URLSearchParams(location.search).get('ref');
@@ -1256,4 +1245,40 @@
         if (!tok()) return;
         try { await api({ code }); localStorage.removeItem('kp_ref'); } catch (e) { /* itajaribu tena */ }
     }, 4000);
+})();
+
+;
+/* Badge za streak: zinaingia kwa mbwembwe, zinaelea, na zikiguswa zinatikisika na kurusha cheche */
+(function () {
+    const st = document.createElement('style');
+    st.textContent = '.sk-bd.st img{animation:kpIn .8s var(--d) cubic-bezier(.2,1.5,.4,1) both}'
+        + '.sk-bd.st.on img{animation:kpIn .8s var(--d) cubic-bezier(.2,1.5,.4,1) both,kpFloat 2.8s calc(var(--d) + .8s) ease-in-out infinite}'
+        + '.sk-bd.st.on::after{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.35;z-index:-1;animation:kpAura 2.8s ease-in-out infinite}'
+        + '.sk-bd.st{cursor:pointer;isolation:isolate}.sk-bd.st.kp-shake img{animation:kpShake .75s ease both!important}'
+        + '.kp-spark{position:fixed;width:8px;height:8px;margin:-4px;border-radius:2px;pointer-events:none;z-index:9999}'
+        + '@keyframes kpIn{0%{transform:translateY(-34px) scale(.2) rotate(-200deg);opacity:0}100%{transform:none}}'
+        + '@keyframes kpFloat{50%{transform:translateY(-5px) scale(1.04)}}@keyframes kpAura{50%{opacity:.6;transform:scale(1.15)}}'
+        + '@keyframes kpShake{0%,100%{transform:none}12%{transform:translateX(-8px) rotate(-14deg) scale(1.15)}26%{transform:translateX(8px) rotate(13deg) scale(1.2)}40%{transform:translateX(-7px) rotate(-10deg) scale(1.18)}55%{transform:translateX(6px) rotate(8deg) scale(1.12)}70%{transform:translateX(-4px) rotate(-5deg) scale(1.07)}85%{transform:translateX(2px) rotate(2deg)}}'
+        + '@media (prefers-reduced-motion:reduce){.sk-bd.st img,.sk-bd.st::after{animation:none!important}}';
+    document.head.appendChild(st);
+    function burst(badge) {
+        const r = badge.getBoundingClientRect(), color = badge.style.getPropertyValue('--c') || '#ffb020';
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('i'), a = i / 18 * Math.PI * 2, far = r.width * (.55 + Math.random() * .35);
+            p.className = 'kp-spark';
+            p.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 2) + 'px;background:' + (i % 3 ? color : '#ffd54a');
+            document.body.appendChild(p);
+            if (!p.animate) { p.remove(); continue; }
+            p.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * far + 'px,' + Math.sin(a) * far + 'px) rotate(220deg) scale(.2)', opacity: 0 }], { duration: 650 + Math.random() * 250, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => p.remove();
+        }
+    }
+    document.addEventListener('click', e => {
+        const hit = e.target.closest && e.target.closest('.sk-ac, .sk-bd.st');
+        const badge = hit && (hit.matches('.sk-bd.st') ? hit : hit.querySelector('.sk-bd.st'));
+        if (!badge) return;
+        badge.classList.remove('kp-shake'); void badge.offsetWidth; badge.classList.add('kp-shake');
+        setTimeout(() => badge.classList.remove('kp-shake'), 800);
+        if (badge.classList.contains('on')) burst(badge);
+        if (navigator.vibrate) { try { navigator.vibrate([25, 35, 25, 35, 50]); } catch (err) { /* simu haina */ } }
+    }, true);
 })();
