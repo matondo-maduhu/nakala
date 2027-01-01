@@ -1204,7 +1204,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
     const tok = () => localStorage.getItem('malimi_auth_token');
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f4f8;color:#14123a;overflow:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 14px 30px}#ref.on{display:block}#ref section{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}#ref button{border:0;border-radius:14px;padding:12px 16px;margin:4px;background:#4f2bd6;color:#fff;font:700 14px inherit}#ref .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}#ref .off{filter:grayscale(1);opacity:.5}.kpb img{display:block}.sk-bd.kp3 img{display:block;filter:drop-shadow(0 6px 6px rgba(10,8,40,.45)) drop-shadow(0 0 8px var(--c))}.sk-bd.kp3.off img{filter:grayscale(1) brightness(.8) drop-shadow(0 4px 3px rgba(10,8,40,.3));opacity:.6}.sk-bd.kp3>i{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:16px}#ref p{margin:6px 0;font-size:14px;overflow-wrap:anywhere}'));
+    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f3f9;color:#14103a;overflow:auto;display:none;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}#ref.on{display:block}#ref>*{max-width:520px;margin:0 auto 12px}#ref section{background:#fff;border:1px solid #eceffd;border-radius:24px;padding:16px;box-shadow:0 14px 28px -24px rgba(34,41,120,.55)}#ref h3{font-size:16px;font-weight:800;margin-bottom:10px}#ref button,#ref .rb{font:inherit;cursor:pointer;border:0}#ref .top{display:flex;align-items:center;gap:12px}#ref .top button{width:44px;height:44px;border-radius:15px;background:#fff;color:#14103a;font-size:22px;box-shadow:0 10px 20px -14px rgba(34,41,120,.6)}#ref .top b{font-size:19px;font-weight:800}#ref .hero{text-align:center}#ref .hero small{display:block;font-size:13px;color:#6b6890}#ref .hero strong{display:block;font-size:40px;font-weight:900;line-height:1.2}#ref .hero strong span{font-size:15px;color:#b4643c;margin-left:6px}#ref .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#ref .st div{border-radius:18px;padding:12px;background:#e7e6fb;color:#4338ca}#ref .st div+div{background:#e0f2ec;color:#047857}#ref .st b{display:block;font-size:22px;font-weight:900}#ref .st i{font-style:normal;font-size:12px;font-weight:700}#ref .lk{display:block;padding:14px;border-radius:16px;border:1.5px dashed #b9b6ee;background:#f7f7ff;color:#1d4ed8;font-size:14px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}#ref .rb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:17px;margin-top:10px;font-size:15px;font-weight:800;text-decoration:none}#ref .copy{color:#3b1d00;background:linear-gradient(180deg,#ffd54a,#ffab00)}#ref .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ref .wa{background:#e0f2ec;color:#047857}#ref .sh{background:#173b45;color:#fff}#ref ol{list-style:none;counter-reset:n}#ref li{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;line-height:1.45}#ref ol li{counter-increment:n}#ref ol li::before{content:counter(n);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#fbeadd;color:#b4643c;font-weight:900}#ref ul{list-style:none}#ref ul li+li{border-top:1px solid #eef0f8}#ref li u{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#e7e6fb;color:#4338ca;font-weight:900;text-decoration:none}#ref li span{flex:1;min-width:0}#ref li span small{display:block;color:#8a879e;font-size:12px}#ref li em{font-style:normal;font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#eef0f8;color:#6b6890}#ref li em.ok{background:#e0f2ec;color:#047857}#ref .mute{font-size:14px;color:#8a879e;text-align:center;padding:8px 0}'));
     const box = el('div'); box.id = 'ref'; document.body.append(box);
     async function api(body) {
         const r = await fetch('/api/referral', { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: Object.assign({ Authorization: 'Bearer ' + tok() }, body ? { 'Content-Type': 'application/json' } : {}), body: body && JSON.stringify(body) });
@@ -1212,25 +1212,50 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         if (!r.ok) throw new Error(d.error || 'Imeshindikana. Jaribu tena.');
         return d;
     }
+    async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* baadhi ya simu/APK: njia ya pili */ }
+        const t = el('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0;top:0'; document.body.append(t); t.focus(); t.select(); t.setSelectionRange(0, text.length);
+        let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        t.remove(); return ok;
+    }
     async function draw() {
-        const card = (...k) => { const s = el('section'); s.append(...k); return s; };
-        const back = btn('Rudi', () => box.classList.remove('on'));
+        const card = (title, ...k) => { const s = el('section'); if (title) s.append(el('h3', '', title)); s.append(...k); return s; };
+        const top = el('div', 'top'), back = btn('‹', () => box.classList.remove('on')); back.setAttribute('aria-label', 'Rudi'); top.append(back, el('b', '', 'Alika rafiki'));
         try {
             const d = await api(), link = location.origin + '/?ref=' + d.code;
             const msg = 'Jiunge na KarataPro kupitia link yangu: ' + link;
-            const next = NEED[d.tier + 1];
-            const tiers = el('div', 'tiers');
-            [1, 2, 3, 4].forEach(t => { const x = el('div', d.paid >= NEED[t] ? '' : 'off'); x.append(window.kpBadge(t, 56), el('p', '', NAMES[t] + ' · ' + NEED[t])); tiers.append(x); });
-            const wa = btn('Shiriki WhatsApp', () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'));
-            const copy = btn('Nakili link', () => { navigator.clipboard.writeText(link); copy.textContent = 'Imenakiliwa'; });
-            box.replaceChildren(back,
-                card(el('h2', '', 'Alika rafiki'), el('p', '', d.on ? 'Rafiki akinunua kifurushi cha TZS 2,000 au zaidi kwa mara ya kwanza, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).' : 'Zawadi za mwaliko zimesitishwa kwa sasa.'), el('p', '', link), wa, copy),
-                card(el('p', '', 'Waliojiunga: ' + d.joined + ' · Walionunua: ' + d.paid + ' · Karata ulizopata: ' + d.coins), el('p', '', next ? d.paid + ' kati ya ' + next + ' kufikia ' + NAMES[d.tier + 1] : 'Umefikia ngazi ya juu kabisa.'), tiers));
-            if (d.admin) box.append(card(el('h3', '', 'Admin'),
-                btn(d.on ? 'Zima zawadi' : 'Washa zawadi', async () => { await api({ on: !d.on }); draw(); }),
-                btn('Asilimia: ' + d.percent + '%', async () => { const v = window.prompt('Asilimia ya zawadi (1 hadi 50)', d.percent); if (v) { await api({ percent: v }); draw(); } }),
+            const hero = el('section', 'hero'), total = el('strong', '', String(d.coins)); total.append(el('span', '', 'Karata'));
+            const stats = el('div', 'st');
+            [[d.joined, 'Waliojiunga'], [d.paid, 'Walionunua']].forEach(x => { const c = el('div'); c.append(el('b', '', String(x[0])), el('i', '', x[1])); stats.append(c); });
+            hero.append(el('small', '', 'Karata ulizopata kwa kualika'), total, stats);
+            const a = el('a', 'lk', link); a.href = link; a.target = '_blank'; a.rel = 'noopener';
+            const copy = btn('Nakili link', async () => {
+                if (await copyText(link)) copy.textContent = '✓ Link imenakiliwa';
+                else { window.getSelection().selectAllChildren(a); copy.textContent = 'Bonyeza link kwa muda, kisha Copy'; }
+                setTimeout(() => { copy.textContent = 'Nakili link'; }, 3000);
+            }, 'rb copy');
+            a.onclick = e => { e.preventDefault(); copy.click(); };
+            const wa = el('a', 'rb wa', 'WhatsApp'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg); wa.target = '_blank'; wa.rel = 'noopener';
+            const share = btn('Shiriki', () => { if (navigator.share) navigator.share({ title: 'KarataPro', text: 'Jiunge na KarataPro kupitia link yangu', url: link }).catch(() => {}); else copy.click(); }, 'rb sh');
+            const two = el('div', 'two'); two.append(wa, share);
+            const how = el('ol');
+            if (d.on) ['Mtumie rafiki link yako.', 'Rafiki anajisajili kupitia link hiyo.', 'Akinunua kifurushi cha TZS 2,000 au zaidi mara ya kwanza, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).'].forEach(t => how.append(el('li', '', t)));
+            let list;
+            if ((d.friends || []).length) {
+                list = el('ul');
+                d.friends.forEach(f => {
+                    const li = el('li'), who = el('span', '', f.name); who.append(el('small', '', new Date(f.at).toLocaleDateString('sw-TZ')));
+                    li.append(el('u', '', f.name.charAt(0).toUpperCase()), who, el('em', f.bought ? 'ok' : '', f.bought ? '+' + f.coins + ' Karata' : 'Hajanunua'));
+                    list.append(li);
+                });
+            } else list = el('p', 'mute', 'Bado hujaalika mtu. Tuma link yako kwa rafiki wa kwanza.');
+            box.replaceChildren(top, hero, card('Link yako ya mwaliko', a, copy, two),
+                card('Inavyofanya kazi', d.on ? how : el('p', 'mute', 'Zawadi za mwaliko zimesitishwa kwa sasa.')), card('Uliowaalika', list));
+            if (d.admin) box.append(card('Admin',
+                btn(d.on ? 'Zima zawadi' : 'Washa zawadi', async () => { await api({ on: !d.on }); draw(); }, 'rb sh'),
+                btn('Asilimia: ' + d.percent + '%', async () => { const v = window.prompt('Asilimia ya zawadi (1 hadi 50)', d.percent); if (v) { await api({ percent: v }); draw(); } }, 'rb wa'),
                 ...d.top.map(x => el('p', '', x[0] + ': ' + x[1]))));
-        } catch (e) { box.replaceChildren(back, card(el('p', '', e.message))); }
+        } catch (e) { box.replaceChildren(top, card('', el('p', 'mute', e.message))); }
     }
     const open = () => { if (window.toggleDrawer) window.toggleDrawer(false); box.classList.add('on'); box.replaceChildren(el('p', '', 'Inapakia…')); draw(); };
     window.kpRefOpen = open;

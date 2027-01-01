@@ -4997,10 +4997,15 @@ def referral():
                 return jsonify({'ok': False})
             sb_insert('referrals', {'referred_id': uid, 'referrer_id': rid, 'created_at': now_ms()})
             return jsonify({'ok': True})
-        mine = sb_select_all('referrals', {'select': 'rewarded_at,reward_coins', 'referrer_id': f'eq.{uid}', 'order': 'referred_id.asc'})
+        mine = sb_select_all('referrals', {'select': 'referred_id,created_at,rewarded_at,reward_coins', 'referrer_id': f'eq.{uid}', 'order': 'referred_id.asc'})
         paid = [r for r in mine if r.get('rewarded_at')]
         out = {**_ref_cfg(), 'code': _ref_code(uid), 'joined': len(mine), 'paid': len(paid),
                'coins': sum(r.get('reward_coins') or 0 for r in paid), 'tier': _ref_tier(len(paid)), 'admin': g.is_admin}
+        # Uliowaalika (jina la kwanza tu, wapya juu)
+        recent = sorted(mine, key=lambda r: -int(r.get('created_at') or 0))[:50]
+        who = {u['id']: u.get('full_name') for u in sb_select('users', {'select': 'id,full_name', 'id': f"in.({','.join(str(r['referred_id']) for r in recent)})"})} if recent else {}
+        out['friends'] = [{'name': (str(who.get(r['referred_id']) or '').split() or ['Rafiki'])[0], 'at': r.get('created_at'),
+                           'bought': bool(r.get('rewarded_at')), 'coins': r.get('reward_coins') or 0} for r in recent]
         if g.is_admin:
             count = {}
             for r in sb_select_all('referrals', {'select': 'referrer_id,referred_id', 'rewarded_at': 'not.is.null', 'order': 'referred_id.asc'}):
