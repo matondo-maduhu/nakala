@@ -610,3 +610,39 @@ create table if not exists public.community_reactions (
   primary key (message_id, user_id));
 alter table public.community_reactions enable row level security;
 grant select, insert, update, delete on public.community_reactions to service_role;
+-- Alika rafiki (salama kurudia)
+create table if not exists public.referrals (
+  referred_id bigint primary key references public.users(id) on delete cascade,
+  referrer_id bigint not null references public.users(id) on delete cascade,
+  created_at bigint not null, reward_coins integer not null default 0,
+  rewarded_at bigint, notified boolean not null default false,
+  check (referred_id <> referrer_id));
+alter table public.referrals enable row level security;
+grant select, insert, update on public.referrals to service_role;
+
+create or replace function public.kp_referral_reward() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cfg jsonb; r public.referrals%rowtype; n integer;
+begin
+  begin
+    if new.status = 'completed' and old.status is distinct from 'completed'
+       and new.amount_tzs >= 2000 and new.provider_ref <> 'gift' and new.coins_awarded > 0 then
+      select value::jsonb into cfg from public.app_settings where key = 'referral';
+      if coalesce((cfg->>'on')::boolean, true) then
+        select * into r from public.referrals where referred_id = new.user_id and rewarded_at is null for update;
+        if found then
+          n := least(20, greatest(1, new.coins_awarded * coalesce((cfg->>'percent')::int, 10) / 100));
+          update public.users set coins = coins + n where id = r.referrer_id;
+          update public.referrals set reward_coins = n, rewarded_at = new.completed_at where referred_id = new.user_id;
+        end if;
+      end if;
+    end if;
+  exception when others then
+    raise warning 'referral: %', sqlerrm; -- zawadi ikishindwa, malipo ya mteja hayaathiriki
+  end;
+  return new;
+end $$;
+
+drop trigger if exists kp_referral_reward on public.payments;
+create trigger kp_referral_reward after update of status on public.payments
+  for each row execute function public.kp_referral_reward();

@@ -4792,7 +4792,7 @@ def community():
             rows = sb_select('community_messages', q)[::-1]
             pinned = sb_select('community_messages', {'select': '*', 'pinned': 'eq.true', 'hidden': 'eq.false', 'order': 'id.desc', 'limit': '3'})
             return jsonify({'messages': rows, 'pinned': pinned, 'open': _cm_open(), 'admin': g.is_admin, 'me': uid, 'notify': _cm_user(uid)['notify'],
-                            'slow': _cm_cfg().get('slow', 0), 'faq': _cm_cfg().get('faq', []), **_cm_reactions(rows, uid)})
+                            'slow': _cm_cfg().get('slow', 0), 'faq': _cm_cfg().get('faq', []), **_cm_reactions(rows, uid), 'badges': _ref_badges(sorted({m['user_id'] for m in rows}))})
         d = get_json_dict()
         text = clean_text(d.get('body'), 500)
         if not text:
@@ -4910,6 +4910,105 @@ def community_action():
         elif act == 'block' and not m['is_admin']:
             sb_upsert('community_users', {'user_id': m['user_id'], 'blocked': not _cm_user(m['user_id'])['blocked']}, 'user_id')
         return jsonify({'ok': True})
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
+
+
+# ----------------------------------------------------------------------------
+# Alika rafiki
+# ----------------------------------------------------------------------------
+def _ref_code(uid):
+    return f'{uid:x}-' + hashlib.sha256(f"ref:{uid}:{os.environ.get('SESSION_SECRET', '')}".encode()).hexdigest()[:6]
+
+
+def _ref_cfg():
+    rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.referral', 'limit': '1'})
+    return {'on': True, 'percent': 10, **((rows[0].get('value') or {}) if rows else {})}
+
+
+def _ref_tier(n):
+    return 4 if n >= 50 else 3 if n >= 25 else 2 if n >= 10 else 1 if n >= 5 else 0
+
+
+def _ref_badges(ids):
+    if not ids:
+        return {}
+    count = {}
+    try:
+        for r in sb_select_all('referrals', {'select': 'referrer_id,referred_id', 'referrer_id': f"in.({','.join(map(str, ids))})", 'rewarded_at': 'not.is.null', 'order': 'referred_id.asc'}):
+            count[r['referrer_id']] = count.get(r['referrer_id'], 0) + 1
+    except requests.RequestException as e:
+        print(f'[Alika] {e}', flush=True)
+    return {str(k): _ref_tier(v) for k, v in count.items() if _ref_tier(v)}
+
+
+def _ref_notify(reference):
+    try:
+        pay = sb_select('payments', {'select': 'user_id', 'reference': f'eq.{reference}', 'limit': '1'})
+        if not pay:
+            return
+        where = {'referred_id': f"eq.{pay[0]['user_id']}", 'notified': 'eq.false'}
+        rows = sb_select('referrals', {'select': '*', **where})
+        if rows and rows[0].get('rewarded_at'):
+            sb_update('referrals', where, {'notified': True})
+            push_notify_user_ids([rows[0]['referrer_id']], 'Umepata Karata', f"Rafiki uliyemwalika amenunua. Umepata Karata {rows[0]['reward_coins']}.", '/')
+    except Exception as e:
+        print(f'[Alika] {e}', flush=True)
+
+
+_sb_rpc_base = sb_rpc
+
+
+def sb_rpc(fn, params):
+    res = _sb_rpc_base(fn, params)
+    if fn == 'settle_dalipay_payment':
+        _ref_notify(params.get('p_reference'))
+    return res
+
+
+@app.route('/api/referral', methods=['GET', 'POST'])
+@require_auth
+def referral():
+    uid = int(g.user_id)
+    try:
+        if request.method == 'POST':
+            d = get_json_dict()
+            if 'on' in d or 'percent' in d:
+                if not g.is_admin:
+                    return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
+                cfg = _ref_cfg()
+                if 'on' in d:
+                    cfg['on'] = bool(d['on'])
+                if str(d.get('percent', '')).isdigit():
+                    cfg['percent'] = min(50, max(1, int(d['percent'])))
+                sb_upsert('app_settings', {'key': 'referral', 'value': cfg, 'updated_at': now_ms()}, 'key')
+                return jsonify({'ok': True})
+            code = str(d.get('code') or '')
+            head = code.split('-')[0]
+            rid = int(head, 16) if re.fullmatch(r'[0-9a-f]{1,12}', head) else 0
+            if not rid or rid == uid or code != _ref_code(rid):
+                return jsonify({'ok': False})
+            # Akaunti mpya tu, ambayo haijawahi kununua
+            me = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
+            if (not me or now_ms() - int(me[0].get('created_at') or 0) > 30 * 60 * 1000
+                    or sb_select('referrals', {'select': 'referred_id', 'referred_id': f'eq.{uid}'})
+                    or sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'})
+                    or not sb_select('users', {'select': 'id', 'id': f'eq.{rid}', 'limit': '1'})):
+                return jsonify({'ok': False})
+            sb_insert('referrals', {'referred_id': uid, 'referrer_id': rid, 'created_at': now_ms()})
+            return jsonify({'ok': True})
+        mine = sb_select_all('referrals', {'select': 'rewarded_at,reward_coins', 'referrer_id': f'eq.{uid}', 'order': 'referred_id.asc'})
+        paid = [r for r in mine if r.get('rewarded_at')]
+        out = {**_ref_cfg(), 'code': _ref_code(uid), 'joined': len(mine), 'paid': len(paid),
+               'coins': sum(r.get('reward_coins') or 0 for r in paid), 'tier': _ref_tier(len(paid)), 'admin': g.is_admin}
+        if g.is_admin:
+            count = {}
+            for r in sb_select_all('referrals', {'select': 'referrer_id,referred_id', 'rewarded_at': 'not.is.null', 'order': 'referred_id.asc'}):
+                count[r['referrer_id']] = count.get(r['referrer_id'], 0) + 1
+            top = sorted(count.items(), key=lambda x: -x[1])[:10]
+            names = {u['id']: u['full_name'] for u in sb_select('users', {'select': 'id,full_name', 'id': f"in.({','.join(str(i) for i, _ in top)})"})} if top else {}
+            out['top'] = [[names.get(i, i), n] for i, n in top]
+        return jsonify(out)
     except (RuntimeError, requests.RequestException) as e:
         return service_unavailable(e)
 

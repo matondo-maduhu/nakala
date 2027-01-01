@@ -1126,6 +1126,7 @@
         if (!mine) { const av = el('i', 'av', first ? m.name.charAt(0).toUpperCase() : ''); if (first) av.style.background = hue(m); w.append(av); }
         const c = el('div', 'jkm' + (m.is_admin ? ' adm' : '') + (m.hidden ? ' hid' : ''));
         if (first && (!mine || m.is_admin)) { const n = el('strong', '', m.name + ''); if (m.is_admin) n.insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>'); n.style.color = hue(m); c.append(n); }
+        const tier = data.badges && data.badges[m.user_id]; if (tier && first && !mine) c.querySelector('strong').append(window.kpBadge(tier, 18));
         if (m.reply_to) { const q = el('small'); q.append(el('b', '', m.reply_name), el('br'), m.reply_text); q.onclick = () => jump(m.reply_to); c.append(q); }
         c.append(body(m), el('time', '', (m.pinned ? 'Imebandikwa · ' : '') + (m.edited ? 'imehaririwa · ' : '') + time(m)));
         const got = data.reactions[m.id];
@@ -1192,4 +1193,63 @@
         fab.style.display = tok() && document.body.classList.contains('is-admin') ? 'block' : 'none';
     }, 700);
     if (/[?&]jukwaa=1/.test(location.search) && tok()) show(true);
+})();
+
+;
+/* Alika rafiki na badge */
+(function () {
+    const NAMES = ['', 'Shaba', 'Fedha', 'Dhahabu', 'Almasi'], NEED = [0, 5, 10, 25, 50];
+    window.kpBadge = function (t, size) {
+        const c = [0, ['#8a4b20', '#d98a4e'], ['#65718a', '#cfd8e8'], ['#b45309', '#fcd34d'], ['#4c1d95', '#8b5cf6']][t];
+        const wing = 'M-30-14Q-62-34-78-30Q-68-22-72-14Q-62-14-62-2Q-52-4-50 10Q-40 4-30 14Z', sh = 'M0-46L38-28 32 20 0 48-32 20-38-28Z';
+        const wings = t > 1 ? '<g fill="' + c[0] + '"><path d="' + wing + '"/><path d="' + wing + '" transform="scale(-1 1)"/></g>' : '';
+        const crown = t > 2 ? '<path d="M-28-40L-32-68-14-54 0-76 14-54 32-68 28-40Z" fill="' + c[1] + '"/>' : '';
+        const gem = t === 4 ? '<path d="M-22-10L-11-24H11L22-10 0 22Z" fill="#a5f3fc"/><path d="M-22-10H22L0 22Z" fill="#22d3ee"/>' : '<path d="M0-22L6-7 22-6 10 5 14 21 0 12-14 21-10 5-22-6-6-7Z" fill="#fff8ec"/>';
+        const s = document.createElement('span'); s.className = 'kpb'; s.title = NAMES[t];
+        s.innerHTML = '<svg viewBox="-80 -80 160 132" width="' + size + '" height="' + size + '" role="img" aria-label="' + NAMES[t] + '">' + wings + crown + '<path d="' + sh + '" fill="' + c[0] + '"/><path d="' + sh + '" fill="' + c[1] + '" transform="scale(.84)"/>' + gem + '<path class="sp" d="M52-56Q53-48 62-47 54-46 53-38 52-46 44-47 52-48 52-56Z" fill="' + c[1] + '"/></svg>';
+        return s;
+    };
+    const tok = () => localStorage.getItem('malimi_auth_token');
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f4f8;color:#14123a;overflow:auto;display:none;padding:calc(14px + env(safe-area-inset-top)) 14px 30px}#ref.on{display:block}#ref section{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}#ref button{border:0;border-radius:14px;padding:12px 16px;margin:4px;background:#4f2bd6;color:#fff;font:700 14px inherit}#ref .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}#ref .off{filter:grayscale(1);opacity:.45}#ref p{margin:6px 0;font-size:14px;overflow-wrap:anywhere}'));
+    const box = el('div'); box.id = 'ref'; document.body.append(box);
+    async function api(body) {
+        const r = await fetch('/api/referral', { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: Object.assign({ Authorization: 'Bearer ' + tok() }, body ? { 'Content-Type': 'application/json' } : {}), body: body && JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Imeshindikana. Jaribu tena.');
+        return d;
+    }
+    async function draw() {
+        const card = (...k) => { const s = el('section'); s.append(...k); return s; };
+        const back = btn('Rudi', () => box.classList.remove('on'));
+        try {
+            const d = await api(), link = location.origin + '/?ref=' + d.code;
+            const msg = 'Jiunge na KarataPro kupitia link yangu: ' + link;
+            const next = NEED[d.tier + 1];
+            const tiers = el('div', 'tiers');
+            [1, 2, 3, 4].forEach(t => { const x = el('div', d.paid >= NEED[t] ? '' : 'off'); x.append(window.kpBadge(t, 64), el('p', '', NAMES[t] + ' · ' + NEED[t])); tiers.append(x); });
+            const wa = btn('Shiriki WhatsApp', () => window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank'));
+            const copy = btn('Nakili link', () => { navigator.clipboard.writeText(link); copy.textContent = 'Imenakiliwa'; });
+            box.replaceChildren(back,
+                card(el('h2', '', 'Alika rafiki'), el('p', '', d.on ? 'Rafiki akinunua kifurushi cha TZS 2,000 au zaidi kwa mara ya kwanza, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).' : 'Zawadi za mwaliko zimesitishwa kwa sasa.'), el('p', '', link), wa, copy),
+                card(el('p', '', 'Waliojiunga: ' + d.joined + ' · Walionunua: ' + d.paid + ' · Karata ulizopata: ' + d.coins), el('p', '', next ? d.paid + ' kati ya ' + next + ' kufikia ' + NAMES[d.tier + 1] : 'Umefikia ngazi ya juu kabisa.'), tiers));
+            if (d.admin) box.append(card(el('h3', '', 'Admin'),
+                btn(d.on ? 'Zima zawadi' : 'Washa zawadi', async () => { await api({ on: !d.on }); draw(); }),
+                btn('Asilimia: ' + d.percent + '%', async () => { const v = window.prompt('Asilimia ya zawadi (1 hadi 50)', d.percent); if (v) { await api({ percent: v }); draw(); } }),
+                ...d.top.map(x => el('p', '', x[0] + ': ' + x[1]))));
+        } catch (e) { box.replaceChildren(back, card(el('p', '', e.message))); }
+    }
+    const open = () => { if (window.toggleDrawer) window.toggleDrawer(false); box.classList.add('on'); box.replaceChildren(el('p', '', 'Inapakia…')); draw(); };
+    const row = () => { const b = btn('Alika rafiki, pata Karata', open, 'kp-row'); return b; };
+    const d = document.getElementById('drawerPushBtn'); if (d) d.before(row());
+    const help = document.querySelector('.pf-help'); if (help) help.before(row());
+    const ref = new URLSearchParams(location.search).get('ref');
+    if (ref) localStorage.setItem('kp_ref', ref);
+    const claim = setInterval(async () => {
+        const code = localStorage.getItem('kp_ref');
+        if (!code) return clearInterval(claim);
+        if (!tok()) return;
+        try { await api({ code }); localStorage.removeItem('kp_ref'); } catch (e) { /* itajaribu tena */ }
+    }, 4000);
 })();
