@@ -1483,3 +1483,125 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
     pin([q('#profileAuthed .pf-hero'), q('#profileAuthed .pf-quick'), q('#profileAuthed .pf-tabs')]);
     pin([q('#wallet-panel .ow-top'), q('#wallet-panel .ow-hero')]);
 })();
+
+;
+/* Maajabu ya Karata: 1) kuchagua kifurushi 2) kusubiri malipo 3) Karata zinapoingia */
+(function () {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const node = (cls, html) => { const d = document.createElement('div'); d.className = cls; if (html) d.innerHTML = html; return d; };
+    const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const coin = s => '<span class="mcoin" style="width:' + s + 'px;height:' + s + 'px"></span>';
+
+    /* chembe zinazoruka kutoka nukta (x,y) */
+    function burst(x, y, n, far, coins) {
+        if (calm) return;
+        for (let i = 0; i < n; i++) {
+            const p = node('kpm-p', coins && i % 2 ? coin(18) : '');
+            p.style.left = x + 'px'; p.style.top = y + 'px';
+            if (!p.firstChild) p.style.background = ['#fbbf24', '#f472b6', '#38bdf8', '#a78bfa', '#34d399'][i % 5];
+            document.body.appendChild(p);
+            const a = rnd(0, 6.283), r = rnd(far * .4, far);
+            const an = p.animate([
+                { transform: 'translate(0,0) scale(.4)', opacity: 1 },
+                { transform: 'translate(' + Math.cos(a) * r + 'px,' + (Math.sin(a) * r - 40) + 'px) scale(1) rotate(200deg)', opacity: 1, offset: .65 },
+                { transform: 'translate(' + Math.cos(a) * r * 1.15 + 'px,' + (Math.sin(a) * r + 50) + 'px) scale(.6) rotate(360deg)', opacity: 0 }
+            ], { duration: rnd(700, 1200), easing: 'cubic-bezier(.2,.7,.4,1)' });
+            an.onfinish = () => p.remove();
+        }
+    }
+
+    /* 1. Kuchagua kifurushi: kikubwa zaidi, maajabu zaidi */
+    ['coinCardsGrid', 'unlimCardsGrid'].forEach(id => {
+        const grid = document.getElementById(id);
+        if (!grid) return;
+        grid.addEventListener('click', e => {
+            const hit = e.target.closest('button');
+            if (!hit) return;
+            const all = [...grid.querySelectorAll('button')], i = all.indexOf(hit);
+            const level = all.length > 1 ? i / (all.length - 1) : 1;
+            const r = hit.getBoundingClientRect();
+            buzz(level > .6 ? [20, 30, 40] : 20);
+            burst(r.left + r.width / 2, r.top + r.height / 2, Math.round(10 + level * 18), 70 + level * 60, true);
+            requestAnimationFrame(() => {
+                const card = grid.querySelector('button.active');
+                if (!card || calm) return;
+                card.animate([
+                    { transform: 'perspective(600px) rotateY(0) scale(1)' },
+                    { transform: 'perspective(600px) rotateY(180deg) scale(1.12)', filter: 'brightness(1.6)' },
+                    { transform: 'perspective(600px) rotateY(360deg) scale(1)' }
+                ], { duration: 650, easing: 'ease-out' });
+                grid.querySelectorAll('button:not(.active)').forEach(o => o.animate([{ opacity: 1 }, { opacity: .45 }, { opacity: 1 }], 700));
+            });
+        }, true);
+    });
+
+    /* 2. Kusubiri malipo: sarafu inayozunguka, haizuii kugusa ukurasa */
+    let wait = null;
+    const waitOff = () => { if (wait) wait.remove(); wait = null; };
+    const start = window.payWaitStart, end = window.payWaitEnd;
+    if (start) window.payWaitStart = function (ref, until) {
+        waitOff();
+        wait = node('kpm-wait', '<i>' + coin(30) + '</i><span>Tunasubiri uthibitisho wa malipo…</span>');
+        document.body.appendChild(wait);
+        setTimeout(waitOff, Math.max(5000, until - Date.now()));
+        return start.apply(this, arguments);
+    };
+    if (end) window.payWaitEnd = function () { waitOff(); return end.apply(this, arguments); };
+
+    /* 3. Karata zinaingia (malipo, zawadi, bonasi) */
+    function wonder(from, to, unlimited) {
+        if (document.querySelector('.kpm')) return;
+        waitOff();
+        const got = to - from;
+        const box = node('kpm', '<div class="kpm-rays"></div><div class="kpm-box">🎁</div>'
+            + '<div class="kpm-msg"><h2>Hongera!</h2><p></p><b></b><button type="button">Anza kutengeneza</button></div>');
+        box.setAttribute('role', 'dialog');
+        box.querySelector('p').textContent = unlimited ? 'Unlimited imewashwa' : 'Umepata Karata ' + got.toLocaleString('en-US');
+        const num = box.querySelector('b');
+        num.textContent = unlimited ? '∞' : from.toLocaleString('en-US');
+        const close = () => box.remove();
+        box.addEventListener('click', e => { if (e.target.closest('button')) { close(); switchView('home'); } else if (box.classList.contains('open')) close(); else open(); });
+        let opened = false;
+        const open = () => {
+            if (opened || !box.isConnected) return;
+            opened = true;
+            box.classList.add('open'); buzz([40, 50, 90]);
+            const cx = innerWidth / 2, cy = innerHeight * .4;
+            burst(cx, cy, 44, 220, true);
+            [450, 900, 1350].forEach(t => setTimeout(() => box.isConnected && burst(rnd(60, innerWidth - 60), rnd(90, cy), 20, 110), t));
+            if (!calm) for (let i = 0; i < 26; i++) {
+                const c = node('kpm-rain', coin(rnd(16, 30)));
+                c.style.left = rnd(0, 96) + '%'; c.style.animationDelay = rnd(0, 1.2) + 's';
+                box.appendChild(c);
+            }
+            if (unlimited) return;
+            const t0 = performance.now();
+            const step = now => {
+                const k = calm ? 1 : Math.min(1, (now - t0) / 1600);
+                num.textContent = Math.round(from + got * k).toLocaleString('en-US');
+                if (k < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        };
+        document.body.appendChild(box);
+        setTimeout(open, calm ? 0 : 900);
+    }
+
+    const el = document.getElementById('walletHeroBalance');
+    if (!el) return;
+    const check = () => {
+        const u = typeof currentUser !== 'undefined' && currentUser;
+        if (!u || u.isAdmin || document.hidden) return;
+        const key = 'kp_seen_' + (u.id || u.email || u.phone);
+        const now = { c: Number(u.coins) || 0, u: !!u.isUnlimited };
+        let old = null;
+        try { old = JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify(now)); } catch (e) { return; }
+        if (!old) return;
+        if (now.u && !old.u) wonder(0, 0, true);
+        else if (!now.u && now.c > old.c) wonder(old.c, now.c, false);
+    };
+    new MutationObserver(check).observe(el, { childList: true, characterData: true, subtree: true });
+    document.addEventListener('visibilitychange', check);
+    check();
+})();

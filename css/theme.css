@@ -133,3 +133,24 @@ html body:not(.is-admin) #profile-panel .kp-pin{top:0;display:flow-root;margin-t
 html body:not(.is-admin) #profile-panel#profile-panel .kp-pin .pf-tabs{position:static}
 html[data-theme="dark"] body:not(.is-admin) .panel .kp-pin{background:#0f0c22}
 }
+
+/* Maajabu ya Karata */
+.kpm-p{position:fixed;width:9px;height:9px;margin:-5px;border-radius:3px;pointer-events:none;z-index:9100}
+.kpm-wait{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:340;display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;border-radius:99px;background:#14103a;color:#fff;font-size:.82rem;font-weight:700;pointer-events:none;box-shadow:0 0 26px -4px #fbbf24}
+.kpm-wait i{display:flex;animation:kpmSpin 1.1s linear infinite}
+.kpm{position:fixed;inset:0;z-index:9000;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#3730a3,#0b0820 70%);color:#fff;text-align:center}
+.kpm-box{font-size:6rem;animation:kpmShake .3s linear infinite}
+.kpm-msg,.kpm-rays{display:none}
+.kpm.open .kpm-box{animation:kpmPop .6s ease-out forwards}
+.kpm.open .kpm-msg{display:block;position:relative;z-index:2;padding:0 24px;animation:kpmIn .6s .2s both}
+.kpm-msg h2{font-size:2.2rem;color:#fde68a}
+.kpm-msg b{display:block;font-size:4rem;line-height:1.3;color:#fff}
+.kpm-msg button{margin-top:12px;padding:14px 28px;border:0;border-radius:99px;background:#fbbf24;color:#1e1b4b;font:inherit;font-weight:800;cursor:pointer}
+.kpm.open .kpm-rays{display:block;position:absolute;width:160vmax;height:160vmax;border-radius:50%;background:repeating-conic-gradient(rgba(251,191,36,.22) 0 8deg,transparent 8deg 20deg);animation:kpmSpin 18s linear infinite}
+.kpm-rain{position:absolute;top:-40px;animation:kpmFall 1.8s ease-in both}
+@keyframes kpmSpin{to{transform:rotate(1turn)}}
+@keyframes kpmShake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes kpmPop{40%{transform:scale(1.8)}100%{transform:scale(0);height:0;opacity:0}}
+@keyframes kpmIn{from{transform:scale(.4);opacity:0}}
+@keyframes kpmFall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.kpm *,.kpm-wait i{animation:none!important}.kpm-rays{display:none!important}}
