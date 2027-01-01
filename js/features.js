@@ -1480,7 +1480,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         box.append(...els);
     };
     const q = s => document.querySelector(s);
-    pin([q('#profileAuthed .pf-hero'), q('#profileAuthed .pf-quick'), q('#profileAuthed .pf-tabs')]);
+    pin([q('#profileAuthed .pf-hero'), q('#profileAuthed .pf-tabs')]);
     pin([q('#wallet-panel .ow-top'), q('#wallet-panel .ow-hero')]);
 })();
 

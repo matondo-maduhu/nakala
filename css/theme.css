@@ -167,3 +167,44 @@ html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #profile-panel .kp-pin>
 html[data-theme="dark"] body:not(.is-admin):not(#a):not(#b):not(#c):not(#d) #profile-panel .kp-pin>.pf-tabs{background:#0f0c22}
 html body:not(.is-admin) #home-panel .oe-home{height:calc(100vh - 152px);height:calc(100dvh - 68px - var(--kpTop,70px) - env(safe-area-inset-bottom,0px))}
 }
+
+/* Kichwa kifupi kinachobaki static */
+@media (max-width:768px){
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) .topbar{min-height:56px!important;padding-top:calc(6px + env(safe-area-inset-top,0px))!important;padding-bottom:6px!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) .topbar :is(.oe-logo,.icon-btn){width:36px!important;height:36px!important;min-height:36px!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) .topbar .oe-brand-s{display:none!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e):has(:is(#home-panel,#wallet-panel,#profile-panel).active) #walletChip{display:none!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;padding-bottom:28px!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-row{padding:6px 0;border:0;min-width:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .nk-hi .kp-av{width:38px;height:38px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .nk-hi b{font-size:.86rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-coin{padding:0;text-align:right}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-lbl{justify-content:flex-end;font-size:.7rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-eye{padding:2px 4px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-amt{justify-content:flex-end;gap:6px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-amt .mcoin{width:26px;height:26px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-amt strong{font-size:1.6rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-amt em{display:none}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-acts{grid-column:1/-1;padding:4px 0 0;gap:6px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-acts button{flex-direction:row;justify-content:center;gap:6px;min-height:42px;border-radius:13px;background:#f4f4f8;font-size:.72rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #home-panel .nk-head .kh-acts i{width:26px;height:26px;border-radius:9px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero{display:flex!important;align-items:center;gap:8px;padding:6px 0!important;min-height:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-who{flex:1;min-width:0;display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-who>div:last-child{min-width:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-av{width:44px!important;height:44px!important;font-size:1.1rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-avw{width:auto;height:auto;flex:none;padding:0;margin:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero :is(.pf-cam,#profEmail,.pf-chips,.pf-wallet>button){display:none!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero #profName{font-size:.95rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-wallet{display:block;margin:0;padding:0;border:0;background:none;text-align:right}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-wallet small{font-size:.7rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-wallet b{font-size:1.6rem;display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #profile-panel#profile-panel .pf-hero .pf-wallet .mcoin{width:26px;height:26px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .kp-pin{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .ow-hero{display:contents!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .ow-top{margin:0;padding:4px 0;min-width:0}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel :is(.ow-title p,.ow-rate,.ow-hero-lbl){display:none!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .ow-title h1{font-size:1rem}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .ow-hero-mid{margin:0;display:flex;align-items:center}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel #walletHeroBalance{font-size:1.6rem!important;margin:0!important}
+html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .wallet-filter{grid-column:1/-1;margin:4px 0 0}
+}
