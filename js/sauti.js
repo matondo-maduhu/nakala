@@ -2,8 +2,8 @@
 (function () {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    var ctx, out, noise, last = 0, off = false;
-    try { off = localStorage.getItem('kp_sauti') === '0'; } catch (e) {}
+    var ctx, out, noise, last = 0, off = true; /* kwa kawaida kimya; mtumiaji anawasha kwenye Settings */
+    try { off = localStorage.getItem('kp_sauti') !== '1'; } catch (e) {}
 
     function init() {
         if (!ctx) {
@@ -120,6 +120,6 @@
         paint(); play('swichi');
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-    window.addEventListener('storage', function (e) { if (e.key === 'kp_sauti') { off = e.newValue === '0'; paint(); } });
+    window.addEventListener('storage', function (e) { if (e.key === 'kp_sauti') { off = e.newValue !== '1'; paint(); } });
     window.Sauti = { play: play, toggle: toggle };
 })();

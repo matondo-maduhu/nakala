@@ -98,6 +98,13 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 .kp-pw{position:relative}.kp-pw input{padding-right:46px!important}.kp-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:#64748b;display:grid;place-items:center}
 </style>
     <link rel="stylesheet" href="/css/theme.css?v=u28">
+<style id="kp-gpu-fix">
+/* Simu: zima backdrop-filter (ukungu) unaoweza kusababisha picha "mzimu" kwenye GPU */
+@media (max-width:768px){
+  html:not(#_) body:not(#_) *,html:not(#_) body:not(#_) *::before,html:not(#_) body:not(#_) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html:not(#_) body:not(#_):not(.is-admin) .topbar,html:not(#_) body:not(#_):not(.is-admin) .bottom-nav{background-color:#fff!important}
+}
+</style>
 </head>
 <body>
     <script>
@@ -1213,7 +1220,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             
             <h3 class="pf-title">Mipangilio</h3>
             <div class="pf-list">
-                <button type="button" class="pf-row" id="kpSautiRow" role="switch" onclick="Sauti.toggle()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></i><span><b>Sauti za app</b><small id="kpSautiHali">Zimewashwa</small></span><em id="kpSautiEm">Zima</em></button>
+                <button type="button" class="pf-row" id="kpSautiRow" role="switch" aria-checked="false" onclick="Sauti.toggle()"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></i><span><b>Sauti za app</b><small id="kpSautiHali">Zimezimwa</small></span><em id="kpSautiEm">Washa</em></button>
             </div>
         </div>
     </main>
@@ -1439,7 +1446,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
-    <script src="/js/sauti.js?v=3"></script>
+    <script src="/js/sauti.js?v=4"></script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
 <script src="/js/app.js?v=u19"></script>
 <script>window.KP_ADMIN_SRC="/js/admin.js?v=admin12";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
@@ -1770,7 +1777,7 @@ function wmLoading(on, title, sub) {
   if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
-<script src="/js/features.js?v=u34" defer></script>
+<script src="/js/features.js?v=u35" defer></script>
 <!-- Nakala ya Kadi 4-Corner Perspective Cropper Modal -->
 <div class="cc-modal" id="cc_crop_modal" role="dialog" aria-modal="true" aria-labelledby="cc_crop_title">
     <div class="cc-modal-card">

@@ -1556,7 +1556,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
             const all = [...grid.querySelectorAll('button')], i = all.indexOf(hit);
             const level = all.length > 1 ? i / (all.length - 1) : 1;
             const r = hit.getBoundingClientRect();
-            buzz(level > .6 ? [20, 30, 40] : 20);
+            buzz(level > .6 ? [90, 50, 90, 50, 160] : [80, 50, 120]);
             burst(r.left + r.width / 2, r.top + r.height / 2, Math.round(10 + level * 18), 70 + level * 60, true);
             requestAnimationFrame(() => {
                 const card = grid.querySelector('button.active');
