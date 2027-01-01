@@ -293,7 +293,7 @@
         /* ===== Home: kidokezo cha mgeni ===== */
         const K = id => document.getElementById(id);
         /* Jicho: ficha/onyesha salio (kinakumbukwa kwenye simu hii) */
-        const balHide = on => { document.querySelectorAll('#home-panel .nk-head, #profile-panel').forEach(h => h.classList.toggle('bal-off', on)); [K('kpEye'), K('pfEye')].forEach(b => { if (b) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Onyesha salio' : 'Ficha salio'); } }); };
+        const balHide = on => { document.querySelectorAll('#home-panel .nk-head, #profile-panel, #wallet-panel').forEach(h => h.classList.toggle('bal-off', on)); [K('kpEye'), K('pfEye')].forEach(b => { if (b) { b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Onyesha salio' : 'Ficha salio'); } }); };
         window.kpToggleBal = function () { const on = !document.querySelector('#home-panel .nk-head').classList.contains('bal-off'); balHide(on); try { localStorage.setItem('kp_bal_off', on ? '1' : ''); } catch (e) {} };
         try { balHide(localStorage.getItem('kp_bal_off') === '1'); } catch (e) {}
         window.oeHomeSync = function (u) {

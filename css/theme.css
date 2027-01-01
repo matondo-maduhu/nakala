@@ -208,3 +208,8 @@ html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#w
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel #walletHeroBalance{font-size:1.6rem!important;margin:0!important}
 html body:not(.is-admin):not(#a):not(#b):not(#c):not(#d):not(#e) #wallet-panel#wallet-panel .wallet-filter{grid-column:1/-1;margin:4px 0 0}
 }
+
+/* Jicho la salio: lazima lishinde ukubwa wa maandishi uliowekwa juu */
+#home-panel .nk-head.bal-off .kh-amt strong, #wallet-panel.bal-off #walletHeroBalance { font-size: 0 !important; }
+#home-panel .nk-head.bal-off .kh-amt strong::after { content: "••••"; font-size: 1.6rem; letter-spacing: 3px; }
+#wallet-panel.bal-off #walletHeroBalance::after { content: "••••"; font-size: 2rem; letter-spacing: 3px; }
