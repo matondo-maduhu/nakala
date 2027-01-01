@@ -381,8 +381,14 @@
     function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
     function badgeSvg(it, size) {
         var lv = { bronze: 1, silver: 2, gold: 3, diamond: 4, legend: 5 }[it.tier] || 1, t = TIERC[it.tier] || TIERC.bronze, on = !!it.earned;
-        if (!on) return '<div class="sk-bd kp-hide" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * .42) + 'px" role="img" aria-label="Badge iliyofichwa"><b>?</b></div>';
         var st = it.cat === 'streak' && [3, 7, 14, 30, 60, 100].indexOf(it.target) > -1;
+        var src = st ? '/assets/badges/s' + it.target + '.webp?v=1' : window.kpBadgeSrc(lv, it.id === 'p_first' ? 'zawadi' : it.cat);
+        if (!on) {
+            var pc = Math.max(0, Math.min(99, Math.round(it.pct || (it.target ? (it.value || 0) * 100 / it.target : 0)) || 0));
+            return '<div class="sk-bd kp-lock' + (size < 64 ? ' sm' : '') + '" style="--p:' + pc + ';--c:' + t[1] + ';width:' + size + 'px;height:' + size + 'px" role="img" aria-label="Badge imefungwa, asilimia ' + pc + '">'
+                + '<u></u><img src="' + src + '" alt=""><s style="-webkit-mask-image:url(\'' + src + '\');mask-image:url(\'' + src + '\')"></s>'
+                + '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i><em>' + pc + '%</em></div>';
+        }
         return '<div class="sk-bd kp3 ' + (st ? 'st ' : '') + (on ? 'on' : 'off') + '" style="--d:' + (gid++ % 6) * .09 + 's;--c:' + t[1] + ';width:' + size + 'px;height:' + size + 'px"><img src="' + (st ? '/assets/badges/s' + it.target + '.webp?v=1' : window.kpBadgeSrc(lv, it.id === 'p_first' ? 'zawadi' : it.cat)) + '" width="' + size + '" height="' + size + '" alt="">' + (on ? '' : '<i>🔒</i>') + '</div>';
     }
     function tierOf(days) { return days >= 100 ? 'legend' : (days >= 30 ? 'diamond' : (days >= 14 ? 'gold' : (days >= 7 ? 'silver' : 'bronze'))); }
@@ -518,13 +524,15 @@
     }
     function top() {
         var o = open('<h2 class="sk-th">Wanaoongoza</h2><p class="sk-sub">Streak ndefu zaidi zinazoendelea sasa</p><ol class="sk-top" id="skTop"><li class="ld">Inapakia...</li></ol>', 'Wanaoongoza', 'sk-list');
-        api('/api/streak/top').then(function (j) {
+        var show = function (j) {
             var ul = $('skTop'); if (!ul) return;
             var rows = (j && j.top) || [];
             ul.innerHTML = rows.length ? rows.map(function (r) {
                 return '<li class="' + (r.me ? 'me' : '') + '"><em class="r' + (r.rank <= 3 ? r.rank : '') + '">' + r.rank + '</em><b>' + esc(r.name) + (r.me ? ' (wewe)' : '') + '</b><span>' + flame('sk-mf', r.days) + r.days + '</span></li>';
             }).join('') : '<li class="ld">Bado hakuna wa kuonyesha. Kuwa wa kwanza!</li>';
-        }).catch(function () { var ul = $('skTop'); if (ul) ul.innerHTML = '<li class="ld">Imeshindwa kupakia.</li>'; });
+        };
+        var old = window.kpCache && kpCache('top'); if (old) show(old);
+        api('/api/streak/top').then(function (j) { if (window.kpCache) kpCache('top', j); show(j); }).catch(function () { var ul = $('skTop'); if (ul && !old) ul.innerHTML = '<li class="ld">Imeshindwa kupakia.</li>'; });
         return o;
     }
     function share() {
@@ -563,7 +571,6 @@
                 + '<p class="sk-fz">' + shield(14) + (d.freezes ? 'Ngao inakulinda ukikosa siku moja.' : 'Huna ngao. Pata moja kwa kufikisha siku 3.') + '</p>'
                 + (d.repair ? '<div class="sk-rep"><b>Streak ya siku ' + d.repair.lost + ' ilikatika leo</b><p>Irudishe kwa Karata ' + d.repair.cost + ' kabla siku haijaisha.</p><button type="button" class="sk-rb" onclick="kpSk.repairCard(this)">Rudisha streak (Karata ' + d.repair.cost + ')</button><small></small></div>' : '');
         }
-        h += '<button type="button" class="sk-go" style="width:100%;margin:12px 0 4px" onclick="kpRefOpen()">Alika rafiki, pata Karata</button>';
         h += '<div class="sk-sec"><h3>Mafanikio</h3><span>' + earnedAll + '/' + items.length + '</span></div>';
         if (hasA) {
             var m = A.metrics;
@@ -1060,7 +1067,9 @@
     }
     async function load() {
         try {
+            if (!data) { const old = window.kpCache && kpCache('jamii'); if (old) { data = old; draw(); } }
             const d = await api(''); if (!Array.isArray(d.messages)) return;
+            if (window.kpCache) kpCache('jamii', d);
             const sig = JSON.stringify(d); if (sig === last) return; last = sig; data = d; draw();
         } catch (e) { info.textContent = e.message; }
     }
@@ -1211,11 +1220,13 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         t.remove(); return ok;
     }
-    async function draw() {
+    const saved = () => { try { const c = JSON.parse(localStorage.getItem('kp_ref_data')); return c && c.t === tok() ? c.d : null; } catch (e) { return null; } };
+    const fetchData = async () => { const t = tok(), d = await api(); try { localStorage.setItem('kp_ref_data', JSON.stringify({ t, d })); } catch (e) {} showNudge(d); return d; };
+    async function draw(old) {
         const card = (title, ...k) => { const s = el('section'); if (title) s.append(el('h3', '', title)); s.append(...k); return s; };
         const top = el('div', 'top'), back = btn('‹', () => box.classList.remove('open')); back.setAttribute('aria-label', 'Rudi'); top.append(back, el('b', '', 'Alika rafiki'));
         try {
-            const d = await api(), link = location.origin + '/?ref=' + d.code;
+            const d = old || await fetchData(), link = location.origin + '/?ref=' + d.code;
             const msg = 'Jiunge na KarataPro: ' + link + '\nUkiulizwa code ya mwaliko, andika: ' + d.code;
             const hero = el('section', 'hero'), total = el('strong', '', String(d.coins)); total.append(el('span', '', 'Karata'));
             const stats = el('div', 'st');
@@ -1279,17 +1290,24 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         const nav = document.querySelector('.bnav-btn');
         if (e.target.closest('.topbar') || (nav && nav.parentElement.contains(e.target))) close();
     }, true);
-    const open = () => { if (window.toggleDrawer) window.toggleDrawer(false); window.scrollTo(0, 0); fit(); box.scrollTop = 0; box.classList.add('open'); box.replaceChildren(el('p', '', 'Inapakia…')); draw(); };
+    const open = () => { if (window.toggleDrawer) window.toggleDrawer(false); window.scrollTo(0, 0); fit(); box.scrollTop = 0; box.classList.add('open'); const old = saved();
+        if (!old) { box.replaceChildren(el('p', '', 'Inapakia…')); draw(); return; }
+        draw(old);
+        fetchData().then(d => { if (JSON.stringify(d) !== JSON.stringify(old) && box.classList.contains('open') && !box.contains(document.activeElement && document.activeElement.closest('input'))) draw(d); }).catch(() => {});
+    };
     window.kpRefOpen = open;
     const row = () => { const b = btn('', open, 'kp-row'); b.innerHTML = '<i style="display:flex;align-items:center;justify-content:center;background:#4f2bd6;color:#fff;font-style:normal;font-size:20px">🎁</i><span>Alika rafiki, pata Karata</span>'; return b; };
     const d = document.getElementById('drawerPushBtn'); if (d) d.before(row());
-    const help = document.querySelector('.pf-help'); if (help) help.before(row());
     const ref = new URLSearchParams(location.search).get('ref');
     if (ref) localStorage.setItem('kp_ref', ref);
     const field = document.getElementById('auth_ref');
     if (field) field.value = localStorage.getItem('kp_ref') || '';
     const wallet = document.getElementById('wallet-panel');
-    if (wallet) wallet.prepend(btn('Una code ya mwaliko? Iweke kabla ya kununua', open, 'kp-row'));
+    const nudge = btn('Una code ya mwaliko? Iweke kabla ya kununua', open, 'kp-row');
+    const showNudge = d => { nudge.style.display = d && d.canEnter ? '' : 'none'; };
+    if (wallet) wallet.prepend(nudge);
+    showNudge(saved());
+    setTimeout(() => { if (tok()) fetchData().catch(() => {}); }, 3000);
     let busy = false;
     setInterval(async () => {
         const code = localStorage.getItem('kp_ref');

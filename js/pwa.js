@@ -374,6 +374,8 @@
         }
         function markAllSeen() { if (inbox.length) LS.set(SEEN_KEY, String(maxId())); paintBadge(); }
         async function loadInbox() {
+            const old = !loaded && window.kpCache && kpCache('inbox');
+            if (old) { inbox = old.filter(m => !deletedIds().includes(+m.id)); loaded = true; renderInbox(); }
             try {
                 // Hali ya kusoma/kufuta ni ya kila akaunti: akaunti tofauti kwenye simu moja hairithi ya mwenzake
                 const uid = String((window.currentUser && currentUser.id) || (typeof currentUser !== 'undefined' && currentUser && currentUser.id) || '');
@@ -384,6 +386,7 @@
                 const del = deletedIds();
                 inbox = (Array.isArray(d.items) ? d.items : []).filter(m => !del.includes(+m.id));
                 loaded = true; failed = false;
+                if (window.kpCache) kpCache('inbox', inbox);
                 if (LS.get(SEEN_KEY) === null && inbox.length) LS.set(SEEN_KEY, String(maxId()));
                 if (LS.get(READ_KEY) === null && inbox.length) saveRead(readState());
                 paintBadge(); renderInbox();

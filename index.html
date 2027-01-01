@@ -97,7 +97,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 /* login/signup: kuonyesha nenosiri */
 .kp-pw{position:relative}.kp-pw input{padding-right:46px!important}.kp-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:#64748b;display:grid;place-items:center}
 </style>
-    <link rel="stylesheet" href="/css/theme.css?v=u13">
+    <link rel="stylesheet" href="/css/theme.css?v=u13b">
 </head>
 <body>
     <script>
@@ -1317,8 +1317,8 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <div id="loginForgotRow" style="display:none;margin:-2px 0 12px;text-align:right;">
                 <button type="button" class="link-btn" onclick="openAcctModal('forgot')">Umesahau nenosiri?</button>
             </div>
-            <style>#auth_ref_wrap{display:none;margin-bottom:10px}#authModal[data-mode="register"] #auth_ref_wrap{display:block}</style>
-            <div id="auth_ref_wrap"><label for="auth_ref">Code ya mwaliko (si lazima)</label><input type="text" id="auth_ref" autocapitalize="characters" autocomplete="off" placeholder="mfano JUMA-4821"></div>
+            <style>#auth_ref_wrap{display:none}#authModal[data-mode="register"] #auth_ref_wrap{display:block}#auth_ref{text-transform:uppercase}#auth_ref::placeholder{text-transform:none}</style>
+            <div id="auth_ref_wrap" class="form-group"><label for="auth_ref">Code ya mwaliko (si lazima)</label><input type="text" id="auth_ref" autocapitalize="characters" autocomplete="off" placeholder="mfano JUMA-4821"></div>
             <p id="authErrorMsg" style="color:#b91c1c;font-size:0.78rem;margin-bottom:8px;display:none;"></p>
             <button class="btn btn-gen" id="authSubmitBtn" onclick="submitAuth()">Endelea</button>
             <p class="auth-fast" id="authFast">Hutaki kujaza fomu? <button type="button" class="link-btn" onclick="kpiOpen('warn','auth')">Jaribu bila kujisajili</button></p>
@@ -1435,11 +1435,11 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
     </script>
     <script src="/js/vendor.js?v=53dd6e70"></script>
-<script src="/js/app.js?v=u13r1"></script>
+<script src="/js/app.js?v=u13r1s"></script>
 <script>window.KP_ADMIN_SRC="/js/admin.js?v=admin11";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
 <script src="/js/extras.js?v=u4"></script>
 
-    <script src="/js/pwa.js?v=poll22"></script>
+    <script src="/js/pwa.js?v=poll22s"></script>
     <div id="dlBackdrop" class="dl-bg">
         <div class="dl-box">
             <div id="dlTitle" class="dl-title">Inaandaa faili...</div>
@@ -1764,7 +1764,7 @@ function wmLoading(on, title, sub) {
   if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
-<script src="/js/features.js?v=u19r1" defer></script>
+<script src="/js/features.js?v=u19r2stb" defer></script>
 <!-- Nakala ya Kadi 4-Corner Perspective Cropper Modal -->
 <div class="cc-modal" id="cc_crop_modal" role="dialog" aria-modal="true" aria-labelledby="cc_crop_title">
     <div class="cc-modal-card">

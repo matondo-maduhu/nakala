@@ -1342,9 +1342,10 @@
         let pfStats = null;
         async function pfStatsLoad() {
             if (!currentUser) return;
+            if (!pfStats || pfStats.uid !== currentUser.id) { const old = kpCache('stats'); if (old) { pfStats = old; profileExtrasDraw(); } }
             try {
                 const r = await fetch('/api/auth/stats', { headers: authHeaders(), credentials: 'include' });
-                if (r.ok) { pfStats = await r.json(); profileExtrasDraw(); }
+                if (r.ok) { pfStats = await r.json(); pfStats.uid = currentUser.id; kpCache('stats', pfStats); profileExtrasDraw(); }
             } catch (e) {}
         }
         function profileExtrasDraw() {
@@ -1796,12 +1797,25 @@
             _fillContactInto(document.getElementById('fgContactActions'), contact, true);
         }
 
+        /* Taarifa za mara ya mwisho (kwa kila akaunti): zinaonyeshwa papo hapo, kisha zinasasishwa */
+        window.kpCache = function (key, val) {
+            try {
+                const k = 'kp_c_' + ((currentUser && currentUser.id) || 0) + '_' + key;
+                if (val === undefined) return JSON.parse(localStorage.getItem(k));
+                localStorage.setItem(k, JSON.stringify(val));
+            } catch (e) {}
+            return null;
+        };
+
         async function loadPackages() {
+            const old = kpCache('packages');
+            if (old && !packagesList.length) { genCost = old.genCost; kpApplyCosts(old.costs); packagesList = old.packages; updateSelectedPackageUI(); }
             const res = await fetch('/api/packages');
             const data = await res.json();
             genCost = Number(data.generationCost) || 2;
             kpApplyCosts(data.costs);
             packagesList = data.packages || [];
+            if (res.ok) kpCache('packages', { genCost, costs: data.costs, packages: packagesList });
             renderContactActions(data.contact || {});
             setupOffer(data.offer, data.serverNow);
             updateSelectedPackageUI();
