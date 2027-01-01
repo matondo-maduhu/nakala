@@ -4974,8 +4974,12 @@ def _ref_cfg():
     return {'on': True, 'percent': 10, **((rows[0].get('value') or {}) if rows else {})}
 
 
+REF_BADGE_STEPS = ((5, 20), (10, 40), (25, 80), (50, 160))  # (walionunua, Karata za bonus); lazima zilingane na kp_referral_reward kwenye SQL
+REF_MIN_TZS = 1000
+
+
 def _ref_tier(n):
-    return 4 if n >= 50 else 3 if n >= 25 else 2 if n >= 10 else 1 if n >= 5 else 0
+    return sum(1 for need, _ in REF_BADGE_STEPS if n >= need)
 
 
 def _ref_badges(ids):
@@ -5053,9 +5057,11 @@ def _ref_owner(raw):
 
 def _ref_can_enter(uid):
     me = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
-    return bool(me and now_ms() - int(me[0].get('created_at') or 0) <= 7 * 24 * 3600 * 1000
-                and not sb_select('referrals', {'select': 'referred_id', 'referred_id': f'eq.{uid}'})
-                and not sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
+    if not me or now_ms() - int(me[0].get('created_at') or 0) > 7 * 24 * 3600 * 1000:
+        return False  # akaunti za zamani: hakuna haja ya maombi mengine
+    # Bila _par hapa: kazi hii yenyewe inaendeshwa ndani ya _par
+    return (not sb_select('referrals', {'select': 'referred_id', 'referred_id': f'eq.{uid}'})
+            and not sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
 
 
 @app.route('/api/referral', methods=['GET', 'POST'])
@@ -5091,9 +5097,14 @@ def referral():
                 return jsonify({'ok': False, 'error': 'Code inawekwa na akaunti mpya (siku 7) ambayo haijanunua wala kualikwa.'})
             sb_insert('referrals', {'referred_id': uid, 'referrer_id': rid, 'created_at': now_ms()})
             return jsonify({'ok': True, 'name': (str(who[0].get('full_name') or '').split() or ['Rafiki'])[0]})
-        mine = sb_select_all('referrals', {'select': 'referred_id,created_at,rewarded_at,reward_coins', 'referrer_id': f'eq.{uid}', 'order': 'referred_id.asc'})
+        # Maombi yasiyotegemeana yanaendeshwa kwa pamoja ili ukurasa ufunguke haraka
+        mine, rows, cfg, can_enter, bonuses = _par(
+            lambda: sb_select_all('referrals', {'select': 'referred_id,created_at,rewarded_at,reward_coins', 'referrer_id': f'eq.{uid}', 'order': 'referred_id.asc'}),
+            lambda: _ref_rows(uid),
+            _ref_cfg,
+            lambda: _ref_can_enter(uid),
+            lambda: _soft_select('referral_bonuses', {'select': 'coins', 'referrer_id': f'eq.{uid}'}))
         paid = [r for r in mine if r.get('rewarded_at')]
-        rows = _ref_rows(uid)
         if rows:
             code = rows[0]['code']
         elif rows is None:
@@ -5101,8 +5112,10 @@ def referral():
         else:
             u = sb_select('users', {'select': 'full_name', 'id': f'eq.{uid}', 'limit': '1'})
             code = _ref_new(uid, _ref_word(((u[0].get('full_name') if u else '') or '').split(' ')[0]))
-        out = {**_ref_cfg(), 'canChange': rows is not None and len(rows) < 2, 'canEnter': _ref_can_enter(uid), 'code': code, 'joined': len(mine), 'paid': len(paid),
-               'coins': sum(r.get('reward_coins') or 0 for r in paid), 'tier': _ref_tier(len(paid)), 'admin': g.is_admin}
+        bonus = sum(b.get('coins') or 0 for b in bonuses)
+        out = {**cfg, 'canChange': rows is not None and len(rows) < 2, 'canEnter': can_enter, 'code': code, 'joined': len(mine), 'paid': len(paid),
+               'coins': sum(r.get('reward_coins') or 0 for r in paid) + bonus, 'tier': _ref_tier(len(paid)), 'admin': g.is_admin,
+               'steps': REF_BADGE_STEPS, 'minTzs': REF_MIN_TZS}
         # Uliowaalika (jina la kwanza tu, wapya juu)
         recent = sorted(mine, key=lambda r: -int(r.get('created_at') or 0))[:50]
         who = {u['id']: u.get('full_name') for u in sb_select('users', {'select': 'id,full_name', 'id': f"in.({','.join(str(r['referred_id']) for r in recent)})"})} if recent else {}

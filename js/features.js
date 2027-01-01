@@ -1326,7 +1326,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
     const tok = () => localStorage.getItem('malimi_auth_token');
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f3f9;color:#14103a;overflow:auto;display:none;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}#ref.open{display:block}#ref>*{max-width:520px;margin:0 auto 12px}#ref section{background:#fff;border:1px solid #eceffd;border-radius:24px;padding:16px;box-shadow:0 14px 28px -24px rgba(34,41,120,.55)}#ref h3{font-size:16px;font-weight:800;margin-bottom:10px}#ref button,#ref .rb{font:inherit;cursor:pointer;border:0}#ref .top{display:flex;align-items:center;gap:12px}#ref .top button{width:44px;height:44px;border-radius:15px;background:#fff;color:#14103a;font-size:22px;box-shadow:0 10px 20px -14px rgba(34,41,120,.6)}#ref .top b{font-size:19px;font-weight:800}#ref .hero{text-align:center}#ref .hero small{display:block;font-size:13px;color:#6b6890}#ref .hero strong{display:block;font-size:40px;font-weight:900;line-height:1.2}#ref .hero strong span{font-size:15px;color:#b4643c;margin-left:6px}#ref .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#ref .st div{border-radius:18px;padding:12px;background:#e7e6fb;color:#4338ca}#ref .st div+div{background:#e0f2ec;color:#047857}#ref .st b{display:block;font-size:22px;font-weight:900}#ref .st i{font-style:normal;font-size:12px;font-weight:700}#ref .lk{display:block;padding:14px;border-radius:16px;border:1.5px dashed #b9b6ee;background:#f7f7ff;color:#1d4ed8;font-size:14px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}#ref .rb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:17px;margin-top:10px;font-size:15px;font-weight:800;text-decoration:none}#ref .copy{color:#3b1d00;background:linear-gradient(180deg,#ffd54a,#ffab00)}#ref .sh{background:#173b45;color:#fff}#ref ol{list-style:none;counter-reset:n}#ref li{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;line-height:1.45}#ref ol li{counter-increment:n}#ref ol li::before{content:counter(n);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#fbeadd;color:#b4643c;font-weight:900}#ref ul{list-style:none}#ref ul li+li{border-top:1px solid #eef0f8}#ref li u{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#e7e6fb;color:#4338ca;font-weight:900;text-decoration:none}#ref li span{flex:1;min-width:0}#ref li span small{display:block;color:#8a879e;font-size:12px}#ref li em{font-style:normal;font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#eef0f8;color:#6b6890}#ref li em.ok{background:#e0f2ec;color:#047857}#ref .mute{font-size:14px;color:#8a879e;text-align:center;padding:8px 0}'));
+    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f3f9;color:#14103a;overflow:auto;display:none;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}#ref.open{display:block}#ref>*{max-width:520px;margin:0 auto 12px}#ref section{background:#fff;border:1px solid #eceffd;border-radius:24px;padding:16px;box-shadow:0 14px 28px -24px rgba(34,41,120,.55)}#ref h3{font-size:16px;font-weight:800;margin-bottom:10px}#ref button,#ref .rb{font:inherit;cursor:pointer;border:0}#ref .top{display:flex;align-items:center;gap:12px}#ref .top button{width:44px;height:44px;border-radius:15px;background:#fff;color:#14103a;font-size:22px;box-shadow:0 10px 20px -14px rgba(34,41,120,.6)}#ref .top b{font-size:19px;font-weight:800}#ref .hero{text-align:center}#ref .hero small{display:block;font-size:13px;color:#6b6890}#ref .hero strong{display:block;font-size:40px;font-weight:900;line-height:1.2}#ref .hero strong span{font-size:15px;color:#b4643c;margin-left:6px}#ref .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#ref .st div{border-radius:18px;padding:12px;background:#e7e6fb;color:#4338ca}#ref .st div+div{background:#e0f2ec;color:#047857}#ref .st b{display:block;font-size:22px;font-weight:900}#ref .st i{font-style:normal;font-size:12px;font-weight:700}#ref .lk{display:block;padding:14px;border-radius:16px;border:1.5px dashed #b9b6ee;background:#f7f7ff;color:#1d4ed8;font-size:14px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}#ref .rb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:17px;margin-top:10px;font-size:15px;font-weight:800;text-decoration:none}#ref .copy{color:#3b1d00;background:linear-gradient(180deg,#ffd54a,#ffab00)}#ref .sh{background:#173b45;color:#fff}#ref ol{list-style:none;counter-reset:n}#ref li{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;line-height:1.45}#ref ol li{counter-increment:n}#ref ol li::before{content:counter(n);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#fbeadd;color:#b4643c;font-weight:900}#ref ul{list-style:none}#ref ul li+li{border-top:1px solid #eef0f8}#ref li u{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#e7e6fb;color:#4338ca;font-weight:900;text-decoration:none}#ref li span{flex:1;min-width:0}#ref li span small{display:block;color:#8a879e;font-size:12px}#ref li em{font-style:normal;font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#eef0f8;color:#6b6890}#ref li em.ok{background:#e0f2ec;color:#047857}#ref .mute{font-size:14px;color:#8a879e;text-align:center;padding:8px 0}#ref .cd{padding:16px 10px;border-radius:18px;border:2px dashed #b9b6ee;background:#f7f7ff;color:#4338ca;font-size:28px;font-weight:900;letter-spacing:2px;text-align:center;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}#ref section.sk{height:120px;background:linear-gradient(100deg,#fff 30%,#e9ebf8 50%,#fff 70%);background-size:300% 100%;animation:kpsk 1.2s linear infinite}@keyframes kpsk{from{background-position:100% 0}to{background-position:0 0}}'));
     document.head.appendChild(el('style', '', '.kpb img{display:block}.sk-bd.kp3 img{display:block;filter:drop-shadow(0 6px 6px rgba(10,8,40,.45)) drop-shadow(0 0 8px var(--c))}.sk-bd.kp-hide{display:flex;align-items:center;justify-content:center}.sk-bd.kp-hide b{display:flex;align-items:center;justify-content:center;width:80%;height:80%;border-radius:30%;background:linear-gradient(150deg,#2b2766,#0c1240);border:2px solid #4f46a8;color:#fde68a;font-weight:900;font-size:inherit!important;line-height:1;margin:0;box-shadow:0 10px 18px -10px rgba(12,18,64,.8),inset 0 0 18px rgba(124,58,237,.55)}'));
     const box = el('div'); box.id = 'ref'; document.body.append(box);
     async function api(body) {
@@ -1342,12 +1342,21 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         t.remove(); return ok;
     }
     const saved = () => { try { const c = JSON.parse(localStorage.getItem('kp_ref_data')); return c && c.t === tok() ? c.d : null; } catch (e) { return null; } };
-    const fetchData = async () => { const t = tok(), d = await api(); try { localStorage.setItem('kp_ref_data', JSON.stringify({ t, d })); } catch (e) {} showNudge(d); return d; };
+    let flight = null, flightTok = null; // ombi moja tu kwa wakati: kubonyeza mapema kunatumia lile lililokwisha kuanza
+    const fetchData = fresh => {
+        const t = tok();
+        if (!fresh && flight && flightTok === t) return flight;
+        const p = api().then(d => { if (flight === p) { try { localStorage.setItem('kp_ref_data', JSON.stringify({ t, d })); } catch (e) {} showNudge(d); } return d; });
+        flight = p; flightTok = t;
+        const done = () => { if (flight === p) flight = null; };
+        p.then(done, done);
+        return p;
+    };
     async function draw(old) {
         const card = (title, ...k) => { const s = el('section'); if (title) s.append(el('h3', '', title)); s.append(...k); return s; };
         const top = el('div', 'top'), back = btn('‹', () => box.classList.remove('open')); back.setAttribute('aria-label', 'Rudi'); top.append(back, el('b', '', 'Alika rafiki'));
         try {
-            const d = old || await fetchData(), link = location.origin + '/?ref=' + d.code;
+            const d = old || await fetchData(true), link = location.origin + '/?ref=' + d.code;
             const msg = 'Jiunge na KarataPro: ' + link + '\nUkiulizwa code ya mwaliko, andika: ' + d.code;
             const hero = el('section', 'hero'), total = el('strong', '', String(d.coins)); total.append(el('span', '', 'Karata'));
             const stats = el('div', 'st');
@@ -1361,7 +1370,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
             }, 'rb copy');
             a.onclick = e => { e.preventDefault(); copy.click(); };
             const how = el('ol');
-            if (d.on) ['Mtumie rafiki link yako.', 'Rafiki anajisajili kupitia link hiyo.', 'Mara ya kwanza akinunua kifurushi cha TZS 2,000 au zaidi, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).'].forEach(t => how.append(el('li', '', t)));
+            if (d.on) ['Mtumie rafiki link yako.', 'Rafiki anajisajili kupitia link hiyo.', 'Mara ya kwanza akinunua kifurushi cha TZS ' + (d.minTzs || 1000).toLocaleString('en-US') + ' au zaidi, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).', 'Marafiki 5 wakishanunua unapata badge na bonus ya Karata 20; kila badge inayofuata bonus inaongezeka mara mbili.'].forEach(t => how.append(el('li', '', t)));
             let list;
             if ((d.friends || []).length) {
                 list = el('ul');
@@ -1375,7 +1384,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
                 card('Inavyofanya kazi', d.on ? how : el('p', 'mute', 'Zawadi za mwaliko zimesitishwa kwa sasa.')), card('Uliowaalika', list));
             const form = (hint, label, key) => {
                 const i = el('input'), note = el('p', 'mute'); i.placeholder = hint; i.maxLength = 32;
-                i.style.cssText = 'width:100%;padding:10px;margin-bottom:8px;text-transform:uppercase';
+                i.style.cssText = 'width:100%;padding:14px;border-radius:16px;border:1.5px solid #d8dbf0;background:#f7f7ff;font:inherit;font-weight:700;text-align:center;text-transform:uppercase';
                 return [i, btn(label, async () => {
                     const r = await api({ [key]: i.value });
                     if (!r.ok) { note.textContent = r.error; return; }
@@ -1383,9 +1392,24 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
                     draw();
                 }, 'rb sh'), note];
             };
-            const mine = card('Code yako', el('strong', '', d.code));
+            const copyCode = btn('Nakili code', async () => {
+                copyCode.textContent = (await copyText(d.code)) ? '✓ Imenakiliwa' : 'Gusa code kwa muda, kisha Copy';
+                setTimeout(() => { copyCode.textContent = 'Nakili code'; }, 2500);
+            }, 'rb copy');
+            const mine = card('Code yako ya mwaliko', el('div', 'cd', d.code), copyCode);
             if (d.canChange) mine.append(el('p', 'mute', 'Unaweza kuchagua jina lako mara moja tu.'), ...form('Jina, mfano JUMA', 'Badilisha jina', 'word'));
             hero.after(mine);
+            if (d.on && d.steps) {
+                const ladder = el('ul');
+                d.steps.forEach((s, i) => {
+                    const got = d.paid >= s[0], li = el('li'), pic = el('img'), who = el('span', '', NAMES[i + 1]);
+                    pic.src = window.kpBadgeSrc(i + 1, 'mwaliko'); pic.width = pic.height = 40; pic.alt = '';
+                    who.append(el('small', '', 'Marafiki ' + Math.min(d.paid, s[0]) + ' / ' + s[0] + ' wamenunua'));
+                    li.append(pic, who, el('em', got ? 'ok' : '', (got ? '✓ ' : '') + '+' + s[1] + ' Karata'));
+                    ladder.append(li);
+                });
+                mine.after(card('Bonus za badge', ladder));
+            }
             if (d.canEnter) mine.after(card('Umealikwa na mtu?', ...form('Code ya rafiki', 'Weka code', 'code')));
             if (d.admin) box.append(card('Admin',
                 btn(d.on ? 'Zima zawadi' : 'Washa zawadi', async () => { await api({ on: !d.on }); draw(); }, 'rb sh'),
@@ -1409,7 +1433,11 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         if (e.target.closest('.topbar') || (nav && nav.parentElement.contains(e.target))) close();
     }, true);
     const open = () => { if (window.toggleDrawer) window.toggleDrawer(false); window.scrollTo(0, 0); fit(); box.scrollTop = 0; box.classList.add('open'); const old = saved();
-        if (!old) { box.replaceChildren(el('p', '', 'Inapakia…')); draw(); return; }
+        if (!old) {
+            const top = el('div', 'top'), back = btn('‹', () => box.classList.remove('open')); back.setAttribute('aria-label', 'Rudi'); top.append(back, el('b', '', 'Alika rafiki'));
+            box.replaceChildren(top, el('section', 'sk'), el('section', 'sk'), el('section', 'sk'));
+            draw(); return;
+        }
         draw(old);
         fetchData().then(d => { if (JSON.stringify(d) !== JSON.stringify(old) && box.classList.contains('open') && !box.contains(document.activeElement && document.activeElement.closest('input'))) draw(d); }).catch(() => {});
     };

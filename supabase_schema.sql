@@ -620,13 +620,21 @@ create table if not exists public.referrals (
 alter table public.referrals enable row level security;
 grant select, insert, update on public.referrals to service_role;
 
+-- Bonus ya badge za mwaliko: kila ngazi inalipwa mara moja tu
+create table if not exists public.referral_bonuses (
+  referrer_id bigint not null references public.users(id) on delete cascade,
+  need integer not null, coins integer not null, created_at bigint not null,
+  primary key (referrer_id, need));
+alter table public.referral_bonuses enable row level security;
+grant select on public.referral_bonuses to service_role;
+
 create or replace function public.kp_referral_reward() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare cfg jsonb; r public.referrals%rowtype; n integer;
+declare cfg jsonb; r public.referrals%rowtype; n integer; paid integer; step record;
 begin
   begin
     if new.status = 'completed' and old.status is distinct from 'completed'
-       and new.amount_tzs >= 2000 and new.provider_ref <> 'gift' and new.coins_awarded > 0 then
+       and new.amount_tzs >= 1000 and new.provider_ref <> 'gift' and new.coins_awarded > 0 then
       select value::jsonb into cfg from public.app_settings where key = 'referral';
       if coalesce((cfg->>'on')::boolean, true) then
         select * into r from public.referrals where referred_id = new.user_id and rewarded_at is null for update;
@@ -634,6 +642,19 @@ begin
           n := least(20, greatest(1, new.coins_awarded * coalesce((cfg->>'percent')::int, 10) / 100));
           update public.users set coins = coins + n where id = r.referrer_id;
           update public.referrals set reward_coins = n, rewarded_at = new.completed_at where referred_id = new.user_id;
+          begin
+            select count(*) into paid from public.referrals where referrer_id = r.referrer_id and rewarded_at is not null;
+            for step in select * from (values (5, 20), (10, 40), (25, 80), (50, 160)) as s(need, coins) where s.need <= paid order by s.need loop
+              insert into public.referral_bonuses (referrer_id, need, coins, created_at)
+                values (r.referrer_id, step.need, step.coins, new.completed_at) on conflict do nothing;
+              if found then
+                perform public.admin_adjust_coins(r.referrer_id, step.coins, 'Bonus ya badge ya mwaliko (marafiki ' || step.need || ')',
+                  0, new.completed_at, 'REFB-' || r.referrer_id || '-' || step.need);
+              end if;
+            end loop;
+          exception when others then
+            raise warning 'referral bonus: %', sqlerrm;
+          end;
         end if;
       end if;
     end if;
