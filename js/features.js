@@ -1120,7 +1120,8 @@
         try { await api('/action', Object.assign({ action, id }, extra)); await load(); } catch (e) { info.textContent = e.message; }
     }
     // Link na picha zinafanya kazi kwenye ujumbe wa admin tu
-    const PIC = /\s*\[\[picha:([0-9a-f]{16})\]\]/, LINK = /((?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)\]'])/i;
+    const PIC = /\s*\[\[picha:([0-9a-f]{16})\]\]/, LINK = /((?:(?:https?|whatsapp|tg):\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)\]']|tel:\+?\d+|[\w.+-]+@(?:[\w-]+\.)+[a-z]{2,}|(?:[a-z0-9-]+\.)+(?:com|net|org|info|tz|ke|ug|africa|me|ly|gl|io|app|link|co|be|site|online|shop|xyz)\b(?:[\/?#](?:[^\s<>"]*[^\s<>".,;:!?)\]'])?)?)/i;
+    const href = s => /^(https?|whatsapp|tg|tel):/i.test(s) ? s : /^[^\/?#:]+@/.test(s) ? 'mailto:' + s : 'https://' + s;
     const plain = t => String(t || '').replace(PIC, '');
     const pics = {};
     function words(p, t) { t.split(/(@[\p{L}\p{N}_]+)/u).forEach((s, i) => p.append(i % 2 ? el('b', 'at', s) : s)); }
@@ -1140,7 +1141,7 @@
         if (pic) p.append(picture(pic[1]));
         plain(m.body).split(LINK).forEach((s, i) => {
             if (!(i % 2)) return words(p, s);
-            const a = el('a', '', s); a.href = /^www\./i.test(s) ? 'https://' + s : s; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = e => e.stopPropagation(); p.append(a);
+            const a = el('a', '', s); a.href = href(s); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = e => e.stopPropagation(); p.append(a);
         });
         return p;
     }
