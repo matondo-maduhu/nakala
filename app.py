@@ -4751,9 +4751,36 @@ def _cm_reactions(rows, uid):
     return {'reactions': counts, 'mine': mine}
 
 
+# Ratiba ya Jukwaa kwa saa za Tanzania (UTC+3). Badilisha hapa NA kwenye js/features.js (inHours).
+CM_DAYS = (0, 2, 4)          # Jumatatu, Jumatano, Ijumaa
+CM_FROM, CM_TO = 17, 22      # saa 11 jioni hadi saa 4 usiku
+CM_HOURS_TEXT = 'Jumatatu, Jumatano na Ijumaa, saa 11 jioni hadi saa 4 usiku'
+
+
+def _cm_in_hours(ms):
+    t = time.gmtime(ms // 1000 + 3 * 3600)
+    return t.tm_wday in CM_DAYS and CM_FROM <= t.tm_hour < CM_TO
+
+
+CM_EMERGENCY_MS = 3 * 3600 * 1000   # "Fungua" nje ya ratiba: linajifunga lenyewe baada ya saa 3
+
+
 def _cm_open():
-    rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.community', 'limit': '1'})
-    return bool((rows[0].get('value') or {}).get('open', True)) if rows else True
+    # override = amri ya admin ya muda; ikiisha muda wake, ratiba inaendelea yenyewe
+    ms, o = now_ms(), _cm_cfg().get('override') or {}
+    if ms < int(o.get('until') or 0):
+        return bool(o.get('open'))
+    return _cm_in_hours(ms)
+
+
+def _cm_set_open(on):
+    ms = now_ms()
+    if _cm_in_hours(ms):
+        # Funga ndani ya ratiba: linabaki limefungwa hadi muda wa leo uishe
+        left = (CM_TO * 3600 - (ms // 1000 + 3 * 3600) % 86400) * 1000
+        _cm_save(override=None if on else {'open': False, 'until': ms + left})
+    else:
+        _cm_save(override={'open': True, 'until': ms + CM_EMERGENCY_MS} if on else None)
 
 
 def _cm_user(uid):
@@ -4811,7 +4838,7 @@ def community():
         user = sb_select('users', {'select': 'full_name,created_at', 'id': f'eq.{uid}', 'limit': '1'})[0]
         if not g.is_admin:
             if not _cm_open():
-                return jsonify({'error': 'Ukumbi umefungwa kwa sasa.'}), 403
+                return jsonify({'error': f'Ukumbi umefungwa. Unafunguliwa {CM_HOURS_TEXT}.'}), 403
             if _cm_user(uid)['blocked']:
                 return jsonify({'error': 'Umezuiwa kuandika kwenye ukumbi.'}), 403
             if now_ms() - int(user.get('created_at') or 0) < 5 * 60 * 1000:
@@ -4859,7 +4886,7 @@ def community_action():
         if act in ('open', 'close'):
             if not g.is_admin:
                 return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
-            _cm_save(open=act == 'open')
+            _cm_set_open(act == 'open')
             return jsonify({'ok': True})
         if act in ('slow', 'faqdel'):
             if not g.is_admin:

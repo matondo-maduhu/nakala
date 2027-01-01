@@ -970,7 +970,7 @@
             { /* Arifa zinahitaji login: tab ya Notifications inaonekana kwa aliyelogin tu */
                 const on = !!currentUser, nav = document.querySelector('.bnav-btn[data-view="notif"]');
                 if (nav) nav.style.display = on ? '' : 'none';
-                const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona Chat na Admin mahali pa Notifications */
+                const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona Chat nasi mahali pa Notifications */
                 if (!on && document.getElementById('notif-panel').classList.contains('active')) switchView('home');
             }
             try { if (window.spRefreshBtnLabels) window.spRefreshBtnLabels(); } catch (e) {}
@@ -1148,23 +1148,24 @@
         function chBubbles(msgs, mine, seen, retryFn, opt) {
             opt = opt || {};
             const q = (opt.q || '').toLowerCase();
-            let h = '', lastDay = '';
+            let h = '', lastDay = '', lastWho = '';
             if (q) msgs = msgs.filter(m => !m.del && m.body && m.body.toLowerCase().includes(q));
             msgs.forEach(m => {
                 const d = chDay(m.at);
-                if (d !== lastDay) { h += '<div class="ch-day">' + d + '</div>'; lastDay = d; }
+                if (d !== lastDay) { h += '<div class="ch-day">' + d + '</div>'; lastDay = d; lastWho = ''; }
                 const me = m.sender === mine;
+                const who = m.sender + '|' + (m.by || ''), first = who !== lastWho; lastWho = who;   // jina linaonyeshwa mara moja tu kwa kundi
                 const num = typeof m.id === 'number';
                 const sel = num && opt.sel && opt.sel.has(m.id);
                 const tick = !me ? '' : m.pending ? '<i class="ch-t">🕓</i>' : m.fail ? '<i class="ch-t">⚠</i>' : (num && seen >= m.id) ? '<i class="ch-t seen">✓✓</i>' : '<i class="ch-t">✓</i>';
-                const attrs = ' class="ch-row ' + (me ? 'me' : 'them') + (m.fail ? ' fail' : '') + (sel ? ' sel' : '') + (m.del ? ' del' : '') + '"' + (num ? ' data-mid="' + m.id + '"' : '') + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '');
+                const attrs = ' class="ch-row ' + (me ? 'me' : 'them') + (first ? ' first' : '') + (m.fail ? ' fail' : '') + (sel ? ' sel' : '') + (m.del ? ' del' : '') + '"' + (num ? ' data-mid="' + m.id + '"' : '') + (m.fail ? ' onclick="' + retryFn + '(\'' + m.id + '\')"' : '');
                 const tick2 = opt.selecting && num ? '<span class="ch-ck"></span>' : '';
                 if (m.del) {
                     h += '<div' + attrs + '>' + tick2 + '<div class="ch-b ch-gone"><p><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>Ujumbe huu umefutwa</p><span class="ch-meta">' + chTime(m.at) + '</span></div></div>';
                     return;
                 }
                 const img = m.img ? '<button type="button" class="ch-img" onclick="chLight(this)"><img ' + (m.local ? 'src="' + m.local + '"' : 'data-mid="' + m.id + '" src="' + (chCache[m.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==') + '"') + ' alt="Picha" onload="chStick(this)"></button>' : '';
-                h += '<div' + attrs + '>' + tick2 + '<div class="ch-b">' + chBy(m, me) + chQuote(m, mine, opt.all || msgs) + img + (m.body ? '<p>' + chHl(chText(m.body), opt.q) + '</p>' : '')
+                h += '<div' + attrs + '>' + tick2 + '<div class="ch-b">' + (first ? chBy(m, me) : '') + chQuote(m, mine, opt.all || msgs) + img + (m.body ? '<p>' + chHl(chText(m.body), opt.q) + '</p>' : '')
                     + '<span class="ch-meta">' + (m.ed ? '<em>imehaririwa</em>' : '') + (m.fail ? 'Imeshindwa · gusa kujaribu tena' : chTime(m.at)) + tick + '</span></div></div>';
             });
             return h;
@@ -1750,7 +1751,7 @@
                 b.addEventListener('click', () => { closeContactModal(); closeAcctModal(); run(); });
                 wrap.appendChild(b);
             };
-            if (currentUser) { add('btn-gen', 'Chat na Admin', () => switchView('chat')); return; }
+            if (currentUser) { add('btn-gen', 'Chat nasi', () => switchView('chat')); return; }
             add('btn-gen', 'Chati bila kuingia (akaunti ya haraka)', () => kpInstantStart());
             add('btn-soft', 'Ingia kisha uchati', () => openAuthModal('login'));
         }

@@ -1567,7 +1567,7 @@
 
         /* ---------- Arifa (Push) ---------- */
         let aPushBusy = false, aPushPending = null;   // aPushPending: utumaji uliokatika katikati
-        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=wallet', 'Nunua Karata (offer)'], ['/?view=chat', 'Chat na sisi'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'],
+        const PUSH_LINKS = [['/', 'Nyumbani'], ['/?view=wallet', 'Nunua Karata (offer)'], ['/?view=chat', 'Chat nasi'], ['/?view=tin', 'TIN Certificate'], ['/?view=bl', 'Business License'],
             ['/?view=sticker', 'Sticker'], ['/?view=nida', 'Copy ya NIDA'], ['/?view=cardcopy', 'Nakala ya Kadi'], ['/?view=wakala', 'Bango la Wakala'], ['/?view=nauli', 'Stika ya Nauli'],
             ['/?view=tozo', 'Bango la Tozo'], ['/?view=passport', 'Passport Size'], ['/?view=sigstamp', 'Sahihi & Muhuri'], ['/?view=idcard', 'Kadi ya Kazi']];
         async function aPushLoop(r, onProgress) {
