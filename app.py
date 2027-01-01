@@ -4728,6 +4728,30 @@ _LINK_RE = re.compile(r'(?i)(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com
 _PHONE_RE = re.compile(r'\+?\d(?:[\s.\-()]*\d){8,}')
 
 
+def _cm_cfg():
+    rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.community', 'limit': '1'})
+    return dict((rows[0].get('value') or {}) if rows else {})
+
+
+def _cm_save(**changes):
+    sb_upsert('app_settings', {'key': 'community', 'value': {**_cm_cfg(), **changes}, 'updated_at': now_ms()}, 'key')
+
+
+def _cm_reactions(rows, uid):
+    counts, mine = {}, {}
+    ids = ','.join(str(m['id']) for m in rows)
+    if ids:
+        try:
+            for r in sb_select_all('community_reactions', {'select': 'message_id,user_id,kind', 'message_id': f'in.({ids})', 'order': 'message_id.asc,user_id.asc'}):
+                c = counts.setdefault(str(r['message_id']), {})
+                c[r['kind']] = c.get(r['kind'], 0) + 1
+                if r['user_id'] == uid:
+                    mine[str(r['message_id'])] = r['kind']
+        except requests.HTTPError as e:
+            print(f'[Jukwaa] reactions: {e}', flush=True)
+    return {'reactions': counts, 'mine': mine}
+
+
 def _cm_open():
     rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.community', 'limit': '1'})
     return bool((rows[0].get('value') or {}).get('open', True)) if rows else True
@@ -4758,12 +4782,17 @@ def community():
     uid = int(g.user_id)
     try:
         if request.method == 'GET':
+            after = request.args.get('after', '')
+            if after.isdigit():
+                new = sb_select('community_messages', {'select': 'id', 'id': f'gt.{after}', 'user_id': f'neq.{uid}', 'hidden': 'eq.false', 'limit': '10'})
+                return jsonify({'unread': len(new)})
             q = {'select': '*', 'order': 'id.desc', 'limit': '60'}
             if not g.is_admin:
                 q['hidden'] = 'eq.false'
             rows = sb_select('community_messages', q)[::-1]
             pinned = sb_select('community_messages', {'select': '*', 'pinned': 'eq.true', 'hidden': 'eq.false', 'order': 'id.desc', 'limit': '3'})
-            return jsonify({'messages': rows, 'pinned': pinned, 'open': _cm_open(), 'admin': g.is_admin, 'me': uid, 'notify': _cm_user(uid)['notify']})
+            return jsonify({'messages': rows, 'pinned': pinned, 'open': _cm_open(), 'admin': g.is_admin, 'me': uid, 'notify': _cm_user(uid)['notify'],
+                            'slow': _cm_cfg().get('slow', 0), 'faq': _cm_cfg().get('faq', []), **_cm_reactions(rows, uid)})
         d = get_json_dict()
         text = clean_text(d.get('body'), 500)
         if not text:
@@ -4779,6 +4808,9 @@ def community():
             # Hesabu ya database, kwa sababu kumbukumbu ya Vercel haishirikiwi kati ya seva
             if len(sb_select('community_messages', {'select': 'id', 'user_id': f'eq.{uid}', 'created_at': f'gt.{now_ms() - 60000}', 'limit': '5'})) >= 5:
                 return too_many_requests()
+            slow = int(_cm_cfg().get('slow') or 0)
+            if slow and sb_select('community_messages', {'select': 'id', 'user_id': f'eq.{uid}', 'created_at': f'gt.{now_ms() - slow * 1000}', 'limit': '1'}):
+                return jsonify({'error': f'Slow mode: subiri sekunde {slow} kati ya ujumbe.'}), 429
             text = _PHONE_RE.sub('[namba imeondolewa]', _LINK_RE.sub('[link imeondolewa]', text))
         name = 'KarataPro' if g.is_admin else ((user.get('full_name') or '').split() or ['Mtumiaji'])[0][:20]
         if not g.is_admin and re.search(r'(?i)admin|karata|msaada|support', name):
@@ -4812,7 +4844,15 @@ def community_action():
         if act in ('open', 'close'):
             if not g.is_admin:
                 return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
-            sb_upsert('app_settings', {'key': 'community', 'value': {'open': act == 'open'}, 'updated_at': now_ms()}, 'key')
+            _cm_save(open=act == 'open')
+            return jsonify({'ok': True})
+        if act in ('slow', 'faqdel'):
+            if not g.is_admin:
+                return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
+            if act == 'slow':
+                _cm_save(slow=d.get('seconds') if d.get('seconds') in (0, 30, 60, 300) else 0)
+            else:
+                _cm_save(faq=[f for f in _cm_cfg().get('faq', []) if f.get('id') != d.get('id')])
             return jsonify({'ok': True})
         found = sb_select('community_messages', {'select': '*', 'id': f'eq.{int(mid)}', 'limit': '1'}) if mid.isdigit() else []
         if not found:
@@ -4829,11 +4869,41 @@ def community_action():
                 admins = [u['id'] for u in sb_select('users', {'select': 'id,email', 'email': f"in.({','.join(admin_emails())})"})] if admin_emails() else []
                 push_notify_user_ids(admins, 'Ujumbe umeripotiwa', m['body'][:110], '/?jukwaa=1')
             return jsonify({'ok': True})
-        if not g.is_admin:
-            return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
-        if act == 'delete':
+        mine = m['user_id'] == uid
+        if act == 'react':
+            kind, key = d.get('kind'), {'message_id': f"eq.{m['id']}", 'user_id': f'eq.{uid}'}
+            if kind not in ('like', 'love', 'laugh', 'ask') or (m['hidden'] and not g.is_admin) or _cm_user(uid)['blocked']:
+                return jsonify({'error': 'Haiwezekani.'}), 400
+            if sb_select('community_reactions', {'select': 'kind', **key, 'kind': f'eq.{kind}'}):
+                sb_delete('community_reactions', key)
+            else:
+                sb_upsert('community_reactions', {'message_id': m['id'], 'user_id': uid, 'kind': kind}, 'message_id,user_id')
+            return jsonify({'ok': True})
+        if act == 'faqadd' and g.is_admin:
+            src = sb_select('community_messages', {'select': 'body', 'id': f"eq.{m['reply_to']}", 'limit': '1'}) if m.get('reply_to') else []
+            if not src:
+                return jsonify({'error': 'Chagua jibu (reply) la swali kwanza.'}), 400
+            faq = [f for f in _cm_cfg().get('faq', []) if f.get('id') != m['id']]
+            _cm_save(faq=(faq + [{'id': m['id'], 'q': src[0]['body'], 'a': m['body']}])[-30:])
+            return jsonify({'ok': True})
+        if act == 'edit':
+            text = clean_text(d.get('body'), 500)
+            if not mine or not text:
+                return jsonify({'error': 'Unaweza kuhariri ujumbe wako tu.'}), 403
+            if not g.is_admin:
+                if not _cm_open() or _cm_user(uid)['blocked']:
+                    return jsonify({'error': 'Huwezi kuhariri kwa sasa.'}), 403
+                text = _PHONE_RE.sub('[namba imeondolewa]', _LINK_RE.sub('[link imeondolewa]', text))
+            sb_update('community_messages', where, {'body': text, 'edited': True})
+            sb_update('community_messages', {'reply_to': f"eq.{m['id']}"}, {'reply_text': text[:80]})
+            return jsonify({'ok': True})
+        if act == 'delete' and (mine or g.is_admin):
+            sb_update('community_messages', {'reply_to': f"eq.{m['id']}"}, {'reply_text': 'Ujumbe umefutwa'})
             sb_delete('community_messages', where)
-        elif act == 'pin':
+            return jsonify({'ok': True})
+        if not g.is_admin:
+            return jsonify({'error': 'Huna ruhusa.'}), 403
+        if act == 'pin':
             sb_update('community_messages', where, {'pinned': not m['pinned']})
         elif act == 'hide':
             sb_update('community_messages', where, {'hidden': not m['hidden']})

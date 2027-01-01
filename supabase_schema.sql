@@ -602,3 +602,11 @@ alter table public.community_reports enable row level security;
 alter table public.community_users enable row level security;
 grant select, insert, update, delete on public.community_messages, public.community_reports, public.community_users to service_role;
 grant usage, select on all sequences in schema public to service_role;
+alter table public.community_messages add column if not exists edited boolean not null default false;
+create table if not exists public.community_reactions (
+  message_id bigint not null references public.community_messages(id) on delete cascade,
+  user_id bigint not null references public.users(id) on delete cascade,
+  kind text not null,
+  primary key (message_id, user_id));
+alter table public.community_reactions enable row level security;
+grant select, insert, update, delete on public.community_reactions to service_role;

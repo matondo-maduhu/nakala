@@ -1021,28 +1021,47 @@
     const tok = () => localStorage.getItem('malimi_auth_token');
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
     const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-    document.head.appendChild(el('style', '', '#jkF{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;border:0;border-radius:999px;padding:12px 18px;background:#4f2bd6;color:#fff;font:700 14px inherit;display:none;box-shadow:0 6px 18px #4f2bd655}#jk{position:fixed;inset:0;z-index:95;background:#eef0f7;color:#14123a;display:none;flex-direction:column}#jk.on{display:flex}#jk button{border:0;background:none;color:#4f2bd6;font:700 13px inherit;padding:0;cursor:pointer}#jk header{display:flex;align-items:center;gap:10px;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;box-shadow:0 1px 6px #14123a14}#jk header .ttl{flex:1;min-width:0}#jk header b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk header span{font-size:12px;color:#6b6a85}#jk header button{height:38px;min-width:38px;border-radius:999px;background:#f0eefc}#jk header .lock{padding:0 12px}#jkL{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}.jkm{align-self:flex-start;max-width:85%;background:#fff;border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 2px #14123a14;flex-shrink:0}.jkm.me{align-self:flex-end;background:#e4defd;border-radius:18px 18px 6px 18px}.jkm.adm{border:1.5px solid #4f2bd6}.jkm.hid{opacity:.5}.jkm strong{display:block;font-size:12px;color:#4f2bd6}.jkm div{white-space:pre-wrap}.jkm small{display:block;color:#5d5c78;background:#14123a0d;border-left:3px solid #4f2bd6;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px}.jkm .jka{display:flex;flex-wrap:wrap;gap:14px;margin-top:5px;white-space:normal}#jk .jka button{font-size:12px;opacity:.75}.jke{margin:auto;text-align:center;color:#6b6a85;font-size:14px}.jke i{display:block;font-size:42px;font-style:normal;margin-bottom:8px}#jk footer{background:#fff;padding:8px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -1px 6px #14123a10}#jk footer .inf{font-size:11px;color:#77768f;text-align:center;margin-bottom:6px}#jkR{font-size:13px;color:#4f2bd6}#jkR:not(:empty){margin-bottom:6px}#jk .row{display:flex;align-items:flex-end;gap:8px}#jkT{flex:1;min-width:0;box-sizing:border-box;height:46px;max-height:120px;resize:none;border:1px solid #dcdaee;border-radius:23px;padding:12px 16px;font:16px/20px inherit;background:#f7f7fc;color:inherit;outline:none}#jkT:focus{border-color:#4f2bd6}#jk .go{width:46px;height:46px;flex:none;border-radius:50%;background:#4f2bd6;color:#fff;font-size:19px}#jk .go:disabled,#jkT:disabled{opacity:.45}#jk .ann{display:flex;align-items:center;gap:8px;font-size:13px;color:#5d5c78;margin-bottom:8px}#jk .ann input{width:18px;height:18px;margin:0;accent-color:#4f2bd6}#jkL{gap:2px;background:#e9e7f5 radial-gradient(#4f2bd61c 1px,transparent 1px) 0 0/18px 18px}.jkw{display:flex;align-items:flex-end;gap:6px;max-width:88%;align-self:flex-start;flex-shrink:0}.jkw.first{margin-top:8px}.jkw.me{align-self:flex-end}#jk .av{width:30px;height:30px;flex:none;align-self:flex-start;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px inherit;font-style:normal}#jk .av.grp{align-self:center;width:38px;height:38px;background:#4f2bd6;font-size:17px}.jkw .jkm{max-width:100%;min-width:70px;border-radius:14px;padding:6px 10px;cursor:pointer}.jkw.first .jkm{border-top-left-radius:4px}.jkw.me .jkm{background:#dcd3ff}.jkw.me.first .jkm{border-top-left-radius:14px;border-top-right-radius:4px}.jkm time{display:block;text-align:right;font-size:10px;color:#77768f}.jkd{align-self:center;background:#fff;color:#5d5c78;border-radius:999px;padding:3px 12px;font-size:11px;margin:10px 0 2px}.jkp{display:none;background:#fff;border-left:4px solid #4f2bd6;padding:6px 12px;font-size:12px;cursor:pointer}.jkp b{display:block;color:#4f2bd6}.jkp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk footer{position:relative}#jk footer .inf:empty{display:none}#jk .down{display:none;position:absolute;right:16px;top:-52px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003}#jkR:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0eefc;border-left:3px solid #4f2bd6;border-radius:8px;padding:8px 10px}#jkR span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:400px){.icon-btn.bell-btn{width:38px!important;height:38px!important;min-width:38px!important}}#jkS{display:none;position:absolute;inset:0;background:#0007;align-items:flex-end;z-index:2}#jkS.on{display:flex}#jkS>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}#jk #jkS button{display:block;width:100%;text-align:left;font-size:15px;color:#14123a;padding:14px 12px}#jk #jkS button.red{color:#c01c28}'));
+    const P = { like: 'M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3l-1 4h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7', love: 'M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z', laugh: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M7 14a5 5 0 0 0 10 0zM8 9h1M15 9h1', ask: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h0M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3', users: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', reply: 'M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', trash: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', eye: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', pin: 'M12 17v5M8 3h8l-1 7 3 3v2H6v-2l3-3z', ban: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M5 5l14 14', flag: 'M4 22V3h12l-1 4 5 0v9H4', bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4', belloff: 'M18 8a6 6 0 0 0-9-5M6 8c0 7-3 9-3 9h14M10 21h4M3 3l18 18', send: 'M22 2L11 13M22 2l-7 20-4-9-9-4z', back: 'M19 12H5M12 19l-7-7 7-7', down: 'M12 5v14M5 12l7 7 7-7' };
+    function svg(n) { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + P[n] + '"/></svg>'; return t.content.firstChild; }
+    document.head.appendChild(el('style', '', '#jkF{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;border:0;border-radius:999px;padding:12px 18px;background:#4f2bd6;color:#fff;font:700 14px inherit;display:none;box-shadow:0 6px 18px #4f2bd655}#jk{position:fixed;inset:0;z-index:95;background:#eef0f7;color:#14123a;display:none;flex-direction:column}#jk.on{display:flex}#jk button{border:0;background:none;color:#4f2bd6;font:700 13px inherit;padding:0;cursor:pointer}#jk header{display:flex;align-items:center;gap:10px;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;box-shadow:0 1px 6px #14123a14}#jk header .ttl{flex:1;min-width:0}#jk header b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk header span{font-size:12px;color:#6b6a85}#jk header button{height:38px;min-width:38px;border-radius:999px;background:#f0eefc}#jk header .lock{padding:0 12px}#jkL{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}.jkm{align-self:flex-start;max-width:85%;background:#fff;border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 2px #14123a14;flex-shrink:0}.jkm.me{align-self:flex-end;background:#e4defd;border-radius:18px 18px 6px 18px}.jkm.adm{border:1.5px solid #4f2bd6}.jkm.hid{opacity:.5}.jkm strong{display:block;font-size:12px;color:#4f2bd6}.jkm div{white-space:pre-wrap}.jkm small{display:block;color:#5d5c78;background:#14123a0d;border-left:3px solid #4f2bd6;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px}.jkm .jka{display:flex;flex-wrap:wrap;gap:14px;margin-top:5px;white-space:normal}#jk .jka button{font-size:12px;opacity:.75}.jke{margin:auto;text-align:center;color:#6b6a85;font-size:14px}.jke i{display:block;font-size:42px;font-style:normal;margin-bottom:8px}#jk footer{background:#fff;padding:8px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -1px 6px #14123a10}#jk footer .inf{font-size:11px;color:#77768f;text-align:center;margin-bottom:6px}#jkR{font-size:13px;color:#4f2bd6}#jkR:not(:empty){margin-bottom:6px}#jk .row{display:flex;align-items:flex-end;gap:8px}#jkT{flex:1;min-width:0;box-sizing:border-box;height:46px;max-height:120px;resize:none;border:1px solid #dcdaee;border-radius:23px;padding:12px 16px;font:16px/20px inherit;background:#f7f7fc;color:inherit;outline:none}#jkT:focus{border-color:#4f2bd6}#jk .go{width:46px;height:46px;flex:none;border-radius:50%;background:#4f2bd6;color:#fff;font-size:19px}#jk .go:disabled,#jkT:disabled{opacity:.45}#jk .ann{display:flex;align-items:center;gap:8px;font-size:13px;color:#5d5c78;margin-bottom:8px}#jk .ann input{width:18px;height:18px;margin:0;accent-color:#4f2bd6}#jkL{gap:2px;background:#e9e7f5 radial-gradient(#4f2bd61c 1px,transparent 1px) 0 0/18px 18px}.jkw{display:flex;align-items:flex-end;gap:6px;max-width:88%;align-self:flex-start;flex-shrink:0}.jkw.first{margin-top:8px}.jkw.me{align-self:flex-end}#jk .av{width:30px;height:30px;flex:none;align-self:flex-start;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px inherit;font-style:normal}#jk .av.grp{align-self:center;width:38px;height:38px;background:#4f2bd6;font-size:17px}.jkw .jkm{max-width:100%;min-width:70px;border-radius:14px;padding:6px 10px;cursor:pointer}.jkw.first .jkm{border-top-left-radius:4px}.jkw.me .jkm{background:#dcd3ff}.jkw.me.first .jkm{border-top-left-radius:14px;border-top-right-radius:4px}.jkm time{display:block;text-align:right;font-size:10px;color:#77768f}.jkd{align-self:center;background:#fff;color:#5d5c78;border-radius:999px;padding:3px 12px;font-size:11px;margin:10px 0 2px}.jkp{display:none;background:#fff;border-left:4px solid #4f2bd6;padding:6px 12px;font-size:12px;cursor:pointer}.jkp b{display:block;color:#4f2bd6}.jkp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk footer{position:relative}#jk footer .inf:empty{display:none}#jk .down{display:none;position:absolute;right:16px;top:-52px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003}#jkR:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0eefc;border-left:3px solid #4f2bd6;border-radius:8px;padding:8px 10px}#jkR span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:400px){.icon-btn.bell-btn{width:38px!important;height:38px!important;min-width:38px!important}}#jk #jkS button{display:flex!important;gap:14px;align-items:center}.jkw .jkm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#jkTop{position:relative}#jkTop em{position:absolute;top:-4px;right:-4px;background:#c01c28;color:#fff;border-radius:9px;min-width:16px;font:700 10px/16px sans-serif;font-style:normal}#jkTop em:empty{display:none}#jk .find{display:none;margin:8px 12px;padding:10px 14px;border:1px solid #dcdaee;border-radius:20px;font-size:16px;outline:none}#jk .find.on{display:block}.jkw.flash .jkm{outline:3px solid #f5b301}#jk .chips{display:flex;gap:8px;padding:8px 12px;background:#fff;overflow-x:auto;flex:none}#jk .chips button{white-space:nowrap;background:#f0eefc;border-radius:999px;padding:7px 12px;font-size:12px}#jk #jkS .rx{display:flex;justify-content:space-around;border-bottom:1px solid #eee;padding-bottom:6px}#jk #jkS .rx button{width:52px;justify-content:center!important;border-radius:999px}#jk #jkS .rx .on{background:#e4defd}.jkm .rc{display:flex;gap:6px;margin-top:4px}#jk .rc button{display:flex;align-items:center;gap:4px;background:#f0eefc;border-radius:999px;padding:2px 8px;font-size:12px}#jk .rc svg{width:14px;height:14px}#jk .rc .on{background:#cfc4ff}#jk .faq{max-height:75%;overflow:auto}#jk .faq details{padding:12px;border-bottom:1px solid #eee;font-size:14px}#jk .faq summary{font-weight:700;margin-bottom:6px}#jk #jkS .faq button{display:inline-block!important;width:auto;color:#4f2bd6;padding:8px 12px}#jkS{display:none;position:absolute;inset:0;background:#0007;align-items:flex-end;z-index:2}#jkS.on{display:flex}#jkS>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}#jk #jkS button{display:block;width:100%;text-align:left;font-size:15px;color:#14123a;padding:14px 12px}#jk #jkS button.red{color:#c01c28}'));
     let data = null, reply = null, timer = null, last = '';
     const box = el('div'); box.id = 'jk';
     const head = el('header'), list = el('div'), foot = el('footer'), info = el('div'), input = el('textarea'), rbar = el('div');
     list.id = 'jkL'; input.id = 'jkT'; rbar.id = 'jkR'; input.maxLength = 500; input.rows = 1; input.placeholder = 'Andika ujumbe…';
     input.oninput = () => { input.style.height = '46px'; input.style.height = Math.min(input.scrollHeight + 2, 120) + 'px'; };
     const openB = btn('', () => act(data.open ? 'close' : 'open')), bell = btn('', () => act('notify', 0, { on: !data.notify }));
-    const back = btn('←', () => show(false)); back.setAttribute('aria-label', 'Rudi');
-    const ttl = el('div'), state = el('span'); ttl.className = 'ttl'; ttl.append(el('b', '', 'Jukwaa la KarataPro'), state);
+    const grp = el('i', 'av grp'); grp.append(svg('users'));
+    const back = btn('', () => show(false)); back.setAttribute('aria-label', 'Rudi'); back.append(svg('back'));
+    const ttl = el('div'), state = el('span'); ttl.className = 'ttl'; ttl.append(el('b', '', 'Jukwaa'), state);
     openB.className = 'lock';
-    head.append(back, el('i', 'av grp', '👥'), ttl, openB, bell);
-    const pinBar = el('div', 'jkp'); pinBar.onclick = () => data.pinned[0] && menu(data.pinned[0]);
-    const down = btn('↓', () => { list.scrollTop = list.scrollHeight; }, 'down');
+    const find = el('input', 'find'); find.type = 'search'; find.placeholder = 'Tafuta kwenye ujumbe…'; find.oninput = () => data && draw();
+    const findB = btn('', () => { find.classList.toggle('on'); find.value = ''; if (data) draw(); if (find.classList.contains('on')) find.focus(); }); findB.append(svg('search')); findB.setAttribute('aria-label', 'Tafuta');
+    if (document.body.classList.contains('is-admin')) grp.style.display = 'none';
+    head.append(back, grp, ttl, openB, findB, bell);
+    const pinBar = el('div', 'jkp'); pinBar.onclick = () => data.pinned[0] && jump(data.pinned[0].id);
+    function jump(id) { const n = list.querySelector('[data-id="' + id + '"]'); if (!n) return; n.scrollIntoView({ block: 'center' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1500); }
+    const down = btn('', () => { list.scrollTop = list.scrollHeight; }, 'down');
+    down.append(svg('down'));
     list.onscroll = () => { down.style.display = list.scrollHeight - list.scrollTop - list.clientHeight > 200 ? 'block' : 'none'; };
     const annW = el('label', 'ann'), ann = el('input'); ann.type = 'checkbox'; annW.append(ann, 'Tuma kama tangazo kwa wote');
-    const sendB = btn('➤', send, 'go'); sendB.setAttribute('aria-label', 'Tuma');
+    const sendB = btn('', send, 'go'); sendB.setAttribute('aria-label', 'Tuma'); sendB.append(svg('send'));
     const row = el('div', 'row'); row.append(input, sendB);
     info.className = 'inf';
     foot.append(info, annW, rbar, row);
     foot.prepend(down);
-    box.append(head, pinBar, list, foot);
-    const fab = btn('💬 Jukwaa', () => show(true)); fab.id = 'jkF';
+    const chips = el('div', 'chips');
+    const slowB = btn('', () => act('slow', 0, { seconds: [0, 30, 60, 300][([0, 30, 60, 300].indexOf(data.slow) + 1) % 4] }));
+    chips.append(btn('Maswali ya mara kwa mara', faq), slowB);
+    function faq() {
+        if (!data) return;
+        const p = el('div', 'faq'); p.onclick = e => e.stopPropagation();
+        p.append(btn('Funga', () => sheet.classList.remove('on')));
+        if (!data.faq.length) p.append(el('p', '', 'Bado hakuna maswali yaliyowekwa.'));
+        data.faq.forEach(f => { const d = el('details'); d.append(el('summary', '', f.q), body({ is_admin: true, body: f.a })); if (data.admin) d.append(btn('Ondoa', async () => { await act('faqdel', f.id); faq(); })); p.append(d); });
+        sheet.replaceChildren(p); sheet.classList.add('on');
+    }
+    box.append(head, find, chips, pinBar, list, foot);
+    const fab = btn('Jukwaa', () => show(true)); fab.id = 'jkF';
     document.body.append(box, fab);
 
     async function api(path, body) {
@@ -1063,36 +1082,55 @@
     function body(m) {
         const p = el('div');
         if (!m.is_admin) { p.textContent = m.body; return p; }
-        m.body.split(/(https?:\/\/[^\s]+)/).forEach((s, i) => {
-            if (i % 2) { const a = el('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener'; p.append(a); } else p.append(s);
+        // Link za admin: https://, www. au jina la tovuti kama karatapro.co.tz
+        m.body.split(/((?:https?:\/\/|www\.)[^\s]*[^\s.,;:!?)]|(?<![@\w.-])(?:[\w-]+\.)+(?:com|net|org|info|tz|co|me|io|ly|app|xyz|link|online|site|shop)\b(?:\/[^\s]*[^\s.,;:!?)])?)/i).forEach((s, i) => {
+            if (i % 2) { const a = el('a', '', s); a.href = /^https?:/i.test(s) ? s : 'https://' + s; a.target = '_blank'; a.rel = 'noopener'; p.append(a); } else p.append(s);
         });
         return p;
     }
     const hue = m => ['#c2410c', '#0f766e', '#be185d', '#1d4ed8', '#7c3aed', '#15803d'][m.user_id % 6];
     const time = m => new Date(m.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     const day = m => { const d = new Date(m.created_at).toDateString(); return d === new Date().toDateString() ? 'Leo' : d === new Date(Date.now() - 864e5).toDateString() ? 'Jana' : new Date(m.created_at).toLocaleDateString('en-GB'); };
+    let editing = null;
+    const gone = () => JSON.parse(localStorage.getItem('kp_jk_gone') || '[]');
     const sheet = el('div'); sheet.id = 'jkS'; sheet.onclick = () => sheet.classList.remove('on'); box.append(sheet);
     function menu(m) {
-        const p = el('div'), add = (t, fn, cls) => p.append(btn(t, fn, cls));
-        add('↩️  Jibu', () => { reply = m; rbar.replaceChildren(el('span', '', m.name + ': ' + m.body.slice(0, 60)), btn('✕', clearReply)); input.focus(); });
-        add('📋  Nakili', () => navigator.clipboard && navigator.clipboard.writeText(m.body));
+        const p = el('div'), add = (ic, t, fn, cls) => { const b = btn('', fn, cls); b.append(svg(ic), t); p.append(b); };
+        const mine = m.user_id === data.me;
+        const rx = el('div', 'rx');
+        ['like', 'love', 'laugh', 'ask'].forEach(k => { const b = btn('', () => act('react', m.id, { kind: k }), data.mine[m.id] === k ? 'on' : ''); b.append(svg(k)); b.setAttribute('aria-label', k); rx.append(b); });
+        p.append(rx);
+        if (data.admin && m.reply_to) add('ask', 'Weka kwenye maswali ya mara kwa mara', () => act('faqadd', m.id));
+        add('reply', 'Jibu', () => { clearReply(); reply = m; rbar.replaceChildren(el('span', '', m.name + ': ' + m.body.slice(0, 60)), btn('Ghairi', clearReply)); input.focus(); });
+        add('copy', 'Nakili', () => navigator.clipboard && navigator.clipboard.writeText(m.body));
+        if (mine) add('edit', 'Hariri', () => { clearReply(); editing = m; rbar.replaceChildren(el('span', '', 'Unahariri ujumbe'), btn('Ghairi', () => { clearReply(); input.value = ''; })); input.value = m.body; input.focus(); });
+        add('eye', 'Futa kwangu tu', () => { localStorage.setItem('kp_jk_gone', JSON.stringify(gone().concat(m.id).slice(-500))); draw(); });
+        if (mine || data.admin) add('trash', 'Futa kwa wote', () => { if (window.confirm('Ufute ujumbe huu kwa watu wote?')) act('delete', m.id); }, 'red');
         if (data.admin) {
-            add(m.pinned ? '📌  Ondoa pin' : '📌  Bandika', () => act('pin', m.id));
-            add(m.hidden ? '👁  Onyesha' : '🙈  Ficha', () => act('hide', m.id));
-            if (!m.is_admin) add('🚫  Zuia / Ruhusu mtu huyu', () => act('block', m.id));
-            add('🗑  Futa', () => { if (window.confirm('Futa ujumbe huu?')) act('delete', m.id); }, 'red');
-        } else if (!m.is_admin && m.user_id !== data.me) add('⚠️  Ripoti', () => { act('report', m.id); info.textContent = 'Asante, ripoti imepokelewa.'; }, 'red');
+            add('pin', m.pinned ? 'Ondoa pin' : 'Bandika', () => act('pin', m.id));
+            add('eye', m.hidden ? 'Onyesha kwa wote' : 'Ficha', () => act('hide', m.id));
+            if (!m.is_admin) add('ban', 'Zuia / Ruhusu mtu huyu', () => act('block', m.id), 'red');
+        } else if (!m.is_admin && !mine) add('flag', 'Ripoti', () => { act('report', m.id); info.textContent = 'Asante, ripoti imepokelewa.'; }, 'red');
         sheet.replaceChildren(p); sheet.classList.add('on');
+    }
+    // Bonyeza na ushikilie (long press), au right-click kwenye kompyuta
+    function hold(node, m) {
+        let t; const stop = () => clearTimeout(t);
+        node.addEventListener('touchstart', () => { stop(); t = setTimeout(() => menu(m), 450); }, { passive: true });
+        ['touchend', 'touchmove', 'touchcancel'].forEach(n => node.addEventListener(n, stop, { passive: true }));
+        node.oncontextmenu = e => { e.preventDefault(); stop(); menu(m); };
     }
     function card(m, prev) {
         const mine = m.user_id === data.me, first = !prev || prev.user_id !== m.user_id || day(prev) !== day(m);
         const w = el('div', 'jkw' + (mine ? ' me' : '') + (first ? ' first' : ''));
         if (!mine) { const av = el('i', 'av', first ? m.name.charAt(0).toUpperCase() : ''); if (first) av.style.background = hue(m); w.append(av); }
         const c = el('div', 'jkm' + (m.is_admin ? ' adm' : '') + (m.hidden ? ' hid' : ''));
-        if (first && !mine) { const n = el('strong', '', m.name + (m.is_admin ? ' ✔ ADMIN' : '')); n.style.color = hue(m); c.append(n); }
-        if (m.reply_to) { const q = el('small'); q.append(el('b', '', m.reply_name), el('br'), m.reply_text); c.append(q); }
-        c.append(body(m), el('time', '', (m.pinned ? '📌 ' : '') + time(m)));
-        c.onclick = e => { if (e.target.tagName !== 'A') menu(m); };
+        if (first && (!mine || m.is_admin)) { const n = el('strong', '', m.name + ''); if (m.is_admin) n.insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>'); n.style.color = hue(m); c.append(n); }
+        if (m.reply_to) { const q = el('small'); q.append(el('b', '', m.reply_name), el('br'), m.reply_text); q.onclick = () => jump(m.reply_to); c.append(q); }
+        c.append(body(m), el('time', '', (m.pinned ? 'Imebandikwa · ' : '') + (m.edited ? 'imehaririwa · ' : '') + time(m)));
+        const got = data.reactions[m.id];
+        if (got) { const line = el('div', 'rc'); Object.keys(got).forEach(k => { const b = btn('', e => { e.stopPropagation(); act('react', m.id, { kind: k }); }, data.mine[m.id] === k ? 'on' : ''); b.append(svg(k), String(got[k])); line.append(b); }); c.append(line); }
+        hold(c, m); w.dataset.id = m.id;
         w.append(c); return w;
     }
     function draw() {
@@ -1100,25 +1138,31 @@
         const items = [];
         const pin = data.pinned[0];
         pinBar.style.display = pin ? 'block' : 'none';
-        if (pin) pinBar.replaceChildren(el('b', '', '📌 Ujumbe uliobandikwa'), el('span', '', pin.body));
-        data.messages.forEach((m, i) => { const prev = data.messages[i - 1]; if (!prev || day(prev) !== day(m)) items.push(el('div', 'jkd', day(m))); items.push(card(m, prev)); });
+        if (pin) pinBar.replaceChildren(el('b', '', 'Ujumbe uliobandikwa'), el('span', '', pin.body));
+        const hid = gone(), q = find.value.trim().toLowerCase(), msgs = data.messages.filter(m => !hid.includes(m.id) && (!q || (m.name + ' ' + m.body).toLowerCase().includes(q)));
+        if (data.messages.length) localStorage.setItem('kp_jk_seen', data.messages[data.messages.length - 1].id);
+        msgs.forEach((m, i) => { const prev = msgs[i - 1]; if (!prev || day(prev) !== day(m)) items.push(el('div', 'jkd', day(m))); items.push(card(m, prev)); });
         list.replaceChildren(...items);
-        if (!data.messages.length) { const empty = el('p', 'jke'); empty.append(el('i', '', '💬'), 'Karibu! Uliza swali lako hapa.'); list.append(empty); }
+        if (!msgs.length) { const empty = el('p', 'jke'); empty.append(q ? 'Hakuna ujumbe uliopatikana.' : 'Karibu! Uliza swali lako hapa.'); list.append(empty); }
         if (bottom) list.scrollTop = list.scrollHeight;
         const shut = !data.open && !data.admin;
         input.disabled = sendB.disabled = shut;
-        info.textContent = shut ? '🔒 Ukumbi umefungwa kwa sasa.' : 'Kuwa na heshima. Usiweke namba, NIDA, PIN wala nenosiri.';
-        openB.textContent = data.open ? '🔒 Funga' : '🔓 Fungua';
-        state.textContent = data.open ? 'Gusa ujumbe kuona chaguo' : 'Umefungwa';
+        info.textContent = shut ? 'Ukumbi umefungwa kwa sasa.' : 'Kuwa na heshima. Usiweke namba, NIDA, PIN wala nenosiri.';
+        openB.textContent = data.open ? 'Funga' : 'Fungua';
+        state.textContent = data.open ? 'Uko wazi' : 'Umefungwa';
         openB.style.display = annW.style.display = data.admin ? '' : 'none';
-        bell.textContent = data.notify ? '🔔' : '🔕';
+        slowB.style.display = data.admin ? '' : 'none';
+        slowB.textContent = 'Slow mode: ' + (data.slow ? data.slow + 's' : 'imezimwa');
+        if (!data.admin && data.slow && !shut) info.textContent = 'Slow mode: ujumbe mmoja kila sekunde ' + data.slow + '.';
+        bell.replaceChildren(svg(data.notify ? 'bell' : 'belloff'));
     }
-    function clearReply() { reply = null; rbar.replaceChildren(); }
+    function clearReply() { reply = editing = null; rbar.replaceChildren(); }
     async function send() {
         const text = input.value.trim(); if (!text) return;
         sendB.disabled = true;
         try {
-            await api('', { body: text, replyTo: reply && reply.id, announce: ann.checked });
+            if (editing) await api('/action', { action: 'edit', id: editing.id, body: text });
+            else await api('', { body: text, replyTo: reply && reply.id, announce: ann.checked });
             input.value = ''; input.style.height = '46px'; ann.checked = false; clearReply(); await load(); list.scrollTop = list.scrollHeight;
         } catch (e) { info.textContent = e.message; }
         sendB.disabled = false;
@@ -1133,8 +1177,15 @@
         if (on) { history.pushState({ jk: 1 }, ''); view(true); } else history.back();
     }
     window.addEventListener('popstate', e => { if (box.classList.contains('on')) { e.stopImmediatePropagation(); view(false); } }, true);
-    const topB = btn('👥', () => show(true), 'icon-btn bell-btn'); topB.id = 'jkTop'; topB.setAttribute('aria-label', 'Jukwaa');
+    const topB = btn('', () => show(true), 'icon-btn bell-btn'); topB.id = 'jkTop'; topB.setAttribute('aria-label', 'Jukwaa');
     const chatTop = document.getElementById('chatTopBtn');
+    topB.append(svg('users'));
+    const badge = el('em'); topB.append(badge);
+    async function unread() {
+        if (!tok() || document.hidden || box.classList.contains('on')) { badge.textContent = ''; return; }
+        try { const d = await api('?after=' + (Number(localStorage.getItem('kp_jk_seen')) || 0)); badge.textContent = d.unread > 9 ? '9+' : (d.unread || ''); } catch (e) { /* kimya */ }
+    }
+    setTimeout(unread, 2000); setInterval(unread, 60000);
     if (chatTop) { chatTop.before(topB); chatTop.parentNode.style.gap = '6px'; }
     setInterval(() => {
         topB.style.display = tok() ? '' : 'none';
