@@ -1,0 +1,1104 @@
+/* Tabs za Profile: Muhtasari, Akaunti, Historia */
+(function () {
+    const root = document.getElementById('profileAuthed');
+    const hero = root && root.querySelector('.pf-hero');
+    if (!hero) return;
+    const bar = document.createElement('div');
+    bar.className = 'pf-tabs';
+    bar.setAttribute('role', 'tablist');
+    const pick = k => {
+        root.dataset.pt = k;
+        bar.querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.k === k)));
+    };
+    [['home', 'Muhtasari'], ['acct', 'Akaunti'], ['hist', 'Historia']].forEach(([k, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = label; b.dataset.k = k;
+        b.setAttribute('role', 'tab');
+        b.addEventListener('click', () => pick(k));
+        bar.appendChild(b);
+    });
+    hero.after(bar);
+    const titles = root.querySelectorAll(':scope > .pf-title');
+    if (titles.length) titles[titles.length - 1].classList.add('hist');
+    pick('home');
+})();
+
+/* Pete ya ukamilifu, salio linalohesabu, vitufe vya haraka, swipe */
+(function () {
+    const root = document.getElementById('profileAuthed');
+    const hero = root && root.querySelector('.pf-hero');
+    const bar = root && root.querySelector('.pf-tabs');
+    if (!hero || !bar) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = [...bar.querySelectorAll('button')];
+    const slide = () => bar.style.setProperty('--n', tabs.findIndex(t => t.dataset.k === root.dataset.pt));
+    new MutationObserver(slide).observe(root, { attributes: true, attributeFilter: ['data-pt'] });
+    slide();
+
+    const quick = document.createElement('div');
+    quick.className = 'pf-quick';
+    [['Nunua Karata', '<path d="M12 5v14M5 12h14"/>', () => switchView('wallet')],
+     ['Msaada', '<path d="M21 12a8 8 0 0 1-12 7l-5 2 2-5a8 8 0 1 1 15-4z"/>', () => switchView('chat')],
+     ['Arifa', '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>', () => switchView('notif')],
+     ['Hariri', '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', () => openProfileEdit()]
+    ].forEach(([label, d, run]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg></i>' + label;
+        b.addEventListener('click', run);
+        quick.appendChild(b);
+    });
+    hero.after(quick);
+
+    const done = document.getElementById('pfDone'), avw = hero.querySelector('.pf-avw');
+    const ring = () => {
+        const m = done && done.textContent.match(/(\d+)\s*%/);
+        if (avw) avw.style.setProperty('--p', m ? Math.min(100, +m[1]) : 100);
+    };
+    if (done) new MutationObserver(ring).observe(done, { childList: true, subtree: true });
+    ring();
+
+    /* Salio: linahesabu kutoka 0 kila Profile inapofunguliwa */
+    const bal = document.getElementById('profBalance');
+    if (bal && !calm && 'IntersectionObserver' in window) {
+        let raf = 0, target = null, wrote = null;
+        const stop = () => { cancelAnimationFrame(raf); if (target !== null && bal.textContent === wrote) bal.textContent = target; target = null; };
+        new IntersectionObserver(es => {
+            stop();
+            if (!es[0].isIntersecting || !/^[\d,]+$/.test(bal.textContent.trim())) return;
+            target = wrote = bal.textContent;
+            const end = +target.replace(/,/g, ''), t0 = performance.now();
+            const step = now => {
+                if (bal.textContent !== wrote) { target = null; return; } /* salio limebadilika: usiliguse */
+                const k = Math.min(1, (now - t0) / 900);
+                wrote = k < 1 ? Math.round(end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US') : target;
+                bal.textContent = wrote;
+                if (k < 1) raf = requestAnimationFrame(step); else target = null;
+            };
+            raf = requestAnimationFrame(step);
+        }).observe(hero);
+    }
+
+    let sx = 0, sy = 0;
+    root.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    root.addEventListener('touchend', e => {
+        if (e.target.closest('.pf-hero,.table-wrap')) return;
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+        const next = tabs[tabs.findIndex(t => t.dataset.k === root.dataset.pt) + (dx < 0 ? 1 : -1)];
+        if (next) next.click();
+    }, { passive: true });
+})();
+
+;
+/* Menyu: kadi ya salio inabofyeka, ukurasa uliopo unaonyeshwa, swipe kufunga */
+(function () {
+    const menu = document.querySelector('#drawerBackdrop .kp-menu');
+    const box = document.getElementById('drawerUserBox');
+    if (!menu || !box) return;
+    const paintCard = () => {
+        const card = box.querySelector('.kd-bal');
+        if (!card || card.dataset.ready) return;
+        card.dataset.ready = '1';
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+        const tag = card.querySelector('em');
+        if (tag && card.querySelector('.mcoin')) tag.textContent = '+ Ongeza';
+        const open = () => { toggleDrawer(false); switchView('wallet'); };
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    };
+    const paintMenu = () => {
+        const view = document.body.getAttribute('data-v') || (document.querySelector('.panel.active') || {}).id || '';
+        menu.querySelectorAll('.kp-tile').forEach(t => {
+            const m = String(t.getAttribute('onclick')).match(/switchView\('(\w+)'\)/);
+            t.classList.toggle('on', !!m && view.replace('-panel', '') === m[1]);
+        });
+        const rows = [...menu.querySelectorAll(':scope > .kp-row:not(#drawerFoot)')];
+        rows.forEach(r => r.classList.remove('first', 'last'));
+        const visible = rows.filter(r => r.style.display !== 'none');
+        if (visible.length) { visible[0].classList.add('first'); visible[visible.length - 1].classList.add('last'); }
+    };
+    new MutationObserver(paintCard).observe(box, { childList: true, subtree: true });
+    new MutationObserver(paintMenu).observe(document.getElementById('drawerBackdrop'), { attributes: true, attributeFilter: ['class', 'style'] });
+    paintCard();
+    paintMenu();
+    let x = 0, y = 0;
+    menu.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    menu.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y;
+        if (dx > 70 && dx > Math.abs(dy) * 2) toggleDrawer(false);
+    }, { passive: true });
+})();
+
+;
+/* Dirisha la Offer: kadi kwa kila offer, muda unaohesabu, kwenda sehemu husika, kushiriki */
+(function () {
+    const modal = document.getElementById('offerModal');
+    if (!modal || typeof openOfferModal !== 'function') return;
+    const sheet = document.createElement('div');
+    sheet.className = 'ox';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-label', 'Offer');
+    modal.appendChild(sheet);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const button = (cls, text, run) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', () => run(b)); return b; };
+    const DOCS = { tin: 'TIN Certificate', bl: 'Business License', sticker: 'Sticker', nida: 'Copy ya NIDA', cardcopy: 'Nakala ya Kadi', wakala: 'Bango la Wakala',
+        nauli: 'Stika ya Nauli', tozo: 'Bango la Tozo', passport: 'Passport Size', sigstamp: 'Sahihi & Muhuri', idcard: 'Kadi ya Kazi' };
+    const num = n => Number(n || 0).toLocaleString('en-US');
+
+    function info(o) {
+        const buy = (tag, value, cta) => ({ tag, value, cta: cta || 'Nunua Karata', go: () => wallet(o) });
+        if (o.type === 'gift') return { tag: 'Zawadi', value: 'Karata ' + num(o.coins) + ' bure', cta: 'Chukua sasa' };
+        if (o.type === 'service') return { tag: 'Bei ya huduma', value: (DOCS[o.docType] || 'Huduma') + ' kwa Karata ' + num(o.cost), cta: 'Fungua ' + (DOCS[o.docType] || 'huduma'), go: () => switchView(o.docType) };
+        if (o.type === 'special') return buy('Kifurushi maalum', (o.coins ? 'Karata ' + num(o.coins) : 'Unlimited siku ' + o.days) + ' kwa TZS ' + num(o.amountTzs), 'Chukua kifurushi');
+        if (o.type === 'bonus') return buy('Bonus', '+' + num(o.bonus) + ' Karata za bure');
+        const value = [o.percent ? 'Punguzo ' + o.percent + '%' : '', o.bonus ? '+' + num(o.bonus) + ' Karata' : ''].filter(Boolean).join(' na ');
+        return buy({ newbie: 'Kwa wapya', comeback: 'Karibu tena', happy: 'Saa za offer', discount: 'Punguzo' }[o.type] || 'Offer', value || o.title);
+    }
+    function wallet(o) {
+        switchView('wallet');
+        const find = () => {
+            const list = typeof packagesList !== 'undefined' ? packagesList : [];
+            const ids = (o && o.packageIds && o.packageIds.length) ? o.packageIds : (o && o.packageId ? [o.packageId] : []);
+            return list.find(p => o && p.offerId === o.id) || list.find(p => ids.includes(p.id)) || list.find(p => p.offerId);
+        };
+        setTimeout(async () => {
+            let p = find();
+            if (!(p && o && p.offerId === o.id) && typeof loadPackages === 'function') { try { await loadPackages(); } catch (e) {} p = find(); }
+            if (!p) return;
+            const tab = document.querySelector('[data-wtab="' + (p.category === 'unlimited' ? 'unlimited' : 'coins') + '"]');
+            if (tab) tab.click();
+            selectPackage(p.id);
+            const card = document.querySelector('#wallet-panel [data-pkg="' + CSS.escape(p.id) + '"]');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 350);
+    }
+    async function share() {
+        const text = '🎁 ' + (offerData.title || 'Offer') + ' kwenye KarataPro. ' + (offerData.description || '');
+        const url = location.origin;
+        try {
+            if (navigator.share) await navigator.share({ title: 'KarataPro', text, url });
+            else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+        } catch (e) {}
+    }
+    function tick() {
+        if (!offerData || !modal.classList.contains('open')) return;
+        sheet.querySelectorAll('[data-end]').forEach(box => {
+            let s = Math.max(0, Math.floor((+box.dataset.end - Date.now() - offerSkew) / 1000));
+            const parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+            box.querySelectorAll('b').forEach((b, i) => { b.textContent = String(parts[i]).padStart(2, '0'); });
+        });
+    }
+    function render() {
+        sheet.textContent = '';
+        const head = el('div', 'ox-head');
+        const x = button('ox-x', '✕', () => closeOfferModal());
+        x.setAttribute('aria-label', 'Funga');
+        const clock = el('div', 'ox-clock');
+        clock.dataset.end = offerData.endsAt;
+        ['Siku', 'Saa', 'Dak', 'Sek'].forEach(label => { const c = el('span'); c.append(el('b', '', '00'), el('small', '', label)); clock.append(c); });
+        head.append(x, el('div', 'ox-emoji', '🎁'), el('h3', '', offerData.title || 'Offer'), el('p', '', offerData.description || ''), clock);
+        const list = el('div', 'ox-list');
+        (offerData.list || []).forEach(o => {
+            const i = info(o), card = el('article', 'ox-card ox-' + o.type);
+            card.append(el('small', '', i.tag), el('strong', '', i.value));
+            if (o.title && o.title !== offerData.title) card.append(el('h4', '', o.title));
+            if (o.description && o.description !== offerData.description) card.append(el('p', '', o.description));
+            card.append(button('ox-cta', i.cta, b => {
+                if (o.type === 'gift') { kpClaim(o.id, b); return; }
+                closeOfferModal(); i.go();
+            }));
+            list.append(card);
+        });
+        sheet.append(head, list, button('ox-share', 'Mshirikishe rafiki', share));
+    }
+    window.openOfferModal = function () {
+        if (!offerData) return;
+        render();
+        modal.classList.add('open');
+        tick();
+    };
+    setInterval(tick, 1000);
+
+    /* Ijitokeze yenyewe mara moja kwa siku kwa kila offer, ukiwa Home tu na hakuna dirisha lingine */
+    let tries = 0;
+    const auto = setInterval(() => {
+        if (++tries > 20) return clearInterval(auto);
+        if (!offerData || document.body.classList.contains('is-admin')) return;
+        const key = (offerData.list || []).map(o => o.id).join(',') + '@' + new Date().toDateString();
+        try { if (localStorage.getItem('kp_offer_seen') === key) return clearInterval(auto); } catch (e) {}
+        const home = document.querySelector('#home-panel');
+        const busy = document.querySelector('.modal-backdrop.open, #kpCard.open, #kpMaint.open, #drawerBackdrop.open');
+        if (!home || !home.offsetParent || busy) return;
+        clearInterval(auto);
+        try { localStorage.setItem('kp_offer_seen', key); } catch (e) {}
+        openOfferModal();
+    }, 2500);
+})();
+
+/* Kitufe cha OFFER: mtumiaji anakiburuta popote kwenye screen; mahali panakumbukwa kwenye simu yake. */
+(function () {
+    const fab = document.getElementById('offerFab');
+    if (!fab || !window.PointerEvent) return;
+    const KEY = 'kp_offer_pos', TOP = 8, BOTTOM = 84;   // BOTTOM: nafasi ya menyu ya chini
+    const clamp = v => Math.max(0, Math.min(1, v));
+    function place(p) {
+        fab.style.setProperty('--fx', p.x);
+        fab.style.setProperty('--fy', p.y);
+        fab.classList.add('moved');
+        fab.classList.toggle('at-left', p.x < .03);
+        fab.classList.toggle('at-right', p.x > .97);
+    }
+    try {
+        const p = JSON.parse(localStorage.getItem(KEY));
+        if (p && isFinite(p.x) && isFinite(p.y)) place({ x: clamp(p.x), y: clamp(p.y) });
+    } catch (e) {}
+    let drag = null, skipClick = false;
+    fab.addEventListener('pointerdown', e => {
+        if (e.button) return;
+        const r = fab.getBoundingClientRect();
+        skipClick = false;
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, w: fab.offsetWidth, h: fab.offsetHeight, moved: false, pos: null };
+        try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    fab.addEventListener('pointermove', e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 8) return;   // mguso mdogo bado ni kubonyeza
+        drag.moved = true;
+        fab.classList.add('dragging');
+        const W = document.documentElement.clientWidth, H = window.innerHeight;
+        drag.pos = { x: clamp((e.clientX - drag.dx) / (W - drag.w)), y: clamp((e.clientY - drag.dy - TOP) / (H - TOP - BOTTOM - drag.h)) };
+        place(drag.pos);
+    });
+    function end(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (drag.moved) {
+            skipClick = true;
+            try { localStorage.setItem(KEY, JSON.stringify(drag.pos)); } catch (err) {}
+        }
+        fab.classList.remove('dragging');
+        drag = null;
+    }
+    fab.addEventListener('pointerup', end);
+    fab.addEventListener('pointercancel', end);
+    fab.addEventListener('click', e => {
+        if (!skipClick) return;
+        skipClick = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();   // kuburuta kusifungue dirisha la offer
+    }, true);
+    fab.title = 'Bonyeza kuona offer, buruta kukisogeza';
+})();
+
+;
+/* Streak ya kuingia kila siku: popup ya kusherehekea, kadi ya Profile, ngao, zawadi, kurudisha, kalenda na viongozi. */
+(function () {
+    'use strict';
+    var DAYS = ['Jtt', 'Jnn', 'Jtn', 'Alh', 'Ijm', 'Jms', 'Jpl'];
+    var MONTHS = ['Januari', 'Februari', 'Machi', 'Aprili', 'Mei', 'Juni', 'Julai', 'Agosti', 'Septemba', 'Oktoba', 'Novemba', 'Desemba'];
+    var COLORS = { 3: '#10b981', 7: '#3b82f6', 14: '#8b5cf6', 30: '#f59e0b', 60: '#ec4899', 100: '#eab308' };
+    var TIERS = {   // rangi ya moto inabadilika streak inavyokua
+        o: ['#ff3d00', '#ff9100', '#ffd54a', '#ffb300', '#fff7c2'],
+        b: ['#0066ff', '#18b4ff', '#b8f0ff', '#00d0ff', '#f2fdff'],
+        v: ['#6d28d9', '#c026d3', '#ffd0ff', '#f472b6', '#fff0fb']
+    };
+    var S = null, A = null, ACT = 'streak', busy = false, doneFor = null, gid = 0, calOpen = false, lastAch = 0, Q = [], qrun = false, io = null;
+
+    function me() { try { return (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null; } catch (e) { return null; } }
+    function authed() { var u = me(); return !!(u && u.id && !u.isAdmin && typeof authToken !== 'undefined' && authToken); }
+    function eatToday() { return new Date(Date.now() + 10800000).toISOString().slice(0, 10); }
+    function $(id) { return document.getElementById(id); }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function setCoins(n) { try { var u = me(); if (u && typeof n === 'number') { u.coins = n; if (typeof updateUserUI === 'function') updateUserUI(); } } catch (e) {} }
+    function api(path, method) {
+        return fetch(path, { method: method || 'GET', headers: authHeaders(method === 'POST' ? { 'Content-Type': 'application/json' } : {}), credentials: 'include', body: method === 'POST' ? '{}' : undefined })
+            .then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); });
+    }
+
+    /* ---------- Michoro ---------- */
+    function flame(cls, count) {
+        var t = TIERS[count >= 100 ? 'v' : (count >= 30 ? 'b' : 'o')], a = 'skf' + (++gid), b = 'skf' + (++gid);
+        return '<svg class="' + cls + '" viewBox="0 0 64 80" aria-hidden="true"><defs>'
+            + '<linearGradient id="' + a + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + t[0] + '"/><stop offset=".55" stop-color="' + t[1] + '"/><stop offset="1" stop-color="' + t[2] + '"/></linearGradient>'
+            + '<linearGradient id="' + b + '" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + t[3] + '"/><stop offset="1" stop-color="' + t[4] + '"/></linearGradient></defs>'
+            + '<path d="M32 2C34 16 54 26 54 50A22 22 0 0 1 10 50C10 38 16 32 20 26C21 34 25 38 29 38C25 26 26 12 32 2Z" fill="url(#' + a + ')"/>'
+            + '<path d="M32 44C35 52 44 55 44 63A12 12 0 0 1 20 63C20 57 24 54 26 51C27 56 29 58 31 58C29 52 29 48 32 44Z" fill="url(#' + b + ')"/></svg>';
+    }
+    function ico(p, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 16) + '" height="' + (s || 16) + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+    function lock() { return ico('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 14); }
+    function check() { return ico('<path d="m5 12 5 5L20 7"/>', 16); }
+    function shield(s) { return ico('<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.2 10"/>', s || 16); }
+    function trophy() { return ico('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>', 16); }
+    function cal() { return ico('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>', 16); }
+    function shareI() { return ico('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>', 16); }
+    function rewardText(r) {
+        var p = []; r = r || {};
+        if (r.freeze) p.push('Ngao ' + r.freeze); if (r.coins) p.push('Karata ' + r.coins);
+        return p.join(' + ');
+    }
+
+    /* ---------- Wiki, maendeleo, medali ---------- */
+    function dateAdd(day, n) { return new Date(new Date(day + 'T00:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10); }
+    function statusOf(d, date, diff, has) {
+        if (diff === 0) return 'today';
+        if (diff > 0) return 'fut';
+        if (has[date] === 2) return 'ice';
+        if (has[date] === 1 || -diff <= d.count - 1) return 'done';
+        return 'miss';
+    }
+    function logMap(d) { var m = {}; (d.log || []).forEach(function (x) { m[x.slice(0, 10)] = x.length > 10 ? 2 : 1; }); return m; }
+    function week(d, small) {
+        var idx = (new Date(d.today + 'T00:00:00Z').getUTCDay() + 6) % 7, has = logMap(d), h = '';
+        for (var i = 0; i < 7; i++) {
+            var diff = i - idx, st = statusOf(d, dateAdd(d.today, diff), diff, has);
+            h += '<div class="sk-d ' + st + '"><i>' + (st === 'today' ? flame('sk-mf', d.count) : (st === 'done' ? check() : (st === 'ice' ? shield(16) : ''))) + '</i><span>' + DAYS[i] + '</span></div>';
+        }
+        return '<div class="sk-week' + (small ? ' sm' : '') + '">' + h + '</div>';
+    }
+    function nextBar(d) {
+        if (!d.next) return '<p class="sk-hint">Umefika kileleni! Endelea kuingia kila siku kulinda rekodi yako.</p>';
+        var from = d.next.from || 0, pc = Math.max(6, Math.min(100, Math.round((d.count - from) / (d.next.days - from) * 100))), rw = rewardText(d.next.reward);
+        return '<div class="sk-bar"><i style="width:' + pc + '%"></i></div><p class="sk-hint">Siku <b>' + d.next.left + '</b> zaidi upate badge ya <b>' + esc(d.next.name) + '</b>' + (rw ? '<br><span class="sk-gift">Zawadi: ' + rw + '</span>' : '') + '</p>';
+    }
+    function medal(b, big) {
+        var rw = rewardText(b.reward);
+        return '<div class="sk-b ' + (b.earned ? 'on' : 'off') + (big ? ' big' : '') + '" style="--c:' + (COLORS[b.days] || '#6366f1') + '"><i>' + (b.earned ? b.days : lock()) + '</i><span>' + esc(b.name) + '</span>' + (!big && rw ? '<em>' + rw + '</em>' : '') + '</div>';
+    }
+
+    /* ---------- Badge za kisasa (SVG: ngazi, umbo, ring ya maendeleo, kung'aa) ---------- */
+    var TIERC = { bronze: ['#ffd9b0', '#cd7f32', '#7a3f12'], silver: ['#ffffff', '#cbd5e1', '#64748b'], gold: ['#fff3a8', '#f5b301', '#b45309'], diamond: ['#e0f7ff', '#38bdf8', '#6d28d9'], legend: ['#ffe3ff', '#d946ef', '#4c1d95'] };
+    var TNAME = { bronze: 'Shaba', silver: 'Fedha', gold: 'Dhahabu', diamond: 'Almasi', legend: 'Hadithi' };
+    var CATS = [['streak', 'Streak'], ['malipo', 'Malipo'], ['hati', 'Hati'], ['maalum', 'Maalum']];
+    var GLYPH = {
+        flame: '<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 .5 2 1.5 2.5 2 2.5-1-3 0-5 1-7.5z"/>',
+        coin: '<circle cx="12" cy="12" r="8"/><path d="M12 7v10M14.6 9.6c-.6-1.1-4.2-1.2-4.2.8 0 2.4 4.6 1.2 4.6 3.7 0 2-3.9 1.9-4.6.6"/>',
+        doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h6M9.5 16h6"/>',
+        gem: '<path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4 7 9l5 11 5-11-2-5"/>',
+        crown: '<path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+        star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+        cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+        shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2.2 2.2L15.2 10"/>'
+    };
+    function rosette() { var p = []; for (var i = 0; i < 24; i++) { var r = i % 2 ? 41 : 48, a = Math.PI * 2 * i / 24 - Math.PI / 2; p.push((50 + r * Math.cos(a)).toFixed(1) + ',' + (50 + r * Math.sin(a)).toFixed(1)); } return p.join(' '); }
+    var SH = {
+        streak: 'polygon points="50,3 91,26 91,74 50,97 9,74 9,26"', malipo: 'circle cx="50" cy="50" r="46"',
+        hati: 'path d="M50 3 89 17v35c0 22-16 38-39 45C27 90 11 74 11 52V17Z"', maalum: 'polygon points="' + rosette() + '"'
+    };
+    function sh(cat, at) { return '<' + (SH[cat] || SH.malipo) + ' ' + (at || '') + '/>'; }
+    function fmtN(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+    function badgeSvg(it, size) {
+        var t = TIERC[it.tier] || TIERC.bronze, a = 'skb' + (++gid), on = !!it.earned, pct = Math.max(0, Math.min(100, it.pct || 0));
+        var h = '<svg viewBox="0 0 100 100" width="' + size + '" height="' + size + '" aria-hidden="true"><defs>'
+            + '<linearGradient id="' + a + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + t[0] + '"/><stop offset=".5" stop-color="' + t[1] + '"/><stop offset="1" stop-color="' + t[2] + '"/></linearGradient>'
+            + '<clipPath id="' + a + 'c">' + sh(it.cat) + '</clipPath></defs>';
+        if (on) {
+            h += sh(it.cat, 'fill="url(#' + a + 'g)" stroke="' + t[2] + '" stroke-width="1.5"')
+                + '<g transform="translate(50 50) scale(.76) translate(-50 -50)">' + sh(it.cat, 'fill="rgba(0,0,0,.16)" stroke="rgba(255,255,255,.6)" stroke-width="1.6"') + '</g>'
+                + '<g clip-path="url(#' + a + 'c)"><g transform="rotate(22 50 50)"><rect x="-40" y="-10" width="14" height="120" fill="#fff" opacity=".5"><animate attributeName="x" values="-40;130" dur="3.8s" begin="-' + (Math.random() * 3).toFixed(1) + 's" repeatCount="indefinite"/></rect></g></g>';
+        } else {
+            h += '<circle cx="50" cy="50" r="47" fill="none" stroke="#e2e6f3" stroke-width="4"/>'
+                + (pct > 0 ? '<circle cx="50" cy="50" r="47" fill="none" stroke="' + t[1] + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="' + (pct * 2.953).toFixed(1) + ' 400" transform="rotate(-90 50 50)"/>' : '')
+                + '<g transform="translate(50 50) scale(.8) translate(-50 -50)">' + sh(it.cat, 'fill="#eef0f8" stroke="#d5dae8" stroke-width="1.5"') + '</g>';
+        }
+        var ink = on ? '#fff' : '#a3acc4';
+        h += it.cat === 'streak'
+            ? '<text x="50" y="57" text-anchor="middle" font-size="30" font-weight="900" fill="' + ink + '" font-family="inherit">' + it.target + '</text><text x="50" y="71" text-anchor="middle" font-size="9" font-weight="800" letter-spacing="1.5" fill="' + ink + '" font-family="inherit">SIKU</text>'
+            : '<g transform="translate(30 30) scale(1.67)" fill="none" stroke="' + ink + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[it.glyph] || GLYPH.star) + '</g>';
+        if (!on) h += '<g transform="translate(74 74)"><circle r="13" fill="#64748b" stroke="#fff" stroke-width="2"/><rect x="-5" y="-1" width="10" height="8" rx="1.6" fill="#fff"/><path d="M-3.2-1v-2.4a3.2 3.2 0 0 1 6.4 0V-1" stroke="#fff" stroke-width="1.8" fill="none"/></g>';
+        return '<div class="sk-bd ' + (on ? 'on' : 'off') + '" style="--c:' + t[1] + ';width:' + size + 'px;height:' + size + 'px">' + h + '</svg></div>';
+    }
+    function tierOf(days) { return days >= 100 ? 'legend' : (days >= 30 ? 'diamond' : (days >= 14 ? 'gold' : (days >= 7 ? 'silver' : 'bronze'))); }
+    function allItems() {
+        var out = [];
+        if (S && S.enabled) S.badges.forEach(function (b) {
+            out.push({ id: 's' + b.days, cat: 'streak', tier: tierOf(b.days), glyph: 'flame', name: b.name, desc: 'Ingia kwa siku ' + b.days + ' mfululizo.', metric: 'streak', target: b.days,
+                value: Math.min(S.count, b.days), earned: b.earned, pct: b.earned ? 100 : Math.min(100, Math.round(S.count * 100 / b.days)), reward: b.reward });
+        });
+        if (A && A.enabled) A.items.forEach(function (x) { out.push(x); });
+        return out;
+    }
+    function progText(it) {
+        var u = { spent: '', buys: ' ununuzi', docs: ' hati', types: ' huduma', age: ' siku', streak: ' siku' }[it.metric] || '';
+        return it.metric === 'spent' ? 'Tsh ' + fmtN(it.value) + ' / ' + fmtN(it.target) : it.value + ' / ' + it.target + u;
+    }
+    function leftText(it) {
+        var n = it.target - it.value;
+        return it.metric === 'spent' ? 'Tsh ' + fmtN(n) : n + ({ buys: ' ununuzi', docs: ' hati', types: ' huduma', age: ' siku', streak: ' siku' }[it.metric] || '');
+    }
+    function achCell(it) {
+        return '<button type="button" class="sk-ac ' + (it.earned ? 'on' : 'off') + '" onclick="kpSk.detail(\'' + it.id + '\')">' + badgeSvg(it, 76) + '<b>' + esc(it.name) + '</b>'
+            + (it.earned ? '<em class="tn ' + it.tier + '">' + TNAME[it.tier] + '</em>' : '<em class="pg">' + progText(it) + '</em>') + '</button>';
+    }
+    function headline(d) {
+        if (d.repaired) return 'Streak imerudishwa!';
+        if (d.newBadge) return 'Hongera! Umepata badge mpya';
+        if (d.broke) return d.repair ? 'Streak yako imekatika' : 'Anza upya leo, bado unaweza!';
+        if (d.frozen) return 'Ngao imekuokoa!';
+        if (d.count === 1) return 'Safari yako imeanza!';
+        if (d.next && d.next.left === 1) return 'Umebakiza siku moja tu!';
+        return 'Unaendelea vizuri!';
+    }
+    function subline(d) {
+        if (d.repaired) return 'Siku ' + d.count + ' zimerudi. Sasa usikose tena!';
+        if (d.newBadge) return 'Umefikisha siku ' + d.newBadge.days + ' mfululizo: <b>' + esc(d.newBadge.name) + '</b>.';
+        if (d.broke) return 'Streak ya siku ' + d.broke + ' ilikatika. ' + (d.repair ? 'Bado unaweza kuirudisha leo.' : 'Rekodi yako bora ni siku ' + d.best + ', jaribu kuivunja.');
+        if (d.frozen) return 'Ulikosa siku ' + d.frozen + ', ngao ilitumika na streak yako iko salama.';
+        if (d.count === 1) return 'Ingia kila siku, kusanya badge na ujenge mnyororo wako.';
+        return 'Rudi kesho usivunje mnyororo wako.';
+    }
+
+    /* ---------- Madirisha ---------- */
+    function toast(t) {
+        var e = document.createElement('div'); e.className = 'sk-toast'; e.textContent = t; document.body.appendChild(e);
+        setTimeout(function () { e.classList.add('in'); }, 10); setTimeout(function () { e.classList.remove('in'); setTimeout(function () { e.remove(); }, 300); }, 2200);
+    }
+    function onKey(e) { if (e.key === 'Escape') closePop(); }
+    function enqueue(fn, delay) { Q.push(fn); if (!qrun) { qrun = true; setTimeout(pump, delay || 1500); } }
+    function pump() { var fn = Q.shift(); if (!fn) { qrun = false; return; } fn(); }
+    function closePop(silent) {
+        var o = $('skOv'); if (!o) { if (!silent && qrun) setTimeout(pump, 200); return; }
+        o.classList.remove('in'); document.body.classList.remove('sk-open');
+        setTimeout(function () { if (o.parentNode) o.parentNode.removeChild(o); }, 260);
+        document.removeEventListener('keydown', onKey);
+        if (silent !== true && qrun) setTimeout(pump, 380);
+    }
+    function confetti(box) {
+        var cols = ['#fbbf24', '#f97316', '#ef4444', '#a855f7', '#3b82f6', '#10b981'], h = '';
+        for (var i = 0; i < 30; i++) h += '<s style="left:' + Math.round(Math.random() * 100) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * .6).toFixed(2) + 's;animation-duration:' + (1.8 + Math.random() * 1.4).toFixed(2) + 's;transform:rotate(' + Math.round(Math.random() * 360) + 'deg)"></s>';
+        box.innerHTML = h;
+    }
+    function open(inner, label, cls) {
+        closePop(true);
+        var o = document.createElement('div'); o.id = 'skOv'; o.className = 'sk-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', label);
+        o.innerHTML = '<div class="sk-conf" id="skConf"></div><div class="sk-card ' + (cls || '') + '"><button type="button" class="sk-x" aria-label="Funga">&times;</button>' + inner + '</div>';
+        document.body.appendChild(o); document.body.classList.add('sk-open');
+        o.querySelector('.sk-x').onclick = function () { closePop(); };
+        document.addEventListener('keydown', onKey);
+        requestAnimationFrame(function () { o.classList.add('in'); });
+        return o;
+    }
+    function notes(d) {
+        var h = '';
+        if (d.frozen) h += '<div class="sk-note ice">' + shield(20) + '<span><b>Ngao ' + d.frozen + ' imetumika.</b> Streak yako ililindwa ulipokosa siku.</span></div>';
+        if (d.reward && (d.reward.coins || d.reward.freeze)) {
+            h += '<div class="sk-rw">' + (d.reward.coins ? '<span class="sk-chip coin"><i>K</i>+' + d.reward.coins + ' Karata</span>' : '') + (d.reward.freeze ? '<span class="sk-chip ice">' + shield(14) + '+' + d.reward.freeze + ' Ngao</span>' : '') + '</div>';
+        }
+        if (d.repair && !d.repaired) {
+            h += '<div class="sk-rep"><b>Rudisha streak ya siku ' + d.repair.lost + '</b><p>Lipa Karata ' + d.repair.cost + ' uendelee ulipoishia, kabla siku haijaisha.</p>'
+                + '<button type="button" class="sk-rb" id="skRb">Rudisha streak (Karata ' + d.repair.cost + ')</button><small id="skRm"></small></div>';
+        }
+        return h;
+    }
+    function showPop(d) {
+        var nb = d.newBadge ? '<div class="sk-nb">' + medal({ days: d.newBadge.days, name: d.newBadge.name, earned: true, reward: null }, true) + '</div>' : '';
+        var o = open('<div class="sk-fl">' + flame('sk-bigf', d.count) + '<div class="sk-glow"></div></div>'
+            + '<div class="sk-num"><b id="skN">' + Math.max(0, d.count - 1) + '</b><span>siku mfululizo</span></div>'
+            + '<h2>' + headline(d) + '</h2><p class="sk-sub">' + subline(d) + '</p>' + nb + notes(d) + week(d, false) + nextBar(d)
+            + '<button type="button" class="sk-go">' + (d.newBadge ? 'Sawa, nimeipenda!' : 'Endelea') + '</button>'
+            + '<small class="sk-foot">Rekodi yako bora: siku ' + d.best + (d.freezes ? ' · Ngao ' + d.freezes : '') + '</small>', 'Streak yako', d.count >= 30 ? (d.count >= 100 ? 'tv' : 'tb') : '');
+        o.querySelector('.sk-go').onclick = function () { closePop(); };
+        var rb = $('skRb'); if (rb) rb.onclick = repair;
+        var n = $('skN'), to = d.count;
+        setTimeout(function () { if (n) { n.textContent = to; n.classList.add('pop'); } }, 650);
+        if (d.newBadge) { confetti($('skConf')); if (navigator.vibrate) { try { navigator.vibrate([30, 40, 60]); } catch (e) {} } }
+        else if (navigator.vibrate) { try { navigator.vibrate(20); } catch (e) {} }
+    }
+    function repair() {
+        var b = $('skRb'), m = $('skRm'); if (!b || b.disabled) return;
+        b.disabled = true; b.textContent = 'Inarudisha...';
+        api('/api/streak/repair', 'POST').then(function (j) {
+            if (j && j.enabled) {
+                S = j; if (typeof j.coins === 'number') setCoins(j.coins);
+                renderCard(); closePop(true); setTimeout(function () { showPop(S); }, 320);
+            } else {
+                b.disabled = false; b.textContent = 'Rudisha streak (Karata ' + (S && S.repair ? S.repair.cost : '') + ')';
+                if (m) m.textContent = (j && j.error) || 'Imeshindwa. Jaribu tena.';
+            }
+        }).catch(function () { b.disabled = false; b.textContent = 'Jaribu tena'; if (m) m.textContent = 'Hakuna mtandao.'; });
+    }
+    function detail(id) {
+        var it = allItems().filter(function (x) { return x.id === id; })[0]; if (!it) return;
+        var rw = it.reward ? rewardText(it.reward) : '';
+        var o = open('<div class="sk-dt">' + badgeSvg(it, 150) + '<em class="tn ' + it.tier + '">' + TNAME[it.tier] + '</em><h2>' + esc(it.name) + '</h2><p class="sk-sub">' + esc(it.desc) + '</p>'
+            + (it.earned ? '<div class="sk-ok">' + check() + 'Umeipata!</div>' : '<div class="sk-bar"><i style="width:' + Math.max(4, it.pct || 0) + '%"></i></div><p class="sk-hint">' + progText(it) + ' · imebaki ' + leftText(it) + '</p>')
+            + (rw ? '<p class="sk-hint"><span class="sk-gift">Zawadi: ' + rw + '</span></p>' : '')
+            + '<button type="button" class="sk-go">Sawa</button></div>', it.name, '');
+        o.querySelector('.sk-go').onclick = function () { closePop(); };
+    }
+    function showAchPop(ids) {
+        var its = allItems().filter(function (x) { return ids.indexOf(x.id) > -1; }); if (!its.length) return pump();
+        var shown = its.slice(0, 6), big = shown.length === 1;
+        var o = open('<h2 class="sk-th">Umefungua badge mpya!</h2><p class="sk-sub">' + (big ? esc(its[0].name) : 'Umepata badge ' + its.length + (its.length > 6 ? ' (zinaonyeshwa 6)' : '')) + '</p>'
+            + '<div class="sk-new">' + shown.map(function (it) { return '<div class="sk-nw">' + badgeSvg(it, big ? 140 : 84) + '<b>' + esc(it.name) + '</b></div>'; }).join('') + '</div>'
+            + '<button type="button" class="sk-go">Safi!</button>', 'Badge mpya', '');
+        o.querySelector('.sk-go').onclick = function () { closePop(); };
+        confetti($('skConf')); if (navigator.vibrate) { try { navigator.vibrate([30, 40, 60]); } catch (e) {} }
+    }
+    function top() {
+        var o = open('<h2 class="sk-th">Wanaoongoza</h2><p class="sk-sub">Streak ndefu zaidi zinazoendelea sasa</p><ol class="sk-top" id="skTop"><li class="ld">Inapakia...</li></ol>', 'Wanaoongoza', 'sk-list');
+        api('/api/streak/top').then(function (j) {
+            var ul = $('skTop'); if (!ul) return;
+            var rows = (j && j.top) || [];
+            ul.innerHTML = rows.length ? rows.map(function (r) {
+                return '<li class="' + (r.me ? 'me' : '') + '"><em class="r' + (r.rank <= 3 ? r.rank : '') + '">' + r.rank + '</em><b>' + esc(r.name) + (r.me ? ' (wewe)' : '') + '</b><span>' + flame('sk-mf', r.days) + r.days + '</span></li>';
+            }).join('') : '<li class="ld">Bado hakuna wa kuonyesha. Kuwa wa kwanza!</li>';
+        }).catch(function () { var ul = $('skTop'); if (ul) ul.innerHTML = '<li class="ld">Imeshindwa kupakia.</li>'; });
+        return o;
+    }
+    function share() {
+        if (!S) return;
+        var t = 'Nina streak ya siku ' + S.count + ' kwenye KarataPro! Ingia kila siku ukusanye badge.', u = location.origin;
+        if (navigator.share) { navigator.share({ title: 'KarataPro', text: t, url: u }).catch(function () {}); }
+        else if (navigator.clipboard) { navigator.clipboard.writeText(t + ' ' + u).then(function () { toast('Imenakiliwa. Isambaze kwa marafiki!'); }, function () { toast(t); }); }
+        else toast(t);
+    }
+
+    /* ---------- Kalenda ya mwezi ---------- */
+    function calendar(d) {
+        var t = new Date(d.today + 'T00:00:00Z'), y = t.getUTCFullYear(), m = t.getUTCMonth(), has = logMap(d);
+        var first = new Date(Date.UTC(y, m, 1)), lead = (first.getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), h = '';
+        DAYS.forEach(function (x) { h += '<span class="hd">' + x + '</span>'; });
+        for (var i = 0; i < lead; i++) h += '<span></span>';
+        for (var k = 1; k <= days; k++) {
+            var date = y + '-' + ('0' + (m + 1)).slice(-2) + '-' + ('0' + k).slice(-2), diff = Math.round((new Date(date + 'T00:00:00Z') - t) / 86400000), st = statusOf(d, date, diff, has);
+            h += '<span class="c ' + st + '">' + (st === 'ice' ? shield(14) : k) + '</span>';
+        }
+        return '<div class="sk-cal"><h4>' + MONTHS[m] + ' ' + y + '</h4><div class="sk-cg">' + h + '</div><p class="sk-key"><i class="d"></i>Umeingia <i class="f"></i>Ngao <i class="t"></i>Leo</p></div>';
+    }
+
+    /* ---------- Kadi ya Profile ---------- */
+    function renderCard() {
+        var el = $('pfStreak'); if (!el) return;
+        var hasS = !!(S && S.enabled), hasA = !!(A && A.enabled);
+        if (!hasS && !hasA) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
+        var items = allItems(), earnedAll = items.filter(function (x) { return x.earned; }).length, h = '<div class="sk-pc">';
+        if (hasS) {
+            var d = S;
+            h += '<div class="sk-pc-h"><span class="sk-pc-ic">' + flame('sk-pf', d.count) + '</span><div><b>Siku ' + d.count + ' mfululizo</b><small>Rekodi yako bora: siku ' + d.best + '</small></div><em class="ck" title="Leo umeingia">' + check() + '</em></div>'
+                + week(d, true) + nextBar(d)
+                + '<div class="sk-st"><div class="ice">' + shield(18) + '<b>' + d.freezes + '/' + d.maxFreezes + '</b><small>Ngao</small></div><div class="gold">' + trophy() + '<b>' + d.best + '</b><small>Rekodi</small></div><div class="vio">' + ico('<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>', 18) + '<b>' + earnedAll + '/' + items.length + '</b><small>Badge</small></div></div>'
+                + '<p class="sk-fz">' + shield(14) + (d.freezes ? 'Ngao inakulinda ukikosa siku moja.' : 'Huna ngao. Pata moja kwa kufikisha siku 3.') + '</p>'
+                + (d.repair ? '<div class="sk-rep"><b>Streak ya siku ' + d.repair.lost + ' ilikatika leo</b><p>Irudishe kwa Karata ' + d.repair.cost + ' kabla siku haijaisha.</p><button type="button" class="sk-rb" onclick="kpSk.repairCard(this)">Rudisha streak (Karata ' + d.repair.cost + ')</button><small></small></div>' : '');
+        }
+        h += '<div class="sk-sec"><h3>Mafanikio</h3><span>' + earnedAll + '/' + items.length + '</span></div>';
+        if (hasA) {
+            var m = A.metrics;
+            h += '<div class="sk-money"><div><b>Tsh ' + fmtN(m.spent) + '</b><small>Umetumia jumla</small></div><div><b>' + m.docs + '</b><small>Hati</small></div><div><b>' + m.age + '</b><small>Siku nasi</small></div></div>';
+        }
+        var tabs = CATS.filter(function (c) { return items.some(function (x) { return x.cat === c[0]; }); });
+        if (!tabs.some(function (c) { return c[0] === ACT; }) && tabs.length) ACT = tabs[0][0];
+        h += '<div class="sk-tabs">' + tabs.map(function (c) {
+            var all = items.filter(function (x) { return x.cat === c[0]; }), n = all.filter(function (x) { return x.earned; }).length;
+            return '<button type="button" class="' + (c[0] === ACT ? 'on' : '') + '" onclick="kpSk.tab(\'' + c[0] + '\')">' + c[1] + '<i>' + n + '/' + all.length + '</i></button>';
+        }).join('') + '</div>'
+            + '<div class="sk-grid">' + items.filter(function (x) { return x.cat === ACT; }).map(achCell).join('') + '</div>';
+        h += '<div class="sk-act">' + (hasS ? '<button type="button" onclick="kpSk.cal()">' + cal() + 'Kalenda</button><button type="button" onclick="kpSk.share()">' + shareI() + 'Shiriki</button><button type="button" onclick="kpSk.top()">' + trophy() + 'Wanaoongoza</button>' : '') + '</div>'
+            + (hasS && calOpen ? calendar(S) : '') + (hasS ? '<p class="sk-tip">Ingia kila siku usivunje mnyororo. Ukikosa siku moja bila ngao, unaanza upya.</p>' : '') + '</div>';
+        el.innerHTML = h; watch();
+    }
+    window.kpSk = {
+        cal: function () { calOpen = !calOpen; renderCard(); },
+        tab: function (c) { ACT = c; renderCard(); },
+        detail: detail, share: share, top: top,
+        repairCard: function (btn) {
+            var m = btn.parentNode.querySelector('small'); btn.disabled = true; btn.textContent = 'Inarudisha...';
+            api('/api/streak/repair', 'POST').then(function (j) {
+                if (j && j.enabled) { S = j; if (typeof j.coins === 'number') setCoins(j.coins); renderCard(); showPop(S); }
+                else { btn.disabled = false; btn.textContent = 'Rudisha streak (Karata ' + (S && S.repair ? S.repair.cost : '') + ')'; if (m) m.textContent = (j && j.error) || 'Imeshindwa.'; }
+            }).catch(function () { btn.disabled = false; btn.textContent = 'Jaribu tena'; });
+        }
+    };
+
+    /* ---------- Mtiririko ---------- */
+    function run() {
+        var u = me(); if (!u) return;
+        busy = true; var id = u.id;
+        api('/api/streak/checkin', 'POST').then(function (d) {
+            busy = false; doneFor = id; S = d && d.enabled ? d : null;
+            if (S && typeof S.coins === 'number') setCoins(S.coins);
+            renderCard();
+            if (S) {
+                var key = 'kp_sk_' + id, seen = ''; try { seen = localStorage.getItem(key) || ''; } catch (e) {}
+                if (S.new || seen !== S.today) {
+                    try { localStorage.setItem(key, S.today); } catch (e) {}
+                    enqueue(function () { showPop(S); }, 1500);
+                }
+            }
+            fetchAch();
+        }).catch(function () { busy = false; doneFor = null; });
+    }
+    function fetchAch() {
+        return api('/api/achievements').then(function (j) {
+            lastAch = Date.now();
+            if (!j || !j.enabled) return;
+            A = j; renderCard();
+            if (j.new && j.new.length) enqueue(function () { showAchPop(j.new); }, 900);
+        }).catch(function () {});
+    }
+    function watch() {
+        var el = $('pfStreak');
+        if (!el || el._w || !('IntersectionObserver' in window)) return;
+        el._w = 1;
+        io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting && authed() && doneFor !== null && Date.now() - lastAch > 30000) fetchAch(); });
+        });
+        io.observe(el);
+    }
+    function tick() {
+        if (!authed()) { if (doneFor !== null) { doneFor = null; S = null; A = null; renderCard(); } return; }
+        if (busy) return;
+        if (doneFor !== me().id) run();
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && S && S.today !== eatToday()) doneFor = null;   // siku mpya wakati app ilikuwa wazi
+    });
+    setInterval(tick, 3000); setTimeout(tick, 800);
+    window.kpStreakRender = renderCard;
+})();
+
+;
+/* Ujumbe wa ukaribisho kwa mtu aliyejisajili sasa hivi (unaonekana mara moja baada ya kufungua akaunti). */
+(function () {
+    'use strict';
+    var el = null;
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function close() { if (!el) return; var e = el; el = null; e.classList.add('out'); setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 240); }
+    function cost(k) { try { return window.kpCoins ? window.kpCoins(k) : ''; } catch (e) { return ''; } }
+    function confetti(host) {
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var cols = ['#fde047', '#f472b6', '#34d399', '#60a5fa', '#fff', '#fb923c'];
+        for (var i = 0; i < 26; i++) {
+            var s = document.createElement('i'); s.className = 'kw-cf';
+            s.style.cssText = 'left:' + (6 + Math.random() * 88) + '%;background:' + cols[i % cols.length] + ';animation-delay:' + (Math.random() * .6) + 's;animation-duration:' + (2 + Math.random() * 1.6) + 's';
+            host.appendChild(s);
+        }
+    }
+    window.kpShowWelcome = function (user) {
+        if (el) return;
+        var first = esc(((user && user.fullName) || '').trim().split(/\s+/)[0] || 'Rafiki');
+        el = document.createElement('div'); el.className = 'kw'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Karibu KarataPro');
+        el.innerHTML = '<div class="kw-card">'
+            + '<div class="kw-hero"><img class="kw-logo" src="/icons/icon-192.png" alt="" width="64" height="64"><h2>Karibu KarataPro, ' + first + '! 🎉</h2><p>Akaunti yako iko tayari. Tunafurahi kuwa nawe.</p></div>'
+            + '<div class="kw-body">'
+            + '<h3>Unaanza hivi, ni rahisi:</h3>'
+            + '<ol class="kw-steps">'
+            + '<li><b>1</b><span><strong>Nunua Karata</strong>Lipa kwa M-Pesa, Mixx, Halopesa au Airtel.</span></li>'
+            + '<li><b>2</b><span><strong>Jaza taarifa</strong>Chagua huduma kisha weka maelezo yako.</span></li>'
+            + '<li><b>3</b><span><strong>Pakua PDF</strong>Hati yako iko tayari kwa dakika chache.</span></li>'
+            + '</ol>'
+            + '<div class="kw-chips"><span>TIN <em>' + esc(cost('tin')) + '</em></span><span>Business License <em>' + esc(cost('bl')) + '</em></span><span>Sticker <em>' + esc(cost('sticker')) + '</em></span><span>NIDA <em>' + esc(cost('nida')) + '</em></span></div>'
+            + '<button type="button" class="kw-main" data-a="buy">Nunua Karata ya Kwanza</button>'
+            + '<div class="kw-row"><button type="button" class="kw-alt" data-a="go">Anza kutengeneza</button><button type="button" class="kw-alt wa" data-a="group">Join group</button></div>'
+            + '<button type="button" class="kw-later" data-a="close">Baadaye</button>'
+            + '</div></div>';
+        document.body.appendChild(el);
+        confetti(el);
+        el.addEventListener('click', function (e) {
+            if (e.target === el) { close(); return; }
+            var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a');
+            if (a === 'buy') { close(); try { switchView('wallet'); } catch (x) {} }
+            else if (a === 'go') { close(); try { if (typeof oeOpenSheet === 'function') oeOpenSheet('create'); } catch (x) {} }
+            else if (a === 'group') { try { joinGroup(); } catch (x) {} }
+            else close();
+        });
+    };
+})();
+
+;
+/* Kuchagua aina ya akaunti: ya kawaida kwanza, ya haraka kwa kuelewa hatari zake */
+(function () {
+    const $ = id => document.getElementById(id);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const btn = (cls, text, run) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', run); return b; };
+    const sheet = el('div'); sheet.id = 'kpiSheet';
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+    sheet.addEventListener('click', e => { if (e.target === sheet) close(); });
+    document.body.appendChild(sheet);
+    let from = '';
+    const close = () => sheet.classList.remove('open');
+    const row = (ok, text) => { const r = el('li', ok ? 'ok' : 'no'); r.append(el('i', '', ok ? '✓' : '!'), el('span', '', text)); return r; };
+
+    window.kpiOpen = function (kind, origin) {
+        from = origin || '';
+        sheet.textContent = '';
+        const box = el('div', 'kpi-box');
+        if (kind === 'guard') {
+            sheet.setAttribute('aria-label', 'Linda akaunti yako');
+            box.append(el('h3', '', 'Linda akaunti yako kwanza'),
+                el('p', '', 'Akaunti hii haina simu wala nenosiri lako mwenyewe. Ukipoteza simu au ukisafisha data, pesa na Karata zako zitapotea na hatutaweza kuzirejesha.'),
+                el('p', '', 'Inachukua sekunde 20. Karata na hati zako zote zinabaki.'),
+                btn('kpi-main', 'Linda akaunti sasa', () => { close(); kpUpgradeOpen(); }),
+                btn('kpi-alt', 'Si sasa', close));
+        } else {
+            sheet.setAttribute('aria-label', 'Jaribu bila kujisajili');
+            const list = el('ul', 'kpi-list');
+            list.append(row(true, 'Unaanza ndani ya sekunde 5, bila kujaza chochote.'),
+                row(true, 'Ukitaka, unaboresha baadaye na Karata zako zinabaki.'),
+                row(false, 'Akaunti inakaa kwenye simu hii tu. Ukipoteza simu au ukisafisha data, unapoteza akaunti na Karata.'),
+                row(false, 'Hatuna simu wala barua pepe yako, kwa hiyo nenosiri likipotea hatuwezi kukusaidia.'));
+            box.append(el('h3', '', 'Jaribu bila kujisajili'), el('p', '', 'Njia ya haraka, lakini ina mipaka. Soma kabla ya kuendelea:'), list,
+                btn('kpi-main', 'Fungua akaunti ya kawaida (inapendekezwa)', () => { close(); goRegister(); }),
+                btn('kpi-alt', 'Naelewa, endelea bila kujisajili', () => { close(); goInstant(); }));
+        }
+        sheet.append(box);
+        sheet.classList.add('open');
+    };
+    function goRegister() { if (typeof kpWelcomeClose === 'function') kpWelcomeClose(); if (typeof openAuthModal === 'function') openAuthModal('register'); }
+    function goInstant() {
+        if (typeof kpWelcomeClose === 'function') kpWelcomeClose();
+        if (typeof closeAuthModal === 'function') closeAuthModal();
+        kpInstantStart();
+    }
+    /* Ukaribisho: "Jaribu bila kujisajili" kwanza inaeleza hatari */
+    const go = window.kpWelcomeGo;
+    window.kpWelcomeGo = function (a) { if (a === 'instant') { kpiOpen('warn', 'welcome'); return; } go(a); };
+    window.kpGuardPay = function () { kpiOpen('guard'); };
+
+    /* Kiungo kwenye fomu ya Jisajili (si wakati wa kuboresha akaunti) */
+    const fast = $('authFast');
+    const _mode = window.setAuthMode;
+    if (fast && typeof _mode === 'function') window.setAuthMode = function (m) {
+        _mode.apply(this, arguments);
+        fast.style.display = m === 'register' && !(typeof currentUser !== 'undefined' && currentUser) ? 'block' : 'none';
+    };
+    const _upg = window.kpUpgradeOpen;
+    if (_upg) window.kpUpgradeOpen = function () { _upg.apply(this, arguments); if (fast) fast.style.display = 'none'; };
+
+    /* Kadi ya taarifa: huwezi kuendelea kabla ya kunakili au kupakua */
+    let saved = false;
+    const card = $('kpCard'), ok = card && card.querySelector('.kpc-ok');
+    const mark = () => { saved = true; if (ok) { ok.disabled = false; ok.textContent = 'Nimehifadhi, endelea'; } };
+    ['kpCopy', 'kpCardPng'].forEach(n => { const f = window[n]; if (f) window[n] = function () { mark(); return f.apply(this, arguments); }; });
+    const _close = window.kpCardClose;
+    if (card && ok && _close) {
+        window.kpCardClose = function () { if (saved) _close.apply(this, arguments); };
+        new MutationObserver(() => { if (card.classList.contains('open')) { saved = false; ok.disabled = true; ok.textContent = 'Nakili au pakua kwanza'; } })
+            .observe(card, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    /* Kikumbusho cha Home kwa akaunti ya haraka */
+    const nudge = $('kpLinda');
+    const paint = () => { if (nudge) nudge.hidden = !(typeof currentUser !== 'undefined' && currentUser && currentUser.isInstant); };
+    const _ui = window.updateUserUI;
+    if (typeof _ui === 'function') window.updateUserUI = function () { const r = _ui.apply(this, arguments); paint(); return r; };
+    setInterval(paint, 3000); paint();
+})();
+
+;
+// Vitabu vya maelekezo kwenye Home (havihusu TIN, Leseni wala NIDA). Kitabu kikibonyezwa kinafunguka uwanja mzima.
+(function () {
+    var box = document.getElementById('nkBooks');
+    if (!box) return;
+
+    // Maelezo yanayofanana kwenye huduma zote zenye "Fungua & Pakua"
+    function lipa(extra) {
+        return ['Fungua na upakue',
+            'Ukiridhika na mwonekano, bonyeza "Fungua & Pakua". Kama hujajisajili, app itakuomba ufungue akaunti kwanza. Hapo ndipo Karata zinakatwa na alama ya "Hakiki" inaondoka. Kisha chagua aina ya faili unayotaka: ' + extra + '.'];
+    }
+    var SHARED_TIPS = ['Kuhakiki ni bure. Rekebisha kila kitu kabla ya kubonyeza "Fungua & Pakua".',
+        'Pakua faili zako zote kabla ya kubonyeza "Mpya" au kufunga app. Ukifanya hivyo, itabidi ufungue tena.'];
+    var SHARED_QA = [
+        ['Nimepakua, faili iko wapi?', 'Angalia folda ya "Downloads" kwenye simu au kompyuta. Kama hulioni, bonyeza "Pakua tena". Kwa picha, unaweza pia kuishikilia kisha uchague "Save image".'],
+        ['Karata hazitoshi, nifanyeje?', 'Funga kitabu hiki, bonyeza "Karata" kwenye menyu, kisha nunua kifurushi. Kitabu cha "Kulipia" kinaeleza kila hatua.']];
+
+    var B = [
+    { k: 'pay', t: 'Kulipia: kununua Karata', c: '#4635d6',
+      intro: 'Karata ndizo unazotumia kufungua na kupakua hati. Hapa utajifunza kuzinunua kwa simu yako, na cha kufanya malipo yakichelewa.',
+      need: ['Simu yenye pesa ya kutosha kwenye M-Pesa, Mixx, Airtel Money, HaloPesa au AzamPesa', 'PIN yako ya pesa mtandao', 'Intaneti inayofanya kazi'],
+      s: [
+        ['Ingia kwenye akaunti', 'Bonyeza "Ingia" kama tayari una akaunti. Kama ni mara ya kwanza, chagua "Jisajili": namba ya simu ni lazima, na nenosiri liwe na herufi 8 au zaidi. Jina na barua pepe unaweza kuacha. Karata unazonunua zinahifadhiwa kwenye akaunti hii.'],
+        ['Fungua ukurasa wa Karata', 'Kwenye menyu ya chini bonyeza "Karata". Utaona salio lako la sasa na orodha ya vifurushi.'],
+        ['Chagua kifurushi', 'Vifurushi vya Karata vinakupa idadi fulani ya Karata. Vifurushi vya Unlimited vinakuruhusu kutengeneza hati bila kukatwa Karata kwa siku ulizolipia. Bonyeza unachotaka; bei inaonekana hapo hapo.'],
+        ['Andika namba itakayolipa', 'Andika namba ya simu yenye pesa, kwa mfano 0754123456. Si lazima iwe namba uliyojisajili nayo. Mtandao unaweza kuuacha "Otomatiki" au ukauchagua mwenyewe.'],
+        ['Bonyeza "Lipa Sasa" na uweke PIN', 'Ujumbe wa malipo utatokea kwenye simu uliyoiandika. Hakikisha kiasi ni sahihi, kisha weka PIN mara moja tu.'],
+        ['Subiri salio lisasishwe', 'Baki kwenye ukurasa huu. App inasubiri uthibitisho kwa takribani dakika moja, kisha salio linaongezeka lenyewe. Muda ukiisha bila uthibitisho, bonyeza "Hakiki malipo sasa".']],
+      tips: ['Ukishaweka PIN, usilipe tena. Malipo yakichelewa, Karata zitaingia zenyewe yakithibitishwa.', 'Hakikisha simu inayolipa iko karibu na imewashwa.'],
+      qa: [
+        ['Ujumbe wa PIN haukuja', 'Hakikisha namba na mtandao ni sahihi na simu ina mtandao. Kama hukupata ujumbe wowote, unaweza kujaribu tena.'],
+        ['Pesa imekatwa lakini Karata sijaziona', 'Usilipe tena. Fungua ukurasa wa Karata, subiri kidogo, kisha bonyeza kuhakiki. Zisipoingia, wasiliana nasi ukiwa na ujumbe wa muamala.'],
+        ['Nimesahau nenosiri', 'Wasiliana na admin kupitia Group la WhatsApp au namba iliyo kwenye ukurasa wa kuingia. Atakupa nenosiri la muda; ukiingia, weka jipya.']],
+      go: 'Nunua Karata' },
+    { k: 'sticker', t: 'Sticker', c: '#d9467a',
+      intro: 'Tengeneza sticker ya Lipa Namba, Uwakala au Lipa Benki ya kubandika dukani au kwenye biashara yako.',
+      need: ['Lipa Namba, namba ya uwakala au namba ya akaunti ya benki', 'Jina la biashara au mmiliki, kama lilivyosajiliwa', 'Karata za kutosha: Sticker inakatwa unapobonyeza "Generate Sticker"'],
+      s: [
+        ['Chagua aina na mtandao', 'Chagua "Lipa Namba" kwa wateja wanaolipia bidhaa, "Uwakala" kwa namba ya wakala, au "Lipa Benki" kwa akaunti ya benki. Kisha chagua mtandao au benki husika.'],
+        ['Jaza taarifa', 'Andika namba (tarakimu tu) na jina la biashara au mmiliki. Mji au wilaya si lazima. Bonyeza "Futa" ukitaka kuanza upya.'],
+        ['Hakiki kisha "Generate Sticker"', 'Soma namba tarakimu moja moja na uangalie jina. Kosa moja linaweza kupeleka pesa kwa mtu mwingine. Ukishahakikisha, bonyeza "Generate Sticker"; Karata inakatwa hapa.'],
+        ['Pakua', 'Chagua "Download PNG" kwa picha, au "Download PDF" kwa kuchapisha. "Sticker Mpya" inaanza sticker nyingine.']],
+      tips: ['Kwenye Sticker, kubonyeza "Hariri" kisha kutengeneza tena kunakata Karata tena. Hakiki vizuri mapema.', 'Kabla ya kubandika, jaribu namba kwa kutuma kiasi kidogo.'],
+      qa: SHARED_QA, go: 'Anza sasa' },
+    { k: 'cardcopy', t: 'Nakala ya Kadi', c: '#0b7fc4',
+      intro: 'Piga picha kadi yako mbele na nyuma, app iinyooshe na kuisafisha, kisha upate nakala iliyopangwa kwenye karatasi ya A4 tayari kuchapisha.',
+      need: ['Kadi halisi: Mpiga Kura, NHIF, Leseni, Gari, Kliniki au nyingine', 'Mahali penye mwanga mzuri na meza yenye rangi tofauti na kadi'],
+      s: [
+        ['Chagua aina ya kadi', 'Bonyeza aina inayolingana na kadi yako. Kama haimo, chagua "Nyingine".'],
+        ['Pakia picha ya mbele na ya nyuma', 'Gusa kisanduku cha "MBELE" upige au uchague picha, kisha "NYUMA". Weka kadi juu ya meza, piga ukiwa juu yake moja kwa moja, bila kivuli wala mng\u2019ao. Kama umezibadilisha, bonyeza "Badilishana".'],
+        ['Nyoosha kadi', 'Bonyeza "Nyoosha" na uhakikishe alama nne ziko kwenye pembe nne za kadi. Kitufe cha kuzungusha kinageuza picha iliyolala upande.'],
+        ['Chagua usafi na mpangilio', '"Rangi Safi" inabakiza rangi, "Mashine Copy" na "Nyeusi Safi" zinatoa nakala kama ya mashine, "Asili" haibadilishi picha. Chagua mpangilio wa A4 (juu na chini, pembeni, nakala 2 au 4). Unaweza kuongeza muhuri wa maandishi kama "NAKALA".'],
+        lipa('A4 PDF, A4 PNG au Kadi Tu PNG')],
+      tips: SHARED_TIPS.concat(['Unapochapisha, chagua ukubwa halisi (100%) ili kadi isikue wala kupungua.']),
+      qa: [['Maandishi hayasomeki', 'Piga picha upya kwenye mwanga mzuri, kisha ongeza kidogo "Ukali" kwenye "Marekebisho ya Mwanga & Ukali".']].concat(SHARED_QA), go: 'Anza sasa' },
+    { k: 'wakala', t: 'Bango la Wakala', c: '#7c3aed',
+      intro: 'Tengeneza bango moja linaloonyesha mitandao na namba zote unazohudumia, pamoja na jina la duka lako.',
+      need: ['Jina la duka, simu, mahali na saa za kazi', 'Namba zako za uwakala au lipa namba za kila mtandao unaotaka kuonyesha'],
+      s: [
+        ['Chagua mpangilio na rangi', '"Bango Ukutani" ni la kubandika, "Standee Mezani" ni la kusimamisha mezani, "Dirishani" ni pana kwa dirisha. Kisha chagua rangi unayopenda.'],
+        ['Jaza taarifa za duka', 'Andika jina la duka, ujumbe wa kuvutia wateja (unaweza kuchagua uliotayari), simu, mahali na saa za kazi.'],
+        ['Weka tiki kwenye mitandao', 'Weka tiki kwa kila huduma unayotoa na uandike namba yake na jina. "Simu Pekee", "Benki Pekee", "Zote" na "Ondoa Zote" zinachagua kwa haraka.'],
+        lipa('PNG au A4 PDF')],
+      tips: SHARED_TIPS.concat(['Hakiki kila namba kwenye bango kabla ya kuchapisha.']), qa: SHARED_QA, go: 'Anza sasa' },
+    { k: 'nauli', t: 'Stika ya Nauli', c: '#dc4c3f',
+      intro: 'Stika ya "Lipa Nauli Hapa" kwa Bodaboda, Bajaji, Taxi au Daladala, ili abiria walipe kwa simu.',
+      need: ['Lipa Namba yako', 'Namba ya usajili ya chombo', 'Jina na simu ya dereva au biashara'],
+      s: [
+        ['Chagua chombo', 'Chagua Bodaboda, Bajaji, Taxi/Bolt au Daladala.'],
+        ['Chagua mtandao na idadi', 'Chagua mtandao au benki ya Lipa Namba yako. Kisha chagua stika ngapi kwenye karatasi ya A4: 1 kubwa, 2 au 4.'],
+        ['Jaza taarifa', 'Andika kichwa cha stika, Lipa Namba, namba ya chombo, aina ya mmiliki (Dereva au Biashara), jina, simu na mji.'],
+        ['Hakiki Lipa Namba', 'Linganisha Lipa Namba kwenye mwonekano na ile halisi, tarakimu kwa tarakimu.'],
+        lipa('PNG au A4 PDF')],
+      tips: SHARED_TIPS.concat(['Chapisha kwenye karatasi ya sticker na uikate kwenye mistari.']), qa: SHARED_QA, go: 'Anza sasa' },
+    { k: 'tozo', t: 'Bango la Tozo', c: '#0d9488',
+      intro: 'Bango linaloonyesha tozo za kutoa na kutuma pesa, ili wateja wako waone viwango kwa urahisi.',
+      need: ['Viwango vya tozo vya sasa kutoka kwa mtandao au benki husika', 'Jina la duka, simu na mahali'],
+      s: [
+        ['Chagua mtandao na mkao', 'Chagua mtandao mmoja, au "Zote Pamoja". Chagua karatasi Wima au Ulalo.'],
+        ['Jaza taarifa za duka', 'Andika jina la duka, simu, tarehe ya sasisho, mahali na maelezo ya chini.'],
+        ['Rekebisha jedwali la tozo', 'Gusa namba yoyote kwenye jedwali uibadilishe. "+ Ongeza Mstari" unaongeza kiwango, alama ya × inaondoa mstari, na "Rudisha Viwango vya Awali" inarudisha jedwali la mwanzo.'],
+        lipa('PNG au A4 PDF')],
+      tips: SHARED_TIPS.concat(['Viwango vilivyomo ni vya kuanzia tu. Vilinganishe na vya sasa kabla ya kuchapisha.']), qa: SHARED_QA, go: 'Anza sasa' },
+    { k: 'passport', t: 'Passport Size', c: '#4635d6',
+      intro: 'Geuza picha ya kawaida kuwa picha ya passport: background inaondolewa, unaweza kuweka suti, na unapata ukubwa wa kutuma mtandaoni au wa kuchapisha.',
+      need: ['Picha ya uso iliyo wazi, ukiangalia mbele', 'Mwanga wa kutosha, bila kofia wala miwani ya jua'],
+      s: [
+        ['Pakia picha ya uso', 'Gusa "Pakia Picha ya Uso". Picha ionyeshe kichwa na mabega, na ukuta nyuma usio na vitu vingi.'],
+        ['Ondoa background na chagua suti', 'Background inaondolewa; chagua rangi mpya ya nyuma. "Rudisha Asili" inarudisha picha ya mwanzo. Suti ni hiari.'],
+        ['Chagua matumizi na karatasi', 'Chagua unakoipeleka (Passport TZ, Ajira, HESLB, TCU, NACTVET au e-Visa); kila moja ina ukubwa wake. Kwa kuchapisha chagua 4×6" au A4.'],
+        ['Kaza uso katikati', 'Fungua "Marekebisho ya Picha & Suti" utumie Zoom na Sogeza mpaka uso ukae katikati. Rekebisha mwangaza na ukubwa wa suti ikihitajika.'],
+        lipa('Portal JPEG ya kutuma mtandaoni, au Print Sheet (PDF au PNG) ya kuchapisha')],
+      tips: SHARED_TIPS.concat(['Hakikisha masharti ya picha ya mahali unapoipeleka kabla ya kutuma.']),
+      qa: [['Kingo za nywele hazikukatwa vizuri', 'Tumia picha yenye ukuta mmoja wa rangi tofauti na nywele, kisha pakia upya.']].concat(SHARED_QA), go: 'Anza sasa' },
+    { k: 'sigstamp', t: 'Sahihi & Muhuri', c: '#d97706',
+      intro: 'Toa karatasi na vivuli kwenye picha ya sahihi au muhuri, upate picha safi isiyo na background ya kuweka kwenye nyaraka.',
+      need: ['Sahihi au muhuri WAKO mwenyewe (au ulioruhusiwa kuutumia)', 'Karatasi nyeupe isiyo na mistari'],
+      s: [
+        ['Andaa karatasi', 'Saini au gonga muhuri kwenye karatasi nyeupe, kisha piga picha kwenye mwanga mzuri bila kivuli cha simu.'],
+        ['Pakia na uikate', 'Gusa "Pakia Sahihi / Muhuri". "Zungusha 90°" inageuza picha, na "Kata pembe tupu" inaondoa nafasi iliyobaki.'],
+        ['Safisha', 'Chagua preset au rangi ya wino. Sogeza "Usafi wa Karatasi" mpaka karatasi ipotee bila kufuta wino, na "Uzito wa Wino" kuukoleza.'],
+        lipa('Transparent PNG (bila background), PNG yenye nyeupe au PDF')],
+      tips: SHARED_TIPS.concat(['Usitumie sahihi wala muhuri wa mtu au taasisi bila ruhusa. Ni kosa kisheria.']), qa: SHARED_QA, go: 'Anza sasa' },
+    { k: 'idcard', t: 'Kadi ya Kazi / VICOBA', c: '#0e8f6e',
+      intro: 'Tengeneza kitambulisho cha mwanachama au mfanyakazi, chenye upande wa mbele na nyuma, kwa ukubwa wa kadi ya kawaida.',
+      need: ['Picha ya mwenye kadi', 'Nembo ya kikundi au taasisi na sahihi', 'Ruhusa ya kikundi au taasisi husika'],
+      s: [
+        ['Chagua upande', 'Chagua "Mbele & Nyuma", "Mbele Tu" au "Nyuma Tu". Akaunti yako ina muonekano wake wa kadi.'],
+        ['Pakia picha, nembo na sahihi', '"Picha" inaondoa background yenyewe. "Nembo" ni alama ya kikundi. "Sahihi" unaweza kupakia. "Ondoa nembo" na "Ondoa sahihi" zinazifuta.'],
+        ['Jaza taarifa', 'Andika jina la taasisi, aina ya kadi, jina kamili, cheo, namba ya kadi (au bonyeza "Auto"), tarehe ya mwisho, simu na anuani.'],
+        ['Andika masharti ya nyuma', 'Haya yanakaa upande wa nyuma wa kadi, kwa mfano cha kufanya kadi ikipotea.'],
+        lipa('A4 PDF, PNG za mbele na nyuma, au karatasi ya A4 yenye kadi 8')],
+      tips: SHARED_TIPS.concat(['Chapisha kwa ukubwa halisi (100%) ili kadi ilingane na kadi za kawaida.']), qa: SHARED_QA, go: 'Anza sasa' }
+    ];
+
+    var XSVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    function el(tag, cls, text) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text) e.textContent = text;
+        return e;
+    }
+    function list(cls, items) {
+        var u = el('ul', cls);
+        items.forEach(function (t) { u.appendChild(el('li', '', t)); });
+        return u;
+    }
+
+    var reader = el('div', 'kb-read');
+    reader.setAttribute('role', 'dialog');
+    reader.setAttribute('aria-modal', 'true');
+    reader.innerHTML = '<div class="kb-top"><button type="button" class="kb-x" aria-label="Rudi">' + XSVG + '</button><b></b><i class="kb-bar"></i></div><div class="kb-scroll"></div><div class="kb-foot"><button type="button" class="kb-go"></button></div>';
+    document.body.appendChild(reader);
+    var scroll = reader.querySelector('.kb-scroll'), bar = reader.querySelector('.kb-bar'), go = reader.querySelector('.kb-go'), current = null;
+
+    function close() {
+        reader.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    reader.querySelector('.kb-x').onclick = close;
+    go.onclick = function () {
+        var k = current;
+        close();
+        setTimeout(function () { switchView(k === 'pay' ? 'wallet' : k); }, 150);
+    };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && reader.classList.contains('open')) close(); });
+    scroll.addEventListener('scroll', function () {
+        var max = scroll.scrollHeight - scroll.clientHeight;
+        bar.style.width = (max > 0 ? Math.min(100, scroll.scrollTop / max * 100) : 0) + '%';
+    });
+
+    function open(b) {
+        current = b.k;
+        reader.style.setProperty('--c', b.c);
+        reader.setAttribute('aria-label', b.t);
+        reader.querySelector('.kb-top b').textContent = b.t;
+        scroll.textContent = '';
+        var page = el('div', 'kb-page');
+        var head = el('header', 'kb-head');
+        head.appendChild(el('h2', '', b.t));
+        head.appendChild(el('p', '', b.intro));
+        // bei inaonyeshwa kwa walioingia tu, na inasomwa kwenye bei za sasa
+        if (b.k !== 'pay' && typeof kpGuest === 'function' && !kpGuest() && typeof kpCoins === 'function') head.appendChild(el('span', 'kb-cost', 'Gharama: ' + kpCoins(b.k)));
+        page.appendChild(head);
+
+        var need = el('section', 'kb-card');
+        need.appendChild(el('h3', '', 'Andaa kabla ya kuanza'));
+        need.appendChild(list('kb-check', b.need));
+        page.appendChild(need);
+
+        page.appendChild(el('h3', 'kb-title', 'Hatua kwa hatua'));
+        b.s.forEach(function (st, i) {
+            var c = el('section', 'kb-card kb-step'), h = el('h4');
+            h.appendChild(el('em', '', String(i + 1)));
+            h.appendChild(el('span', '', st[0]));
+            c.appendChild(h);
+            c.appendChild(el('p', '', st[1]));
+            if (!(b.k === 'sticker' && i === 3)) { // hatua ya kupakua haina picha
+                var img = el('img', 'kb-shot');
+                img.loading = 'lazy';
+                img.width = 390;
+                img.height = 420;
+                img.alt = 'Picha ya hatua ' + (i + 1) + ': ' + st[0];
+                img.onerror = function () { this.remove(); };
+                img.src = '/js/guides/' + b.k + '-' + (i + 1) + '.jpg';
+                c.appendChild(img);
+            }
+            page.appendChild(c);
+        });
+
+        var tips = el('section', 'kb-card kb-warn');
+        tips.appendChild(el('h3', '', 'Zingatia'));
+        tips.appendChild(list('kb-dots', b.tips));
+        page.appendChild(tips);
+
+        page.appendChild(el('h3', 'kb-title', 'Maswali ya mara kwa mara'));
+        b.qa.forEach(function (q) {
+            var d = el('details', 'kb-qa');
+            d.appendChild(el('summary', '', q[0]));
+            d.appendChild(el('p', '', q[1]));
+            page.appendChild(d);
+        });
+
+        scroll.appendChild(page);
+        go.textContent = b.go;
+        bar.style.width = '0';
+        reader.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        scroll.scrollTop = 0;
+    }
+
+    B.forEach(function (b) {
+        var d = el('details', 'nk-book'), s = el('summary');
+        d.style.setProperty('--c', b.c);
+        var cover = el('span', 'nk-cover'), ic = document.querySelector('.oe-home .nk-t[onclick*="\'' + b.k + '\'"] svg');
+        if (ic) cover.appendChild(ic.cloneNode(true));
+        else cover.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>';
+        s.appendChild(cover);
+        var tx = el('span', 'nk-tx');
+        tx.appendChild(el('b', '', b.t));
+        tx.appendChild(el('small', '', 'Hatua ' + b.s.length));
+        s.appendChild(tx);
+        s.addEventListener('click', function (e) { e.preventDefault(); open(b); });
+        d.appendChild(s);
+        box.appendChild(d);
+    });
+})();
+
+;
+/* Jukwaa: ukumbi wa wote. Maandishi huwekwa kwa textContent tu (hakuna HTML ya mtumiaji). */
+(function () {
+    const tok = () => localStorage.getItem('malimi_auth_token');
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+    const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+    document.head.appendChild(el('style', '', '#jkF{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;border:0;border-radius:999px;padding:12px 18px;background:#4f2bd6;color:#fff;font:700 14px inherit;display:none}#jk{position:fixed;inset:0;z-index:95;background:#f2f4f8;color:#14123a;display:none;flex-direction:column}#jk.on{display:flex}#jk header,#jk footer{background:#fff;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#jk header b{flex:1}#jkL{flex:1;overflow:auto;padding:12px}.jkm{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;overflow-wrap:anywhere;white-space:pre-wrap}.jkm.adm{border:2px solid #4f2bd6}.jkm.hid{opacity:.5}.jkm small{display:block;color:#667;border-left:3px solid #ccd;padding-left:6px;margin:4px 0}#jk button{border:0;border-radius:10px;padding:8px 10px;background:#ebe8fb;color:#2a1275;font-weight:700}.jka button{font-size:12px;margin:6px 6px 0 0}#jkT{flex:1;min-width:0;border:1px solid #ccd;border-radius:10px;padding:10px;font-size:16px}#jkR{width:100%;font-size:12px}'));
+    let data = null, reply = null, timer = null, last = '';
+    const box = el('div'); box.id = 'jk';
+    const head = el('header'), list = el('div'), foot = el('footer'), info = el('div'), input = el('textarea'), rbar = el('div');
+    list.id = 'jkL'; input.id = 'jkT'; rbar.id = 'jkR'; input.maxLength = 500; input.rows = 2;
+    const openB = btn('', () => act(data.open ? 'close' : 'open')), bell = btn('', () => act('notify', 0, { on: !data.notify }));
+    head.append(el('b', '', 'Jukwaa la KarataPro'), bell, openB, btn('Funga ✕', () => show(false)));
+    const annW = el('label'), ann = el('input'); ann.type = 'checkbox'; annW.append(ann, ' Tuma notification kwa wote');
+    const sendB = btn('Tuma', send);
+    info.style.cssText = 'width:100%;font-size:12px;color:#667';
+    foot.append(info, rbar, input, sendB, annW);
+    box.append(head, list, foot);
+    const fab = btn('💬 Jukwaa', () => show(true)); fab.id = 'jkF';
+    document.body.append(box, fab);
+
+    async function api(path, body) {
+        const r = await fetch('/api/community' + path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', headers: Object.assign({ Authorization: 'Bearer ' + tok() }, body ? { 'Content-Type': 'application/json' } : {}), body: body && JSON.stringify(body) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Imeshindikana. Jaribu tena.');
+        return d;
+    }
+    async function load() {
+        try {
+            const d = await api(''); if (!Array.isArray(d.messages)) return;
+            const sig = JSON.stringify(d); if (sig === last) return; last = sig; data = d; draw();
+        } catch (e) { info.textContent = e.message; }
+    }
+    async function act(action, id, extra) {
+        try { await api('/action', Object.assign({ action, id }, extra)); await load(); } catch (e) { info.textContent = e.message; }
+    }
+    function body(m) {
+        const p = el('div');
+        if (!m.is_admin) { p.textContent = m.body; return p; }
+        m.body.split(/(https?:\/\/[^\s]+)/).forEach((s, i) => {
+            if (i % 2) { const a = el('a', '', s); a.href = s; a.target = '_blank'; a.rel = 'noopener'; p.append(a); } else p.append(s);
+        });
+        return p;
+    }
+    function card(m, pin) {
+        const c = el('div', 'jkm' + (m.is_admin ? ' adm' : '') + (m.hidden ? ' hid' : ''));
+        c.append(el('strong', '', (pin ? '📌 ' : '') + m.name + (m.is_admin ? ' ✔ ADMIN' : '')));
+        if (m.reply_to) c.append(el('small', '', m.reply_name + ': ' + m.reply_text));
+        c.append(body(m));
+        const a = el('div', 'jka');
+        a.append(btn('Jibu', () => { reply = m; rbar.replaceChildren('Unamjibu ' + m.name + ' ', btn('✕', clearReply)); input.focus(); }));
+        if (data.admin) [['Futa', 'delete'], ['Bandika', 'pin'], [m.hidden ? 'Onyesha' : 'Ficha', 'hide'], ['Zuia/Ruhusu', 'block']].forEach(x => a.append(btn(x[0], () => { if (x[1] !== 'delete' || window.confirm('Futa ujumbe huu?')) act(x[1], m.id); })));
+        else if (!m.is_admin && m.user_id !== data.me) a.append(btn('Ripoti', () => { act('report', m.id); info.textContent = 'Asante, ripoti imepokelewa.'; }));
+        c.append(a); return c;
+    }
+    function draw() {
+        const bottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+        list.replaceChildren(...data.pinned.map(m => card(m, true)), ...data.messages.map(m => card(m)));
+        if (!data.messages.length) list.append(el('p', '', 'Karibu! Uliza swali lako hapa.'));
+        if (bottom) list.scrollTop = list.scrollHeight;
+        const shut = !data.open && !data.admin;
+        input.disabled = sendB.disabled = shut;
+        info.textContent = shut ? 'Ukumbi umefungwa kwa sasa.' : 'Kuwa na heshima. Usiweke namba, NIDA, PIN wala nenosiri.';
+        openB.textContent = data.open ? 'Funga ukumbi' : 'Fungua ukumbi';
+        openB.style.display = annW.style.display = data.admin ? '' : 'none';
+        bell.textContent = data.notify ? '🔔' : '🔕';
+    }
+    function clearReply() { reply = null; rbar.replaceChildren(); }
+    async function send() {
+        const text = input.value.trim(); if (!text) return;
+        sendB.disabled = true;
+        try {
+            await api('', { body: text, replyTo: reply && reply.id, announce: ann.checked });
+            input.value = ''; ann.checked = false; clearReply(); await load(); list.scrollTop = list.scrollHeight;
+        } catch (e) { info.textContent = e.message; }
+        sendB.disabled = false;
+    }
+    function show(on) {
+        box.classList.toggle('on', on); clearInterval(timer);
+        if (on) { last = ''; load(); timer = setInterval(() => { if (!document.hidden) load(); }, 7000); }
+    }
+    setInterval(() => {
+        const home = document.getElementById('home-panel');
+        fab.style.display = tok() && (document.body.classList.contains('is-admin') || (home && home.classList.contains('active'))) ? 'block' : 'none';
+    }, 700);
+    if (/[?&]jukwaa=1/.test(location.search) && tok()) show(true);
+})();

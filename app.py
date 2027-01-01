@@ -4721,6 +4721,129 @@ def api_dalipay_webhook():
         return jsonify({'error': 'Webhook processing failed.'}), 500
 
 
+# ----------------------------------------------------------------------------
+# Jukwaa (ukumbi wa wote)
+# ----------------------------------------------------------------------------
+_LINK_RE = re.compile(r'(?i)(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|info|biz|co|tz|me|io|ly|xyz|app|link|online|site|shop|top)\b\S*')
+_PHONE_RE = re.compile(r'\+?\d(?:[\s.\-()]*\d){8,}')
+
+
+def _cm_open():
+    rows = sb_select('app_settings', {'select': 'value', 'key': 'eq.community', 'limit': '1'})
+    return bool((rows[0].get('value') or {}).get('open', True)) if rows else True
+
+
+def _cm_user(uid):
+    rows = sb_select('community_users', {'select': '*', 'user_id': f'eq.{uid}', 'limit': '1'})
+    return rows[0] if rows else {'blocked': False, 'notify': True}
+
+
+def _cm_push_all(body):
+    try:
+        if not push_ready():
+            return
+        _pub, priv, subject = vapid_config()
+        off = {r['user_id'] for r in sb_select_all('community_users', {'select': 'user_id', 'notify': 'eq.false', 'order': 'user_id.asc'})}
+        subs = [s for s in sb_select('push_subscriptions', {'select': 'endpoint,p256dh,auth,user_id', 'order': 'updated_at.desc', 'limit': '200'}) if s.get('user_id') not in off]
+        payload = json.dumps({'title': 'Tangazo la KarataPro', 'body': body[:110], 'url': '/?jukwaa=1', 'tag': 'kp-jukwaa'}, ensure_ascii=False)
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            list(pool.map(lambda s: _push_one(s, payload, priv, subject), subs))
+    except Exception as e:
+        print(f'[Jukwaa Push] {e}', flush=True)
+
+
+@app.route('/api/community', methods=['GET', 'POST'])
+@require_auth
+def community():
+    uid = int(g.user_id)
+    try:
+        if request.method == 'GET':
+            q = {'select': '*', 'order': 'id.desc', 'limit': '60'}
+            if not g.is_admin:
+                q['hidden'] = 'eq.false'
+            rows = sb_select('community_messages', q)[::-1]
+            pinned = sb_select('community_messages', {'select': '*', 'pinned': 'eq.true', 'hidden': 'eq.false', 'order': 'id.desc', 'limit': '3'})
+            return jsonify({'messages': rows, 'pinned': pinned, 'open': _cm_open(), 'admin': g.is_admin, 'me': uid, 'notify': _cm_user(uid)['notify']})
+        d = get_json_dict()
+        text = clean_text(d.get('body'), 500)
+        if not text:
+            return jsonify({'error': 'Andika ujumbe kwanza.'}), 400
+        user = sb_select('users', {'select': 'full_name,created_at', 'id': f'eq.{uid}', 'limit': '1'})[0]
+        if not g.is_admin:
+            if not _cm_open():
+                return jsonify({'error': 'Ukumbi umefungwa kwa sasa.'}), 403
+            if _cm_user(uid)['blocked']:
+                return jsonify({'error': 'Umezuiwa kuandika kwenye ukumbi.'}), 403
+            if now_ms() - int(user.get('created_at') or 0) < 5 * 60 * 1000:
+                return jsonify({'error': 'Akaunti mpya: subiri dakika 5 ndipo uandike.'}), 403
+            # Hesabu ya database, kwa sababu kumbukumbu ya Vercel haishirikiwi kati ya seva
+            if len(sb_select('community_messages', {'select': 'id', 'user_id': f'eq.{uid}', 'created_at': f'gt.{now_ms() - 60000}', 'limit': '5'})) >= 5:
+                return too_many_requests()
+            text = _PHONE_RE.sub('[namba imeondolewa]', _LINK_RE.sub('[link imeondolewa]', text))
+        name = 'KarataPro' if g.is_admin else ((user.get('full_name') or '').split() or ['Mtumiaji'])[0][:20]
+        if not g.is_admin and re.search(r'(?i)admin|karata|msaada|support', name):
+            name = 'Mtumiaji'
+        msg = {'user_id': uid, 'name': name, 'is_admin': g.is_admin, 'body': text, 'created_at': now_ms()}
+        target = None
+        if str(d.get('replyTo') or '').isdigit():
+            found = sb_select('community_messages', {'select': '*', 'id': f"eq.{d['replyTo']}", 'limit': '1'})
+            if found:
+                target = found[0]
+                msg.update(reply_to=target['id'], reply_name=target['name'], reply_text=target['body'][:80])
+        sb_insert('community_messages', msg)
+        if target and target['user_id'] != uid and _cm_user(target['user_id'])['notify']:
+            push_notify_user_ids([target['user_id']], f'{name} amekujibu', text[:110], '/?jukwaa=1')
+        if g.is_admin and d.get('announce'):
+            _cm_push_all(text)
+        return jsonify({'ok': True})
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
+
+
+@app.route('/api/community/action', methods=['POST'])
+@require_auth
+def community_action():
+    uid, d = int(g.user_id), get_json_dict()
+    act, mid = d.get('action'), str(d.get('id') or '')
+    try:
+        if act == 'notify':
+            sb_upsert('community_users', {'user_id': uid, 'notify': bool(d.get('on'))}, 'user_id')
+            return jsonify({'ok': True})
+        if act in ('open', 'close'):
+            if not g.is_admin:
+                return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
+            sb_upsert('app_settings', {'key': 'community', 'value': {'open': act == 'open'}, 'updated_at': now_ms()}, 'key')
+            return jsonify({'ok': True})
+        found = sb_select('community_messages', {'select': '*', 'id': f'eq.{int(mid)}', 'limit': '1'}) if mid.isdigit() else []
+        if not found:
+            return jsonify({'error': 'Ujumbe haupatikani.'}), 404
+        m, where = found[0], {'id': f'eq.{int(mid)}'}
+        if act == 'report':
+            if m['is_admin'] or rate_limited(f'cmrep:{uid}', 10, 3600):
+                return jsonify({'ok': True})
+            sb_upsert('community_reports', {'message_id': m['id'], 'user_id': uid}, 'message_id,user_id')
+            count = len(sb_select('community_reports', {'select': 'user_id', 'message_id': f"eq.{m['id']}", 'limit': '3'}))
+            if count >= 3:
+                sb_update('community_messages', where, {'hidden': True})
+            if count in (1, 3):
+                admins = [u['id'] for u in sb_select('users', {'select': 'id,email', 'email': f"in.({','.join(admin_emails())})"})] if admin_emails() else []
+                push_notify_user_ids(admins, 'Ujumbe umeripotiwa', m['body'][:110], '/?jukwaa=1')
+            return jsonify({'ok': True})
+        if not g.is_admin:
+            return jsonify({'error': 'Huna ruhusa ya admin.'}), 403
+        if act == 'delete':
+            sb_delete('community_messages', where)
+        elif act == 'pin':
+            sb_update('community_messages', where, {'pinned': not m['pinned']})
+        elif act == 'hide':
+            sb_update('community_messages', where, {'hidden': not m['hidden']})
+        elif act == 'block' and not m['is_admin']:
+            sb_upsert('community_users', {'user_id': m['user_id'], 'blocked': not _cm_user(m['user_id'])['blocked']}, 'user_id')
+        return jsonify({'ok': True})
+    except (RuntimeError, requests.RequestException) as e:
+        return service_unavailable(e)
+
+
 ALLOWED_STATIC_EXT = {
     '.html', '.css', '.js', '.mjs', '.json', '.webmanifest', '.txt',
     '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico',
@@ -4748,7 +4871,7 @@ BLOCKED_STATIC_NAMES = {
 def logo_alias(filename):
     if not filename or '/' in filename or '\\' in filename or filename.startswith('.') or filename == '..':
         abort(404)
-    logo_dir = os.path.join(app.root_path, 'Logo')
+    logo_dir = os.path.join(app.root_path, 'assets', 'Logo')
     full_path = os.path.realpath(os.path.join(logo_dir, filename))
     if not full_path.startswith(os.path.realpath(logo_dir) + os.sep) or not os.path.isfile(full_path):
         abort(404)
@@ -4798,6 +4921,17 @@ def download_page():
     return resp
 
 
+def _asset_path(path):
+    # URL za zamani zinabaki zilezile; faili zenyewe zipo ndani ya assets/ (angalia pia vercel.json)
+    if path.split('/')[0] in ('stickers', 'icons', 'Logo', 'fonts'):
+        return 'assets/' + path
+    if path in ('bl_template.png', 'tin_template.png'):
+        return 'assets/templates/' + path
+    if path in ('favicon.ico', 'favicon.svg'):
+        return 'assets/' + path
+    return 'pages/offline.html' if path == 'offline.html' else path
+
+
 @app.route('/<path:path>')
 def static_files(path):
     # Only serve public front-end assets. Never source code, .env, .sql, dotfiles or config.
@@ -4807,7 +4941,7 @@ def static_files(path):
     if os.path.splitext(parts[-1])[1].lower() not in ALLOWED_STATIC_EXT:
         abort(404)
     ext = os.path.splitext(parts[-1])[1].lower()
-    resp = send_from_directory('.', path)
+    resp = send_from_directory('.', _asset_path(path))
     if parts[0] in ('css', 'js') or ext in ('.js', '.css', '.html'):
         # css/js zina ?v=<toleo> kwenye index.html: zikibadilika link inabadilika.
         resp.headers['Cache-Control'] = ('public, max-age=31536000, immutable'

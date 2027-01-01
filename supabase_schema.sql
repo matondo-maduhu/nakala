@@ -582,3 +582,23 @@ alter table public.users add column if not exists streak_lost integer not null d
 alter table public.users add column if not exists streak_lost_on text not null default '';
 alter table public.users add column if not exists ach_earned text not null default '';
 create index if not exists users_streak_top_idx on public.users (streak_count desc) where streak_count > 0;
+-- Jukwaa la KarataPro: endesha kwenye Supabase SQL Editor KABLA ya kupandisha (salama kurudia)
+create table if not exists public.community_messages (
+  id bigint generated always as identity primary key,
+  user_id bigint not null references public.users(id) on delete cascade,
+  name text not null, is_admin boolean not null default false,
+  body text not null, reply_to bigint, reply_name text, reply_text text,
+  pinned boolean not null default false, hidden boolean not null default false,
+  created_at bigint not null);
+create table if not exists public.community_reports (
+  message_id bigint not null references public.community_messages(id) on delete cascade,
+  user_id bigint not null references public.users(id) on delete cascade,
+  primary key (message_id, user_id));
+create table if not exists public.community_users (
+  user_id bigint primary key references public.users(id) on delete cascade,
+  blocked boolean not null default false, notify boolean not null default true);
+alter table public.community_messages enable row level security;
+alter table public.community_reports enable row level security;
+alter table public.community_users enable row level security;
+grant select, insert, update, delete on public.community_messages, public.community_reports, public.community_users to service_role;
+grant usage, select on all sequences in schema public to service_role;
