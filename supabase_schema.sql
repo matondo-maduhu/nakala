@@ -646,3 +646,11 @@ end $$;
 drop trigger if exists kp_referral_reward on public.payments;
 create trigger kp_referral_reward after update of status on public.payments
   for each row execute function public.kp_referral_reward();
+
+-- Code za mwaliko za majina (salama kurudia)
+create table if not exists public.referral_codes (
+  code text primary key,
+  user_id bigint not null references public.users(id) on delete cascade,
+  created_at bigint not null);
+alter table public.referral_codes enable row level security;
+grant select, insert on public.referral_codes to service_role;

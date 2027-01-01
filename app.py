@@ -4966,6 +4966,50 @@ def sb_rpc(fn, params):
     return res
 
 
+_REF_BAD = ('KARATA', 'ADMIN', 'MSAADA', 'SUPPORT', 'OFFICIAL', 'MATUSI', 'FUCK', 'KUMA', 'MBOO', 'MSENGE')
+
+
+def _ref_rows(uid):
+    try:
+        return sb_select('referral_codes', {'select': 'code', 'user_id': f'eq.{uid}', 'order': 'created_at.desc', 'limit': '5'})
+    except requests.RequestException as e:  # SQL mpya haijaendeshwa: code ya zamani inatumika
+        print(f'[Alika] {e}', flush=True)
+        return None
+
+
+def _ref_word(text):
+    return re.sub(r'[^A-Z]', '', str(text or '').upper())[:10]
+
+
+def _ref_new(uid, word):
+    if len(word) < 3 or any(b in word for b in _REF_BAD):
+        word = 'RAFIKI'
+    for _ in range(8):
+        code = f'{word}-{secrets.randbelow(9000) + 1000}'
+        if not sb_select('referral_codes', {'select': 'code', 'code': f'eq.{code}', 'limit': '1'}):
+            sb_insert('referral_codes', {'code': code, 'user_id': uid, 'created_at': now_ms()})
+            return code
+    raise RuntimeError('Imeshindwa kutengeneza code.')
+
+
+def _ref_owner(raw):
+    code = re.sub(r'\s', '', str(raw or ''))[:32]
+    if re.fullmatch(r'[A-Z]{3,10}-\d{4}', code.upper()):
+        rows = sb_select('referral_codes', {'select': 'user_id', 'code': f'eq.{code.upper()}', 'limit': '1'})
+        return int(rows[0]['user_id']) if rows else 0
+    code = code.lower()  # code za zamani zinaendelea kufanya kazi
+    head = code.split('-')[0]
+    rid = int(head, 16) if re.fullmatch(r'[0-9a-f]{1,12}', head) else 0
+    return rid if rid and code == _ref_code(rid) else 0
+
+
+def _ref_can_enter(uid):
+    me = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
+    return bool(me and now_ms() - int(me[0].get('created_at') or 0) <= 7 * 24 * 3600 * 1000
+                and not sb_select('referrals', {'select': 'referred_id', 'referred_id': f'eq.{uid}'})
+                and not sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'}))
+
+
 @app.route('/api/referral', methods=['GET', 'POST'])
 @require_auth
 def referral():
@@ -4983,23 +5027,33 @@ def referral():
                     cfg['percent'] = min(50, max(1, int(d['percent'])))
                 sb_upsert('app_settings', {'key': 'referral', 'value': cfg, 'updated_at': now_ms()}, 'key')
                 return jsonify({'ok': True})
-            code = str(d.get('code') or '')
-            head = code.split('-')[0]
-            rid = int(head, 16) if re.fullmatch(r'[0-9a-f]{1,12}', head) else 0
-            if not rid or rid == uid or code != _ref_code(rid):
-                return jsonify({'ok': False})
-            # Akaunti mpya tu, ambayo haijawahi kununua
-            me = sb_select('users', {'select': 'created_at', 'id': f'eq.{uid}', 'limit': '1'})
-            if (not me or now_ms() - int(me[0].get('created_at') or 0) > 30 * 60 * 1000
-                    or sb_select('referrals', {'select': 'referred_id', 'referred_id': f'eq.{uid}'})
-                    or sb_select('payments', {'select': 'id', 'user_id': f'eq.{uid}', 'status': 'eq.completed', 'limit': '1'})
-                    or not sb_select('users', {'select': 'id', 'id': f'eq.{rid}', 'limit': '1'})):
-                return jsonify({'ok': False})
+            if 'word' in d:  # kuchagua jina la code, mara moja tu
+                rows = _ref_rows(uid)
+                word = _ref_word(d.get('word'))
+                if rows is None or len(rows) != 1:
+                    return jsonify({'ok': False, 'error': 'Huwezi kubadilisha code tena.'})
+                if len(word) < 3 or any(b in word for b in _REF_BAD):
+                    return jsonify({'ok': False, 'error': 'Andika jina lenye herufi 3 hadi 10 linaloruhusiwa.'})
+                return jsonify({'ok': True, 'code': _ref_new(uid, word)})
+            rid = _ref_owner(d.get('code'))
+            if not rid or rid == uid:
+                return jsonify({'ok': False, 'error': 'Code ya mwaliko si sahihi.'})
+            who = sb_select('users', {'select': 'full_name', 'id': f'eq.{rid}', 'limit': '1'})
+            if not who or not _ref_can_enter(uid):
+                return jsonify({'ok': False, 'error': 'Code inawekwa na akaunti mpya (siku 7) ambayo haijanunua wala kualikwa.'})
             sb_insert('referrals', {'referred_id': uid, 'referrer_id': rid, 'created_at': now_ms()})
-            return jsonify({'ok': True})
+            return jsonify({'ok': True, 'name': (str(who[0].get('full_name') or '').split() or ['Rafiki'])[0]})
         mine = sb_select_all('referrals', {'select': 'referred_id,created_at,rewarded_at,reward_coins', 'referrer_id': f'eq.{uid}', 'order': 'referred_id.asc'})
         paid = [r for r in mine if r.get('rewarded_at')]
-        out = {**_ref_cfg(), 'code': _ref_code(uid), 'joined': len(mine), 'paid': len(paid),
+        rows = _ref_rows(uid)
+        if rows:
+            code = rows[0]['code']
+        elif rows is None:
+            code = _ref_code(uid)
+        else:
+            u = sb_select('users', {'select': 'full_name', 'id': f'eq.{uid}', 'limit': '1'})
+            code = _ref_new(uid, _ref_word(((u[0].get('full_name') if u else '') or '').split(' ')[0]))
+        out = {**_ref_cfg(), 'canChange': rows is not None and len(rows) < 2, 'canEnter': _ref_can_enter(uid), 'code': code, 'joined': len(mine), 'paid': len(paid),
                'coins': sum(r.get('reward_coins') or 0 for r in paid), 'tier': _ref_tier(len(paid)), 'admin': g.is_admin}
         # Uliowaalika (jina la kwanza tu, wapya juu)
         recent = sorted(mine, key=lambda r: -int(r.get('created_at') or 0))[:50]

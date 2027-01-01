@@ -1032,6 +1032,8 @@
                 errEl.style.display = 'block';
                 return;
             }
+            const refEl = document.getElementById('auth_ref');
+            if (authMode === 'register' && refEl && refEl.value.trim()) localStorage.setItem('kp_ref', refEl.value.trim());
             saveSessionToken(data.token);
             currentUser = data.user;
             cacheUser(currentUser);

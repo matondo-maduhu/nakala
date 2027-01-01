@@ -79,15 +79,6 @@
         }).observe(hero);
     }
 
-    let sx = 0, sy = 0;
-    root.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-    root.addEventListener('touchend', e => {
-        if (e.target.closest('.pf-hero,.table-wrap')) return;
-        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-        const next = tabs[tabs.findIndex(t => t.dataset.k === root.dataset.pt) + (dx < 0 ? 1 : -1)];
-        if (next) next.click();
-    }, { passive: true });
 })();
 
 ;
@@ -1225,20 +1216,20 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         const top = el('div', 'top'), back = btn('‹', () => box.classList.remove('open')); back.setAttribute('aria-label', 'Rudi'); top.append(back, el('b', '', 'Alika rafiki'));
         try {
             const d = await api(), link = location.origin + '/?ref=' + d.code;
-            const msg = 'Jiunge na KarataPro kupitia link yangu: ' + link;
+            const msg = 'Jiunge na KarataPro: ' + link + '\nUkiulizwa code ya mwaliko, andika: ' + d.code;
             const hero = el('section', 'hero'), total = el('strong', '', String(d.coins)); total.append(el('span', '', 'Karata'));
             const stats = el('div', 'st');
             [[d.joined, 'Waliojiunga'], [d.paid, 'Walionunua']].forEach(x => { const c = el('div'); c.append(el('b', '', String(x[0])), el('i', '', x[1])); stats.append(c); });
             hero.append(el('small', '', 'Karata ulizopata kwa kualika'), total, stats);
             const a = el('a', 'lk', link); a.href = link; a.target = '_blank'; a.rel = 'noopener';
-            const copy = btn('Nakili link', async () => {
-                if (await copyText(link)) copy.textContent = '✓ Link imenakiliwa';
+            const copy = btn('Nakili ujumbe', async () => {
+                if (await copyText(msg)) copy.textContent = '✓ Ujumbe umenakiliwa';
                 else { window.getSelection().selectAllChildren(a); copy.textContent = 'Bonyeza link kwa muda, kisha Copy'; }
-                setTimeout(() => { copy.textContent = 'Nakili link'; }, 3000);
+                setTimeout(() => { copy.textContent = 'Nakili ujumbe'; }, 3000);
             }, 'rb copy');
             a.onclick = e => { e.preventDefault(); copy.click(); };
             const wa = el('a', 'rb wa', 'WhatsApp'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg); wa.target = '_blank'; wa.rel = 'noopener';
-            const share = btn('Shiriki', () => { if (navigator.share) navigator.share({ title: 'KarataPro', text: 'Jiunge na KarataPro kupitia link yangu', url: link }).catch(() => {}); else copy.click(); }, 'rb sh');
+            const share = btn('Shiriki', () => { if (navigator.share) navigator.share({ title: 'KarataPro', text: msg }).catch(() => {}); else copy.click(); }, 'rb sh');
             const two = el('div', 'two'); two.append(wa, share);
             const how = el('ol');
             if (d.on) ['Mtumie rafiki link yako.', 'Rafiki anajisajili kupitia link hiyo.', 'Mara ya kwanza akinunua kifurushi cha TZS 2,000 au zaidi, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).'].forEach(t => how.append(el('li', '', t)));
@@ -1253,6 +1244,20 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
             } else list = el('p', 'mute', 'Bado hujaalika mtu. Tuma link yako kwa rafiki wa kwanza.');
             box.replaceChildren(top, hero, card('Link yako ya mwaliko', a, copy, two),
                 card('Inavyofanya kazi', d.on ? how : el('p', 'mute', 'Zawadi za mwaliko zimesitishwa kwa sasa.')), card('Uliowaalika', list));
+            const form = (hint, label, key) => {
+                const i = el('input'), note = el('p', 'mute'); i.placeholder = hint; i.maxLength = 32;
+                i.style.cssText = 'width:100%;padding:10px;margin-bottom:8px;text-transform:uppercase';
+                return [i, btn(label, async () => {
+                    const r = await api({ [key]: i.value });
+                    if (!r.ok) { note.textContent = r.error; return; }
+                    if (r.name) window.alert('Umealikwa na ' + r.name + ' ✓');
+                    draw();
+                }, 'rb sh'), note];
+            };
+            const mine = card('Code yako', el('strong', '', d.code));
+            if (d.canChange) mine.append(el('p', 'mute', 'Unaweza kuchagua jina lako mara moja tu.'), ...form('Jina, mfano JUMA', 'Badilisha jina', 'word'));
+            hero.after(mine);
+            if (d.canEnter) mine.after(card('Umealikwa na mtu?', ...form('Code ya rafiki', 'Weka code', 'code')));
             if (d.admin) box.append(card('Admin',
                 btn(d.on ? 'Zima zawadi' : 'Washa zawadi', async () => { await api({ on: !d.on }); draw(); }, 'rb sh'),
                 btn('Asilimia: ' + d.percent + '%', async () => { const v = window.prompt('Asilimia ya zawadi (1 hadi 50)', d.percent); if (v) { await api({ percent: v }); draw(); } }, 'rb wa'),
@@ -1281,11 +1286,21 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
     const help = document.querySelector('.pf-help'); if (help) help.before(row());
     const ref = new URLSearchParams(location.search).get('ref');
     if (ref) localStorage.setItem('kp_ref', ref);
-    const claim = setInterval(async () => {
+    const field = document.getElementById('auth_ref');
+    if (field) field.value = localStorage.getItem('kp_ref') || '';
+    const wallet = document.getElementById('wallet-panel');
+    if (wallet) wallet.prepend(btn('Una code ya mwaliko? Iweke kabla ya kununua', open, 'kp-row'));
+    let busy = false;
+    setInterval(async () => {
         const code = localStorage.getItem('kp_ref');
-        if (!code) return clearInterval(claim);
-        if (!tok()) return;
-        try { await api({ code }); localStorage.removeItem('kp_ref'); } catch (e) { /* itajaribu tena */ }
+        if (!code || !tok() || busy) return;
+        busy = true;
+        try {
+            const r = await api({ code });
+            localStorage.removeItem('kp_ref');
+            window.alert(r.ok ? 'Umealikwa na ' + r.name + ' ✓' : r.error);
+        } catch (e) { /* itajaribu tena */ }
+        busy = false;
     }, 4000);
 })();
 
