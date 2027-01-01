@@ -120,5 +120,6 @@
         paint(); play('swichi');
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+    window.addEventListener('storage', function (e) { if (e.key === 'kp_sauti') { off = e.newValue === '0'; paint(); } });
     window.Sauti = { play: play, toggle: toggle };
 })();
