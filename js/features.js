@@ -1468,3 +1468,18 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
         if (navigator.vibrate) { try { navigator.vibrate([25, 35, 25, 35, 50]); } catch (err) { /* simu haina */ } }
     }, true);
 })();
+
+;
+/* Profile na Karata: sehemu ya juu inatulia, vya chini vinapita chini yake (kama Home) */
+(function () {
+    const pin = els => {
+        if (els.some(e => !e) || els[0].closest('.kp-pin')) return;
+        const box = document.createElement('div');
+        box.className = 'kp-pin';
+        els[0].before(box);
+        box.append(...els);
+    };
+    const q = s => document.querySelector(s);
+    pin([q('#profileAuthed .pf-hero'), q('#profileAuthed .pf-quick'), q('#profileAuthed .pf-tabs')]);
+    pin([q('#wallet-panel .ow-top'), q('#wallet-panel .ow-hero')]);
+})();

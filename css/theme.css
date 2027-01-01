@@ -107,3 +107,29 @@ html body #wallet-panel #unlimCardsGrid .up-amt{font-size:.74rem;padding:5px 1px
 html body #wallet-panel #unlimCardsGrid .up-tag{top:-10px;left:50%;transform:translateX(-50%);max-width:100%;padding:3px 8px;font-size:.6rem}
 html body #wallet-panel #unlimCardsGrid .up-dot{top:6px;right:6px;width:15px;height:15px;border-width:2px;z-index:1}
 html body #wallet-panel #unlimCardsGrid .active .up-dot{border-width:4px}
+
+/* Home (simu): kichwa (Karibu, Salio, vitufe) kinatulia; vya chini vinapanda juu yake kama karatasi */
+@media (max-width:768px){
+html body:not(.is-admin) #home-panel .nk-head{position:sticky;top:calc(84px + env(safe-area-inset-top,0px));z-index:1}
+html body:not(.is-admin) #home-panel .nk-sheet>.oe-svc-grid:not(.kp-pro-grid){display:none!important}
+html body:not(.is-admin) #home-panel .nk-sheet{position:relative;z-index:2;margin:0 -10px;padding:10px 10px 1px;border-radius:26px 26px 0 0;background:#f4f4f8;box-shadow:0 -10px 24px -12px rgba(20,16,58,.28)}
+html[data-theme="dark"] body:not(.is-admin) #home-panel .nk-sheet{background:#0f0c22;box-shadow:0 -10px 24px -10px rgba(0,0,0,.7)}
+}
+/* Karatasi inabaki mahali pake; vilivyomo ndani yake ndivyo vinasogea na kuzama kwenye ukingo wake */
+@media (max-width:768px) and (min-height:620px){
+html:has(#home-panel.active) body:not(.is-admin){overflow:hidden!important}
+html body:not(.is-admin):has(#home-panel.active) main.container{padding-bottom:0!important}
+html body:not(.is-admin) #home-panel .oe-home{display:flex;flex-direction:column;height:calc(100vh - 152px);height:calc(100dvh - 152px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+html body:not(.is-admin) #home-panel .nk-head{position:relative;top:auto;flex:none}
+html body:not(.is-admin) #home-panel .nk-sheet{flex:1;min-height:0;margin-top:-20px;padding-bottom:12px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+html body:not(.is-admin) #home-panel .nk-sheet::-webkit-scrollbar{display:none}
+}
+
+/* Profile na Karata (simu): kichwa kinatulia. Skrini fupi sana hazibandiki ili maudhui yaonekane */
+@media (max-width:768px) and (min-height:620px){
+html body:not(.is-admin) .panel .kp-pin{position:sticky;z-index:6;background:#f4f4f8}
+html body:not(.is-admin) #wallet-panel .kp-pin{top:calc(84px + env(safe-area-inset-top,0px));display:flow-root}
+html body:not(.is-admin) #profile-panel .kp-pin{top:0;display:flow-root;margin-top:calc(-8px - env(safe-area-inset-top,0px));padding-top:calc(8px + env(safe-area-inset-top,0px))}
+html body:not(.is-admin) #profile-panel#profile-panel .kp-pin .pf-tabs{position:static}
+html[data-theme="dark"] body:not(.is-admin) .panel .kp-pin{background:#0f0c22}
+}

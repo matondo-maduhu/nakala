@@ -97,7 +97,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 /* login/signup: kuonyesha nenosiri */
 .kp-pw{position:relative}.kp-pw input{padding-right:46px!important}.kp-pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;background:none;color:#64748b;display:grid;place-items:center}
 </style>
-    <link rel="stylesheet" href="/css/theme.css?v=u21">
+    <link rel="stylesheet" href="/css/theme.css?v=u24">
 </head>
 <body>
     <script>
@@ -209,6 +209,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </div>
             </div>
             
+            <div class="nk-sheet">
             <div id="heroRight" hidden></div>
 
             <div class="oe-svc-grid">
@@ -235,7 +236,6 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <button class="nk-t" type="button" onclick="switchView('idcard')"><span class="oe-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="11" r="2.2"/><path d="M5 16c.8-1.5 1.9-2 3-2s2.2.5 3 2M14 9h5M14 13h4"/></svg></span><div class="kp-card-copy"><h3>Kadi ya Kazi / VICOBA</h3><p>Muonekano wa kipekee kwa kila akaunti · CR80 &amp; A4 Duplex PDF</p></div><span class="oe-foot"><em><span class="mcoin" style="width:16px;height:16px"></span><span data-k="idcard" data-ct="{c}">Karata 2</span></em><span class="oe-go"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>
             </div>
 
-            </div>
 
             <button type="button" class="nk-arrow" aria-label="Huduma zaidi" aria-expanded="false" onclick="this.setAttribute('aria-expanded',document.querySelector('.nk-more').classList.toggle('open'))"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
 
@@ -246,6 +246,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <button type="button" class="pm-help" onclick="kpJukwaa()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7l-4 3zM18 9h1a2 2 0 0 1 2 2v10l-4-3h-6a2 2 0 0 1-2-2"/></svg></span><span class="kd-tx">Chat ya Jukwaa</span></button>
             </div>
                     </div>
+            </div>
         </div>
 
         
@@ -1437,7 +1438,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
     <script src="/js/vendor.js?v=53dd6e70"></script>
 <script src="/js/app.js?v=u19"></script>
 <script>window.KP_ADMIN_SRC="/js/admin.js?v=admin12";if(document.body.classList.contains('is-admin'))document.write('<script src="'+KP_ADMIN_SRC+'"><\/script>');</script>
-<script src="/js/extras.js?v=u5"></script>
+<script src="/js/extras.js?v=u6"></script>
 
     <script src="/js/pwa.js?v=u23"></script>
     <div id="dlBackdrop" class="dl-bg">
@@ -1764,7 +1765,7 @@ function wmLoading(on, title, sub) {
   if (typeof _t === 'function') window.toggleDrawer = function (o) { _t.apply(this, arguments); if (o) kdCount(); };
 })();
 </script>
-<script src="/js/features.js?v=u27" defer></script>
+<script src="/js/features.js?v=u28" defer></script>
 <!-- Nakala ya Kadi 4-Corner Perspective Cropper Modal -->
 <div class="cc-modal" id="cc_crop_modal" role="dialog" aria-modal="true" aria-labelledby="cc_crop_title">
     <div class="cc-modal-card">

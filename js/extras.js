@@ -92,6 +92,7 @@
     function blocked(t) {
         if (!t || !t.closest) return false;
         if (t.closest('.modal-backdrop.open, .a-sheet-bg.open, .pk-ov.open, .drawer-backdrop.open, canvas, .a-chips, .table-wrap')) return true;
+        var sh = t.closest('.nk-sheet'); if (sh && sh.scrollTop > 0) return true;
         var f = t.closest(FIELD);
         if (!f) return false;
         return !(f.closest('.a-search') && document.activeElement !== f);
