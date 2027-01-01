@@ -511,12 +511,10 @@
             const p = aPays[i], u = p.user || {}, st = PAY_STATUS[p.status] || { label: p.status, cls: 'neutral' };
             const k = p.status === 'completed' ? 'ok' : p.status === 'failed' ? 'fl' : 'wt';
             const dd = (l, v) => '<div><dt>' + l + '</dt><dd>' + v + '</dd></div>';
-            const tel = String(p.phone_number || '').replace(/\D/g, ''), intl = tel.charAt(0) === '0' ? '255' + tel.slice(1) : tel;
             const act = (ic, l, attr) => '<a ' + attr + '><i>' + aIc(ic, 20) + '</i>' + l + '</a>';
             aOpen('<div class="a-sh-head"><div><h3>Muamala</h3></div><button class="a-sh-x" aria-label="Funga" onclick="aClose()">&times;</button></div><div class="a-sh-body mx-sheet">'
                 + '<header class="' + k + '"><h2>' + (aNoCash(p) ? aPayGave(p) : 'TZS ' + tzs(p.amount_tzs)) + '</h2><em>' + esc(st.label) + '</em><p>' + esc(u.name || '—') + ' · ' + esc(p.package_label) + '</p></header>'
-                + '<nav>' + (tel ? act('phone', 'Piga', 'href="tel:+' + intl + '"') + act('chat', 'WhatsApp', 'target="_blank" rel="noopener" href="https://wa.me/' + intl + '"') : '')
-                + (p.user_id && !u.deleted ? act('idc', 'Mteja', 'onclick="aPayClient(' + i + ')"') : '') + act('doc', 'Nakili namba', 'onclick="aPayCopy(aPays[' + i + '].reference)"') + '</nav>'
+                + '<nav>' + (p.user_id && !u.deleted ? act('idc', 'Mteja', 'onclick="aPayClient(' + i + ')"') : '') + act('doc', 'Nakili namba', 'onclick="aPayCopy(aPays[' + i + '].reference)"') + '</nav>'
                 + (p.status !== 'completed' ? '<button type="button" class="mx-go" onclick="aSettle(' + i + ')">Thibitisha malipo haya</button>' : '')
                 + '<dl class="a-dl">' + (aNoCash(p) ? '' : dd('Simu ya malipo', esc(localPhone(p.phone_number))))
                 + (p.unlimited_days ? dd('Unlimited', 'Siku ' + Number(p.unlimited_days)) : dd('Karata', tzs(p.coins_awarded || 0)))
@@ -595,7 +593,6 @@
             const d = Math.floor(h / 24); return d < 30 ? 'Siku ' + d + ' zilizopita' : fmtDate(n);
         }
         const auInit = u => esc(String(u.full_name || '?').trim().charAt(0).toUpperCase());
-        const auWa = u => { let d = String(u.phone || '').replace(/\D/g, ''); if (d.startsWith('0')) d = '255' + d.slice(1); return d.length >= 11 ? d : ''; };
         function aUsersHero() {
             const el = $a('auHero'), d = aCache.stats; if (!el) return;
             if (!d) { el.innerHTML = ''; return; }
@@ -723,16 +720,14 @@
                 + '<span>' + (us.lastLoginAt ? 'Aliingia mwisho: ' + esc(upDt(us.lastLoginAt)) : 'Hakuna rekodi ya kuingia') + '</span></div>';
         }
         function aUpHome(u, p) {
-            const s = p && p.summary, id = Number(u.id), tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa(u), nx = p && aUpNext(u, p);
+            const s = p && p.summary, id = Number(u.id), nx = p && aUpNext(u, p);
             aUpDraft = (nx && nx.msg) || '';
             const num = (v, l) => '<div><b>' + v + '</b><small>' + l + '</small></div>';
             const act = (ic, l, attr) => '<a ' + attr + '><i>' + aIc(ic, 20) + '</i>' + l + '</a>';
             const step = (done, l) => '<li class="' + (done ? 'on' : '') + '"><i>' + (done ? '✓' : '') + '</i>' + l + '</li>';
             const row = (v, ic, l, d) => '<button type="button" onclick="aUpGo(\'' + v + '\')"><i>' + aIc(ic, 19) + '</i><span><b>' + l + '</b><small>' + d + '</small></span><em>›</em></button>';
             let h = '<header class="kx-who"><span>' + auInit(u) + '</span><h2>' + esc(u.full_name) + '</h2><p>' + esc(localPhone(u.phone) || u.email || '—') + '</p><small class="' + (u.is_blocked ? 'bad' : '') + '">' + (u.is_blocked ? 'Amezuiwa' : 'Akaunti hai') + ' · tangu ' + esc(fmtDate(u.created_at)) + '</small>' + aUpSeen(p) + '</header>'
-                + '<nav class="kx-acts">' + (tel ? act('phone', 'Piga', 'href="tel:' + esc(tel) + '"') : '')
-                + (wa ? act('chat', 'WhatsApp', 'target="_blank" rel="noopener" href="https://wa.me/' + wa + (aUpDraft ? '?text=' + encodeURIComponent(aUpDraft) : '') + '"') : '')
-                + (u.isAdmin ? '' : act('send', 'Chat', 'onclick="aUpMsg(' + id + ')"') + act('coin', 'Karata', 'onclick="aUpGo(\'act\')"')) + '</nav>';
+                + '<nav class="kx-acts">' + + (u.isAdmin ? '' : act('send', 'Chat', 'onclick="aUpMsg(' + id + ')"') + act('coin', 'Karata', 'onclick="aUpGo(\'act\')"')) + '</nav>';
             if (!p) return h + aSkel(4);
             if (nx) h += '<section class="kx-next"><small>Cha kufanya sasa</small><h3>' + esc(nx.t) + '</h3><p>' + esc(nx.d) + '</p>'
                 + (nx.msg ? '<blockquote>' + esc(nx.msg) + '</blockquote><button type="button" onclick="aUpMsg(' + id + ')">Andika ujumbe huu</button>' : '')
@@ -1758,11 +1753,7 @@
             $a('acAv').innerHTML = u.avatar ? '<img src="' + u.avatar + '" alt="">' : esc(String(u.name || '?').trim().charAt(0).toUpperCase());
             $a('acName').textContent = u.name || 'Mteja';
             $a('acSub').textContent = [localPhone(u.phone), u.isUnlimited ? '∞ Unlimited' : u.coins + ' Karata', u.blocked ? 'Amezuiwa' : ''].filter(Boolean).join(' · ');
-            const tel = String(u.phone || '').replace(/[^\d+]/g, ''), wa = auWa({ phone: u.phone });
             const _i = p => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
-            $a('acLinks').innerHTML = '<button type="button" class="ch-grp" onclick="aChatGroup()" aria-label="Weka link ya group la WhatsApp" title="Weka link ya group">' + _i('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>') + '</button>'
-                + (tel ? '<a href="tel:' + esc(tel) + '" aria-label="Piga simu">' + _i('<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>') + '</a>' : '')
-                + (wa ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + _i('<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.4A8.4 8.4 0 1 1 21 11.5z"/>') + '</a>' : '');
         }
         function aChatRender(stick) {
             const body = $a('acBody'); if (!body) return;
@@ -1785,20 +1776,13 @@
         }
         function aChatThread() {
             if (typeof chxA !== 'undefined' && chxA) chxA.reset();
-            $a('adminBody').innerHTML = '<div class="ch-wrap adm"><header class="ch-head"><button type="button" class="ch-back" aria-label="Rudi" onclick="aChatBack()">‹</button><span class="ch-hav" id="acAv">…</span><div class="ch-hd"><b id="acName">…</b><small id="acSub"></small></div><div class="ch-hl" id="acLinks"></div></header>'
+            $a('adminBody').innerHTML = '<div class="ch-wrap adm"><header class="ch-head"><button type="button" class="ch-back" aria-label="Rudi" onclick="aChatBack()">‹</button><span class="ch-hav" id="acAv">…</span><div class="ch-hd"><b id="acName">…</b><small id="acSub"></small></div></header>'
                 + '<div class="ch-body" id="acBody"><div class="ch-empty"><div class="a-spin"></div></div></div>'
                 + '<div class="ch-quick" id="acQuick">' + A_CANNED.map((t, i) => '<button type="button" onclick="aChatCanned(' + i + ')">' + esc(t) + '</button>').join('') + '</div><div class="ch-prev" id="acPrev" style="display:none"></div>'
                 + '<form class="ch-comp" onsubmit="return aChatSend(event)"><button type="button" class="ch-att" aria-label="Ambatisha picha" onclick="$a(\'acFile\').click()">' + aIc('plus', 20) + '</button><input type="file" id="acFile" accept="image/*" hidden onchange="aChatPick(this)">'
                 + '<textarea id="acIn" rows="1" maxlength="2000" placeholder="Andika jibu..." oninput="chGrow(this)" onkeydown="aChatKey(event)"></textarea><button type="submit" class="ch-send" aria-label="Tuma"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12.9a1 1 0 0 0 0-1.8L3.4 3.6a1 1 0 0 0-1.4 1.2L4.2 11l9.3 1-9.3 1L2 19.2a1 1 0 0 0 1.4 1.2z"/></svg></button></form></div>';
             aRun(() => aChatPoll(true));
             aC.len = -1; aC.gap = 6000; aC.skip = 0; aC.timer = setInterval(() => { if (document.hidden) return; if (aC.msgs.length !== aC.len) { aC.len = aC.msgs.length; aC.gap = 6000; aC.skip = 0; } if (++aC.skip * 6000 < aC.gap) return; aC.skip = 0; aC.gap = Math.min(30000, aC.gap + 6000); aChatPoll(false).catch(() => {}); }, 6000);
-        }
-        function aChatGroup() {
-            const l = (typeof _groupLink !== 'undefined' && _groupLink) || '';
-            if (!l) { aToast('Link ya group haijawekwa (Admin → Mipangilio → CONTACT_WHATSAPP_GROUP).', 1); return; }
-            const ta = $a('acIn'); if (!ta) return;
-            const t = 'Karibu! Jiunge na group letu rasmi la WhatsApp upate msaada na offer mpya: ' + l;
-            ta.value = ta.value.trim() ? ta.value.trim() + '\n' + t : t; chGrow(ta); ta.focus();
         }
         function aChatCanned(i) { const ta = $a('acIn'); ta.value = A_CANNED[i]; chGrow(ta); ta.focus(); }
         function aChatKey(e) { if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer:fine)').matches) { e.preventDefault(); aChatSend(); } }

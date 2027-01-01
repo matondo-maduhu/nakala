@@ -761,11 +761,6 @@ ENV_GROUPS = (
         ('NIDA_PHOTO_API_KEY', 'API Key', True, 'Bandika hapa'),
         ('NIDA_PHOTO_SYSTEM_ID', 'System ID', False, 'Bandika hapa'),
     )),
-    ('contact', 'Mawasiliano', (
-        ('CONTACT_PHONE', 'Namba ya simu', False, '0754123456'),
-        ('CONTACT_WHATSAPP', 'Namba ya WhatsApp', False, '255754123456'),
-        ('CONTACT_WHATSAPP_GROUP', 'Link ya WhatsApp Group', False, 'https://chat.whatsapp.com/...'),
-    )),
     ('security', 'Usalama na Msimamizi', (
         ('CRON_SECRET', 'Cron Secret (herufi 16 au zaidi)', True, 'Bandika hapa'),
         ('ADMIN_EMAILS', 'Barua pepe za admin (tenganisha kwa koma)', False, 'admin@example.com'),
@@ -860,28 +855,6 @@ def resolve_dalipay_urls(cfg=None):
         raw_base = raw_base[:-len('/api/v1')]
     collections_url = explicit_api or f'{raw_base}/api/v1/collections'
     return raw_base, collections_url
-
-
-def get_contact_config():
-    raw_wa = get_setting('CONTACT_WHATSAPP')
-    raw_phone = get_setting('CONTACT_PHONE')
-    wa_digits_raw = ''.join(ch for ch in raw_wa if ch.isdigit())
-    wa_digits = normalize_phone_tz(raw_wa) or (wa_digits_raw if len(wa_digits_raw) >= 9 else '')
-    phone_clean = ''.join(ch for ch in raw_phone if ch.isdigit() or ch == '+')
-    phone_href = f'tel:{phone_clean}' if phone_clean else ''
-    # Group la WhatsApp linatoka Vercel (CONTACT_WHATSAPP_GROUP). Linakubaliwa tu kama ni link halali ya WhatsApp.
-    raw_group = get_setting('CONTACT_WHATSAPP_GROUP') or 'https://chat.whatsapp.com/KHQxXKYYv7K9CBm7vYCvqJ?s=cl&p=a&iam=2'
-    if raw_group and '://' not in raw_group:
-        raw_group = 'https://' + raw_group
-    group_ok = raw_group.lower().startswith(('https://chat.whatsapp.com/', 'https://whatsapp.com/channel/', 'https://www.whatsapp.com/channel/'))
-    return {
-        'whatsappGroup': raw_group if group_ok else '',
-        'whatsapp': raw_wa,
-        'whatsappDigits': wa_digits,
-        'phone': raw_phone,
-        'phoneHref': phone_href,
-    }
-
 
 
 # ----------------------------------------------------------------------------
@@ -3876,7 +3849,6 @@ def api_packages():
             'packages': eff,
             'offer': public_offer(st, offers),
             'serverNow': now_ms(),
-            'contact': get_contact_config(),
             'dalipayConfigured': bool(
                 get_dalipay_config()['secret_key']
                 and get_dalipay_config()['public_key']
@@ -4786,7 +4758,8 @@ def community():
             if after.isdigit():
                 new = sb_select('community_messages', {'select': 'id', 'id': f'gt.{after}', 'user_id': f'neq.{uid}', 'hidden': 'eq.false', 'limit': '10'})
                 return jsonify({'unread': len(new)})
-            q = {'select': '*', 'order': 'id.desc', 'limit': '60'}
+            n = request.args.get('n', '')
+            q = {'select': '*', 'order': 'id.desc', 'limit': str(min(300, max(60, int(n) if n.isdigit() else 60)))}
             if not g.is_admin:
                 q['hidden'] = 'eq.false'
             rows = sb_select('community_messages', q)[::-1]

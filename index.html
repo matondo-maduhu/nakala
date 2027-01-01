@@ -179,7 +179,8 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <button type="button" class="kp-row" id="drawerOfferBtn" style="display:none" onclick="toggleDrawer(false);openOfferModal()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/></svg></i>Offer ya sasa</button>
             <button type="button" class="kp-row" id="drawerInstallBtn" onclick="toggleDrawer(false);appGet()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span id="drawerInstallLbl">Weka App (PWA)</span></button>
             <button type="button" class="kp-row" id="drawerPushBtn" onclick="toggleDrawer(false);pushToggle()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></i><span id="drawerPushLbl">Washa Arifa</span></button>
-            <button type="button" class="kp-row" onclick="toggleDrawer(false);openContactModal()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Msaada na Mawasiliano</button>
+            <button type="button" class="kp-row kp-adm" onclick="toggleDrawer(false);openContactModal()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></i>Chat na Admin</button>
+            <button type="button" class="kp-row" onclick="toggleDrawer(false);kpJukwaa()"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></i>Chat ya Jukwaa</button>
             <button type="button" class="kp-row" id="drawerFoot" style="display:none" onclick="toggleDrawer(false);logoutUser()"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg></i>Toka</button>
         </aside>
     </div>
@@ -243,10 +244,10 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
 
             <div class="kp-duo">
                 <button type="button" class="kh-dl" id="pwaHomeCard" onclick="khDownloadApp()"><span class="kd-ic"><img src="/icons/icon-192.png" alt="" width="38" height="38" decoding="async"></span><span class="kd-tx">Pakua App</span></button>
-                <button type="button" class="pm-help" onclick="openContactModal()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="kd-tx">Contact</span></button>
+                <button type="button" class="pm-help kp-adm" onclick="openContactModal()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="kd-tx">Chat na Admin</span></button>
+                <button type="button" class="pm-help" style="grid-column:1/-1" onclick="kpJukwaa()"><span class="kd-ic grp"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="kd-tx">Chat ya Jukwaa</span></button>
             </div>
-            <div id="contactActions" hidden></div>
-        </div>
+                    </div>
         </div>
 
         
@@ -1083,7 +1084,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     <button type="button" class="ch-back" aria-label="Rudi" onclick="switchView('profile')">‹</button>
                     <span class="ch-hav">K</span>
                     <div class="ch-hd"><b>KarataPro Msaada<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#0a5c99" transform="translate(0 1.5)" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="#63c3ff" transform="translate(12 11.4) scale(.8) translate(-12 -12)" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg></b><small>Ongea na admin moja kwa moja · tunajibu haraka</small></div>
-                    <button type="button" class="ch-join" id="chJoin" onclick="joinGroup()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.870M16 3.130a4 4 0 0 1 0 7.750"/></svg><span>Join group</span></button>
+                        <button type="button" class="ch-join" aria-label="Chat ya Jukwaa" onclick="kpJukwaa()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Jukwaa</span></button>
                 </header>
                 <div class="ch-body" id="chBody"></div>
                 <div class="ch-quick" id="chQuick"></div>
@@ -1209,7 +1210,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                     </div>
                 </div>
             </div>
-            <button type="button" class="pm-help" style="margin-top:16px" onclick="openContactModal()"><span class="hi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Msaada na Mawasiliano</b><small>Wasiliana nasi kwa WhatsApp au simu</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <button type="button" class="pm-help kp-adm" style="margin-top:16px" onclick="openContactModal()"><span class="hi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span><b>Chat na Admin</b><small>Chati nasi ndani ya app</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
             
         </div>
     </main>
@@ -1270,7 +1271,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <button class="bnav-btn" data-view="wallet" type="button" onclick="switchView('wallet')"><span class="mcoin" style="width:24px;height:24px"></span><span>Karata</span></button>
             <button class="bnav-btn bnav-create" type="button" onclick="oeOpenSheet('create')" aria-label="Create"><span class="plus"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 5v14M5 12h14"/></svg></span><span>Create</span></button>
             <button class="bnav-btn" data-view="notif" onclick="switchView('notif')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Notifications</span><span id="bnavNotifBadge" class="n-badge" style="display:none">0</span></button>
-            <button class="bnav-btn bnav-wa" id="bnavWaBtn" type="button" onclick="joinGroup()" style="display:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.500 14.400c-.3-.15-1.700-.85-2-.95-.25-.1-.45-.15-.65.15-.2.3-.75.95-.9 1.150-.17.2-.33.2-.63.05-.3-.15-1.250-.46-2.400-1.470-.9-.8-1.500-1.770-1.670-2.070-.17-.3 0-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.65-1.600-.9-2.170-.24-.57-.48-.5-.65-.5h-.55c-.2 0-.5.07-.77.37-.26.3-1 1-1 2.450s1.030 2.840 1.170 3.040c.15.2 2.030 3.100 4.920 4.350.69.3 1.220.47 1.640.6.69.22 1.320.19 1.820.11.55-.08 1.700-.7 1.940-1.370.24-.67.24-1.250.17-1.370-.07-.12-.27-.2-.57-.35zM12 2a10 10 0 0 0-8.500 15.200L2 22l4.950-1.300A10 10 0 1 0 12 2z"/></svg><span>WhatsApp</span></button>
+            <button class="bnav-btn" id="bnavWaBtn" type="button" onclick="openContactModal()" style="display:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Msaada</span></button>
             <button class="bnav-btn" id="bnavProfBtn" data-view="profile" onclick="switchView('profile')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span><span id="bnavProfBadge" class="n-badge" style="display:none">0</span></button>
         </div>
     </nav>
@@ -1322,6 +1323,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             <p id="authErrorMsg" style="color:#b91c1c;font-size:0.78rem;margin-bottom:8px;display:none;"></p>
             <button class="btn btn-gen" id="authSubmitBtn" onclick="submitAuth()">Endelea</button>
             <p class="auth-fast" id="authFast">Hutaki kujaza fomu? <button type="button" class="link-btn" onclick="kpiOpen('warn','auth')">Jaribu bila kujisajili</button></p>
+            <p class="auth-fast">Unahitaji msaada? <button type="button" class="link-btn" onclick="closeAuthModal();openContactModal()">Chat na Admin</button></p>
             <p class="auth-switch"><span id="authSwitchTxt"></span> <button type="button" class="link-btn" id="authSwitchBtn" onclick="setAuthMode(authMode === 'login' ? 'register' : 'login')"></button></p>
         </div>
     </div>
@@ -1335,7 +1337,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
             </div>
 
             <div id="acct-forgot" class="acct-view">
-                <p class="acct-info">Umesahau nenosiri? Wasiliana na admin kupitia Group la WhatsApp au namba yake hapa chini. Admin atakupa nenosiri la muda; ukishaingia, weka nenosiri lako jipya.</p>
+                <p class="acct-info">Umesahau nenosiri? Fungua chat ya msaada hapa chini, andika jina au namba ya simu ya akaunti yako. Admin akikuthibitisha atakutumia nenosiri la muda humo humo; kisha ingia na uweke nenosiri jipya.</p>
                 <div id="fgContactActions" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
 
@@ -1383,7 +1385,7 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
                 <div class="form-group"><label>Nenosiri Lako</label><input type="password" id="del_pass" autocomplete="current-password"></div>
                 <label class="acct-check"><input type="checkbox" id="del_confirm"><span>Naelewa kuwa akaunti yangu na data zote zitafutwa kabisa.</span></label>
                 <button class="btn btn-danger" id="delBtn" onclick="acctDeleteAccount()">Futa Akaunti Yangu</button>
-                <p class="sec-hint" style="margin-top:10px;">Umesahau nenosiri? <button type="button" class="link-btn" onclick="openAcctModal('forgot')">Lirejeshe kwanza</button> au tuma ombi kupitia <button type="button" class="link-btn" onclick="closeAcctModal();openContactModal()">Mawasiliano</button>.</p>
+                <p class="sec-hint" style="margin-top:10px;">Umesahau nenosiri? <button type="button" class="link-btn" onclick="openAcctModal('forgot')">Lirejeshe kwanza</button> au tuma ombi kupitia <button type="button" class="link-btn" onclick="closeAcctModal();openContactModal()">Chat na Admin</button>.</p>
             </div>
 
             <div id="acct-done" class="acct-view">
@@ -1414,8 +1416,8 @@ body[data-m~=tin] #tin-panel>.kp-maint-msg,body[data-m~=bl] #bl-panel>.kp-maint-
         <div class="modal-box" style="max-width:380px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
                 <div>
-                    <h3 style="font-size:1.02rem;font-weight:700;">Mawasiliano / Contact</h3>
-                    <p style="font-size:0.76rem;color:#64748b;margin-top:2px;">Chagua njia ya kuwasiliana nasi</p>
+                    <h3 style="font-size:1.02rem;font-weight:700;">Chat na Admin</h3>
+                    <p style="font-size:0.76rem;color:#64748b;margin-top:2px;">Tunakujibu ndani ya app</p>
                 </div>
                 <button class="mini-btn" onclick="closeContactModal()">Funga</button>
             </div>

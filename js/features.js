@@ -38,7 +38,7 @@
     const quick = document.createElement('div');
     quick.className = 'pf-quick';
     [['Nunua Karata', '<path d="M12 5v14M5 12h14"/>', () => switchView('wallet')],
-     ['Msaada', '<path d="M21 12a8 8 0 0 1-12 7l-5 2 2-5a8 8 0 1 1 15-4z"/>', () => switchView('chat')],
+     ['Chat na Admin', '<path d="M21 12a8 8 0 0 1-12 7l-5 2 2-5a8 8 0 1 1 15-4z"/>', () => switchView('chat')],
      ['Arifa', '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>', () => switchView('notif')],
      ['Hariri', '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', () => openProfileEdit()]
     ].forEach(([label, d, run]) => {
@@ -170,8 +170,7 @@
         const text = '🎁 ' + (offerData.title || 'Offer') + ' kwenye KarataPro. ' + (offerData.description || '');
         const url = location.origin;
         try {
-            if (navigator.share) await navigator.share({ title: 'KarataPro', text, url });
-            else window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+            await navigator.clipboard.writeText(text + ' ' + url); showNotice('Imenakiliwa.', 'success');
         } catch (e) {}
     }
     function tick() {
@@ -538,8 +537,7 @@
     function share() {
         if (!S) return;
         var t = 'Nina streak ya siku ' + S.count + ' kwenye KarataPro! Ingia kila siku ukusanye badge.', u = location.origin;
-        if (navigator.share) { navigator.share({ title: 'KarataPro', text: t, url: u }).catch(function () {}); }
-        else if (navigator.clipboard) { navigator.clipboard.writeText(t + ' ' + u).then(function () { toast('Imenakiliwa. Isambaze kwa marafiki!'); }, function () { toast(t); }); }
+        if (navigator.clipboard) { navigator.clipboard.writeText(t + ' ' + u).then(function () { toast('Imenakiliwa. Isambaze kwa marafiki!'); }, function () { toast(t); }); }
         else toast(t);
     }
 
@@ -686,7 +684,7 @@
             + '</ol>'
             + '<div class="kw-chips"><span>TIN <em>' + esc(cost('tin')) + '</em></span><span>Business License <em>' + esc(cost('bl')) + '</em></span><span>Sticker <em>' + esc(cost('sticker')) + '</em></span><span>NIDA <em>' + esc(cost('nida')) + '</em></span></div>'
             + '<button type="button" class="kw-main" data-a="buy">Nunua Karata ya Kwanza</button>'
-            + '<div class="kw-row"><button type="button" class="kw-alt" data-a="go">Anza kutengeneza</button><button type="button" class="kw-alt wa" data-a="group">Join group</button></div>'
+            + '<div class="kw-row"><button type="button" class="kw-alt" data-a="go">Anza kutengeneza</button><button type="button" class="kw-alt" data-a="jukwaa">Chat ya Jukwaa</button></div>'
             + '<button type="button" class="kw-later" data-a="close">Baadaye</button>'
             + '</div></div>';
         document.body.appendChild(el);
@@ -696,7 +694,7 @@
             var b = e.target.closest('[data-a]'); if (!b) return; var a = b.getAttribute('data-a');
             if (a === 'buy') { close(); try { switchView('wallet'); } catch (x) {} }
             else if (a === 'go') { close(); try { if (typeof oeOpenSheet === 'function') oeOpenSheet('create'); } catch (x) {} }
-            else if (a === 'group') { try { joinGroup(); } catch (x) {} }
+            else if (a === 'jukwaa') { close(); kpJukwaa(); }
             else close();
         });
     };
@@ -814,7 +812,7 @@
       qa: [
         ['Ujumbe wa PIN haukuja', 'Hakikisha namba na mtandao ni sahihi na simu ina mtandao. Kama hukupata ujumbe wowote, unaweza kujaribu tena.'],
         ['Pesa imekatwa lakini Karata sijaziona', 'Usilipe tena. Fungua ukurasa wa Karata, subiri kidogo, kisha bonyeza kuhakiki. Zisipoingia, wasiliana nasi ukiwa na ujumbe wa muamala.'],
-        ['Nimesahau nenosiri', 'Wasiliana na admin kupitia Group la WhatsApp au namba iliyo kwenye ukurasa wa kuingia. Atakupa nenosiri la muda; ukiingia, weka jipya.']],
+        ['Nimesahau nenosiri', 'Fungua Chat na Admin (ukiwa hujaingia, chagua kuchati bila kuingia) na uandike namba au jina la akaunti yako. Atakupa nenosiri la muda; ukiingia, weka jipya.']],
       go: 'Nunua Karata' },
     { k: 'sticker', t: 'Sticker', c: '#d9467a',
       intro: 'Tengeneza sticker ya Lipa Namba, Uwakala au Lipa Benki ya kubandika dukani au kwenye biashara yako.',
@@ -1018,12 +1016,14 @@
     const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
     const P = { like: 'M7 10v11H3V10zM7 10l4-8a3 3 0 0 1 3 3l-1 4h6a2 2 0 0 1 2 2l-2 8a2 2 0 0 1-2 2H7', love: 'M12 21l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z', laugh: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M7 14a5 5 0 0 0 10 0zM8 9h1M15 9h1', ask: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h0M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20', search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3', users: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', reply: 'M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2', copy: 'M9 9h11v11H9zM5 15H4V4h11v1', edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', trash: 'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', eye: 'M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6', pin: 'M12 17v5M8 3h8l-1 7 3 3v2H6v-2l3-3z', ban: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M5 5l14 14', flag: 'M4 22V3h12l-1 4 5 0v9H4', bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4', belloff: 'M18 8a6 6 0 0 0-9-5M6 8c0 7-3 9-3 9h14M10 21h4M3 3l18 18', send: 'M22 2L11 13M22 2l-7 20-4-9-9-4z', back: 'M19 12H5M12 19l-7-7 7-7', down: 'M12 5v14M5 12l7 7 7-7' };
     function svg(n) { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + P[n] + '"/></svg>'; return t.content.firstChild; }
-    document.head.appendChild(el('style', '', '#jkF{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;border:0;border-radius:999px;padding:12px 18px;background:#4f2bd6;color:#fff;font:700 14px inherit;display:none;box-shadow:0 6px 18px #4f2bd655}#jk{position:fixed;inset:0;z-index:95;background:#eef0f7;color:#14123a;display:none;flex-direction:column}#jk.on{display:flex}#jk button{border:0;background:none;color:#4f2bd6;font:700 13px inherit;padding:0;cursor:pointer}#jk header{display:flex;align-items:center;gap:10px;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;box-shadow:0 1px 6px #14123a14}#jk header .ttl{flex:1;min-width:0}#jk header b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk header span{font-size:12px;color:#6b6a85}#jk header button{height:38px;min-width:38px;border-radius:999px;background:#f0eefc}#jk header .lock{padding:0 12px}#jkL{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}.jkm{align-self:flex-start;max-width:85%;background:#fff;border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 2px #14123a14;flex-shrink:0}.jkm.me{align-self:flex-end;background:#e4defd;border-radius:18px 18px 6px 18px}.jkm.adm{border:1.5px solid #4f2bd6}.jkm.hid{opacity:.5}.jkm strong{display:block;font-size:12px;color:#4f2bd6}.jkm div{white-space:pre-wrap}.jkm small{display:block;color:#5d5c78;background:#14123a0d;border-left:3px solid #4f2bd6;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px}.jkm .jka{display:flex;flex-wrap:wrap;gap:14px;margin-top:5px;white-space:normal}#jk .jka button{font-size:12px;opacity:.75}.jke{margin:auto;text-align:center;color:#6b6a85;font-size:14px}.jke i{display:block;font-size:42px;font-style:normal;margin-bottom:8px}#jk footer{background:#fff;padding:8px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -1px 6px #14123a10}#jk footer .inf{font-size:11px;color:#77768f;text-align:center;margin-bottom:6px}#jkR{font-size:13px;color:#4f2bd6}#jkR:not(:empty){margin-bottom:6px}#jk .row{display:flex;align-items:flex-end;gap:8px}#jkT{flex:1;min-width:0;box-sizing:border-box;height:46px;max-height:120px;resize:none;border:1px solid #dcdaee;border-radius:23px;padding:12px 16px;font:16px/20px inherit;background:#f7f7fc;color:inherit;outline:none}#jkT:focus{border-color:#4f2bd6}#jk .go{width:46px;height:46px;flex:none;border-radius:50%;background:#4f2bd6;color:#fff;font-size:19px}#jk .go:disabled,#jkT:disabled{opacity:.45}#jk .ann{display:flex;align-items:center;gap:8px;font-size:13px;color:#5d5c78;margin-bottom:8px}#jk .ann input{width:18px;height:18px;margin:0;accent-color:#4f2bd6}#jkL{gap:2px;background:#e9e7f5 radial-gradient(#4f2bd61c 1px,transparent 1px) 0 0/18px 18px}.jkw{display:flex;align-items:flex-end;gap:6px;max-width:88%;align-self:flex-start;flex-shrink:0}.jkw.first{margin-top:8px}.jkw.me{align-self:flex-end}#jk .av{width:30px;height:30px;flex:none;align-self:flex-start;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px inherit;font-style:normal}#jk .av.grp{align-self:center;width:38px;height:38px;background:#4f2bd6;font-size:17px}.jkw .jkm{max-width:100%;min-width:70px;border-radius:14px;padding:6px 10px;cursor:pointer}.jkw.first .jkm{border-top-left-radius:4px}.jkw.me .jkm{background:#dcd3ff}.jkw.me.first .jkm{border-top-left-radius:14px;border-top-right-radius:4px}.jkm time{display:block;text-align:right;font-size:10px;color:#77768f}.jkd{align-self:center;background:#fff;color:#5d5c78;border-radius:999px;padding:3px 12px;font-size:11px;margin:10px 0 2px}.jkp{display:none;background:#fff;border-left:4px solid #4f2bd6;padding:6px 12px;font-size:12px;cursor:pointer}.jkp b{display:block;color:#4f2bd6}.jkp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk footer{position:relative}#jk footer .inf:empty{display:none}#jk .down{display:none;position:absolute;right:16px;top:-52px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003}#jkR:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0eefc;border-left:3px solid #4f2bd6;border-radius:8px;padding:8px 10px}#jkR span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:400px){.icon-btn.bell-btn{width:38px!important;height:38px!important;min-width:38px!important}}#jk #jkS button{display:flex!important;gap:14px;align-items:center}.jkw .jkm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#jkTop{position:relative}#jkTop em{position:absolute;top:-4px;right:-4px;background:#c01c28;color:#fff;border-radius:9px;min-width:16px;font:700 10px/16px sans-serif;font-style:normal}#jkTop em:empty{display:none}#jk .find{display:none;margin:8px 12px;padding:10px 14px;border:1px solid #dcdaee;border-radius:20px;font-size:16px;outline:none}#jk .find.on{display:block}.jkw.flash .jkm{outline:3px solid #f5b301}#jk .chips{display:flex;gap:8px;padding:8px 12px;background:#fff;overflow-x:auto;flex:none}#jk .chips button{white-space:nowrap;background:#f0eefc;border-radius:999px;padding:7px 12px;font-size:12px}#jk #jkS .rx{display:flex;justify-content:space-around;border-bottom:1px solid #eee;padding-bottom:6px}#jk #jkS .rx button{width:52px;justify-content:center!important;border-radius:999px}#jk #jkS .rx .on{background:#e4defd}.jkm .rc{display:flex;gap:6px;margin-top:4px}#jk .rc button{display:flex;align-items:center;gap:4px;background:#f0eefc;border-radius:999px;padding:2px 8px;font-size:12px}#jk .rc svg{width:14px;height:14px}#jk .rc .on{background:#cfc4ff}#jk .faq{max-height:75%;overflow:auto}#jk .faq details{padding:12px;border-bottom:1px solid #eee;font-size:14px}#jk .faq summary{font-weight:700;margin-bottom:6px}#jk #jkS .faq button{display:inline-block!important;width:auto;color:#4f2bd6;padding:8px 12px}#jkS{display:none;position:absolute;inset:0;background:#0007;align-items:flex-end;z-index:2}#jkS.on{display:flex}#jkS>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}#jk #jkS button{display:block;width:100%;text-align:left;font-size:15px;color:#14123a;padding:14px 12px}#jk #jkS button.red{color:#c01c28}'));
+    document.head.appendChild(el('style', '', '#jkF{position:fixed;right:14px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:80;border:0;border-radius:999px;padding:12px 18px;background:#4f2bd6;color:#fff;font:700 14px inherit;display:none;box-shadow:0 6px 18px #4f2bd655}#jk{position:fixed;inset:0;z-index:95;background:#eef0f7;color:#14123a;display:none;flex-direction:column}#jk.on{display:flex}#jk button{border:0;background:none;color:#4f2bd6;font:700 13px inherit;padding:0;cursor:pointer}#jk header{display:flex;align-items:center;gap:10px;background:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;box-shadow:0 1px 6px #14123a14}#jk header .ttl{flex:1;min-width:0}#jk header b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk header span{font-size:12px;color:#6b6a85}#jk header button{height:38px;min-width:38px;border-radius:999px;background:#f0eefc}#jk header .lock{padding:0 12px}#jkL{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:8px}.jkm{align-self:flex-start;max-width:85%;background:#fff;border-radius:18px 18px 18px 6px;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;box-shadow:0 1px 2px #14123a14;flex-shrink:0}.jkm.me{align-self:flex-end;background:#e4defd;border-radius:18px 18px 6px 18px}.jkm.adm{border:1.5px solid #4f2bd6}.jkm.hid{opacity:.5}.jkm strong{display:block;font-size:12px;color:#4f2bd6}.jkm div{white-space:pre-wrap}.jkm small{display:block;color:#5d5c78;background:#14123a0d;border-left:3px solid #4f2bd6;border-radius:6px;padding:4px 8px;margin:4px 0;font-size:12px}.jkm .jka{display:flex;flex-wrap:wrap;gap:14px;margin-top:5px;white-space:normal}#jk .jka button{font-size:12px;opacity:.75}.jke{margin:auto;text-align:center;color:#6b6a85;font-size:14px}.jke i{display:block;font-size:42px;font-style:normal;margin-bottom:8px}#jk footer{background:#fff;padding:8px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -1px 6px #14123a10}#jk footer .inf{font-size:11px;color:#77768f;text-align:center;margin-bottom:6px}#jkR{font-size:13px;color:#4f2bd6}#jkR:not(:empty){margin-bottom:6px}#jk .row{display:flex;align-items:flex-end;gap:8px}#jkT{flex:1;min-width:0;box-sizing:border-box;height:46px;max-height:120px;resize:none;border:1px solid #dcdaee;border-radius:23px;padding:12px 16px;font:16px/20px inherit;background:#f7f7fc;color:inherit;outline:none}#jkT:focus{border-color:#4f2bd6}#jk .go{width:46px;height:46px;flex:none;border-radius:50%;background:#4f2bd6;color:#fff;font-size:19px}#jk .go:disabled,#jkT:disabled{opacity:.45}#jk .ann{display:flex;align-items:center;gap:8px;font-size:13px;color:#5d5c78;margin-bottom:8px}#jk .ann input{width:18px;height:18px;margin:0;accent-color:#4f2bd6}#jkL{gap:2px;background:#e9e7f5 radial-gradient(#4f2bd61c 1px,transparent 1px) 0 0/18px 18px}.jkw{display:flex;align-items:flex-end;gap:6px;max-width:88%;align-self:flex-start;flex-shrink:0}.jkw.first{margin-top:8px}.jkw.me{align-self:flex-end}#jk .av{width:30px;height:30px;flex:none;align-self:flex-start;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:700 13px inherit;font-style:normal}#jk .av.grp{align-self:center;width:38px;height:38px;background:#4f2bd6;font-size:17px}.jkw .jkm{max-width:100%;min-width:70px;border-radius:14px;padding:6px 10px;cursor:pointer}.jkw.first .jkm{border-top-left-radius:4px}.jkw.me .jkm{background:#dcd3ff}.jkw.me.first .jkm{border-top-left-radius:14px;border-top-right-radius:4px}.jkm time{display:block;text-align:right;font-size:10px;color:#77768f}.jkd{align-self:center;background:#fff;color:#5d5c78;border-radius:999px;padding:3px 12px;font-size:11px;margin:10px 0 2px}.jkp{display:none;background:#fff;border-left:4px solid #4f2bd6;padding:6px 12px;font-size:12px;cursor:pointer}.jkp b{display:block;color:#4f2bd6}.jkp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#jk footer{position:relative}#jk footer .inf:empty{display:none}#jk .down{display:none;position:absolute;right:16px;top:-52px;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px #0003}#jkR:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0eefc;border-left:3px solid #4f2bd6;border-radius:8px;padding:8px 10px}#jkR span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:400px){.icon-btn.bell-btn{width:38px!important;height:38px!important;min-width:38px!important}}#jk #jkS button{display:flex!important;gap:14px;align-items:center}.jkw .jkm{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#jk .emoB{font-size:22px;height:46px}#jk .emo{display:none;flex-wrap:wrap;justify-content:space-between;padding-top:6px}#jk .emo.on{display:flex}#jk .emo button{font-size:24px;width:12.5%;height:40px}.jkw{touch-action:pan-y;transition:transform .15s}.jkm .at{color:#1d4ed8}#jk .jkd.new{align-self:stretch;text-align:center;background:#dcd3ff;color:#4f2bd6}#jk button.jkd{color:#4f2bd6;padding:6px 14px;flex:none}#jk .down em{position:absolute;top:-6px;right:-4px;background:#c01c28;color:#fff;border-radius:9px;min-width:16px;font:700 10px/16px sans-serif;font-style:normal}#jk .down em:empty{display:none}#jkTop{position:relative}#jkTop em{position:absolute;top:-4px;right:-4px;background:#c01c28;color:#fff;border-radius:9px;min-width:16px;font:700 10px/16px sans-serif;font-style:normal}#jkTop em:empty{display:none}#jk .find{display:none;margin:8px 12px;padding:10px 14px;border:1px solid #dcdaee;border-radius:20px;font-size:16px;outline:none}#jk .find.on{display:block}.jkw.flash .jkm{outline:3px solid #f5b301}#jk .chips{display:flex;gap:8px;padding:8px 12px;background:#fff;overflow-x:auto;flex:none}#jk .chips button{white-space:nowrap;background:#f0eefc;border-radius:999px;padding:7px 12px;font-size:12px}#jk #jkS .rx{display:flex;justify-content:space-around;border-bottom:1px solid #eee;padding-bottom:6px}#jk #jkS .rx button{width:52px;justify-content:center!important;border-radius:999px}#jk #jkS .rx .on{background:#e4defd}.jkm .rc{display:flex;gap:6px;margin-top:4px}#jk .rc button{display:flex;align-items:center;gap:4px;background:#f0eefc;border-radius:999px;padding:2px 8px;font-size:12px}#jk .rc svg{width:14px;height:14px}#jk .rc .on{background:#cfc4ff}#jk .faq{max-height:75%;overflow:auto}#jk .faq details{padding:12px;border-bottom:1px solid #eee;font-size:14px}#jk .faq summary{font-weight:700;margin-bottom:6px}#jk #jkS .faq button{display:inline-block!important;width:auto;color:#4f2bd6;padding:8px 12px}#jkS{display:none;position:absolute;inset:0;background:#0007;align-items:flex-end;z-index:2}#jkS.on{display:flex}#jkS>div{width:100%;background:#fff;border-radius:20px 20px 0 0;padding:8px 8px calc(12px + env(safe-area-inset-bottom))}#jk #jkS button{display:block;width:100%;text-align:left;font-size:15px;color:#14123a;padding:14px 12px}#jk #jkS button.red{color:#c01c28}'));
     let data = null, reply = null, timer = null, last = '';
+    let take = 60, pending = null, newFrom = 0, readTo = 0;
     const box = el('div'); box.id = 'jk';
     const head = el('header'), list = el('div'), foot = el('footer'), info = el('div'), input = el('textarea'), rbar = el('div');
     list.id = 'jkL'; input.id = 'jkT'; rbar.id = 'jkR'; input.maxLength = 500; input.rows = 1; input.placeholder = 'Andika ujumbe…';
-    input.oninput = () => { input.style.height = '46px'; input.style.height = Math.min(input.scrollHeight + 2, 120) + 'px'; };
+    input.oninput = () => { input.style.height = '46px'; input.style.height = Math.min(input.scrollHeight + 2, 120) + 'px'; localStorage.setItem('kp_jk_draft', input.value); };
+    input.value = localStorage.getItem('kp_jk_draft') || '';
     const openB = btn('', () => act(data.open ? 'close' : 'open')), bell = btn('', () => act('notify', 0, { on: !data.notify }));
     const grp = el('i', 'av grp'); grp.append(svg('users'));
     const back = btn('', () => show(false)); back.setAttribute('aria-label', 'Rudi'); back.append(svg('back'));
@@ -1032,17 +1032,27 @@
     const find = el('input', 'find'); find.type = 'search'; find.placeholder = 'Tafuta kwenye ujumbe…'; find.oninput = () => data && draw();
     const findB = btn('', () => { find.classList.toggle('on'); find.value = ''; if (data) draw(); if (find.classList.contains('on')) find.focus(); }); findB.append(svg('search')); findB.setAttribute('aria-label', 'Tafuta');
     if (document.body.classList.contains('is-admin')) grp.style.display = 'none';
-    head.append(back, grp, ttl, openB, findB, bell);
+    const admB = btn('Admin', () => { show(false); setTimeout(openContactModal, 150); }, 'kp-adm'); admB.setAttribute('aria-label', 'Chat na Admin');
+    head.append(back, grp, ttl, openB, findB, bell, admB);
     const pinBar = el('div', 'jkp'); pinBar.onclick = () => data.pinned[0] && jump(data.pinned[0].id);
     function jump(id) { const n = list.querySelector('[data-id="' + id + '"]'); if (!n) return; n.scrollIntoView({ block: 'center' }); n.classList.add('flash'); setTimeout(() => n.classList.remove('flash'), 1500); }
     const down = btn('', () => { list.scrollTop = list.scrollHeight; }, 'down');
     down.append(svg('down'));
-    list.onscroll = () => { down.style.display = list.scrollHeight - list.scrollTop - list.clientHeight > 200 ? 'block' : 'none'; };
+    const fresh = el('em'); down.append(fresh);
+    function count(atEnd) {
+        const ms = data ? data.messages : [];
+        if (atEnd && ms.length) readTo = ms[ms.length - 1].id;
+        fresh.textContent = ms.filter(m => m.id > readTo && m.user_id !== data.me).length || '';
+    }
+    list.onscroll = () => { const gap = list.scrollHeight - list.scrollTop - list.clientHeight; down.style.display = gap > 200 ? 'block' : 'none'; if (gap < 80 && data) count(true); };
     const annW = el('label', 'ann'), ann = el('input'); ann.type = 'checkbox'; annW.append(ann, 'Tuma kama tangazo kwa wote');
     const sendB = btn('', send, 'go'); sendB.setAttribute('aria-label', 'Tuma'); sendB.append(svg('send'));
-    const row = el('div', 'row'); row.append(input, sendB);
+    const row = el('div', 'row'); const emo = el('div', 'emo');
+    ['😀', '😂', '😊', '😍', '🙏', '👍', '👏', '🔥', '❤️', '🎉', '😢', '😮', '🤝', '💯', '✅', '❓'].forEach(x => emo.append(btn(x, () => { if (!input.disabled) type(x); })));
+    const emoB = btn('😊', () => emo.classList.toggle('on'), 'emoB'); emoB.setAttribute('aria-label', 'Emoji');
+    row.append(emoB, input, sendB);
     info.className = 'inf';
-    foot.append(info, annW, rbar, row);
+    foot.append(info, annW, rbar, row, emo);
     foot.prepend(down);
     const chips = el('div', 'chips');
     const slowB = btn('', () => act('slow', 0, { seconds: [0, 30, 60, 300][([0, 30, 60, 300].indexOf(data.slow) + 1) % 4] }));
@@ -1068,7 +1078,7 @@
     async function load() {
         try {
             if (!data) { const old = window.kpCache && kpCache('jamii'); if (old) { data = old; draw(); } }
-            const d = await api(''); if (!Array.isArray(d.messages)) return;
+            const d = await api('?n=' + take); if (!Array.isArray(d.messages)) return;
             if (window.kpCache) kpCache('jamii', d);
             const sig = JSON.stringify(d); if (sig === last) return; last = sig; data = d; draw();
         } catch (e) { info.textContent = e.message; }
@@ -1078,11 +1088,7 @@
     }
     function body(m) {
         const p = el('div');
-        if (!m.is_admin) { p.textContent = m.body; return p; }
-        // Link za admin: https://, www. au jina la tovuti kama karatapro.co.tz
-        m.body.split(/((?:https?:\/\/|www\.)[^\s]*[^\s.,;:!?)]|(?<![@\w.-])(?:[\w-]+\.)+(?:com|net|org|info|tz|co|me|io|ly|app|xyz|link|online|site|shop)\b(?:\/[^\s]*[^\s.,;:!?)])?)/i).forEach((s, i) => {
-            if (i % 2) { const a = el('a', '', s); a.href = /^https?:/i.test(s) ? s : 'https://' + s; a.target = '_blank'; a.rel = 'noopener'; p.append(a); } else p.append(s);
-        });
+        m.body.split(/(@[\p{L}\p{N}_]+)/u).forEach((t, i) => p.append(i % 2 ? el('b', 'at', t) : t));
         return p;
     }
     const hue = m => ['#c2410c', '#0f766e', '#be185d', '#1d4ed8', '#7c3aed', '#15803d'][m.user_id % 6];
@@ -1098,7 +1104,8 @@
         ['like', 'love', 'laugh', 'ask'].forEach(k => { const b = btn('', () => act('react', m.id, { kind: k }), data.mine[m.id] === k ? 'on' : ''); b.append(svg(k)); b.setAttribute('aria-label', k); rx.append(b); });
         p.append(rx);
         if (data.admin && m.reply_to) add('ask', 'Weka kwenye maswali ya mara kwa mara', () => act('faqadd', m.id));
-        add('reply', 'Jibu', () => { clearReply(); reply = m; rbar.replaceChildren(el('span', '', m.name + ': ' + m.body.slice(0, 60)), btn('Ghairi', clearReply)); input.focus(); });
+        add('reply', 'Jibu', () => startReply(m));
+        if (!mine) add('users', 'Mtaje', () => type('@' + m.name.replace(/\s+/g, '') + ' '));
         add('copy', 'Nakili', () => navigator.clipboard && navigator.clipboard.writeText(m.body));
         if (mine) add('edit', 'Hariri', () => { clearReply(); editing = m; rbar.replaceChildren(el('span', '', 'Unahariri ujumbe'), btn('Ghairi', () => { clearReply(); input.value = ''; })); input.value = m.body; input.focus(); });
         add('eye', 'Futa kwangu tu', () => { localStorage.setItem('kp_jk_gone', JSON.stringify(gone().concat(m.id).slice(-500))); draw(); });
@@ -1109,6 +1116,19 @@
             if (!m.is_admin) add('ban', 'Zuia / Ruhusu mtu huyu', () => act('block', m.id), 'red');
         } else if (!m.is_admin && !mine) add('flag', 'Ripoti', () => { act('report', m.id); info.textContent = 'Asante, ripoti imepokelewa.'; }, 'red');
         sheet.replaceChildren(p); sheet.classList.add('on');
+    }
+    function startReply(m) {
+        clearReply(); reply = m;
+        rbar.replaceChildren(el('span', '', m.name + ': ' + m.body.slice(0, 60)), btn('Ghairi', clearReply)); input.focus();
+    }
+    function type(t) { input.setRangeText(t, input.selectionStart, input.selectionEnd, 'end'); input.oninput(); input.focus(); }
+    // Telezesha ujumbe kulia ili kujibu
+    function swipe(node, m) {
+        let x = 0, y = 0, dx = 0;
+        const end = () => { node.style.transform = ''; if (dx > 60) startReply(m); dx = 0; };
+        node.addEventListener('touchstart', e => { x = e.touches[0].clientX; y = e.touches[0].clientY; dx = 0; }, { passive: true });
+        node.addEventListener('touchmove', e => { const mx = e.touches[0].clientX - x; dx = mx > Math.abs(e.touches[0].clientY - y) * 1.5 ? Math.min(mx, 80) : 0; node.style.transform = dx ? 'translateX(' + dx + 'px)' : ''; }, { passive: true });
+        node.addEventListener('touchend', end); node.addEventListener('touchcancel', () => { dx = 0; end(); });
     }
     // Bonyeza na ushikilie (long press), au right-click kwenye kompyuta
     function hold(node, m) {
@@ -1125,10 +1145,10 @@
         if (first && (!mine || m.is_admin)) { const n = el('strong', '', m.name + ''); if (m.is_admin) n.insertAdjacentHTML('beforeend', '<svg width="16" height="16" viewBox="0 0 24 24" role="img" aria-label="Imethibitishwa" style="vertical-align:-3px;margin-left:4px;flex:0 0 auto"><path fill="#0a5c99" transform="translate(0 1.5)" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="#1d9bf0" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="#63c3ff" transform="translate(12 11.4) scale(.8) translate(-12 -12)" d="M12 1.5l2.6 1.9 3.2-.2 1 3 2.7 1.8-.9 3.1.9 3.1-2.7 1.8-1 3-3.2-.2L12 22.5l-2.6-1.9-3.2.2-1-3-2.7-1.8.9-3.1-.9-3.1 2.7-1.8 1-3 3.2.2z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M7.8 12.3l3 3 5.6-6"/></svg>'); n.style.color = hue(m); c.append(n); }
         const tier = data.badges && data.badges[m.user_id]; if (tier && first && !mine) c.querySelector('strong').append(window.kpBadge(tier, 18));
         if (m.reply_to) { const q = el('small'); q.append(el('b', '', m.reply_name), el('br'), m.reply_text); q.onclick = () => jump(m.reply_to); c.append(q); }
-        c.append(body(m), el('time', '', (m.pinned ? 'Imebandikwa · ' : '') + (m.edited ? 'imehaririwa · ' : '') + time(m)));
-        const got = data.reactions[m.id];
+        c.append(body(m), el('time', '', (m.pinned ? 'Imebandikwa · ' : '') + (m.edited ? 'imehaririwa · ' : '') + (m.wait ? '🕓 ' : '') + time(m)));
+        const got = data.reactions && data.reactions[m.id];
         if (got) { const line = el('div', 'rc'); Object.keys(got).forEach(k => { const b = btn('', e => { e.stopPropagation(); act('react', m.id, { kind: k }); }, data.mine[m.id] === k ? 'on' : ''); b.append(svg(k), String(got[k])); line.append(b); }); c.append(line); }
-        hold(c, m); w.dataset.id = m.id;
+        if (!m.wait) { hold(c, m); swipe(w, m); } w.dataset.id = m.id;
         w.append(c); return w;
     }
     function draw() {
@@ -1139,10 +1159,18 @@
         if (pin) pinBar.replaceChildren(el('b', '', 'Ujumbe uliobandikwa'), el('span', '', pin.body));
         const hid = gone(), q = find.value.trim().toLowerCase(), msgs = data.messages.filter(m => !hid.includes(m.id) && (!q || (m.name + ' ' + m.body).toLowerCase().includes(q)));
         if (data.messages.length) localStorage.setItem('kp_jk_seen', data.messages[data.messages.length - 1].id);
-        msgs.forEach((m, i) => { const prev = msgs[i - 1]; if (!prev || day(prev) !== day(m)) items.push(el('div', 'jkd', day(m))); items.push(card(m, prev)); });
+        if (data.messages.length >= take && take < 300 && !q) items.push(btn('Onyesha ujumbe wa zamani', async () => { const h = list.scrollHeight; take += 60; await load(); list.scrollTop += list.scrollHeight - h; }, 'jkd'));
+        let marked = false;
+        (pending ? msgs.concat(pending) : msgs).forEach((m, i, all) => {
+            const prev = all[i - 1];
+            if (!prev || day(prev) !== day(m)) items.push(el('div', 'jkd', day(m)));
+            if (!marked && newFrom && m.id > newFrom && m.user_id !== data.me) { marked = true; items.push(el('div', 'jkd new', 'Ujumbe mpya')); }
+            items.push(card(m, prev));
+        });
         list.replaceChildren(...items);
         if (!msgs.length) { const empty = el('p', 'jke'); empty.append(q ? 'Hakuna ujumbe uliopatikana.' : 'Karibu! Uliza swali lako hapa.'); list.append(empty); }
         if (bottom) list.scrollTop = list.scrollHeight;
+        count(bottom);
         const shut = !data.open && !data.admin;
         input.disabled = sendB.disabled = shut;
         info.textContent = shut ? 'Ukumbi umefungwa kwa sasa.' : 'Kuwa na heshima. Usiweke namba, NIDA, PIN wala nenosiri.';
@@ -1156,18 +1184,31 @@
     }
     function clearReply() { reply = editing = null; rbar.replaceChildren(); }
     async function send() {
-        const text = input.value.trim(); if (!text) return;
+        const text = input.value.trim(); if (!text || sendB.disabled) return;
+        const target = reply, edit = editing, all = ann.checked;
         sendB.disabled = true;
+        input.value = ''; input.oninput(); ann.checked = false; clearReply();
+        if (!edit && data) {
+            pending = { id: 0, wait: true, user_id: data.me, name: '', is_admin: data.admin, body: text, created_at: Date.now(), reply_to: target && target.id, reply_name: target && target.name, reply_text: target && target.body.slice(0, 80) };
+            draw(); list.scrollTop = list.scrollHeight;
+        }
         try {
-            if (editing) await api('/action', { action: 'edit', id: editing.id, body: text });
-            else await api('', { body: text, replyTo: reply && reply.id, announce: ann.checked });
-            input.value = ''; input.style.height = '46px'; ann.checked = false; clearReply(); await load(); list.scrollTop = list.scrollHeight;
-        } catch (e) { info.textContent = e.message; }
-        sendB.disabled = false;
+            if (edit) await api('/action', { action: 'edit', id: edit.id, body: text });
+            else await api('', { body: text, replyTo: target && target.id, announce: all });
+            pending = null; last = ''; await load(); list.scrollTop = list.scrollHeight;
+        } catch (e) {
+            pending = null; if (data) draw();
+            input.value = text; input.oninput(); ann.checked = all;
+            if (target) startReply(target);
+            if (edit) { editing = edit; rbar.replaceChildren(el('span', '', 'Unahariri ujumbe'), btn('Ghairi', () => { clearReply(); input.value = ''; })); }
+            info.textContent = e.message;
+        }
+        sendB.disabled = !!(data && !data.open && !data.admin);
     }
     function view(on) {
         box.classList.toggle('on', on); sheet.classList.remove('on'); clearInterval(timer);
-        if (on) { last = ''; load().then(() => { list.scrollTop = list.scrollHeight; }); timer = setInterval(() => { if (!document.hidden) load(); }, 7000); }
+        emo.classList.remove('on');
+        if (on) { last = ''; take = 60; newFrom = readTo = Number(localStorage.getItem('kp_jk_seen')) || 0; load().then(() => { if (data) { last = ''; draw(); } const n = list.querySelector('.new'); if (n) n.scrollIntoView({ block: 'start' }); else list.scrollTop = list.scrollHeight; }); timer = setInterval(() => { if (!document.hidden) load(); }, 7000); }
     }
     // Kitufe cha "back" cha simu kinafunga Jukwaa badala ya kutoka kwenye app
     function show(on) {
@@ -1175,6 +1216,7 @@
         if (on) { history.pushState({ jk: 1 }, ''); view(true); } else history.back();
     }
     window.addEventListener('popstate', e => { if (box.classList.contains('on')) { e.stopImmediatePropagation(); view(false); } }, true);
+    window.kpJukwaa = () => { if (tok()) show(true); else openAuthModal('login'); };
     const topB = btn('', () => show(true), 'icon-btn bell-btn'); topB.id = 'jkTop'; topB.setAttribute('aria-label', 'Jukwaa');
     const chatTop = document.getElementById('chatTopBtn');
     topB.append(svg('users'));
@@ -1205,7 +1247,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
     const tok = () => localStorage.getItem('malimi_auth_token');
     const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
     const btn = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
-    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f3f9;color:#14103a;overflow:auto;display:none;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}#ref.open{display:block}#ref>*{max-width:520px;margin:0 auto 12px}#ref section{background:#fff;border:1px solid #eceffd;border-radius:24px;padding:16px;box-shadow:0 14px 28px -24px rgba(34,41,120,.55)}#ref h3{font-size:16px;font-weight:800;margin-bottom:10px}#ref button,#ref .rb{font:inherit;cursor:pointer;border:0}#ref .top{display:flex;align-items:center;gap:12px}#ref .top button{width:44px;height:44px;border-radius:15px;background:#fff;color:#14103a;font-size:22px;box-shadow:0 10px 20px -14px rgba(34,41,120,.6)}#ref .top b{font-size:19px;font-weight:800}#ref .hero{text-align:center}#ref .hero small{display:block;font-size:13px;color:#6b6890}#ref .hero strong{display:block;font-size:40px;font-weight:900;line-height:1.2}#ref .hero strong span{font-size:15px;color:#b4643c;margin-left:6px}#ref .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#ref .st div{border-radius:18px;padding:12px;background:#e7e6fb;color:#4338ca}#ref .st div+div{background:#e0f2ec;color:#047857}#ref .st b{display:block;font-size:22px;font-weight:900}#ref .st i{font-style:normal;font-size:12px;font-weight:700}#ref .lk{display:block;padding:14px;border-radius:16px;border:1.5px dashed #b9b6ee;background:#f7f7ff;color:#1d4ed8;font-size:14px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}#ref .rb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:17px;margin-top:10px;font-size:15px;font-weight:800;text-decoration:none}#ref .copy{color:#3b1d00;background:linear-gradient(180deg,#ffd54a,#ffab00)}#ref .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#ref .wa{background:#e0f2ec;color:#047857}#ref .sh{background:#173b45;color:#fff}#ref ol{list-style:none;counter-reset:n}#ref li{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;line-height:1.45}#ref ol li{counter-increment:n}#ref ol li::before{content:counter(n);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#fbeadd;color:#b4643c;font-weight:900}#ref ul{list-style:none}#ref ul li+li{border-top:1px solid #eef0f8}#ref li u{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#e7e6fb;color:#4338ca;font-weight:900;text-decoration:none}#ref li span{flex:1;min-width:0}#ref li span small{display:block;color:#8a879e;font-size:12px}#ref li em{font-style:normal;font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#eef0f8;color:#6b6890}#ref li em.ok{background:#e0f2ec;color:#047857}#ref .mute{font-size:14px;color:#8a879e;text-align:center;padding:8px 0}'));
+    document.head.appendChild(el('style', '', '.kpb{display:inline-block;vertical-align:middle;margin-left:4px}.kpb .sp{animation:kpt 1.8s ease-in-out infinite}@keyframes kpt{50%{opacity:.15}}#ref{position:fixed;inset:0;z-index:96;background:#f2f3f9;color:#14103a;overflow:auto;display:none;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}#ref.open{display:block}#ref>*{max-width:520px;margin:0 auto 12px}#ref section{background:#fff;border:1px solid #eceffd;border-radius:24px;padding:16px;box-shadow:0 14px 28px -24px rgba(34,41,120,.55)}#ref h3{font-size:16px;font-weight:800;margin-bottom:10px}#ref button,#ref .rb{font:inherit;cursor:pointer;border:0}#ref .top{display:flex;align-items:center;gap:12px}#ref .top button{width:44px;height:44px;border-radius:15px;background:#fff;color:#14103a;font-size:22px;box-shadow:0 10px 20px -14px rgba(34,41,120,.6)}#ref .top b{font-size:19px;font-weight:800}#ref .hero{text-align:center}#ref .hero small{display:block;font-size:13px;color:#6b6890}#ref .hero strong{display:block;font-size:40px;font-weight:900;line-height:1.2}#ref .hero strong span{font-size:15px;color:#b4643c;margin-left:6px}#ref .st{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#ref .st div{border-radius:18px;padding:12px;background:#e7e6fb;color:#4338ca}#ref .st div+div{background:#e0f2ec;color:#047857}#ref .st b{display:block;font-size:22px;font-weight:900}#ref .st i{font-style:normal;font-size:12px;font-weight:700}#ref .lk{display:block;padding:14px;border-radius:16px;border:1.5px dashed #b9b6ee;background:#f7f7ff;color:#1d4ed8;font-size:14px;font-weight:700;text-decoration:underline;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}#ref .rb{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:17px;margin-top:10px;font-size:15px;font-weight:800;text-decoration:none}#ref .copy{color:#3b1d00;background:linear-gradient(180deg,#ffd54a,#ffab00)}#ref .sh{background:#173b45;color:#fff}#ref ol{list-style:none;counter-reset:n}#ref li{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:14px;line-height:1.45}#ref ol li{counter-increment:n}#ref ol li::before{content:counter(n);flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#fbeadd;color:#b4643c;font-weight:900}#ref ul{list-style:none}#ref ul li+li{border-top:1px solid #eef0f8}#ref li u{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#e7e6fb;color:#4338ca;font-weight:900;text-decoration:none}#ref li span{flex:1;min-width:0}#ref li span small{display:block;color:#8a879e;font-size:12px}#ref li em{font-style:normal;font-size:12px;font-weight:800;padding:6px 10px;border-radius:99px;background:#eef0f8;color:#6b6890}#ref li em.ok{background:#e0f2ec;color:#047857}#ref .mute{font-size:14px;color:#8a879e;text-align:center;padding:8px 0}'));
     document.head.appendChild(el('style', '', '.kpb img{display:block}.sk-bd.kp3 img{display:block;filter:drop-shadow(0 6px 6px rgba(10,8,40,.45)) drop-shadow(0 0 8px var(--c))}.sk-bd.kp-hide{display:flex;align-items:center;justify-content:center}.sk-bd.kp-hide b{display:flex;align-items:center;justify-content:center;width:80%;height:80%;border-radius:30%;background:linear-gradient(150deg,#2b2766,#0c1240);border:2px solid #4f46a8;color:#fde68a;font-weight:900;font-size:inherit!important;line-height:1;margin:0;box-shadow:0 10px 18px -10px rgba(12,18,64,.8),inset 0 0 18px rgba(124,58,237,.55)}'));
     const box = el('div'); box.id = 'ref'; document.body.append(box);
     async function api(body) {
@@ -1239,9 +1281,6 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
                 setTimeout(() => { copy.textContent = 'Nakili ujumbe'; }, 3000);
             }, 'rb copy');
             a.onclick = e => { e.preventDefault(); copy.click(); };
-            const wa = el('a', 'rb wa', 'WhatsApp'); wa.href = 'https://wa.me/?text=' + encodeURIComponent(msg); wa.target = '_blank'; wa.rel = 'noopener';
-            const share = btn('Shiriki', () => { if (navigator.share) navigator.share({ title: 'KarataPro', text: msg }).catch(() => {}); else copy.click(); }, 'rb sh');
-            const two = el('div', 'two'); two.append(wa, share);
             const how = el('ol');
             if (d.on) ['Mtumie rafiki link yako.', 'Rafiki anajisajili kupitia link hiyo.', 'Mara ya kwanza akinunua kifurushi cha TZS 2,000 au zaidi, unapata ' + d.percent + '% ya Karata zake (mwisho Karata 20).'].forEach(t => how.append(el('li', '', t)));
             let list;
@@ -1253,7 +1292,7 @@ window.kpBadgeSrc = function (level, cat) { return '/assets/badges/' + level + '
                     list.append(li);
                 });
             } else list = el('p', 'mute', 'Bado hujaalika mtu. Tuma link yako kwa rafiki wa kwanza.');
-            box.replaceChildren(top, hero, card('Link yako ya mwaliko', a, copy, two),
+            box.replaceChildren(top, hero, card('Link yako ya mwaliko', a, copy),
                 card('Inavyofanya kazi', d.on ? how : el('p', 'mute', 'Zawadi za mwaliko zimesitishwa kwa sasa.')), card('Uliowaalika', list));
             const form = (hint, label, key) => {
                 const i = el('input'), note = el('p', 'mute'); i.placeholder = hint; i.maxLength = 32;

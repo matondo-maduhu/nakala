@@ -104,7 +104,7 @@
                 const stop = () => clearTimeout(S.timer);
                 b.addEventListener('pointerup', stop); b.addEventListener('pointercancel', stop); b.addEventListener('scroll', stop, { passive: true });
                 b.addEventListener('pointermove', e => { if (Math.abs(e.clientX - S.sx) > 10 || Math.abs(e.clientY - S.sy) > 10) stop(); });
-                /* Swipe kulia kwenye ujumbe = jibu (kama WhatsApp) */
+                /* Swipe kulia kwenye ujumbe = jibu (mtindo wa chat) */
                 let sw = null;
                 b.addEventListener('pointerdown', e => {
                     const row = e.target.closest('.ch-row[data-mid]');
@@ -971,7 +971,7 @@
                 const on = !!currentUser, nbtn = document.getElementById('notifBell'), nav = document.querySelector('.bnav-btn[data-view="notif"]');
                 if (nbtn) nbtn.style.display = on ? '' : 'none';
                 if (nav) nav.style.display = on ? '' : 'none';
-                const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona WhatsApp mahali pa Notifications */
+                const wab = document.getElementById('bnavWaBtn'); if (wab) wab.style.display = on ? 'none' : '';   /* mgeni anaona Chat na Admin mahali pa Notifications */
                 if (!on && document.getElementById('notif-panel').classList.contains('active')) switchView('home');
             }
             try { if (window.spRefreshBtnLabels) window.spRefreshBtnLabels(); } catch (e) {}
@@ -1114,7 +1114,7 @@
             const sod = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), d = new Date(ms), n = Math.round((sod(new Date()) - sod(d)) / 864e5);
             return n === 0 ? 'Leo' : n === 1 ? 'Jana' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
         }
-        function chText(t) { return chEsc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>').replace(/\n/g, '<br>'); }
+        function chText(t) { return chEsc(t).replace(/\n/g, '<br>'); }
         async function chImgUrl(id) {
             if (chCache[id]) return chCache[id];
             const r = await fetch('/api/support/image/' + id, { headers: authHeaders(), credentials: 'include' });
@@ -1732,69 +1732,28 @@
         initNetSelect();
 
         function openContactModal() {
+            if (currentUser) { closeContactModal(); switchView('chat'); return; }
+            const wrap = document.getElementById('contactModalActions');
+            _fillSupport(wrap);
             document.getElementById('contactModal').classList.add('open');
         }
         function closeContactModal() {
             document.getElementById('contactModal').classList.remove('open');
         }
 
-        function _fillContactInto(wrap, contact, fullWidth) {
-            _fillContactBase(wrap, contact, fullWidth);
-            if (!contact || !contact.whatsappGroup) return;
-            const g = document.createElement('a');
-            g.className = 'contact-btn wa grp';
-            if (fullWidth) g.style.justifyContent = 'center';
-            g.href = contact.whatsappGroup; g.target = '_blank'; g.rel = 'noopener noreferrer';
-            g.innerHTML = WA_ICON + '<span>Jiunge na Group la WhatsApp</span>';
-            wrap.appendChild(g);
-        }
-        function _fillContactBase(wrap, contact, fullWidth) {
+        /* Msaada ni chat ya ndani tu. Mgeni anaingia, au anafungua akaunti ya haraka ili achati. */
+        function _fillSupport(wrap) {
             if (!wrap) return;
             wrap.textContent = '';
-            if (contact && contact.whatsappDigits) {
-                const wa = document.createElement('a');
-                wa.className = 'contact-btn wa mono';
-                if (fullWidth) wa.style.justifyContent = 'center';
-                wa.href = `https://wa.me/${contact.whatsappDigits}`;
-                wa.target = '_blank';
-                wa.rel = 'noopener noreferrer';
-                wa.innerHTML = WA_ICON; wa.append(document.createTextNode(`WhatsApp · ${contact.whatsapp}`));
-                wrap.appendChild(wa);
-            } else {
-                const span = document.createElement('span');
-                span.className = 'mono';
-                span.style.fontSize = '0.75rem';
-                span.style.color = '#94a3b8';
-                span.textContent = 'WhatsApp: Haijawekwa';
-                wrap.appendChild(span);
-            }
-            if (contact && contact.phoneHref) {
-                const ph = document.createElement('a');
-                ph.className = 'contact-btn call mono';
-                if (fullWidth) ph.style.justifyContent = 'center';
-                ph.href = contact.phoneHref;
-                ph.textContent = `Piga Simu · ${contact.phone}`;
-                wrap.appendChild(ph);
-            } else {
-                const span = document.createElement('span');
-                span.className = 'mono';
-                span.style.fontSize = '0.75rem';
-                span.style.color = '#94a3b8';
-                span.textContent = 'Simu: Haijawekwa';
-                wrap.appendChild(span);
-            }
-        }
-
-        let _groupLink = '';
-        function joinGroup() {
-            if (!_groupLink) { showNotice('Link ya group bado haijawekwa. Wasiliana na admin.', 'error'); return; }
-            window.open(_groupLink, '_blank', 'noopener,noreferrer');
-        }
-        function renderContactActions(contact) {
-            _groupLink = (contact && contact.whatsappGroup) || '';
-            _fillContactInto(document.getElementById('contactActions'), contact, false);
-            _fillContactInto(document.getElementById('contactModalActions'), contact, true);
-            _fillContactInto(document.getElementById('fgContactActions'), contact, true);
+            const add = (cls, text, run) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'btn ' + cls; b.textContent = text;
+                b.addEventListener('click', () => { closeContactModal(); closeAcctModal(); run(); });
+                wrap.appendChild(b);
+            };
+            if (currentUser) { add('btn-gen', 'Chat na Admin', () => switchView('chat')); return; }
+            add('btn-gen', 'Chati bila kuingia (akaunti ya haraka)', () => kpInstantStart());
+            add('btn-soft', 'Ingia kisha uchati', () => openAuthModal('login'));
         }
 
         /* Taarifa za mara ya mwisho (kwa kila akaunti): zinaonyeshwa papo hapo, kisha zinasasishwa */
@@ -1816,7 +1775,7 @@
             kpApplyCosts(data.costs);
             packagesList = data.packages || [];
             if (res.ok) kpCache('packages', { genCost, costs: data.costs, packages: packagesList });
-            renderContactActions(data.contact || {});
+            _fillSupport(document.getElementById('fgContactActions'));
             setupOffer(data.offer, data.serverNow);
             updateSelectedPackageUI();
         }

@@ -232,7 +232,7 @@
             if (Date.now() - (+LS.get('malimi_bar_dismiss') || 0) < 864e5) return;
             const st = await state();
             if (st === 'off' && pushOK && Notification.permission === 'default') showBar('Washa arifa', 'Pata taarifa za offer na punguzo bila kufungua app.', 'Washa', () => window.pushEnable());
-            else if ((deferredInstall || isAndroid) && !isStandalone()) showBar('Weka app kwenye simu', 'Fungua haraka kama WhatsApp, moja kwa moja kutoka Home Screen.', 'Weka', () => window.appGet());
+            else if ((deferredInstall || isAndroid) && !isStandalone()) showBar('Weka app kwenye simu', 'Fungua haraka, moja kwa moja kutoka Home Screen.', 'Weka', () => window.appGet());
         }
         let barTimer = null;
         function scheduleBar() { if (barShown || barTimer) return; barTimer = setTimeout(() => { barTimer = null; maybeBar(); }, 3000); }
@@ -325,7 +325,7 @@
             const k = category(m), c = CATS[k], id = +m.id, un = isUnread(m), open = !selecting && openIds.has(id), on = picked.has(id);
             const url = m.url || '/';
             const long = String(m.body || '').length > 90 || String(m.body || '').indexOf('\n') > -1;
-            const bodyHtml = open ? esc(m.body).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" class="nx-link">$1</a>') : esc(m.body);
+            const bodyHtml = open ? esc(m.body) : esc(m.body);
             let full = ''; try { full = new Date(+m.created_at).toLocaleString('sw-TZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) {}
             return '<article class="nx-item nx-' + k + (un ? ' unread' : '') + (open ? ' open' : '') + (selecting ? ' picking' : '') + (on ? ' picked' : '') + '" style="--i:' + Math.min(i, 8) + '">'
                 + '<button type="button" class="nx-head" data-id="' + id + '" ' + (selecting ? 'aria-pressed="' + on : 'aria-expanded="' + open) + '">'
@@ -334,7 +334,7 @@
                 + '<span class="nx-meta"><em>' + c.label + '</em><time>' + esc(ago(m.created_at)) + '</time></span>'
                 + '<b>' + esc(m.title) + '</b><span class="nx-body">' + bodyHtml + '</span>' + (open && full ? '<span class="nx-full">' + esc(full) + '</span>' : '') + (long && !selecting ? '<span class="nx-more">' + (open ? 'Punguza ▴' : 'Soma zaidi ▾') + '</span>' : '') + '</span>'
                 + (un ? '<span class="nx-new">Mpya</span>' : '') + '</button>'
-                + (open ? '<div class="nx-acts"><button type="button" class="nx-act" data-act="copy" data-id="' + id + '">' + svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>') + 'Nakili</button>' + (navigator.share ? '<button type="button" class="nx-act" data-act="share" data-id="' + id + '">' + svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.600 13.500l6.800 4M15.400 6.500l-6.800 4"/>') + 'Shiriki</button>' : '') + '</div>' : '')
+                + (open ? '<div class="nx-acts"><button type="button" class="nx-act" data-act="copy" data-id="' + id + '">' + svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>') + 'Nakili</button>' + '' + '</div>' : '')
                 + (open && url !== '/' ? '<button type="button" class="nx-cta" data-url="' + esc(url) + '">' + c.cta + '</button>' : '')
                 + (selecting ? '' : '<button type="button" class="nx-del" data-del="' + id + '" aria-label="Futa arifa hii">' + svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>') + '</button>')
                 + '</article>';
